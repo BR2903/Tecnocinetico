@@ -86,7 +86,7 @@ public final class GlowMask {
     }
 
     /** Las piezas del modelo: todos sus campos ModelPart (de la clase y sus padres) y sus descendientes. */
-    private static Set<ModelPart> parts(Model model) {
+    public static Set<ModelPart> modelParts(Model model) {
         Set<ModelPart> out = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Field f : PART_FIELDS.computeIfAbsent(model.getClass(), GlowMask::partFields)) {
             try {
@@ -122,7 +122,7 @@ public final class GlowMask {
         if (res.isEmpty()) {
             return NONE;
         }
-        Set<ModelPart> all = parts(model);
+        Set<ModelPart> all = modelParts(model);
         if (all.isEmpty()) {
             return NONE;
         }
@@ -139,7 +139,7 @@ public final class GlowMask {
         for (ModelPart p : all) {
             if (p.getAllParts().noneMatch(q -> lit.getOrDefault(q, true))) {
                 dark.add(p);
-            } else if (!lit.get(p) && !p.cubes.isEmpty()) {
+            } else if (!lit.get(p) && !ModelLod.fullCubes(p).isEmpty()) {
                 skip.add(p);
             }
         }
@@ -160,7 +160,7 @@ public final class GlowMask {
     /** ¿Algún píxel encendido (color no negro: eyes suma el color) bajo las caras de los cubos de esta pieza? */
     private static boolean lit(ModelPart part, NativeImage img) {
         int w = img.getWidth(), h = img.getHeight();
-        for (ModelPart.Cube cube : part.cubes) {
+        for (ModelPart.Cube cube : ModelLod.fullCubes(part)) {
             for (ModelPart.Polygon poly : cube.polygons) {
                 float u0 = 1, v0 = 1, u1 = 0, v1 = 0;
                 for (ModelPart.Vertex v : poly.vertices) {

@@ -44,12 +44,16 @@ public final class RenderProfiler {
     public static void commands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("medirfps")
                 .then(Commands.argument("segundos", IntegerArgumentType.integer(3, 120)).executes(ctx -> {
-                    start(IntegerArgumentType.getInteger(ctx, "segundos"));
+                    start(IntegerArgumentType.getInteger(ctx, "segundos"), true);
                     return 1;
-                })));
+                }).then(Commands.literal("sin_detalle_distancia").executes(ctx -> {      // compara con el detalle por distancia apagado
+                    start(IntegerArgumentType.getInteger(ctx, "segundos"), false);
+                    return 1;
+                }))));
     }
 
-    private static void start(int seconds) {
+    private static void start(int seconds, boolean lod) {
+        ModelLod.enabled = lod;
         frames.clear();
         byType.clear();
         open.clear();
@@ -110,6 +114,8 @@ public final class RenderProfiler {
 
     private static void finish() {
         until = 0;
+        boolean lod = ModelLod.enabled;
+        ModelLod.enabled = true;
         frameStart = 0;
         Minecraft mc = Minecraft.getInstance();
         List<Long> sorted = new ArrayList<>(frames);
@@ -121,14 +127,14 @@ public final class RenderProfiler {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("fotogramas %d · media %.2f ms (%.0f FPS) · p95 %.2f ms · p99 %.2f ms · partículas vivas %.0f%n",
                 sorted.size(), avg, avg > 0 ? 1000 / avg : 0, p95, p99, particleSamples == 0 ? 0 : particleSum / (double) particleSamples));
-        sb.append(String.format("ajustes: distancia %d · gráficos %s · partículas %s%n%n", mc.options.renderDistance().get(),
-                mc.options.graphicsMode().get(), mc.options.particles().get()));
+        sb.append(String.format("ajustes: distancia %d · gráficos %s · partículas %s · detalle por distancia %s%n%n",
+                mc.options.renderDistance().get(), mc.options.graphicsMode().get(), mc.options.particles().get(), lod ? "sí" : "NO"));
         sb.append(String.format("%-48s %10s %12s %12s%n", "tipo", "µs/dibujo", "dibujos/fot.", "ms/fot."));
         byType.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[0], a.getValue()[0])).forEach(en -> {
             long[] v = en.getValue();
             sb.append(String.format("%-48s %10.1f %12.1f %12.3f%n", en.getKey(), v[0] / 1e3 / v[1], v[1] / (double) n, v[0] / 1e6 / n));
         });
-        Path out = mc.gameDirectory.toPath().resolve("tecnoperf.txt");
+        Path out = mc.gameDirectory.toPath().resolve(lod ? "tecnoperf.txt" : "tecnoperf_sin_detalle.txt");
         try {
             Files.writeString(out, sb.toString());
             mc.gui.getChat().addMessage(Component.translatable("commands.tecnocinetico.medirfps.done",

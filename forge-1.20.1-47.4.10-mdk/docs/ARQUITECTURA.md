@@ -210,3 +210,6 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 ### Render: pasada brillante recortada (`client/GlowMask`, `client/GlowEyesLayer`)
 Las capas brillantes de los mobs usan `GlowMask.eyes(tex)` en vez de `RenderType.eyes(tex)` (registra la textura) y `GlowMask.render(model, type, pose, buffers, r, g, b, a)` en vez de `model.renderToBuffer(...)`, o `GlowEyesLayer`. Calcula una vez por modelo y textura qué piezas tienen brillo (UV de sus cubos sobre la textura) y dibuja solo esas. **Un renderizador nuevo con brillo debe usarlo** (si no, redibuja el modelo entero).
 
+### Render: detalle por distancia (`client/ModelLod`)
+Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivingEvent.Pre` cambia `ModelPart.cubes` de cada pieza por la lista sin los cubos que medirían menos de 2 px en pantalla, y en `Post` la restaura. Quien lea los cubos de un modelo fuera del render debe usar `ModelLod.fullCubes(part)`. `ModelLod.enabled` se apaga solo para medir (`/medirfps <s> sin_detalle_distancia`).
+

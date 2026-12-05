@@ -961,3 +961,7 @@ Añade una entrada al final cada vez que termines una tarea: fecha, quién (Clau
 - Fallo encontrado de paso: ~900 algas sueltas como objetos en el fondo del mar. Los montones de escombros/chatarra submarinos se colocaban en cualquier bloque "con agua" (`matching_fluids`), también dentro de algas, que se partían. Ahora solo en agua pura (`matching_blocks: water`; `tools/world_features_gen.py`).
 - Comando nuevo `/tecnoperf censo [radio]`: lista los mobs cargados alrededor por tipo y cuántos son animales.
 
+## 2026-12-05 — Claude — v2: FPS, detalle por distancia
+- `client/ModelLod`: en los modelos de 40 cubos o más (los del mod y los remodelados de Nether/End), antes de dibujar cada mob calcula cuántos píxeles mide en pantalla una unidad del modelo (distancia a la cámara, escala del renderizador por su `scale()`, campo de visión: con mira no recorta) y deja de dibujar los cubos cuyo lado medio mediría menos de 2 px (nunca los de más de 3 unidades); al acabar el mob los restaura. Access transformer: `ModelPart.cubes` sin final. `GlowMask` mira siempre los cubos completos (`ModelLod.fullCubes`).
+- Medido con la arena a 40 bloques (`/tecnoperf arena 40`, `/medirfps 20 sin_detalle_distancia` frente a `/medirfps 20`): 80 -> 89 FPS; render de mobs −21 % en total; dron −68 %, enderman del End −54 %, Espectro −50 %, blaze −48 %, shulker −42 %, piglin bruto −38 %, Devorador y Fundición −19/−20 %. El usuario ve desaparecer alguna pieza de lejos y le compensa.
+
