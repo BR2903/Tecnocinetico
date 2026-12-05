@@ -187,9 +187,38 @@ public final class ModBiomes {
                 .temperatureAdjustment(climate.temperatureModifier())
                 .downfall(climate.downfall())
                 .specialEffects(fx.build())
-                .mobSpawnSettings(vanilla.getMobSettings())
+                .mobSpawnSettings(moreAnimals(vanilla.getMobSettings()))
                 .generationSettings(vanilla.getGenerationSettings())
                 .build();
+    }
+
+    /** Probabilidad de animales al generar el terreno en los biomas que los tienen (vanilla 0,10): menos hierba, algo más de intentos. */
+    private static final float ANIMAL_GENERATION_CHANCE = 0.15F;
+
+    /** Copia los mobs del bioma vanilla y, si tiene animales de granja, sube su probabilidad al generar el terreno. */
+    private static net.minecraft.world.level.biome.MobSpawnSettings moreAnimals(net.minecraft.world.level.biome.MobSpawnSettings src) {
+        var creatures = src.getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap();
+        boolean farm = creatures.stream().anyMatch(d -> d.type == net.minecraft.world.entity.EntityType.COW
+                || d.type == net.minecraft.world.entity.EntityType.PIG || d.type == net.minecraft.world.entity.EntityType.SHEEP
+                || d.type == net.minecraft.world.entity.EntityType.CHICKEN);
+        if (!farm || src.getCreatureProbability() >= ANIMAL_GENERATION_CHANCE) {
+            return src;
+        }
+        var b = new net.minecraft.world.level.biome.MobSpawnSettings.Builder().creatureGenerationProbability(ANIMAL_GENERATION_CHANCE);
+        java.util.Set<net.minecraft.world.entity.EntityType<?>> types = new java.util.HashSet<>();
+        for (var category : net.minecraft.world.entity.MobCategory.values()) {
+            for (var d : src.getMobs(category).unwrap()) {
+                b.addSpawn(category, d);
+                types.add(d.type);
+            }
+        }
+        for (var t : types) {
+            var cost = src.getMobSpawnCost(t);
+            if (cost != null) {
+                b.addMobCharge(t, cost.charge(), cost.energyBudget());
+            }
+        }
+        return b.build();
     }
 
     private static Look look(int sky, int fog, int water, int waterFog) {

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "tecnocinetico:ash_block",
+    "tecnocinetico:mossy_concrete",
+    "minecraft:coarse_dirt",
+    "minecraft:moss_block",
+    "minecraft:gravel"
+  ]
+}

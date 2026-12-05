@@ -44,8 +44,9 @@ def patch(name, provider, survive_state, tries, spread, water=False):
         "config": {"tries": tries, "xz_spread": spread, "y_spread": 2, "feature": {
             "feature": {"type": "minecraft:simple_block", "config": {"to_place": provider}},
             "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
-                {"type": "minecraft:matching_fluids" if water else "minecraft:matching_blocks",
-                 **({"fluids": "minecraft:water"} if water else {"blocks": "minecraft:air"})},
+                # bajo el agua: solo en agua pura (con matching_fluids también entraba en algas y pastos marinos, que
+                # se partían y soltaban cientos de objetos al terminar de generarse el chunk)
+                {"type": "minecraft:matching_blocks", "blocks": "minecraft:water" if water else "minecraft:air"},
                 {"type": "minecraft:would_survive", "state": survive_state}]}}]}}})
 
 

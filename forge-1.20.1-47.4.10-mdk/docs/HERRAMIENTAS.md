@@ -299,4 +299,5 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 
 ## Medir FPS en el juego (`/tecnoperf arena` + `/medirfps`)
 En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con todos los mobs del mod y las variantes de Nether/End (sin IA, invulnerables; `/tecnoperf limpiar` los quita). Mirándolos, `/medirfps 20` (comando de cliente, `client/RenderProfiler`) mide durante 20 s: microsegundos de render por mob (modelo + capas, en el hilo de render; el dibujo en la GPU no entra), tiempos de fotograma (media, p95, p99) y partículas vivas. Escribe `run/tecnoperf.txt`. Sirve también sin la arena (disparando, en una ciudad, con armadura en tercera persona: el jugador sale como `minecraft:player`).
+`/tecnoperf censo [radio]` (128 por defecto): mobs cargados alrededor, contados por tipo, y cuántos son animales (para comprobar qué aparece en cada bioma).
 

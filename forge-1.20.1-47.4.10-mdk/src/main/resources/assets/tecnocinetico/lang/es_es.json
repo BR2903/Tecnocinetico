@@ -880,5 +880,6 @@
   "commands.tecnocinetico.tecnoperf.arena": "Arena de rendimiento: %s mobs quietos delante de ti. Mídelo con /medirfps <segundos>",
   "commands.tecnocinetico.tecnoperf.cleared": "Quitados %s mobs de la arena",
   "commands.tecnocinetico.medirfps.start": "Midiendo el render durante %s s...",
-  "commands.tecnocinetico.medirfps.done": "Medido: %s FPS de media. Resultado en %s"
+  "commands.tecnocinetico.medirfps.done": "Medido: %s FPS de media. Resultado en %s",
+  "commands.tecnocinetico.tecnoperf.census": "Mobs a %s bloques: %s (animales: %s)"
 }

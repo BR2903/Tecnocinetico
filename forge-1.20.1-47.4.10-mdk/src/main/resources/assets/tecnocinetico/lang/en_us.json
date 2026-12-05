@@ -880,5 +880,6 @@
   "commands.tecnocinetico.tecnoperf.arena": "Performance arena: %s idle mobs in front of you. Measure with /medirfps <seconds>",
   "commands.tecnocinetico.tecnoperf.cleared": "Removed %s arena mobs",
   "commands.tecnocinetico.medirfps.start": "Measuring rendering for %s s...",
-  "commands.tecnocinetico.medirfps.done": "Done: %s FPS on average. Results in %s"
+  "commands.tecnocinetico.medirfps.done": "Done: %s FPS on average. Results in %s",
+  "commands.tecnocinetico.tecnoperf.census": "Mobs within %s blocks: %s (animals: %s)"
 }
