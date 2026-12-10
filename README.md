@@ -1,54 +1,56 @@
 # Tecnocinético
 
-Mod de **Minecraft 1.20.1 (Forge)** de tecnología post-apocalíptica, complemento de **Create**. Un mundo destruido
-por una IA, el **Núcleo Directriz**: empiezas de cero entre ruinas, recuperas tecnología y fabricas armas, máquinas
-y equipo para llegar hasta ella. Progresión lenta y difícil, pensada para **jugar con amigos** (LAN o servidor).
-Sin magia: todo es tecnología.
+A post-apocalyptic tech mod for **Minecraft 1.20.1 (Forge)**, built as an add-on for **Create**. The world was destroyed by an AI, the **Núcleo Directriz** (Directive Core): you start from nothing among ruins, recover technology and craft weapons, machines and gear to reach it. Slow, hard progression designed for **playing with friends** (LAN or server). No magic, only technology.
 
-Autor: **Bryan Amaya**.
+Author: **Bryan Amaya**. *Versión en español: [README_ES.md](README_ES.md).*
 
-## Qué trae
-- **Mundo post-apocalíptico**: 19 biomas, ruinas, asentamientos con supervivientes, fábricas, colmenas, antenas,
-  búnkeres, laboratorios y una ciudad sumergida. Criaturas biomecánicas (Enjambre, drones, torretas, corruptos).
-- **Jefes**: Araña de Asedio, Vigía de la Red y Matriarca del Enjambre, con arenas y consolas.
-- **Armas** por tiers (pistola cinética, escopetas, rifles, francotirador, ametralladora, minigun, lanzallamas,
-  rifle de riel, lanzagranadas, lanzacohetes...) con módulos, munición en paquetes y un cargador para cada arma.
-- **Armaduras 3D** de combate y de habilidad, equipo táctico (jetpack, visor, impulsor de esquiva...) y traje
-  antirradiación.
-- **Máquinas eléctricas** (Forge Energy, la de los alternadores de *Create Crafts & Additions*): prensa automática,
-  refinador, cargador, fabricador de munición, laboratorio químico con líquidos, cámara de reacción, reactor de
-  fisión de 9x9 y ensamblador industrial. Recetas visibles en JEI.
-- **Nether** (por partes): enemigos vanilla mejorados y remodelados, Ácaros de Escoria y Centinelas de Ceniza.
-- Herramientas como el **Taladro de Combustión** (3x3, gasolina, llega a la obsidiana).
+<!-- TODO: add screenshots or a GIF here, e.g. docs/img/biomes.png, docs/img/boss.png -->
 
-## Requisitos
-| | Versión |
+## Features
+
+- **Post-apocalyptic world:** 19 biomes, ruins, survivor settlements, factories, hives, antennas, bunkers, labs and a sunken city. Biomechanical creatures (the Swarm, drones, turrets, corrupted).
+- **Bosses:** Siege Spider, Network Watcher and Swarm Matriarch, each with its own arena and consoles.
+- **Tiered weapons:** kinetic pistol, shotguns, rifles, sniper, machine gun, minigun, flamethrower, railgun, grenade and rocket launchers, with modules, packaged ammo and a magazine for each weapon.
+- **3D armor** for combat and abilities, tactical gear (jetpack, visor, dodge booster…) and a radiation suit.
+- **Electric machines** (Forge Energy, compatible with the *Create Crafts & Additions* alternators): automatic press, refiner, charger, ammo fabricator, chemistry lab with fluids, reaction chamber, a 9×9 fission reactor and an industrial assembler. Recipes visible in JEI.
+- **Nether (in progress):** reworked vanilla enemies plus new mobs.
+- Tools such as the **Combustion Drill** (3×3, runs on gasoline, mines obsidian).
+
+## Requirements
+
+| | Version |
 |---|---|
 | Minecraft | 1.20.1 |
-| Forge | 47.4.10 o superior |
+| Forge | 47.4.10 or later |
 | Create | 6.0.x |
 | Create Crafts & Additions | 1.3.x |
-| JEI | opcional (recomendado; en servidor, para el botón **+** de las recetas) |
+| JEI | optional (recommended) |
 
-## Jugar
-1. Instala Forge 1.20.1 y pon en `mods/` el `.jar` de Tecnocinético, Create y Create Crafts & Additions.
-2. Al crear un mundo, en **Tipo de mundo** elige **Postapocalíptico** (también hay versión de biomas grandes y
-   amplificada). Los tipos de Minecraft quedan intactos, así que el mod convive con otros mods de terreno.
-3. **Con amigos**: todos necesitan los mismos mods y versiones.
-   - LAN: al **Abrir en LAN** puedes activar o desactivar el **fuego amigo** (desactivado por defecto).
-   - Servidor dedicado: en `server.properties` pon `level-type=tecnocinetico:post_apocalyptic` antes de generar el
-     mundo; el fuego amigo se cambia en `<mundo>/serverconfig/tecnocinetico-server.toml` (`friendlyFire`).
+## Install and play
 
-## Compilar
-Desde `forge-1.20.1-47.4.10-mdk/` (Java 17):
-```
+1. Install Forge 1.20.1 and put the Tecnocinético, Create and Create Crafts & Additions `.jar` files in `mods/`.
+2. When creating a world, choose **World Type → Postapocalíptico** (large-biome and amplified variants are also available). Vanilla world types are untouched, so the mod works alongside other terrain mods.
+3. **Multiplayer:** everyone needs the same mods and versions.
+   - LAN: **Open to LAN** lets you toggle **friendly fire** (off by default).
+   - Dedicated server: set `level-type=tecnocinetico:post_apocalyptic` in `server.properties` before generating the world. Friendly fire is set in `<world>/serverconfig/tecnocinetico-server.toml` (`friendlyFire`).
+
+## Build from source
+
+From `forge-1.20.1-47.4.10-mdk/` (Java 17):
+
+```sh
 gradlew build              # build/libs/tecnocinetico-1.0.0.jar
-gradlew runClient          # Minecraft de pruebas con el mod, Create, Crafts & Additions y JEI
-gradlew runGameTestServer  # pruebas automáticas
+gradlew runClient          # test client with the mod, Create, Crafts & Additions and JEI
+gradlew runGameTestServer  # automated game tests
 ```
-Guía para colaboradores e IAs: `AGENTS.md`; documentación en `forge-1.20.1-47.4.10-mdk/docs/`.
 
-## Licencia
-**CC BY-NC-SA 4.0** — compartir y modificar dando crédito, sin uso comercial y con la misma licencia. Los sonidos
-de terceros conservan su licencia (ver `CREDITOS_SONIDOS.md`). Detalles en `LICENSE.txt`.
-Minecraft es de Mojang Studios; este mod no está afiliado a Mojang ni a Microsoft.
+Contributor guide: `AGENTS.md`. Documentation: `forge-1.20.1-47.4.10-mdk/docs/`.
+
+## Tech stack
+
+Java 17 · Minecraft Forge 1.20.1 · Gradle · Create API
+
+## License
+
+**CC BY-NC-SA 4.0**: share and adapt with credit, non-commercial, same license. Third-party sounds keep their own licenses (see `CREDITOS_SONIDOS.md`). Details in `LICENSE.txt`.
+Minecraft is a trademark of Mojang Studios; this mod is not affiliated with Mojang or Microsoft.
