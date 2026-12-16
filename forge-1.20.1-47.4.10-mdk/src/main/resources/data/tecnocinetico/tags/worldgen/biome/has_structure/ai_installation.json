@@ -2,6 +2,13 @@
   "values": [
     "tecnocinetico:extraction_scars",
     "tecnocinetico:fractured_lands",
-    "tecnocinetico:dead_megacity"
+    "tecnocinetico:dead_megacity",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:plains"
   ]
 }

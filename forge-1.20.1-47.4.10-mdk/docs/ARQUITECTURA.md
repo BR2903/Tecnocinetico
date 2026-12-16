@@ -182,6 +182,9 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 - **Motosierra** `item/custom/ChainsawItem`: gasolina como el taladro (tecla R vía `ReloadPistolPacket`), tala árboles naturales enteros (`tree()`: troncos conectados con hojas no persistentes; máx. 256), predicado `chainsaw_run`.
 - **Jefes del Nether**: base `nether/NetherBossEntity` (contrato `attack/windup/exposed/enraged`, consola, multijugador, reinicio, `launchSlag`, `hurtArea`, `ring`); `AbyssFoundryEntity` y `SlagDevourerEntity` (+ `burrowed()`). Estructuras en `InfernalSitePiece.foundry/excavation`; consola `CoreConsoleBlockEntity` guardianes `abyss_foundry` / `slag_devourer`.
 
+## Mundos normales
+- Todo el contenido sale también sin el tipo de mundo Postapocalíptico: menas/petróleo/mobs por `#is_overworld`, Nether por `#is_nether`, End por sus biomas vanilla y las estructuras del Overworld porque sus etiquetas `has_structure/*` incluyen los biomas vanilla equivalentes (`tools/vanilla_structure_tags.py`). Lo que solo existe en el mundo Postapocalíptico es el aspecto (biomas, superficie, carreteras, árboles enfermos).
+
 ## End
 - `end/EndMobEvents`: mobs vanilla del End corruptos (atributos guardados en NBT `EndCorrupted`/`EndOriginal*` y restaurados fuera del End; salto de desfase del enderman y ráfaga del shulker con el reloj de `NetherMobEvents.clock`).
 - `entity/client/EndRemodelRenderers` + `EndRemodelLayers` (Codex): aspecto corrupto solo en el End. `client/GlitchParticle`: partícula `data_glitch`.

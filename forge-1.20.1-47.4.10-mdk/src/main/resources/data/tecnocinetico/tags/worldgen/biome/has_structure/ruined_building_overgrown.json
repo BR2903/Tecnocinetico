@@ -1,6 +1,16 @@
 {
   "values": [
     "tecnocinetico:overgrown_ruins",
-    "tecnocinetico:industrial_jungle"
+    "tecnocinetico:industrial_jungle",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
   ]
 }

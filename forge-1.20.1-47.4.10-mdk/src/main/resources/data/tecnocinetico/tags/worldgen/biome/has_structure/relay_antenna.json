@@ -1,6 +1,14 @@
 {
   "values": [
     "tecnocinetico:antenna_peaks",
-    "tecnocinetico:fractured_lands"
+    "tecnocinetico:fractured_lands",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest"
   ]
 }

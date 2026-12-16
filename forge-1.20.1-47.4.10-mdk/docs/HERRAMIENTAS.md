@@ -305,3 +305,6 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 ## Guía de progresión (`tools/guide_gen.py`)
 `python tools/guide_gen.py`: regenera los logros de la guía, `assets/tecnocinetico/guide/steps.json`, la etiqueta `guide_power_sources` y los textos es/en (y ejecuta `sync_lang.py`). Para añadir un paso: un `dict(id, icon, items|all|tag|dim|impossible, recipe, frame, es=(título, qué, dónde, para qué), en=(...))` en su etapa de `STAGES`. Los ids de objetos deben existir (si no, el logro no carga: comprobar con `runGameTestServer`).
 
+## Estructuras en mundos normales (`tools/vanilla_structure_tags.py`)
+`python tools/vanilla_structure_tags.py`: añade a las etiquetas `has_structure/*` los biomas vanilla equivalentes según `ModBiomes.VANILLA_TO_MOD`. Ejecutarlo al crear una estructura nueva del Overworld o al cambiar el mapa de biomas. Lo comprueba el GameTest `vanillaWorldHasModStructures` (añadir ahí la estructura nueva).
+

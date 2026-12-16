@@ -974,3 +974,11 @@ Añade una entrada al final cada vez que termines una tarea: fecha, quién (Clau
 - Corregida la descripción del Procesador del Núcleo ("solo en las Instalaciones de la IA" ya no era cierto).
 - GameTests: los logros cargan sin errores. Fallan `nightpatrols` ("Se acumularon 6 drones": el tope de 5 se respeta en el código; parece que un dron nacido en un chunk aún no cargado no se cuenta) y, una vez, `endnetworksitesgenerate` (ya conocido como intermitente). Ninguno toca la guía; anotados en PENDIENTES.
 
+## 2026-12-15 — Claude — Estructuras del mod también en mundos normales
+- Pedido del usuario: aunque no se elija el mundo "Postapocalíptico", las estructuras deben salir (hacen falta para progresar).
+- Causa: las etiquetas `tags/worldgen/biome/has_structure/*` de las 13 estructuras del Overworld solo listaban biomas del mod, que en un mundo normal no existen (no salían las arenas de los 3 jefes, ni asentamientos, búnkeres, fábricas, colmenas, ruinas...). Menas, petróleo, mobs, Templo-Taller, Nether y End ya funcionaban (usan `#is_overworld`, `#is_nether` o biomas vanilla del End).
+- `tools/vanilla_structure_tags.py`: lee `ModBiomes.VANILLA_TO_MOD` y añade a cada etiqueta los biomas vanilla que sustituye cada bioma del mod (p. ej. Instalación de la IA: badlands, colinas ventosas, llanuras; Laboratorio del Enjambre: deep_dark). Misma estructura en el mismo tipo de terreno en los dos mundos. Idempotente.
+- GameTest `vanillaWorldHasModStructures`: busca (como /locate, 150 chunks) las 14 estructuras del Overworld en el mundo vanilla del servidor de pruebas; todas salen (Instalación de la IA a ~2000 bloques, Antena ~2800, Laboratorio ~2200 desde el origen de la prueba).
+- Guía: los pasos de los 3 jefes dicen también los biomas del mundo normal.
+- `hackTurnsMachineIntoAlly` era frágil: la máquina hackeada elegía el zombi de una prueba vecina (más cerca al moverse la cuadrícula de pruebas). Ahora acepta cualquier enemigo no jugador. 109 pruebas pasan.
+

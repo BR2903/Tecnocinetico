@@ -390,6 +390,35 @@ public class WorldgenGameTests {
     }
 
     /**
+     * Mundo normal (no "Postapocalíptico", 2026-12-15): las estructuras del Overworld (con las arenas de los tres jefes)
+     * también deben salir. El Overworld del servidor de pruebas es vanilla: se buscan como con /locate.
+     */
+    @GameTest(template = "empty", batch = "mundo_normal", timeoutTicks = 400)
+    public static void vanillaWorldHasModStructures(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.assertFalse(level.getChunkSource().getGenerator().getBiomeSource() instanceof com.bryanamaya.tecnocinetico.worldgen.RemappedBiomeSource,
+                "El mundo de pruebas no es vanilla");
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        BlockPos origin = h.absolutePos(BlockPos.ZERO);
+        var missing = new java.util.ArrayList<String>();
+        var found = new StringBuilder();
+        for (String id : new String[]{"ai_installation", "relay_antenna", "swarm_laboratory", "survivor_settlement", "survivor_bunker",
+                "abandoned_factory", "swarm_hive", "data_center", "sunken_city", "ruined_building_urban", "ruined_building_overgrown",
+                "ruined_building_frozen", "ruined_building_megacity", "ancient_workshop"}) {
+            var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id)));
+            var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), origin, 150, false);
+            if (hit == null) {
+                missing.add(id);
+            } else {
+                found.append(id).append('=').append((int) Math.sqrt(hit.getFirst().distSqr(origin))).append(' ');
+            }
+        }
+        Tecnocinetico.LOGGER.info("Estructuras en mundo normal (bloques): {}", found);
+        h.assertTrue(missing.isEmpty(), "No salen en un mundo normal: " + missing);
+        h.succeed();
+    }
+
+    /**
      * Mundo arrasado (2026-11-12): los modificadores de bioma quitan árboles y flores vanilla de los biomas abiertos y
      * ponen árboles vivos ralos; el bosque conserva sus árboles pero pierde las flores; las llanuras son ciudad muerta.
      */

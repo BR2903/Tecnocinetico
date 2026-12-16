@@ -6,6 +6,26 @@
     "tecnocinetico:vitrified_desert",
     "tecnocinetico:scrap_coast",
     "tecnocinetico:extraction_scars",
-    "tecnocinetico:coolant_swamp"
+    "tecnocinetico:coolant_swamp",
+    "minecraft:sunflower_plains",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:mushroom_fields",
+    "minecraft:windswept_savanna",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:desert",
+    "minecraft:beach",
+    "minecraft:snowy_beach",
+    "minecraft:stony_shore",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp"
   ]
 }

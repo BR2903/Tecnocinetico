@@ -3,6 +3,20 @@
     "tecnocinetico:scrap_meadows",
     "tecnocinetico:ash_taiga",
     "tecnocinetico:ruined_tundra",
-    "tecnocinetico:fractured_lands"
+    "tecnocinetico:fractured_lands",
+    "minecraft:sunflower_plains",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:mushroom_fields",
+    "minecraft:windswept_savanna",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest"
   ]
 }

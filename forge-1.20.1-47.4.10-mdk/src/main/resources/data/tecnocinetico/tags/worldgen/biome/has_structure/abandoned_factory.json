@@ -2,6 +2,17 @@
   "values": [
     "tecnocinetico:industrial_jungle",
     "tecnocinetico:scrap_meadows",
-    "tecnocinetico:extraction_scars"
+    "tecnocinetico:extraction_scars",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:sunflower_plains",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:mushroom_fields",
+    "minecraft:windswept_savanna",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands"
   ]
 }

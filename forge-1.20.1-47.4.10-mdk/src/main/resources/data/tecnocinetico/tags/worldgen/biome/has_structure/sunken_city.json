@@ -2,6 +2,15 @@
   "values": [
     "tecnocinetico:debris_sea",
     "tecnocinetico:deep_debris_sea",
-    "tecnocinetico:frozen_debris_sea"
+    "tecnocinetico:frozen_debris_sea",
+    "minecraft:ocean",
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:cold_ocean",
+    "minecraft:deep_ocean",
+    "minecraft:deep_lukewarm_ocean",
+    "minecraft:deep_cold_ocean",
+    "minecraft:frozen_ocean",
+    "minecraft:deep_frozen_ocean"
   ]
 }
