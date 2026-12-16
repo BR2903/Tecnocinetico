@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "ancient_workshop"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "ancient_workshop", "bandit_camp"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -88,6 +88,16 @@ public class WorldgenGameTests {
                     helper.assertTrue(level.getFluidState(origin.offset(16, 1, 20)).is(net.minecraft.tags.FluidTags.WATER),
                             "La avenida de la ciudad sumergida está bloqueada o no está inundada");
                 }
+            }
+            if (STRUCTURES[i].equals("bandit_camp")) {
+                var box = net.minecraft.world.phys.AABB.of(placed.getPieces().get(0).getBoundingBox());
+                var bandits = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity.class, box);
+                long chiefs = bandits.stream().filter(b -> b instanceof com.bryanamaya.tecnocinetico.entity.bandit.BanditChiefEntity).count();
+                long snipers = bandits.stream().filter(b -> b.role() == com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity.Role.SNIPER).count();
+                Tecnocinetico.LOGGER.info("[GameTest] fortín: {} saqueadores ({} cabecilla, {} francotiradores)", bandits.size(), chiefs, snipers);
+                helper.assertTrue(chiefs == 1 && snipers == 2 && bandits.size() == 10, "El fortín no tiene a sus defensores: " + bandits.size());
+                helper.assertTrue(bandits.stream().allMatch(b -> !b.getMainHandItem().isEmpty()), "Hay saqueadores sin arma");
+                bandits.forEach(net.minecraft.world.entity.Entity::discard);
             }
             if (STRUCTURES[i].equals("survivor_settlement")) {
                 var survivors = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.SurvivorEntity.class,
@@ -404,7 +414,7 @@ public class WorldgenGameTests {
         var found = new StringBuilder();
         for (String id : new String[]{"ai_installation", "relay_antenna", "swarm_laboratory", "survivor_settlement", "survivor_bunker",
                 "abandoned_factory", "swarm_hive", "data_center", "sunken_city", "ruined_building_urban", "ruined_building_overgrown",
-                "ruined_building_frozen", "ruined_building_megacity", "ancient_workshop"}) {
+                "ruined_building_frozen", "ruined_building_megacity", "ancient_workshop", "bandit_camp"}) {
             var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id)));
             var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), origin, 150, false);
             if (hit == null) {

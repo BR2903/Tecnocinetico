@@ -1,8 +1,6 @@
 package com.bryanamaya.tecnocinetico.entity.corrupted;
 
-import com.bryanamaya.tecnocinetico.entity.custom.CoreShots;
 import com.bryanamaya.tecnocinetico.item.ModItems;
-import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,7 +18,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -34,15 +30,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.EnumSet;
 
 /**
  * Tirador Corrupto: superviviente infectado que aún dispara (sustituye a esqueletos y strays en el Overworld).
  * Hereda de AbstractSkeleton para que los generadores de mazmorra cuenten bien a los que hay cerca, pero la IA de
- * arco se sustituye por {@link GunnerAttackGoal}. Arma según el azar:
+ * arco se sustituye por {@link com.bryanamaya.tecnocinetico.entity.custom.GunAttackGoal}. Arma según el azar:
  * - pistola (55 %): ráfagas de 2 tiros de 3, 18 bloques;
  * - escopeta (30 %): 6 perdigones de 2 a corta distancia, se acerca;
  * - rifle (15 %): carga con línea roja que se fija al final, 11 de daño, 30 bloques, se queda lejos.
@@ -71,7 +65,7 @@ public class CorruptedGunnerEntity extends AbstractSkeleton implements Corrupted
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new FloatGoal(this));
-        goalSelector.addGoal(2, new GunnerAttackGoal());
+        goalSelector.addGoal(2, new com.bryanamaya.tecnocinetico.entity.custom.GunAttackGoal(this, this::weapon, CorruptedGunnerEntity.class));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -82,7 +76,7 @@ public class CorruptedGunnerEntity extends AbstractSkeleton implements Corrupted
 
     @Override
     public void reassessWeaponGoal() {
-        // sin arco: la IA de disparo es GunnerAttackGoal
+        // sin arco: la IA de disparo es GunAttackGoal
     }
 
     @Override
@@ -150,7 +144,7 @@ public class CorruptedGunnerEntity extends AbstractSkeleton implements Corrupted
 
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
-        // no se usa (no tiene la IA de arco); el disparo lo hace GunnerAttackGoal
+        // no se usa (no tiene la IA de arco); el disparo lo hace GunAttackGoal
     }
 
     // ------------------------------------------------------------------ sonidos (voz humana rota, no huesos)
@@ -190,130 +184,5 @@ public class CorruptedGunnerEntity extends AbstractSkeleton implements Corrupted
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(VARIANT, tag.getByte("Variant"));
-    }
-
-    // ------------------------------------------------------------------ combate
-
-    /** Acercarse hasta su distancia preferida, moverse de lado y disparar según el arma. */
-    class GunnerAttackGoal extends Goal {
-        private int cooldown = 20, shotsLeft, shotTimer, charge, seeTime, strafeTime;
-        private boolean strafeLeft;
-        private Vec3 lockPoint = Vec3.ZERO;
-
-        GunnerAttackGoal() {
-            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity t = getTarget();
-            return t != null && t.isAlive();
-        }
-
-        @Override
-        public void start() {
-            setAggressive(true);
-        }
-
-        @Override
-        public void stop() {
-            setAggressive(false);
-            charge = 0;
-            shotsLeft = 0;
-            getNavigation().stop();
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity t = getTarget();
-            if (t == null) {
-                return;
-            }
-            Weapon w = weapon();
-            double range = w == Weapon.SHOTGUN ? 10.0D : w == Weapon.RIFLE ? 30.0D : 18.0D;
-            double keep = w == Weapon.SHOTGUN ? 4.0D : w == Weapon.RIFLE ? 16.0D : 9.0D;
-            double dist = distanceTo(t);
-            boolean see = getSensing().hasLineOfSight(t);
-            seeTime = see ? seeTime + 1 : 0;
-            getLookControl().setLookAt(t, 30.0F, 30.0F);
-
-            // movimiento
-            if (!see || dist > range * 0.85D) {
-                com.bryanamaya.tecnocinetico.util.Chase.moveTo(CorruptedGunnerEntity.this, t, 1.05D);
-            } else {
-                getNavigation().stop();
-                if (++strafeTime > 25 + random.nextInt(30)) {
-                    strafeLeft = !strafeLeft;
-                    strafeTime = 0;
-                }
-                float forward = dist > keep + 3 ? 0.4F : dist < keep - 2 ? -0.5F : 0.0F;
-                getMoveControl().strafe(forward, strafeLeft ? 0.45F : -0.45F);
-                lookAt(t, 30.0F, 30.0F);
-            }
-
-            // disparo
-            if (cooldown > 0) {
-                cooldown--;
-            }
-            Vec3 muzzle = getEyePosition().subtract(0, 0.25, 0).add(getViewVector(1.0F).scale(0.6));
-            if (charge > 0) {                                                   // rifle: carga con aviso
-                charge++;
-                if (charge <= 22) {
-                    lockPoint = CoreShots.aimPoint(t);                          // sigue... y se fija los últimos 8 ticks
-                }
-                if (charge % 2 == 0) {
-                    CoreShots.laser(CorruptedGunnerEntity.this, muzzle, lockPoint.add(lockPoint.subtract(muzzle).normalize().scale(3)));
-                }
-                if (charge >= 30) {
-                    CoreShots.fire(CorruptedGunnerEntity.this, muzzle, lockPoint.subtract(muzzle), range + 4, 11.0F, 0.0,
-                            CorruptedGunnerEntity.class, true);
-                    playSound(ModSounds.PISTOL_FIRE.get(), 1.6F, 0.55F);
-                    swing(InteractionHand.MAIN_HAND);
-                    charge = 0;
-                    cooldown = 45;
-                }
-                return;
-            }
-            if (shotsLeft > 0) {                                                // pistola: ráfaga
-                if (--shotTimer <= 0) {
-                    CoreShots.fire(CorruptedGunnerEntity.this, muzzle, CoreShots.aimPoint(t).subtract(muzzle), range + 4, 3.0F,
-                            3.5, CorruptedGunnerEntity.class, false);
-                    playSound(ModSounds.PISTOL_FIRE.get(), 1.0F, 1.1F + random.nextFloat() * 0.15F);
-                    swing(InteractionHand.MAIN_HAND);
-                    shotsLeft--;
-                    shotTimer = 4;
-                }
-                return;
-            }
-            if (cooldown > 0 || !see || seeTime < 8 || dist > range) {
-                return;
-            }
-            switch (w) {
-                case PISTOL -> {
-                    shotsLeft = 2;
-                    shotTimer = 0;
-                    cooldown = 26;
-                }
-                case SHOTGUN -> {
-                    for (int i = 0; i < 6; i++) {
-                        CoreShots.fire(CorruptedGunnerEntity.this, muzzle, CoreShots.aimPoint(t).subtract(muzzle), range + 2, 2.0F,
-                                7.0, CorruptedGunnerEntity.class, false);
-                    }
-                    playSound(ModSounds.PISTOL_FIRE.get(), 1.5F, 0.7F);
-                    swing(InteractionHand.MAIN_HAND);
-                    cooldown = 40;
-                }
-                case RIFLE -> {
-                    charge = 1;
-                    lockPoint = CoreShots.aimPoint(t);
-                    playSound(ModSounds.SENTRY_TURRET_CHARGE.get(), 0.6F, 1.7F);
-                }
-            }
-        }
     }
 }

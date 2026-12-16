@@ -1124,5 +1124,9 @@
   "guide.tecnocinetico.total": "PROGRESS %s%% · %s/%s",
   "guide.tecnocinetico.empty": "No guide data.",
   "guide.tecnocinetico.jei_where": "§lWhere:§r %s",
-  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s"
+  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s",
+  "entity.tecnocinetico.bandit": "Raider",
+  "entity.tecnocinetico.bandit_chief": "Raider Chief",
+  "item.tecnocinetico.bandit_spawn_egg": "Raider Spawn Egg",
+  "item.tecnocinetico.bandit_chief_spawn_egg": "Raider Chief Spawn Egg"
 }

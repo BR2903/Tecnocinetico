@@ -10,6 +10,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 COLORS = {
+    "terracotta": (152, 94, 67), "brown_terracotta": (77, 51, 36), "orange_terracotta": (162, 84, 38),
+    "yellow_terracotta": (186, 133, 35), "packed_mud": (142, 106, 79), "brown_wool": (114, 72, 41),
+    "red_wool": (161, 39, 35), "green_wool": (85, 110, 28), "brown_carpet": (114, 72, 41), "oak_fence": (162, 130, 78),
+    "dead_bush": (107, 79, 41), "black_concrete": (8, 10, 15), "ladder": (125, 97, 56),
+    "skeleton_skull": (200, 200, 190), "chain": (60, 64, 76), "spruce_stairs": (115, 85, 49),
+    "smooth_stone_slab": (158, 158, 158), "smithing_table": (57, 58, 70), "grindstone": (142, 142, 142),
+    "cartography_table": (103, 87, 67), "coal_block": (16, 15, 15), "campfire": (230, 120, 40),
     "end_stone": (219, 222, 158), "obsidian": (20, 18, 30), "crying_obsidian": (60, 20, 100), "blackstone": (42, 36, 42),
     "corrupted_end_stone": (150, 90, 170), "network_plating": (44, 42, 50), "server_rack": (30, 28, 36),
     "network_terminal": (120, 50, 160), "data_crystal": (200, 76, 255), "data_cable": (70, 60, 80), "iron_bars": (150, 150, 150),

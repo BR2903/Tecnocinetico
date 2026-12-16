@@ -258,6 +258,9 @@ def main():
         {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"},
                                     {"condition": "minecraft:random_chance_with_looting", "chance": 0.05, "looting_multiplier": 0.02}],
          "entries": [item("core_processor", 1)]}])
+    # las etiquetas recién escritas solo tienen biomas del mod: añadir los vanilla (mundos normales)
+    import vanilla_structure_tags
+    vanilla_structure_tags.main()
     print("ok: estructuras del Overworld")
 
 

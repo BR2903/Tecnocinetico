@@ -102,6 +102,18 @@ public class ModEntities {
                     .clientTrackingRange(8)
                     .build("corrupted_creeper"));
 
+    // Saqueadores (fortín de bandidos) y su Cabecilla
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity>> BANDIT =
+            ENTITY_TYPES.register("bandit", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity>of(com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(8)
+                    .build("bandit"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.bandit.BanditChiefEntity>> BANDIT_CHIEF =
+            ENTITY_TYPES.register("bandit_chief", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.bandit.BanditChiefEntity>of(com.bryanamaya.tecnocinetico.entity.bandit.BanditChiefEntity::new, MobCategory.MONSTER)
+                    .sized(0.67f, 2.15f)
+                    .clientTrackingRange(10)
+                    .build("bandit_chief"));
+
     // Anclador: trípode antiaéreo del Núcleo (arrastra al suelo a quien vuela)
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.AnchorEntity>> ANCHOR =
             ENTITY_TYPES.register("anchor", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.AnchorEntity>of(com.bryanamaya.tecnocinetico.entity.custom.AnchorEntity::new, MobCategory.MONSTER)

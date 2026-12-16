@@ -308,3 +308,8 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 ## Estructuras en mundos normales (`tools/vanilla_structure_tags.py`)
 `python tools/vanilla_structure_tags.py`: añade a las etiquetas `has_structure/*` los biomas vanilla equivalentes según `ModBiomes.VANILLA_TO_MOD`. Ejecutarlo al crear una estructura nueva del Overworld o al cambiar el mapa de biomas. Lo comprueba el GameTest `vanillaWorldHasModStructures` (añadir ahí la estructura nueva).
 
+
+## Saqueadores y sitios del yermo (`tools/bandit_gen.py`, `tools/wasteland_sites_gen.py`)
+- `python tools/bandit_gen.py`: texturas `textures/entity/bandit/*.png` (piel 64x64 + muestras de material), `entity/client/BanditLayers.java` y la hoja de vista previa `build/bandit/bandidos.png` (la vista previa pega la capa exterior de la piel y compensa las caras invertidas del renderizador; la textura del juego no cambia). Las piezas opcionales de cada aspecto están en `VISIBLE` (igual que en `BanditModel`).
+- `python tools/wasteland_sites_gen.py` (desde `tools/`): JSON de estructura, structure_set, etiqueta de biomas y botín de los sitios del yermo; al final llama a `vanilla_structure_tags.py`.
+- Vista previa del fortín: `python tools/render_dump.py build/bandit/fortin.png run/gametest_dump/bandit_camp.txt` tras `runGameTestServer`.

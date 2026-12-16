@@ -64,6 +64,12 @@ public final class ModStructures {
     public static final RegistryObject<StructurePieceType> OVERWORLD_SITE_PIECE =
             PIECES.register("overworld_site", () -> (StructurePieceType.ContextlessType) OverworldSitePiece::new);
 
+    /** Sitios del yermo con enemigos y botín, en cualquier tipo de mundo (fortín de saqueadores...). */
+    public static final RegistryObject<StructureType<WastelandSiteStructure>> WASTELAND_SITE =
+            TYPES.register("wasteland_site", () -> () -> WastelandSiteStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> WASTELAND_SITE_PIECE =
+            PIECES.register("wasteland_site", () -> (StructurePieceType.ContextlessType) WastelandSitePiece::new);
+
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);

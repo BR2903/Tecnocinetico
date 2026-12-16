@@ -1124,5 +1124,9 @@
   "guide.tecnocinetico.total": "PROGRESO %s%% · %s/%s",
   "guide.tecnocinetico.empty": "Sin datos de la guía.",
   "guide.tecnocinetico.jei_where": "§lDónde:§r %s",
-  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s"
+  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s",
+  "entity.tecnocinetico.bandit": "Saqueador",
+  "entity.tecnocinetico.bandit_chief": "Cabecilla de los Saqueadores",
+  "item.tecnocinetico.bandit_spawn_egg": "Huevo de generación de Saqueador",
+  "item.tecnocinetico.bandit_chief_spawn_egg": "Huevo de generación de Cabecilla"
 }

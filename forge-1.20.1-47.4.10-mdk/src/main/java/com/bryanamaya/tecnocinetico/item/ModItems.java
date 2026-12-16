@@ -202,6 +202,10 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.CORRUPTED, 0x5C6A66, 0x34C8DC, new Item.Properties()));
     public static final RegistryObject<Item> CORRUPTED_GUNNER_SPAWN_EGG = ITEMS.register("corrupted_gunner_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CORRUPTED_GUNNER, 0x5A4232, 0x34C8DC, new Item.Properties()));
+    public static final RegistryObject<Item> BANDIT_SPAWN_EGG = ITEMS.register("bandit_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BANDIT, 0x62402C, 0x9A3A2E, new Item.Properties()));
+    public static final RegistryObject<Item> BANDIT_CHIEF_SPAWN_EGG = ITEMS.register("bandit_chief_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BANDIT_CHIEF, 0x2C2826, 0xB0442E, new Item.Properties()));
     public static final RegistryObject<Item> CORRUPTED_SPIDER_SPAWN_EGG = ITEMS.register("corrupted_spider_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CORRUPTED_SPIDER, 0x1C1B20, 0x34C8DC, new Item.Properties()));
     public static final RegistryObject<Item> CORRUPTED_CAVE_SPIDER_SPAWN_EGG = ITEMS.register("corrupted_cave_spider_spawn_egg",
