@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/piroxite_armor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:nether_coupler"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.foundry.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.foundry.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:nether_coupler"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

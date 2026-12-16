@@ -302,3 +302,6 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 `/tecnoperf censo [radio]` (128 por defecto): mobs cargados alrededor, contados por tipo, y cuántos son animales (para comprobar qué aparece en cada bioma).
 `/tecnoperf arena <distancia>` pone la arena más lejos (para medir el detalle por distancia) y `/medirfps <s> sin_detalle_distancia` mide con `ModelLod` apagado y escribe `run/tecnoperf_sin_detalle.txt` (con él encendido, `run/tecnoperf.txt`).
 
+## Guía de progresión (`tools/guide_gen.py`)
+`python tools/guide_gen.py`: regenera los logros de la guía, `assets/tecnocinetico/guide/steps.json`, la etiqueta `guide_power_sources` y los textos es/en (y ejecuta `sync_lang.py`). Para añadir un paso: un `dict(id, icon, items|all|tag|dim|impossible, recipe, frame, es=(título, qué, dónde, para qué), en=(...))` en su etapa de `STAGES`. Los ids de objetos deben existir (si no, el logro no carga: comprobar con `runGameTestServer`).
+

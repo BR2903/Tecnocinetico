@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/ammo",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:weapon_bench"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.bench.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.bench.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:weapon_bench"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

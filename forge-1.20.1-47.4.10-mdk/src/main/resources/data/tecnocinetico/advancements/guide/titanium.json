@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/reaction_chamber",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.titanium.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.titanium.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:titanium_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

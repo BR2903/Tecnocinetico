@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/data_core",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:network_intruder"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.intruder.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.intruder.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:network_intruder"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

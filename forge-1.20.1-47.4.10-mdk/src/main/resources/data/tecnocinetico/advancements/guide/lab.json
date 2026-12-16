@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/refiner",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:chemical_lab"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.lab.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.lab.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:chemical_lab"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

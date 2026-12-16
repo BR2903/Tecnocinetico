@@ -1,0 +1,501 @@
+{
+  "stages": [
+    {
+      "id": "survival",
+      "icon": "tecnocinetico:scrap_metal",
+      "steps": [
+        {
+          "id": "scrap",
+          "icon": "tecnocinetico:scrap_metal",
+          "jei": [
+            "tecnocinetico:scrap_metal"
+          ]
+        },
+        {
+          "id": "scrap_armor",
+          "icon": "tecnocinetico:scrap_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:scrap_helmet",
+            "tecnocinetico:scrap_chestplate",
+            "tecnocinetico:scrap_leggings",
+            "tecnocinetico:scrap_boots"
+          ]
+        },
+        {
+          "id": "cinetrite",
+          "icon": "tecnocinetico:cinetrite_ingot",
+          "jei": [
+            "tecnocinetico:cinetrite_ingot"
+          ]
+        },
+        {
+          "id": "hammer",
+          "icon": "tecnocinetico:kinetic_hammer",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_hammer"
+          ]
+        },
+        {
+          "id": "inercita",
+          "icon": "tecnocinetico:inercita_ingot",
+          "jei": [
+            "tecnocinetico:inercita_ingot"
+          ]
+        },
+        {
+          "id": "tin",
+          "icon": "tecnocinetico:tin_ingot",
+          "jei": [
+            "tecnocinetico:tin_ingot",
+            "tecnocinetico:lead_ingot"
+          ]
+        },
+        {
+          "id": "alloy",
+          "icon": "tecnocinetico:ancient_alloy_block",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:ancient_alloy_block"
+          ]
+        },
+        {
+          "id": "press",
+          "icon": "tecnocinetico:kinetic_assembly_press",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_assembly_press"
+          ]
+        },
+        {
+          "id": "parts",
+          "icon": "tecnocinetico:crude_kinetic_coupler",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:crude_kinetic_coupler",
+            "tecnocinetico:piezo_transducer",
+            "tecnocinetico:deepslate_logic_substrate"
+          ]
+        },
+        {
+          "id": "pistol",
+          "icon": "tecnocinetico:kinetic_pistol",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_pistol"
+          ]
+        },
+        {
+          "id": "ammo",
+          "icon": "tecnocinetico:kinetic_round",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_round",
+            "tecnocinetico:magazine"
+          ]
+        },
+        {
+          "id": "bench",
+          "icon": "tecnocinetico:weapon_bench",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:weapon_bench"
+          ]
+        },
+        {
+          "id": "module",
+          "icon": "tecnocinetico:module_optic",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:module_optic",
+            "tecnocinetico:module_extended_mag",
+            "tecnocinetico:module_inercita_barrel",
+            "tecnocinetico:module_quick_reload"
+          ]
+        },
+        {
+          "id": "mk1",
+          "icon": "tecnocinetico:combat_mk1_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:combat_mk1_helmet",
+            "tecnocinetico:combat_mk1_chestplate",
+            "tecnocinetico:combat_mk1_leggings",
+            "tecnocinetico:combat_mk1_boots"
+          ]
+        },
+        {
+          "id": "dash",
+          "icon": "tecnocinetico:dash_thruster",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:dash_thruster",
+            "tecnocinetico:night_vision_visor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "icon": "tecnocinetico:auto_kinetic_press",
+      "steps": [
+        {
+          "id": "power",
+          "icon": "tecnocinetico:fuel_generator"
+        },
+        {
+          "id": "auto_press",
+          "icon": "tecnocinetico:auto_kinetic_press",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:auto_kinetic_press"
+          ]
+        },
+        {
+          "id": "tier2_parts",
+          "icon": "tecnocinetico:inercita_plate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:inercita_plate",
+            "tecnocinetico:precision_mechanism",
+            "tecnocinetico:kinetic_servo"
+          ]
+        },
+        {
+          "id": "refiner",
+          "icon": "tecnocinetico:electric_refiner",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:electric_refiner"
+          ]
+        },
+        {
+          "id": "lab",
+          "icon": "tecnocinetico:chemical_lab",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:chemical_lab"
+          ]
+        },
+        {
+          "id": "ammo_fabricator",
+          "icon": "tecnocinetico:ammo_fabricator",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:ammo_fabricator",
+            "tecnocinetico:cell_charger"
+          ]
+        },
+        {
+          "id": "tier2_weapon",
+          "icon": "tecnocinetico:kinetic_smg",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_smg",
+            "tecnocinetico:semi_rifle",
+            "tecnocinetico:pump_shotgun",
+            "tecnocinetico:light_machine_gun",
+            "tecnocinetico:kinetic_sniper",
+            "tecnocinetico:flamethrower",
+            "tecnocinetico:kinetic_blade",
+            "tecnocinetico:chainsaw"
+          ]
+        },
+        {
+          "id": "tier2_armor",
+          "icon": "tecnocinetico:combat_mk2_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:inercita_helmet",
+            "tecnocinetico:inercita_chestplate",
+            "tecnocinetico:inercita_leggings",
+            "tecnocinetico:inercita_boots",
+            "tecnocinetico:tactical_helmet",
+            "tecnocinetico:tactical_chestplate",
+            "tecnocinetico:tactical_leggings",
+            "tecnocinetico:tactical_boots",
+            "tecnocinetico:exo_helmet",
+            "tecnocinetico:exo_chestplate",
+            "tecnocinetico:exo_leggings",
+            "tecnocinetico:exo_boots",
+            "tecnocinetico:combat_mk2_helmet",
+            "tecnocinetico:combat_mk2_chestplate",
+            "tecnocinetico:combat_mk2_leggings",
+            "tecnocinetico:combat_mk2_boots"
+          ]
+        },
+        {
+          "id": "jetpack",
+          "icon": "tecnocinetico:jetpack",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:jetpack"
+          ]
+        },
+        {
+          "id": "fuel",
+          "icon": "tecnocinetico:fuel_canister",
+          "jei": [
+            "tecnocinetico:fuel_canister",
+            "tecnocinetico:gasoline_bucket"
+          ]
+        },
+        {
+          "id": "reaction_chamber",
+          "icon": "tecnocinetico:reaction_chamber",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:reaction_chamber"
+          ]
+        },
+        {
+          "id": "titanium",
+          "icon": "tecnocinetico:titanium_ingot",
+          "jei": [
+            "tecnocinetico:titanium_ingot"
+          ]
+        },
+        {
+          "id": "hazmat",
+          "icon": "tecnocinetico:hazmat_helmet",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:hazmat_helmet",
+            "tecnocinetico:hazmat_chestplate",
+            "tecnocinetico:hazmat_leggings",
+            "tecnocinetico:hazmat_boots"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arsenal",
+      "icon": "tecnocinetico:weapon_assembler",
+      "steps": [
+        {
+          "id": "processor",
+          "icon": "tecnocinetico:core_processor",
+          "jei": [
+            "tecnocinetico:core_processor"
+          ]
+        },
+        {
+          "id": "weapon_assembler",
+          "icon": "tecnocinetico:weapon_assembler",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:weapon_assembler"
+          ]
+        },
+        {
+          "id": "tier3_weapon",
+          "icon": "tecnocinetico:assault_rifle",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:assault_rifle",
+            "tecnocinetico:rail_rifle",
+            "tecnocinetico:grenade_launcher",
+            "tecnocinetico:rocket_launcher",
+            "tecnocinetico:pulse_cannon",
+            "tecnocinetico:arc_caster",
+            "tecnocinetico:minigun"
+          ]
+        },
+        {
+          "id": "core_armor",
+          "icon": "tecnocinetico:core_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:core_helmet",
+            "tecnocinetico:core_chestplate",
+            "tecnocinetico:core_leggings",
+            "tecnocinetico:core_boots"
+          ]
+        },
+        {
+          "id": "swarm_core",
+          "icon": "tecnocinetico:swarm_core",
+          "jei": [
+            "tecnocinetico:swarm_core"
+          ]
+        },
+        {
+          "id": "industrial_assembler",
+          "icon": "tecnocinetico:industrial_assembler",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:industrial_assembler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guardians",
+      "icon": "tecnocinetico:dimensional_drive",
+      "steps": [
+        {
+          "id": "spider",
+          "icon": "tecnocinetico:dimensional_drive",
+          "jei": [
+            "tecnocinetico:dimensional_drive"
+          ]
+        },
+        {
+          "id": "watcher",
+          "icon": "tecnocinetico:vector_thruster",
+          "jei": [
+            "tecnocinetico:vector_thruster"
+          ]
+        },
+        {
+          "id": "matriarch",
+          "icon": "tecnocinetico:adaptive_flight_core",
+          "jei": [
+            "tecnocinetico:adaptive_flight_core"
+          ]
+        },
+        {
+          "id": "fighter",
+          "icon": "tecnocinetico:core_fighter",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:core_fighter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nether",
+      "icon": "tecnocinetico:piroxite_ingot",
+      "steps": [
+        {
+          "id": "enter_nether",
+          "icon": "minecraft:netherrack"
+        },
+        {
+          "id": "nether_protection",
+          "icon": "tecnocinetico:thermal_cooler",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:thermal_cooler",
+            "tecnocinetico:ash_filter"
+          ]
+        },
+        {
+          "id": "piroxite",
+          "icon": "tecnocinetico:piroxite_ingot",
+          "jei": [
+            "tecnocinetico:piroxite_ingot",
+            "tecnocinetico:slag_alloy"
+          ]
+        },
+        {
+          "id": "piroxite_armor",
+          "icon": "tecnocinetico:piroxite_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:piroxite_helmet",
+            "tecnocinetico:piroxite_chestplate",
+            "tecnocinetico:piroxite_leggings",
+            "tecnocinetico:piroxite_boots",
+            "tecnocinetico:refined_piroxite_helmet",
+            "tecnocinetico:refined_piroxite_chestplate",
+            "tecnocinetico:refined_piroxite_leggings",
+            "tecnocinetico:refined_piroxite_boots"
+          ]
+        },
+        {
+          "id": "foundry",
+          "icon": "tecnocinetico:nether_coupler",
+          "jei": [
+            "tecnocinetico:nether_coupler"
+          ]
+        },
+        {
+          "id": "devourer",
+          "icon": "tecnocinetico:forge_heart",
+          "jei": [
+            "tecnocinetico:forge_heart"
+          ]
+        },
+        {
+          "id": "thermal_lance",
+          "icon": "tecnocinetico:thermal_lance",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:thermal_lance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "icon": "tecnocinetico:nullite_ingot",
+      "steps": [
+        {
+          "id": "enter_end",
+          "icon": "minecraft:end_stone"
+        },
+        {
+          "id": "dragon",
+          "icon": "tecnocinetico:end_coupler",
+          "jei": [
+            "tecnocinetico:end_coupler"
+          ]
+        },
+        {
+          "id": "nullite",
+          "icon": "tecnocinetico:nullite_ingot",
+          "jei": [
+            "tecnocinetico:nullite_ingot"
+          ]
+        },
+        {
+          "id": "data_core",
+          "icon": "tecnocinetico:data_core",
+          "jei": [
+            "tecnocinetico:data_core"
+          ]
+        },
+        {
+          "id": "intruder",
+          "icon": "tecnocinetico:network_intruder",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:network_intruder"
+          ]
+        },
+        {
+          "id": "launch_port",
+          "icon": "tecnocinetico:navigation_core",
+          "jei": [
+            "tecnocinetico:navigation_core"
+          ]
+        },
+        {
+          "id": "elytra",
+          "icon": "tecnocinetico:thruster_elytra",
+          "jei": [
+            "tecnocinetico:thruster_elytra"
+          ]
+        },
+        {
+          "id": "mk3",
+          "icon": "tecnocinetico:combat_mk3_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:combat_mk3_helmet",
+            "tecnocinetico:combat_mk3_chestplate",
+            "tecnocinetico:combat_mk3_leggings",
+            "tecnocinetico:combat_mk3_boots"
+          ]
+        },
+        {
+          "id": "satellite",
+          "icon": "tecnocinetico:satellite"
+        }
+      ]
+    }
+  ]
+}

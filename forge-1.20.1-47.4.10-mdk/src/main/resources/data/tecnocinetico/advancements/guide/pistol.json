@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/parts",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:kinetic_pistol"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.pistol.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.pistol.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_pistol"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

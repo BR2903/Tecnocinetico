@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/power",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:auto_kinetic_press"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.auto_press.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.auto_press.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:auto_kinetic_press"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

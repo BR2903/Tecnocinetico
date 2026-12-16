@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/foundry",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:forge_heart"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.devourer.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.devourer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:forge_heart"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

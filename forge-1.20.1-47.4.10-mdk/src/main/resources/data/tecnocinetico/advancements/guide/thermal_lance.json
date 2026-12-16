@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/devourer",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:thermal_lance"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.thermal_lance.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.thermal_lance.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:thermal_lance"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/hammer",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:inercita_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.inercita.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.inercita.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:inercita_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

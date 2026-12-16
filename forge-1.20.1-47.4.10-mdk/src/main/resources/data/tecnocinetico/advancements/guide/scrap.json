@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:root",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:scrap_metal"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.scrap.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.scrap.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:scrap_metal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

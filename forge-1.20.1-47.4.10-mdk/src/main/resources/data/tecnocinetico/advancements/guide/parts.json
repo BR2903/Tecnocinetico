@@ -1,0 +1,66 @@
+{
+  "parent": "tecnocinetico:guide/press",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:crude_kinetic_coupler"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.parts.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.parts.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "crude_kinetic_coupler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:crude_kinetic_coupler"
+            ]
+          }
+        ]
+      }
+    },
+    "piezo_transducer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:piezo_transducer"
+            ]
+          }
+        ]
+      }
+    },
+    "deepslate_logic_substrate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:deepslate_logic_substrate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crude_kinetic_coupler"
+    ],
+    [
+      "piezo_transducer"
+    ],
+    [
+      "deepslate_logic_substrate"
+    ]
+  ]
+}

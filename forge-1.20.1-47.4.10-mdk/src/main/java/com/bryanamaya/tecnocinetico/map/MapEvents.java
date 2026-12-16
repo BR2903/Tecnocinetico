@@ -79,11 +79,13 @@ public final class MapEvents {
     public static void deploy(ServerPlayer p) {
         NavigationData d = NavigationData.get(p.server);
         d.deploy(p.getGameProfile().getName());
-        var adv = p.server.getAdvancements().getAdvancement(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "satellite_deployed"));
-        if (adv != null) {
-            var progress = p.getAdvancements().getOrStartProgress(adv);
-            for (String c : progress.getRemainingCriteria()) {
-                p.getAdvancements().award(adv, c);
+        for (String id : new String[]{"satellite_deployed", "guide/satellite"}) {      // logro + paso de la guía
+            var adv = p.server.getAdvancements().getAdvancement(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id));
+            if (adv != null) {
+                var progress = p.getAdvancements().getOrStartProgress(adv);
+                for (String c : progress.getRemainingCriteria()) {
+                    p.getAdvancements().award(adv, c);
+                }
             }
         }
         p.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.tecnocinetico.satellite.deployed",

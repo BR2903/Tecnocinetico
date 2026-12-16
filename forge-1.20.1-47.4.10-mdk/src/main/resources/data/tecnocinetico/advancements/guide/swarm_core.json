@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/core_armor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:swarm_core"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.swarm_core.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.swarm_core.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:swarm_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "parent": "tecnocinetico:guide/jetpack",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:fuel_canister"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.fuel.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.fuel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:fuel_canister"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:gasoline_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

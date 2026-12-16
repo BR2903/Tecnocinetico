@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/enter_end",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:end_coupler"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.dragon.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.dragon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:end_coupler"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -84,6 +84,7 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, "jei/thruster_elytra"), "",
                 net.minecraft.world.item.crafting.CraftingBookCategory.EQUIPMENT, 3, 3,
                 com.bryanamaya.tecnocinetico.gear.ThrusterElytraItem.Recipe.display(), new ItemStack(ModItems.THRUSTER_ELYTRA.get()))));
+        JeiBridge.addGuideInfo(registration);
         registration.addIngredientInfo(new ItemStack(ModItems.THRUSTER_ELYTRA.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.thruster_elytra_info"));
         // titanio y uranio: solo en la Cámara de Reacción; el uranio es radiactivo
@@ -130,6 +131,7 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
     /** La Fuente de Energía Creativa es solo para pruebas: no se muestra en JEI. */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
+        JeiBridge.runtime = runtime;
         runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK,
                 List.of(new ItemStack(ModBlocks.CREATIVE_ENERGY_SOURCE.get())));
     }

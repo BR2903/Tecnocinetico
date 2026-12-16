@@ -213,3 +213,8 @@ Las capas brillantes de los mobs usan `GlowMask.eyes(tex)` en vez de `RenderType
 ### Render: detalle por distancia (`client/ModelLod`)
 Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivingEvent.Pre` cambia `ModelPart.cubes` de cada pieza por la lista sin los cubos que medirían menos de 2 px en pantalla, y en `Post` la restaura. Quien lea los cubos de un modelo fuera del render debe usar `ModelLod.fullCubes(part)`. `ModelLod.enabled` se apaga solo para medir (`/medirfps <s> sin_detalle_distancia`).
 
+## Guía de progresión (`client/guide/`, `tools/guide_gen.py`)
+- Fuente única: `tools/guide_gen.py` (etapas, pasos, criterios y textos). Genera `advancements/guide/*.json`, `assets/tecnocinetico/guide/steps.json` y los textos.
+- `GuideData`: lee `steps.json` y el progreso de los logros del cliente (`ClientAdvancements.progress`, público por access transformer). `ObjectivesScreen`: la terminal (tecla O, pestaña "Objetivos" de `GearTabs`). JEI: `JeiBridge.addGuideInfo` (páginas de información) y `showRecipes` (solo se llama si JEI está cargado).
+- El paso del satélite es `impossible`: lo concede `MapEvents.deploy`.
+

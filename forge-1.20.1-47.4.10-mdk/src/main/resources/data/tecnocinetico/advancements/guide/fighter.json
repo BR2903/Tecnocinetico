@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/matriarch",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:core_fighter"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.fighter.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.fighter.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:core_fighter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

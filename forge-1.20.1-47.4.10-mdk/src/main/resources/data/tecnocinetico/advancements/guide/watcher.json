@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/spider",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:vector_thruster"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.watcher.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.watcher.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:vector_thruster"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

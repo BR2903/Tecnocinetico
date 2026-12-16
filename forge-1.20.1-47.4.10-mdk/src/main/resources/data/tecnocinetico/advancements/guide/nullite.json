@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/dragon",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:nullite_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.nullite.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.nullite.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:nullite_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

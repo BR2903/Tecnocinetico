@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/processor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:dimensional_drive"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.spider.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.spider.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:dimensional_drive"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

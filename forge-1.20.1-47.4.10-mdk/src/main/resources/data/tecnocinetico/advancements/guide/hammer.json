@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/cinetrite",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:kinetic_hammer"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.hammer.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.hammer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

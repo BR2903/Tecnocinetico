@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/nullite",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:data_core"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.data_core.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.data_core.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:data_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/scrap_armor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:cinetrite_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.cinetrite.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.cinetrite.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:cinetrite_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

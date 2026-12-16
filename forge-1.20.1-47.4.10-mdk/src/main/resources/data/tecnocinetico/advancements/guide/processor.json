@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/power",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:core_processor"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.processor.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.processor.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:core_processor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

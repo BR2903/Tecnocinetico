@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/processor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:weapon_assembler"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.weapon_assembler.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.weapon_assembler.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:weapon_assembler"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

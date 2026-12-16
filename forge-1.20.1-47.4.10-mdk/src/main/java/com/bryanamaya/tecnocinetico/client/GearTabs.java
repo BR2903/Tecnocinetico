@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.function.Consumer;
 
 /**
- * Pestañas "Inventario" / "Equipo Táctico" encima del inventario normal y de la pantalla del equipo.
+ * Pestañas "Inventario" / "Equipo Táctico" / "Objetivos" encima del inventario normal y de la pantalla del equipo.
  * Se recolocan en cada fotograma (el libro de recetas desplaza el inventario).
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID, value = Dist.CLIENT)
@@ -34,7 +34,7 @@ public final class GearTabs {
         }
     }
 
-    /** Añade las dos pestañas; inInventory = estamos en el inventario normal (pestaña 0 activa). */
+    /** Añade las pestañas; inInventory = estamos en el inventario normal (pestaña 0 activa). */
     static void add(AbstractContainerScreen<?> screen, Consumer<AbstractButton> adder, boolean inInventory) {
         adder.accept(new Tab(screen, 0, TacticalScreen.inventoryIcon(), Component.translatable("gui.tecnocinetico.tab.inventory"),
                 inInventory, () -> {
@@ -48,6 +48,16 @@ public final class GearTabs {
                 !inInventory, () -> {
             if (inInventory) {
                 ModNetwork.CHANNEL.sendToServer(new ModNetwork.OpenGearPacket());
+            }
+        }));
+        adder.accept(new Tab(screen, 2, new ItemStack(net.minecraft.world.item.Items.WRITABLE_BOOK),
+                Component.translatable("gui.tecnocinetico.tab.objectives"), false, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                if (!inInventory) {
+                    mc.player.closeContainer();
+                }
+                mc.setScreen(new com.bryanamaya.tecnocinetico.client.guide.ObjectivesScreen());
             }
         }));
     }

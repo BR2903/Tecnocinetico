@@ -1,0 +1,49 @@
+{
+  "parent": "tecnocinetico:guide/mk1",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:dash_thruster"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.dash.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.dash.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:dash_thruster"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:night_vision_visor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

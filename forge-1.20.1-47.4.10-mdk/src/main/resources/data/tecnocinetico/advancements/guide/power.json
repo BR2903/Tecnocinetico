@@ -1,0 +1,34 @@
+{
+  "parent": "tecnocinetico:guide/scrap",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:fuel_generator"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.power.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.power.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "tecnocinetico:guide_power_sources"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

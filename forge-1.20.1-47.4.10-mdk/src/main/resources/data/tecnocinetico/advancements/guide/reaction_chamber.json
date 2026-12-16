@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/fuel",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:reaction_chamber"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.reaction_chamber.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.reaction_chamber.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:reaction_chamber"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

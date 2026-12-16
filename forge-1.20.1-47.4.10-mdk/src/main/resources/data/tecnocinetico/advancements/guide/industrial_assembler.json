@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/swarm_core",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:industrial_assembler"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.industrial_assembler.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.industrial_assembler.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:industrial_assembler"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

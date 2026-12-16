@@ -1,0 +1,51 @@
+{
+  "parent": "tecnocinetico:guide/inercita",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:tin_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.tin.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.tin.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tin_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:tin_ingot"
+            ]
+          }
+        ]
+      }
+    },
+    "lead_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:lead_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tin_ingot"
+    ],
+    [
+      "lead_ingot"
+    ]
+  ]
+}

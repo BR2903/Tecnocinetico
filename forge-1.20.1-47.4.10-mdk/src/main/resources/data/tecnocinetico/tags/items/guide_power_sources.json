@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "createaddition:alternator",
+      "required": false
+    },
+    {
+      "id": "createaddition:modular_accumulator",
+      "required": false
+    },
+    {
+      "id": "createaddition:connector",
+      "required": false
+    },
+    {
+      "id": "createaddition:small_connector",
+      "required": false
+    },
+    {
+      "id": "createaddition:copper_spool",
+      "required": false
+    },
+    "tecnocinetico:fuel_generator"
+  ]
+}

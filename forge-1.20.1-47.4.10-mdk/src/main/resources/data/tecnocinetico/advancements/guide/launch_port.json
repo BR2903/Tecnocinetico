@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/intruder",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:navigation_core"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.launch_port.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.launch_port.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:navigation_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

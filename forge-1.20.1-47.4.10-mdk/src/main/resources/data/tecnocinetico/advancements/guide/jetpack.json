@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/tier2_armor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:jetpack"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.jetpack.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.jetpack.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:jetpack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/alloy",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:kinetic_assembly_press"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.press.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.press.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_assembly_press"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

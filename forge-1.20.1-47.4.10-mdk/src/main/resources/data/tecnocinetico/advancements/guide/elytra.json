@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/launch_port",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:thruster_elytra"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.elytra.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.elytra.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:thruster_elytra"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

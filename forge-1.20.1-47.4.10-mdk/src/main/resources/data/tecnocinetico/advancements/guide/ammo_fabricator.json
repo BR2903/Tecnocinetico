@@ -1,0 +1,49 @@
+{
+  "parent": "tecnocinetico:guide/lab",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:ammo_fabricator"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.ammo_fabricator.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.ammo_fabricator.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:ammo_fabricator"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:cell_charger"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

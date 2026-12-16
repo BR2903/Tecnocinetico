@@ -1,0 +1,51 @@
+{
+  "parent": "tecnocinetico:guide/pistol",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:kinetic_round"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.ammo.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.ammo.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "kinetic_round": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_round"
+            ]
+          }
+        ]
+      }
+    },
+    "magazine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:magazine"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kinetic_round"
+    ],
+    [
+      "magazine"
+    ]
+  ]
+}

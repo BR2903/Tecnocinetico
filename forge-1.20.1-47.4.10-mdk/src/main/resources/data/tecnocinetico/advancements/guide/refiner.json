@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/tier2_parts",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:electric_refiner"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.refiner.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.refiner.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:electric_refiner"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

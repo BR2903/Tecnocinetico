@@ -1,0 +1,51 @@
+{
+  "parent": "tecnocinetico:guide/nether_protection",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:piroxite_ingot"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.piroxite.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.piroxite.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "piroxite_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:piroxite_ingot"
+            ]
+          }
+        ]
+      }
+    },
+    "slag_alloy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:slag_alloy"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "piroxite_ingot"
+    ],
+    [
+      "slag_alloy"
+    ]
+  ]
+}

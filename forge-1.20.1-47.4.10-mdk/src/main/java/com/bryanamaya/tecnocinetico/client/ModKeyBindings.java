@@ -43,6 +43,8 @@ public final class ModKeyBindings {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, "key.categories.tecnocinetico");
 
     /** Hackear la máquina a la que se mira (Intrusor de Red). */
+    public static final KeyMapping OBJECTIVES = new KeyMapping("key.tecnocinetico.objectives", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.tecnocinetico");
     public static final KeyMapping HACK = new KeyMapping("key.tecnocinetico.hack", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.tecnocinetico");
 
@@ -59,6 +61,7 @@ public final class ModKeyBindings {
             event.register(DASH);
             event.register(MAP);
             event.register(HACK);
+            event.register(OBJECTIVES);
         }
     }
 
@@ -82,6 +85,11 @@ public final class ModKeyBindings {
                     } else {
                         ModNetwork.CHANNEL.sendToServer(new ModNetwork.OpenGearPacket());
                     }
+                }
+            }
+            while (OBJECTIVES.consumeClick()) {
+                if (mc.player != null && mc.screen == null) {
+                    mc.setScreen(new com.bryanamaya.tecnocinetico.client.guide.ObjectivesScreen());
                 }
             }
             while (HACK.consumeClick()) {

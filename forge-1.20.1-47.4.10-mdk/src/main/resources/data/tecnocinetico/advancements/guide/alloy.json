@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/tin",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:ancient_alloy_block"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.alloy.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.alloy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:ancient_alloy_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

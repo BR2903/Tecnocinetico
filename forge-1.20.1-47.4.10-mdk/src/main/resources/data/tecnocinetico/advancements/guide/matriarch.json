@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/watcher",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:adaptive_flight_core"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.matriarch.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.matriarch.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:adaptive_flight_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

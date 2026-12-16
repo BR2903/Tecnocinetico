@@ -1,0 +1,30 @@
+{
+  "parent": "tecnocinetico:guide/spider",
+  "display": {
+    "icon": {
+      "item": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.enter_nether.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.enter_nether.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ]
+}
