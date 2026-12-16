@@ -992,3 +992,8 @@ Añade una entrada al final cada vez que termines una tarea: fecha, quién (Clau
 - Estructura nueva `wasteland_site` (`WastelandSiteStructure` + `WastelandSitePiece` con herramientas en coordenadas locales, mobs por chunk) — sitio 0 = `BanditCamp`: muralla de chapa con postes y púas, portón con coche volcado, 4 torres (2 con francotirador, 2 con barril), chabola del Cabecilla con su cofre, 4 tiendas, hoguera; 7 saqueadores + 2 francotiradores + Cabecilla. Solo en tierra casi llana; biomas de tierra del mod + vanilla equivalentes. Separación 30/11.
 - Botín (`tools/wasteland_sites_gen.py`): cofres `bandit_camp` y `bandit_chief` (munición, chatarra, lingotes, módulos), `entities/bandit` y `entities/bandit_chief` (módulo seguro, 30 % escopeta de bombeo, 10 % procesador del Núcleo).
 - GameTests: el fortín se genera con sus 10 defensores armados; el Cabecilla llama refuerzos una vez; cada papel lleva su arma y se guarda; el fortín se encuentra en el mundo vanilla (~2100 bloques). 111 pruebas pasan.
+
+## 2026-12-15 — Claude — Mods para organizar el inventario (modpack y entorno de desarrollo)
+- Pedido del usuario: un mod para ordenar cofres y mover todo rápido. Añadidos al modpack (y a la instancia `Documents/MinecraftInstancias/1.20.1_pruebas_mod`) y a `build.gradle` como `runtimeOnly` desde el maven de Modrinth: Inventory Profiles Next 1.10.20 (+ libIPN 4.0.2 y Kotlin for Forge 4.13.0) y Mouse Tweaks 2.25.1. Son solo de cliente; no van en el servidor dedicado (explicado en el LEEME del pack). Tecnocinético no depende de ellos.
+- Ojo: la R de Inventory Profiles Next ordena dentro de cofres/inventario; fuera la R sigue recargando el arma.
+- runGameTestServer con ellos cargados: 111 pruebas pasan.
