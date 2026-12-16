@@ -152,6 +152,7 @@ public class OverworldGuardianEntity extends Monster {
         return e != this && e.isAlive() && !isAlliedTo(e) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
     }
 
+    private final com.bryanamaya.tecnocinetico.entity.boss.BossAnchor antiAir = new com.bryanamaya.tecnocinetico.entity.boss.BossAnchor(this, 0.85D);   // tira a quien vuele cerca
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         if (!(level() instanceof ServerLevel server)) return;
@@ -173,6 +174,7 @@ public class OverworldGuardianEntity extends Monster {
             if (tickCount % 4 == 0) server.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1, getZ(), 3, .3, .3, .3, .02);
             return;
         }
+        if (!isWatcher()) antiAir.tick();                                       // el Vigía no: es una pelea aérea
         if (t == null) {
             charge = 0; rushing = 0; volley = 0;
             entityData.set(MODE, (byte) 0);

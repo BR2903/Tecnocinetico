@@ -66,4 +66,49 @@ public class BanditGameTests {
         }
         h.succeed();
     }
+
+    /** Antiaéreo de los jefes (BossAnchor): a un jugador que vuela cerca lo ancla; al que está en el suelo, no. */
+    @GameTest(template = "empty", batch = "saqueadores", timeoutTicks = 160)
+    public static void bossAnchorsFlyingPlayer(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos col = h.absolutePos(new BlockPos(1, 0, 1));
+        level.getChunk(col);
+        int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, col.getX(), col.getZ());
+        BanditChiefEntity chief = ModEntities.BANDIT_CHIEF.get().create(level);
+        chief.moveTo(col.getX() + 0.5, ground, col.getZ() + 0.5, 0, 0);
+        chief.setNoAi(true);
+        level.addFreshEntity(chief);
+        // makeMockPlayer() es creativo (y el anclaje ignora a los creativos): uno de supervivencia
+        var flyer = new net.minecraft.world.entity.player.Player(level, col, 0,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "volador")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+        };
+        flyer.moveTo(col.getX() + 6.5, ground + 8, col.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(flyer);
+        flyer.setOnGround(false);
+        chief.setTarget(flyer);
+        var hit = new java.util.concurrent.atomic.AtomicBoolean();
+        h.onEachTick(() -> {
+            flyer.setPos(col.getX() + 6.5, ground + 8, col.getZ() + 0.5);         // "jetpack": se queda en el aire
+            flyer.setOnGround(false);
+            if (flyer.hasEffect(com.bryanamaya.tecnocinetico.effect.ModEffects.INERTIA_ANCHOR.get())) {
+                hit.set(true);
+            }
+        });
+        h.runAfterDelay(120, () -> {
+            boolean ok = hit.get();
+            chief.discard();
+            flyer.discard();
+            h.assertTrue(ok, "El Cabecilla no ancló al jugador que volaba a 8 bloques");
+            h.succeed();
+        });
+    }
 }

@@ -997,3 +997,9 @@ Añade una entrada al final cada vez que termines una tarea: fecha, quién (Clau
 - Pedido del usuario: un mod para ordenar cofres y mover todo rápido. Añadidos al modpack (y a la instancia `Documents/MinecraftInstancias/1.20.1_pruebas_mod`) y a `build.gradle` como `runtimeOnly` desde el maven de Modrinth: Inventory Profiles Next 1.10.20 (+ libIPN 4.0.2 y Kotlin for Forge 4.13.0) y Mouse Tweaks 2.25.1. Son solo de cliente; no van en el servidor dedicado (explicado en el LEEME del pack). Tecnocinético no depende de ellos.
 - Ojo: la R de Inventory Profiles Next ordena dentro de cofres/inventario; fuera la R sigue recargando el arma.
 - runGameTestServer con ellos cargados: 111 pruebas pasan.
+
+## 2026-12-15 — Claude — Antiaéreo en los jefes (el jetpack los hacía fáciles)
+- Pedido del usuario: la mecánica del Anclador en la mayoría de jefes, salvo donde hay que volar. Elegido: todos salvo el **Vigía de la Red** y el **Dragón Corrompido**; con la misma dureza que el Anclador.
+- `entity/boss/BossAnchor` (un objeto por jefe, sin estado estático): si un jugador en supervivencia vuela a menos de 28 bloques y el núcleo del jefe lo ve, carga 1 s con haz de aviso azul y sonido; al acabar, si aún lo ve, Lastre de Inercia 3 s (cae y el jetpack se apaga) y 3 de daño. Enfriamiento 4 s; en multijugador va eligiendo al volador más cercano. Va aparte de los ataques del jefe.
+- Lo llevan: Araña de Asedio (antes solo anclaba en su tirón de fase 2+; no mientras está aturdida), Matriarca (no el Vigía; no aturdida), Fundidor del Abismo y Devorador de Escoria (base `NetherBossEntity`, tras el reinicio) y el Cabecilla de los Saqueadores (solo con objetivo).
+- GameTest `bossAnchorsFlyingPlayer`: un jugador de supervivencia quieto a 8 bloques de altura es anclado por el Cabecilla. 112 pruebas pasan.

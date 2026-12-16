@@ -254,6 +254,8 @@ public class SiegeSpiderEntity extends Monster {
         }
     }
 
+    private final com.bryanamaya.tecnocinetico.entity.boss.BossAnchor antiAir = new com.bryanamaya.tecnocinetico.entity.boss.BossAnchor(this, 0.9D);   // tira a quien vuele cerca
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
@@ -283,6 +285,9 @@ public class SiegeSpiderEntity extends Monster {
             }
         } else {
             lonely = 0;
+        }
+        if (stun <= 0) {
+            antiAir.tick();
         }
     }
 

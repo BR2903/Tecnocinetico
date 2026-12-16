@@ -72,6 +72,8 @@ public class BanditChiefEntity extends BanditEntity {
         setDropChance(EquipmentSlot.HEAD, 0.0F);
     }
 
+    private final com.bryanamaya.tecnocinetico.entity.boss.BossAnchor antiAir = new com.bryanamaya.tecnocinetico.entity.boss.BossAnchor(this, 0.75D);   // tira a quien vuele cerca
+
     @Override
     public void tick() {
         super.tick();
@@ -79,6 +81,9 @@ public class BanditChiefEntity extends BanditEntity {
             return;
         }
         bar.setProgress(getHealth() / getMaxHealth());
+        if (getTarget() != null) {
+            antiAir.tick();                                                     // núcleo de inercita en la mochila
+        }
         if (tickCount % 10 == 0) {                                              // barra solo para quien está cerca
             for (ServerPlayer p : java.util.List.copyOf(bar.getPlayers())) {
                 if (!p.isAlive() || p.level() != level() || p.distanceToSqr(this) > 32 * 32) {
