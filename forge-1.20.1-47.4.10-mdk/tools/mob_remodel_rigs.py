@@ -231,13 +231,15 @@ def corrupted_spider():
 
 
 def creeper():
+    """Creeper de Lote: materiales propios (c_*) pintados por lote_gen.py; cabeza, cuerpo y patas no comparten textura."""
+    UV.update({"c_head":(0,88),"c_body":(32,88),"c_leg":(0,104),"c_steel":(52,88)})
     r=Rig(); r.part("body","root",(0,6,0))
-    r.cube("body","fiber",(-3,0,-2),(6,12,4))
+    r.cube("body","c_body",(-3,0,-2),(6,12,4))
     for i in range(3): panel(r,f"rib{i}","body",(0,3+i*3,-2.5),(7,1,2),material="armor")
     r.cube("body","glow",(-1,3,-3.7),(2,6,1))
     r.part("head","root",(0,6,0))
-    r.cube("head","fiber",(-4,-8,-4),(8,8,8))
-    panel(r,"halfMask","head",(-2,-4,-4),(4,7,2),(0,0,-.1))
+    r.cube("head","c_head",(-4,-8,-4),(8,8,8))
+    panel(r,"halfMask","head",(-2,-4,-4),(4,7,2),(0,0,-.1),"c_steel")
     for x in (-2,2): r.cube("head","glow",(x-1,-6,-5.3),(2,1,1))
     r.cube("head","dark",(-1,-4,-4.7),(2,3,1))
     for side in (-1,1):
@@ -247,6 +249,6 @@ def creeper():
     for i,name in enumerate(names):
         side=-1 if i%2==0 else 1
         leg=r.part(name,"root",(side*2,18,2 if i<2 else -2))
-        r.cube(leg,"fiber",(-1.5,0,-1.5),(3,6,3))
+        r.cube(leg,"c_leg",(-1.5,0,-1.5),(3,6,3))
         r.cube(leg,"armor",(-2,4,-2),(4,2,4))
     return r

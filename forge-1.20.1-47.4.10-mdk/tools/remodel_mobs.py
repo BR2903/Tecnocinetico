@@ -28,7 +28,7 @@ SURVIVOR_STATES=[("charge",(235,243,255)),("rage",(255,65,48)),("alert",(245,75,
 
 
 def atlas(name, family="machine", base=None, source_glow=None, accent=(235,44,36), states=CAPATAZ_STATES):
-    """accent: rojo del Capataz (capataz_palette.py); los Supervivientes conservan su cian (equipo de cinetrita)."""
+    """accent: rojo del Capataz; los Supervivientes conservan su cian (equipo de cinetrita)."""
     im=Image.new("RGBA",(128,128),(28,32,38,255)); glow=Image.new("RGBA",(128,128))
     for y in range(128):
         for x in range(128):
@@ -151,8 +151,8 @@ def main():
             atlas(kind,"machine" if kind in {"siege_spider","drone","sentry_turret","anchor"} else "swarm",
                   accent=(235,44,36))
             preview(rig,"remodel/"+kind)
-    cr=creeper(); validate(cr); methods.append(layer_method("creeper",cr)); atlas("corrupted_creeper","swarm"); preview(cr,"remodel/corrupted_creeper")
-    for corrupted in (True,False):
+    cr=creeper(); validate(cr); methods.append(layer_method("creeper",cr)); preview(cr,"remodel/corrupted_creeper")
+    for corrupted in (False,):                                   # los humanoides de Lote los genera lote_gen.py
         rig=human(corrupted); validate(rig); methods.append(layer_method("corruptedHuman" if corrupted else "survivor",rig,True))
         names=("wanderer","worker","crystal","raider","soldier","drowned") if corrupted else ("scrapper","gunsmith","farmer")
         folder="corrupted" if corrupted else "survivor"

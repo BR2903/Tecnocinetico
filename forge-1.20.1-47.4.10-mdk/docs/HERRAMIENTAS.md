@@ -64,8 +64,9 @@ En `pistol_gen.py`:
 
 Los resultados de los scripts actuales son reproducibles (semillas aleatorias fijas): regenerar sin cambios produce archivos idénticos.
 
-## capataz_palette.py (paleta del Capataz)
-- `python tools/capataz_palette.py` aplica a las pieles fuente `textures/entity/corrupted/` el estilo del Capataz: cian -> rojo LED, piel gris azulada -> ceniza, crotal amarillo y código de lote. Idempotente. `corrupted_skin_gen.py` lo llama al final; después hay que ejecutar `remodel_mobs.py` (que ya genera las máquinas en rojo) y `preview_mob_remodel.py` para ver la hoja `build/mob_remodel/todos_los_mobs.png`.
+## lote_gen.py (humanoides de Lote y Creeper de Lote)
+- `python tools/lote_gen.py`: pinta a mano las pieles de los humanoides de Lote (`textures/entity/remodel/corrupted/{wanderer,worker,crystal,raider,soldier,drowned}.png` + `_glow`, atlas 128x128: piel 64x64 + materiales propios de cada variante: acero, material principal, caucho, crotal, LED, tela, acento), su relieve (`LoteLayers.java`: malla, `OPTIONAL` y `VISIBLE` por variante; lo usa `CorruptedHumanModel`) y la textura del Creeper de Lote (`remodel/corrupted_creeper.png`, regiones `c_*` del rig `creeper()` de `mob_remodel_rigs.py`). Vista previa fiel: `build/lote/lote.png` (frente y espalda).
+- Si cambias el rig del creeper, ejecuta antes `remodel_mobs.py` (escribe `RemodeledMobLayers`) y luego `lote_gen.py`. `remodel_mobs.py` ya no genera los humanoides de Lote ni la textura del creeper.
 
 ## sync_lang.py (idiomas)
 - `python tools/sync_lang.py` copia `es_es.json` a es_ar, es_cl, es_ec, es_mx, es_uy y es_ve. Ejecutar tras editar los textos en español (world_blocks_gen.py ya lo hace al final).
@@ -122,9 +123,7 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 ## drone_texture.py
 - `python tools/drone_texture.py [preview.png]`: texturas del Dron del Núcleo (`drone.png`, `drone_glow.png`, `drone_alert.png`). Sonidos: `generate_drone()` de `sound_gen.py` (se puede llamar suelto importando el módulo).
 
-## corrupted_skin_gen.py y corrupted_spider_texture.py
-- `python tools/corrupted_skin_gen.py [preview.png]`: pieles 64x64 de los Corruptos (`textures/entity/corrupted/{wanderer,worker,crystal,raider,soldier}.png` + `_glow`).
-- `python tools/corrupted_spider_texture.py [preview.png]`: `corrupted_spider.png` + `_glow` (UV del modelo vanilla de araña, 64x32).
+## corrupted_spider_texture.py
 
 ## armor_t2_gen.py y armas tier 2
 - `python tools/armor_t2_gen.py [preview.png]`: capas puestas de las armaduras de inercita, táctica y exoesqueleto (+ iconos) y los iconos 32x32 de las piezas de prensa. La vista previa las muestra sobre un maniquí.

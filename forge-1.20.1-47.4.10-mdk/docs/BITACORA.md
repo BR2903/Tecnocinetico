@@ -1040,3 +1040,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Pistola (`pistol_gen.py`): sin bobinas, célula, acoplador ni circuitos de cinetrita; acero y polímero, tritio verde, indicador rojo, latón en el cargador ampliado, mira de punto rojo, compensadores con lumbreras. Misma geometría: animaciones y vistas aprobadas intactas.
 - Disparos: ya distinguían bala normal (pólvora) y cinética (cian); el lanzagranadas pasa a fogonazo de pólvora.
 - Voz del Capataz (`lore/CapatazVoice`, ver DISENO): 9 observaciones con su frase (es/en), por jugador en sus datos persistentes, una cada 5 minutos; contadores para el final. GameTests `capatazSpeaksOnceAndSpacesOut` y `capatazSpotsConfinedVillagers`. 115 pruebas pasan.
+
+## 2026-12-19 — Claude — Humanoides y Creeper de Lote rehechos con detalle
+- Pedido del usuario: los zombis, ahogados, etc. se veían planos, sin detalle y con malas texturas al lado de los mobs detallados.
+- Causa: las pieles venían de un generador ruidoso y el relieve compartía materiales procedurales (cuadros) entre todas las variantes; el creeper usaba la misma región de textura para cabeza y cuerpo.
+- Nuevo `tools/lote_gen.py` (estilo de `bandit_gen.py`): pieles pintadas a mano, materiales propios por variante y relieve por variante (`LoteLayers.java`, que ahora usa `CorruptedHumanModel`). Comunes: collar de control con LED, crotal y puerto en la nuca. Ver DISENO para cada variante. El creeper tiene regiones propias (`c_head`, `c_body`, `c_leg`, `c_steel`).
+- Borrados `corrupted_skin_gen.py`, `capataz_palette.py`, las pieles fuente `textures/entity/corrupted/` y los estados `_charge/_rage/_alert` de los humanoides (no se usaban). `remodel_mobs.py` ya no toca los humanoides de Lote ni la textura del creeper.
+- 115 GameTests pasan; `check_models` ok.
