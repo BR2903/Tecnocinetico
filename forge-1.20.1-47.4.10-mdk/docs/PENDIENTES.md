@@ -5,6 +5,8 @@
 - Ajustes de equilibrio de habilidades (XP por acción) tras jugar un rato.
 
 ## Ideas propuestas (el usuario elige el orden)
+- **Encargos del Consejo** de los Bastiones (aprobado 2026-12-19, segunda parte de los Bastiones).
+- **Arena final y tres finales por reputación**, con el caso multijugador de rangos mezclados (ver DISENO).
 - **Más armas realistas** (p. ej. rifle cinético) con sus propios módulos en el banco.
 - Más habilidades (el sistema está preparado: ver `Skill.java`).
 - Materiales del lore aún no implementados: Radionita, Crioprisma (¿para las dimensiones nuevas de los tiers 4-5?); Núcleo Directriz (jefe final).

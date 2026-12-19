@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -105,6 +105,24 @@ public class WorldgenGameTests {
                 helper.assertTrue(penned.stream().allMatch(com.bryanamaya.tecnocinetico.lore.CapatazVoice::confined),
                         "Hay un aldeano del corral que no está encerrado en su celda");
                 helper.assertTrue(guards.size() >= 8, "El corral no tiene guardias: " + guards.size());
+                level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+            }
+            if (STRUCTURES[i].equals("bastion")) {
+                var box = net.minecraft.world.phys.AABB.of(placed.getPieces().get(0).getBoundingBox());
+                var merchants = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity.class, box);
+                var guards = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity.class, box);
+                var villagers = level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, box);
+                Tecnocinetico.LOGGER.info("[GameTest] bastión: {} comerciantes {}, {} guardias {}, {} aldeanos", merchants.size(),
+                        merchants.stream().map(m -> m.getRole().id).toList(), guards.size(),
+                        guards.stream().map(g -> g.kind() + "@" + (int) (g.getX() - box.minX) + "," + (int) (g.getY() - box.minY) + "," + (int) (g.getZ() - box.minZ)).toList(),
+                        villagers.size());
+                helper.assertTrue(merchants.stream().map(com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity::getRole).distinct().count() == 4,
+                        "Al Bastión le faltan comerciantes");
+                // son 10 (6 ballesteros); en la prueba a veces un chunk de la esquina aún no tiene visibles sus entidades
+                // (también le pasa al corral), así que se exige al menos 9 y 5
+                helper.assertTrue(guards.size() >= 9 && guards.stream().filter(g -> g.kind() == com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity.Kind.CROSSBOW).count() >= 5,
+                        "El Bastión no tiene sus 10 guardias (6 ballesteros): " + guards.size());
+                helper.assertTrue(villagers.size() >= 7, "El Bastión no tiene aldeanos: " + villagers.size());
                 level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
             }
             if (STRUCTURES[i].equals("survivor_settlement")) {
@@ -422,7 +440,7 @@ public class WorldgenGameTests {
         var found = new StringBuilder();
         for (String id : new String[]{"ai_installation", "relay_antenna", "swarm_laboratory", "survivor_settlement", "survivor_bunker",
                 "abandoned_factory", "swarm_hive", "data_center", "sunken_city", "ruined_building_urban", "ruined_building_overgrown",
-                "ruined_building_frozen", "ruined_building_megacity", "bandit_camp", "capataz_corral"}) {
+                "ruined_building_frozen", "ruined_building_megacity", "bandit_camp", "capataz_corral", "bastion"}) {
             var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id)));
             var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), origin, 150, false);
             if (hit == null) {

@@ -35,6 +35,7 @@ public final class MapCatalog {
         mod("sunken_city", 0x3C78C8, Level.OVERWORLD);
         mod("bandit_camp", 0xB0623A, Level.OVERWORLD);
         mod("capataz_corral", 0xE0302C, Level.OVERWORLD);
+        mod("bastion", 0x4C9A3C, Level.OVERWORLD);
         // Overworld vanilla
         vanilla("village", 0xD8C890, Level.OVERWORLD, "village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga");
         vanilla("stronghold", 0x6E6E6E, Level.OVERWORLD, "stronghold");

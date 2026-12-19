@@ -1,17 +1,14 @@
 package com.bryanamaya.tecnocinetico.lore;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
@@ -29,25 +26,23 @@ import net.minecraftforge.fml.common.Mod;
  * <ul>
  * <li>Los aldeanos de las celdas llevan {@link #CORRAL}: los mobs de la IA no los atacan (son su existencia).</li>
  * <li>Si dejan de estar encerrados (el jugador rompe los barrotes) con un jugador cerca, ese jugador los libera: el
- * aldeano huye "hacia el Bastión más cercano" y desaparece cuando nadie lo ve; el jugador gana un punto de
- * {@link #REP} y el Capataz toma nota.</li>
- * <li>La reputación abarata los tratos con CUALQUIER aldeano: al abrir el comercio se le pone un rumor positivo de ese
- * jugador (MINOR_POSITIVE, {@link #REP_GOSSIP} por punto, hasta 200).</li>
+ * aldeano huye "hacia el Bastión más cercano" y desaparece cuando nadie lo ve; el jugador gana reputación con los
+ * Bastiones y el Capataz toma nota.</li>
+ * <li>La reputación cambia los precios de CUALQUIER aldeano (ver {@link BastionReputation#spreadGossip}).</li>
  * </ul>
  * Todo por entidad y por jugador (datos persistentes): nada estático, funciona en multijugador.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class CorralRescue {
 
-    public static final String CORRAL = "TecnocineticoCorral", FLEEING = "TecnocineticoFleeing", REP = "BastionRep",
-            FREED = "Freed";
-    static final int REP_GOSSIP = 12, FLEE_TICKS = 400;
+    public static final String CORRAL = "TecnocineticoCorral", FLEEING = "TecnocineticoFleeing", FREED = "Freed";
+    static final int FLEE_TICKS = 400;
     private static final double RESCUER_RANGE = 12.0D;
 
     private CorralRescue() {}
 
     public static int reputation(Player player) {
-        return CapatazVoice.count(player, REP);
+        return BastionReputation.get(player);
     }
 
     // ------------------------------------------------------------------ celdas
@@ -83,11 +78,8 @@ public final class CorralRescue {
         tag.putDouble("FleeZ", v.getZ() + away.z * 48);
         v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, FLEE_TICKS, 1, false, false));
         CompoundTag data = CapatazVoice.data(player);
-        int rep = data.getInt(REP) + 1;
-        data.putInt(REP, rep);
         data.putInt(FREED, data.getInt(FREED) + 1);
-        player.displayClientMessage(Component.translatable("message.tecnocinetico.villager_freed", rep)
-                .withStyle(ChatFormatting.GREEN), true);
+        BastionReputation.add(player, BastionReputation.FREE_VILLAGER, "freed");
         v.level().playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
         ((ServerLevel) v.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 1.2, v.getZ(), 8, 0.4, 0.4, 0.4, 0);
         CapatazVoice.observe(player, CapatazVoice.Note.FREED);
@@ -116,19 +108,11 @@ public final class CorralRescue {
 
     // ------------------------------------------------------------------ reputación
 
+    /** Al abrir el comercio con cualquier aldeano, este ya "ha oído hablar" del jugador (precios según su reputación). */
     @SubscribeEvent
     public static void trade(PlayerInteractEvent.EntityInteract event) {
-        if (event.getLevel().isClientSide || !(event.getTarget() instanceof Villager v)) {
-            return;
-        }
-        int want = Math.min(200, reputation(event.getEntity()) * REP_GOSSIP);
-        if (want <= 0) {
-            return;
-        }
-        var id = event.getEntity().getUUID();
-        int have = v.getGossips().getReputation(id, g -> g == GossipType.MINOR_POSITIVE);
-        if (have < want) {
-            v.getGossips().add(id, GossipType.MINOR_POSITIVE, want - have);   // los Bastiones hablan bien de ti
+        if (!event.getLevel().isClientSide && event.getTarget() instanceof Villager v) {
+            BastionReputation.spreadGossip(event.getEntity(), v);
         }
     }
 }

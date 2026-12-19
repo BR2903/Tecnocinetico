@@ -96,6 +96,8 @@ public class Tecnocinetico {
             event.put(ModEntities.CORRUPTED_DROWNED.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedDrownedEntity.createAttributes().build());
             event.put(ModEntities.CORRUPTED_CREEPER.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedCreeperEntity.createAttributes().build());
             event.put(ModEntities.SURVIVOR.get(), com.bryanamaya.tecnocinetico.entity.custom.SurvivorEntity.createAttributes().build());
+            event.put(ModEntities.BASTION_GUARD.get(), com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity.createAttributes().build());
+            event.put(ModEntities.BASTION_MERCHANT.get(), com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity.createAttributes().build());
         }
 
         @SubscribeEvent
@@ -323,6 +325,8 @@ public class Tecnocinetico {
                     com.bryanamaya.tecnocinetico.client.WornGearModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer.LAYER,
                     com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer::createLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.BastionGuardRenderer.LAYER,
+                    com.bryanamaya.tecnocinetico.entity.client.BastionGuardModel::createLayer);
         }
 
         /** Gadgets del Equipo Táctico dibujados sobre el jugador (ambos tipos de brazos: "default" y "slim"). */
@@ -379,6 +383,8 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.CORRUPTED_DROWNED.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanRenderer::new);
             event.registerEntityRenderer(ModEntities.CORRUPTED_CREEPER.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedCreeperRenderer::new);
             event.registerEntityRenderer(ModEntities.SURVIVOR.get(), com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer::new);
+            event.registerEntityRenderer(ModEntities.BASTION_GUARD.get(), com.bryanamaya.tecnocinetico.entity.client.BastionGuardRenderer::new);
+            event.registerEntityRenderer(ModEntities.BASTION_MERCHANT.get(), com.bryanamaya.tecnocinetico.entity.client.BastionMerchantRenderer::new);
         }
     }
 }

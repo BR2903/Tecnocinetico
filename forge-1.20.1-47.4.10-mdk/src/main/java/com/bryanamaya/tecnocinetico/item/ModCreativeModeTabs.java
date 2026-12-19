@@ -81,6 +81,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.CORE_FIGHTER.get());
                         // criaturas (huevos) y arena del guardián
                         out.accept(ModItems.SURVIVOR_SPAWN_EGG.get());
+                        out.accept(ModItems.BASTION_GUARD_SPAWN_EGG.get());
+                        out.accept(ModItems.BASTION_MERCHANT_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_GUNNER_SPAWN_EGG.get());
                         out.accept(ModItems.BANDIT_SPAWN_EGG.get());

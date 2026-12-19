@@ -42,7 +42,7 @@ public final class CapatazVoice {
     /** Observaciones, en el orden en que suelen ocurrir. La clave de texto es capataz.tecnocinetico.&lt;id&gt;. */
     public enum Note {
         BRED("bred"), HELPLESS("helpless"), MINED("mined"), CONFINED("confined"), VILLAGER("villager"),
-        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed");
+        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero");
 
         public final String id;
 
@@ -59,7 +59,7 @@ public final class CapatazVoice {
     static final int HELPLESS_NEEDED = 10, BRED_NEEDED = 25, MINED_NEEDED = 10_000;
     private static final int ENV_HURT_WINDOW = 200;                // muerte "regalada": daño del entorno en los últimos 10 s
     private static final String ROOT = "TecnocineticoCapataz", SAID = "Said", PENDING = "Pending", LAST = "LastSpoke",
-            ENV_HURT = "TecnocineticoEnvHurt", BRED_BY = "TecnocineticoBredBy";
+            ENV_HURT = "TecnocineticoEnvHurt", BRED_BY = "TecnocineticoBredBy", REP_TRADED = "TecnocineticoRepTraded";
 
     private CapatazVoice() {}
 
@@ -169,8 +169,13 @@ public final class CapatazVoice {
         if (tag.hasUUID(BRED_BY) && tag.getUUID(BRED_BY).equals(player.getUUID())) {
             add(player, BRED_KILLED);
         }
-        if (victim instanceof AbstractVillager) {
+        if (victim instanceof com.bryanamaya.tecnocinetico.entity.bastion.BastionMember) {
             add(player, VILLAGERS_KILLED);
+            BastionReputation.add(player, BastionReputation.KILL_BASTION, "killed_bastion");
+            observe(player, Note.VILLAGER);
+        } else if (victim instanceof AbstractVillager) {
+            add(player, VILLAGERS_KILLED);
+            BastionReputation.add(player, BastionReputation.KILL_VILLAGER, "killed_villager");
             observe(player, Note.VILLAGER);
         } else if (victim instanceof IronGolem) {
             observe(player, Note.GOLEM);
@@ -196,6 +201,11 @@ public final class CapatazVoice {
         if (event.getEntity() instanceof ServerPlayer player && confined(event.getAbstractVillager())) {
             add(player, CONFINED_TRADES);
             observe(player, Note.CONFINED);
+            var tag = event.getAbstractVillager().getPersistentData();
+            if (!tag.contains(REP_TRADED)) {                                // una vez por aldeano (y por mundo)
+                tag.putBoolean(REP_TRADED, true);
+                BastionReputation.add(player, BastionReputation.CONFINED_TRADE, "confined");
+            }
         }
     }
 

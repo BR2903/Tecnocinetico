@@ -179,6 +179,10 @@ public class ModItems {
     }
 
     // --- HUEVOS GENERADORES ---
+    public static final RegistryObject<Item> BASTION_GUARD_SPAWN_EGG = ITEMS.register("bastion_guard_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BASTION_GUARD, 0x8A6A4A, 0x4C9A3C, new Item.Properties()));
+    public static final RegistryObject<Item> BASTION_MERCHANT_SPAWN_EGG = ITEMS.register("bastion_merchant_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BASTION_MERCHANT, 0xBD8B72, 0x4C9A3C, new Item.Properties()));
     public static final RegistryObject<Item> SWARM_BODY_SPAWN_EGG = ITEMS.register("swarm_body_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.SWARM_BODY, 0x2B1A24, 0x35E0F0, new Item.Properties()));
 

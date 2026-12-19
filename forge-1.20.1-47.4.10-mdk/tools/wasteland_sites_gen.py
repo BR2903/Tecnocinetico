@@ -4,7 +4,7 @@ y tablas de botín de cofres y de enemigos. Código en worldgen/structure/Wastel
 Uso (desde forge-1.20.1-47.4.10-mdk):  python tools/wasteland_sites_gen.py
 Las etiquetas listan los biomas del mod; vanilla_structure_tags.py les añade los vanilla equivalentes.
 """
-from world_structures_gen import structure, chest, item, entity_loot
+from world_structures_gen import structure, chest, item, entity_loot, write, DATA, NS
 import vanilla_structure_tags
 
 LAND = ["scrap_meadows", "dead_megacity", "ash_taiga", "vitrified_desert", "extraction_scars", "ruined_tundra",
@@ -66,6 +66,21 @@ def main():
         {"rolls": 1, "entries": [
             {"type": "minecraft:empty", "weight": 5}, item("core_processor", 2), item("crude_kinetic_coupler", 3),
             item("minecraft:enchanted_book", 2), item("module_optic", 1), item("magazine", 2)]}])
+    # 2: Bastión (ciudad de aldeanos libres); lejos de otros Bastiones y de los Corrales
+    structure("bastion", "wasteland_site", LAND, {"site": 2}, 48, 16, 74123002, adaptation="beard_thin",
+              avoid="survivor_settlement")
+    chest("bastion_council", [
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+            item("minecraft:emerald", 8, 2, 6), item("minecraft:bread", 8, 2, 5), item("minecraft:iron_ingot", 6, 1, 4),
+            item("minecraft:arrow", 6, 4, 12), item("minecraft:paper", 5, 2, 8), item("minecraft:book", 4, 1, 2),
+            item("standard_round", 5, 4, 10), item("scrap_metal", 5, 2, 6), item("minecraft:leather", 4, 1, 3),
+            item("minecraft:golden_carrot", 2, 1, 3)]},
+        {"rolls": 1, "entries": [
+            {"type": "minecraft:empty", "weight": 6}, item("minecraft:emerald", 3, 6, 12), item("piezo_transducer", 2),
+            item("minecraft:crossbow", 2), item("magazine", 1)]}])
+    # mapas de los cartógrafos del Bastión
+    write(DATA / NS / "tags/worldgen/structure/on_raider_maps.json", {"values": ["tecnocinetico:bandit_camp"]})
+    write(DATA / NS / "tags/worldgen/structure/on_corral_maps.json", {"values": ["tecnocinetico:capataz_corral"]})
     vanilla_structure_tags.main()
     print("ok: sitios del yermo")
 

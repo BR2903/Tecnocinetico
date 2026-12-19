@@ -321,3 +321,7 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 
 ## Armas de fuego y munición con Create (`tools/firearms_gen.py`)
 - `python tools/firearms_gen.py`: texturas y modelos de Mecanismo de Disparo, Cañón y Cañón Reforzado (vista previa `build/firearms/piezas.png`), modelos de la munición a medio montar, recetas de mesa de las armas de fuego de nivel 1-2 y sus piezas, recetas de Create en `recipes/create/` y nombres (llama a `sync_lang.py`). Las armas de nivel 3 están en `AssemblerRecipes.java`.
+
+## Bastiones (`tools/bastion_gen.py`)
+Pinta las texturas de los Guardias del Bastión (`textures/entity/bastion/guard_crossbow.png`, `guard_blade.png`, 64x64 con el mapa UV de `BastionGuardModel`, descrito en el script) y el pañuelo verde de los comerciantes (`scarf.png`, sobre la túnica del aldeano vanilla). Vista previa plana en `build/bastion/bastion.png`. Verde = Bastiones (cian es la cinetrita; rojo, el Capataz).
+

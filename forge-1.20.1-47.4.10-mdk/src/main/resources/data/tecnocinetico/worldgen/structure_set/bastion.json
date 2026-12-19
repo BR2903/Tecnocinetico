@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "tecnocinetico:bastion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 16,
+    "salt": 74123002,
+    "exclusion_zone": {
+      "other_set": "tecnocinetico:survivor_settlement",
+      "chunk_count": 3
+    }
+  }
+}

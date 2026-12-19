@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * Sitios del yermo con enemigos y botín (salen en cualquier tipo de mundo): 0 = Fortín de Saqueadores, 1 = Corral del
- * Capataz. Más adelante: base militar, avión de carga, barcos de la IA, Bastiones. Cada sitio sabe su tamaño y si va en tierra o en mar.
+ * Capataz, 2 = Bastión. Más adelante: base militar, avión de carga, barcos de la IA. Cada sitio sabe su tamaño y si va en tierra o en mar.
  */
 public class WastelandSiteStructure extends Structure {
 

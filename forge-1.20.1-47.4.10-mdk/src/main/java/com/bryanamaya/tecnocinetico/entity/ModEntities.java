@@ -32,6 +32,20 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("survivor"));
 
+    // Bastiones (entity/bastion): guardias y comerciantes de las ciudades de aldeanos libres
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity>> BASTION_GUARD =
+            ENTITY_TYPES.register("bastion_guard", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(10)
+                    .build("bastion_guard"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity>> BASTION_MERCHANT =
+            ENTITY_TYPES.register("bastion_merchant", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(10)
+                    .build("bastion_merchant"));
+
     // Enjambre de avispas biomecánicas (entity/swarm): avispas y su Nodo de Colmena
     public static final RegistryObject<EntityType<SwarmWaspEntity>> SWARM_WASP =
             ENTITY_TYPES.register("swarm_wasp", () -> EntityType.Builder.<SwarmWaspEntity>of(SwarmWaspEntity::new, MobCategory.MONSTER)
