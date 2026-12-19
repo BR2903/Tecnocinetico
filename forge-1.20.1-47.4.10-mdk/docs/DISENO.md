@@ -115,3 +115,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - Entregar una parte funcional y dejar que el usuario la pruebe antes de continuar. Esperar sus comentarios entre entregas. No juntar enemigos, biomas, estructuras, equipo y jefes en una sola entrega. El avance completo se conserva aparte; ver `PLAN_NETHER.md`.
 
 **Jefes y vuelo (usuario, 2026-12-15):** pelear contra los jefes con el jetpack era muy fácil. Todos los jefes llevan el antiaéreo del Anclador (`BossAnchor`) salvo los que se pelean volando: el Vigía de la Red y el Dragón Corrompido. Un jefe nuevo debe llevarlo salvo que la pelea exija volar.
+
+**Armas de fuego y cinetrita (usuario, 2026-12-18):** las armas de fuego son mecánicas y no llevan cinetrita (ni piezas que la lleven). La cinetrita va en la munición cinética y en armas especiales donde tenga sentido (energía: riel, impulso, arco; hoja y martillo cinéticos). Inercita en armas de nivel 2+; titanio solo desde el nivel 3 (es difícil de procesar).
+**Create (usuario, 2026-12-18):** es fundamental para industrializar; por ahora se integra en la munición (ensamblaje secuencial, mezclador). A mano rinde poco, Create mucho.
+**Lore (usuario, 2026-12-18):** le parece poco serio; quiere algo más serio. Pendiente de hablarlo antes de seguir con más estructuras (destructor, submarino, avión, base militar en pausa).

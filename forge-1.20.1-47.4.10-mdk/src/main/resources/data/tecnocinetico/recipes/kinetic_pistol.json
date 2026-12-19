@@ -1,22 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "equipment",
   "pattern": [
-    "ACT",
-    " S ",
-    "   "
+    "IIB",
+    "PF "
   ],
   "key": {
-    "A": {
-      "item": "tecnocinetico:crude_kinetic_coupler"
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
-    "C": {
-      "item": "tecnocinetico:cinetrite_ingot"
+    "B": {
+      "item": "tecnocinetico:gun_barrel"
     },
-    "T": {
-      "item": "tecnocinetico:piezo_transducer"
+    "F": {
+      "item": "tecnocinetico:firing_mechanism"
     },
-    "S": {
-      "item": "tecnocinetico:deepslate_logic_substrate"
+    "P": {
+      "tag": "minecraft:planks"
     }
   },
   "result": {

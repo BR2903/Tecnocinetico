@@ -79,3 +79,6 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - Prueba `friendlyfire` (RulesGameTests) falló una vez sin cambios relacionados (2026-11-14) y pasó al repetir: posible carrera con la configuración del servidor (`FriendlyFire.ENABLED` recargada desde el archivo). Vigilar.
 - GameTest `nightpatrols` falla (2026-12-15, dos veces seguidas): "Se acumularon 6 drones de patrulla" con tope 5. Revisar si `NightPatrols.spawnPatrol` crea drones en chunks aún no cargados (no los encuentra `getEntitiesOfClass`).
 - Guía (2026-12-15): al añadir contenido nuevo, añadir su paso en `tools/guide_gen.py` y regenerar. Ideas: avisos en el HUD del siguiente objetivo, registros de datos en las estructuras que desbloqueen entradas de la terminal.
+- Recetas que ya chocaban (encontradas 2026-12-18, sin arreglar): `combat_mk2_boots` = `inercita_boots` y `dash_cell` = `visor_battery` (mismo patrón e ingredientes: solo sale una de las dos).
+- Módulos de armas con cinetrita (cargador ampliado, mira, cerrojo pulido, óptica...): revisar con el usuario si tienen sentido tras quitarla de las armas de fuego.
+- Lore más serio: conversación pendiente con el usuario; las estructuras 2-5 de los sitios del yermo esperan a eso.

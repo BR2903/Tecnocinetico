@@ -342,6 +342,14 @@ public class ModItems {
     // ---------------------------------------------------------------- tier 2 (piezas de la Prensa Automática)
     public static final RegistryObject<Item> INERCITA_PLATE = ITEMS.register("inercita_plate", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PRECISION_MECHANISM = ITEMS.register("precision_mechanism", () -> new Item(new Item.Properties()));
+    // Piezas de armas de fuego (sin cinetrita: son armas mecánicas; decisión del usuario 2026-12-18)
+    public static final RegistryObject<Item> FIRING_MECHANISM = ITEMS.register("firing_mechanism", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GUN_BARREL = ITEMS.register("gun_barrel", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> REINFORCED_BARREL = ITEMS.register("reinforced_barrel", () -> new Item(new Item.Properties()));
+    // Munición a medio montar en el ensamblaje secuencial de Create (ver tools/firearms_gen.py)
+    public static final RegistryObject<Item> INCOMPLETE_ROUND = ITEMS.register("incomplete_round", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> INCOMPLETE_RIFLE_ROUND = ITEMS.register("incomplete_rifle_round", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> INCOMPLETE_SHELL = ITEMS.register("incomplete_shell", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> KINETIC_SERVO = ITEMS.register("kinetic_servo", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BALLISTIC_FABRIC = ITEMS.register("ballistic_fabric", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> INERCITA_HELMET = ITEMS.register("inercita_helmet",

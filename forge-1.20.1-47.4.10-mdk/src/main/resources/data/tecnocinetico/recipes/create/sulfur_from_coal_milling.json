@@ -1,0 +1,24 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "minecraft:coal"
+    }
+  ],
+  "processingTime": 150,
+  "results": [
+    {
+      "item": "tecnocinetico:sulfur_dust"
+    },
+    {
+      "item": "tecnocinetico:sulfur_dust",
+      "chance": 0.25
+    }
+  ]
+}

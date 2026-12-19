@@ -313,3 +313,6 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 - `python tools/bandit_gen.py`: texturas `textures/entity/bandit/*.png` (piel 64x64 + muestras de material), `entity/client/BanditLayers.java` y la hoja de vista previa `build/bandit/bandidos.png` (la vista previa pega la capa exterior de la piel y compensa las caras invertidas del renderizador; la textura del juego no cambia). Las piezas opcionales de cada aspecto están en `VISIBLE` (igual que en `BanditModel`).
 - `python tools/wasteland_sites_gen.py` (desde `tools/`): JSON de estructura, structure_set, etiqueta de biomas y botín de los sitios del yermo; al final llama a `vanilla_structure_tags.py`.
 - Vista previa del fortín: `python tools/render_dump.py build/bandit/fortin.png run/gametest_dump/bandit_camp.txt` tras `runGameTestServer`.
+
+## Armas de fuego y munición con Create (`tools/firearms_gen.py`)
+- `python tools/firearms_gen.py`: texturas y modelos de Mecanismo de Disparo, Cañón y Cañón Reforzado (vista previa `build/firearms/piezas.png`), modelos de la munición a medio montar, recetas de mesa de las armas de fuego de nivel 1-2 y sus piezas, recetas de Create en `recipes/create/` y nombres (llama a `sync_lang.py`). Las armas de nivel 3 están en `AssemblerRecipes.java`.

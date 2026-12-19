@@ -287,16 +287,15 @@ public class AmmoGameTests {
     @GameTest(template = "empty", timeoutTicks = 120)
     public static void tier3Weapons(GameTestHelper helper) {
         var inv = new net.minecraftforge.items.ItemStackHandler(6);
-        inv.setStackInSlot(0, new ItemStack(ModItems.CORE_PROCESSOR.get(), 2));
+        inv.setStackInSlot(0, new ItemStack(ModItems.REINFORCED_BARREL.get(), 2));
         inv.setStackInSlot(1, new ItemStack(ModItems.INERCITA_PLATE.get(), 5));
-        inv.setStackInSlot(2, new ItemStack(ModItems.PRECISION_MECHANISM.get(), 3));
-        inv.setStackInSlot(3, new ItemStack(ModItems.TITANIUM_INGOT.get(), 6));          // pide 4: sobran 2
-        inv.setStackInSlot(4, new ItemStack(ModItems.BALLISTIC_FABRIC.get(), 2));
+        inv.setStackInSlot(2, new ItemStack(ModItems.FIRING_MECHANISM.get(), 3));
+        inv.setStackInSlot(3, new ItemStack(ModItems.TITANIUM_INGOT.get(), 7));          // pide 5: sobran 2
         var recipe = com.bryanamaya.tecnocinetico.block.entity.AssemblerRecipes.find(inv, 6);
         helper.assertTrue(recipe != null && recipe.output().is(ModItems.ASSAULT_RIFLE.get()), "El ensamblador no reconoce el fusil");
         com.bryanamaya.tecnocinetico.block.entity.AssemblerRecipes.consume(inv, 6, recipe);
         helper.assertTrue(inv.getStackInSlot(0).getCount() == 1 && inv.getStackInSlot(1).getCount() == 1
-                && inv.getStackInSlot(3).getCount() == 2 && inv.getStackInSlot(4).isEmpty(), "El ensamblador consumió mal");
+                && inv.getStackInSlot(3).getCount() == 2 && inv.getStackInSlot(2).isEmpty(), "El ensamblador consumió mal");
 
         var level = helper.getLevel();
         net.minecraft.core.BlockPos col = helper.absolutePos(net.minecraft.core.BlockPos.ZERO);

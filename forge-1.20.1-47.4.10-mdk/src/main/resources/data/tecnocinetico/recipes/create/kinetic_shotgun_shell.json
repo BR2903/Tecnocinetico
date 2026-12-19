@@ -1,0 +1,117 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:paper"
+  },
+  "transitionalItem": {
+    "item": "tecnocinetico:incomplete_shell"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        },
+        {
+          "item": "minecraft:gunpowder"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        },
+        {
+          "item": "tecnocinetico:cinetrite_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        },
+        {
+          "item": "tecnocinetico:cinetrite_shard"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        },
+        {
+          "tag": "forge:nuggets/lead"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        },
+        {
+          "tag": "forge:nuggets/lead"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ],
+      "results": [
+        {
+          "item": "tecnocinetico:incomplete_shell"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "item": "tecnocinetico:kinetic_shotgun_shell",
+      "count": 3
+    }
+  ],
+  "loops": 1
+}

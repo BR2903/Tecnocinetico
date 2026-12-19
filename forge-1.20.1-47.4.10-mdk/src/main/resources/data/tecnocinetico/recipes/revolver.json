@@ -2,21 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "III",
-    " CS",
-    "  W"
+    "IIB",
+    "SF ",
+    "P  "
   ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "C": {
-      "item": "tecnocinetico:crude_kinetic_coupler"
+    "B": {
+      "item": "tecnocinetico:gun_barrel"
     },
     "S": {
       "item": "tecnocinetico:scrap_metal"
     },
-    "W": {
+    "F": {
+      "item": "tecnocinetico:firing_mechanism"
+    },
+    "P": {
       "tag": "minecraft:planks"
     }
   },

@@ -331,6 +331,9 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.NULLITE_DUST.get());
                         out.accept(ModItems.INERCITA_PLATE.get());
                         out.accept(ModItems.PRECISION_MECHANISM.get());
+                        out.accept(ModItems.FIRING_MECHANISM.get());
+                        out.accept(ModItems.GUN_BARREL.get());
+                        out.accept(ModItems.REINFORCED_BARREL.get());
                         out.accept(ModItems.KINETIC_SERVO.get());
                         out.accept(ModItems.BALLISTIC_FABRIC.get());
                         out.accept(ModItems.SWARM_CORE.get());

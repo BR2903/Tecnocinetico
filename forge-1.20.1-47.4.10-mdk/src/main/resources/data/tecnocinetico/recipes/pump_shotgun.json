@@ -2,22 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "IIP",
-    "WMI",
-    "  W"
+    "IRL",
+    "PF ",
+    "P  "
   ],
   "key": {
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "P": {
+    "R": {
+      "item": "tecnocinetico:reinforced_barrel"
+    },
+    "L": {
       "item": "tecnocinetico:inercita_plate"
     },
-    "M": {
-      "item": "tecnocinetico:precision_mechanism"
-    },
-    "W": {
+    "P": {
       "tag": "minecraft:planks"
+    },
+    "F": {
+      "item": "tecnocinetico:firing_mechanism"
     }
   },
   "result": {
