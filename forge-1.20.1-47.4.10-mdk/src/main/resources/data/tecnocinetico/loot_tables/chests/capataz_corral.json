@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:cinetrite_shard",
+          "name": "minecraft:emerald",
           "weight": 10,
           "functions": [
             {
@@ -18,120 +18,15 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
-                "max": 6
+                "max": 8
               }
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:cinetrite_ingot",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:inercita_ingot",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:ancient_alloy_block",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:precision_mechanism",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:kinetic_servo",
+          "name": "minecraft:paper",
           "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:piezo_transducer",
-          "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:kinetic_round",
-          "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:copper_ingot",
-          "weight": 8,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -142,6 +37,131 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wheat",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 9
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:scrap_metal",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:standard_round",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:name_tag",
+          "weight": 1
         }
       ]
     },
@@ -149,64 +169,33 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_optic",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_extended_mag",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_inercita_barrel",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_quick_reload",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_seeker",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_choke",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_sawed_off",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_speed_loader",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_scope",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_polished_bolt",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_rifle_barrel",
-          "weight": 3
+          "type": "minecraft:empty",
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "tecnocinetico:core_processor",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:crude_kinetic_coupler",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_optic",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:magazine",
+          "weight": 2
         }
       ]
     }

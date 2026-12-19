@@ -1,0 +1,8 @@
+{
+  "type": "tecnocinetico:wasteland_site",
+  "biomes": "#tecnocinetico:has_structure/capataz_corral",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "site": 1
+}

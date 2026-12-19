@@ -10,8 +10,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import java.util.Optional;
 
 /**
- * Sitios del yermo con enemigos y botín (salen en cualquier tipo de mundo): 0 = Fortín de Saqueadores. Más adelante:
- * destructor de la IA, submarino, avión de carga y base militar. Cada sitio sabe su tamaño y si va en tierra o en mar.
+ * Sitios del yermo con enemigos y botín (salen en cualquier tipo de mundo): 0 = Fortín de Saqueadores, 1 = Corral del
+ * Capataz. Más adelante: base militar, avión de carga, barcos de la IA, Bastiones. Cada sitio sabe su tamaño y si va en tierra o en mar.
  */
 public class WastelandSiteStructure extends Structure {
 

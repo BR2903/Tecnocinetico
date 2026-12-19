@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "ancient_workshop", "bandit_camp"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -79,11 +79,6 @@ public class WorldgenGameTests {
                                     && level.getBlockState(origin.offset(4, 1, 5)).isAir(),
                             "El pozo del búnker no conecta con su interior");
                 }
-                if (STRUCTURES[i].equals("ancient_workshop")) {
-                    helper.assertTrue(level.getBlockEntity(origin.offset(16, 1, 33)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity
-                                    && level.getBlockState(origin.offset(15, 1, 8)).isAir() && level.getBlockState(origin.offset(15, 2, 8)).isAir(),
-                            "El templo-taller no tiene su cofre o la puerta de la escalera está tapada");
-                }
                 if (STRUCTURES[i].equals("sunken_city")) {
                     helper.assertTrue(level.getFluidState(origin.offset(16, 1, 20)).is(net.minecraft.tags.FluidTags.WATER),
                             "La avenida de la ciudad sumergida está bloqueada o no está inundada");
@@ -98,6 +93,19 @@ public class WorldgenGameTests {
                 helper.assertTrue(chiefs == 1 && snipers == 2 && bandits.size() == 10, "El fortín no tiene a sus defensores: " + bandits.size());
                 helper.assertTrue(bandits.stream().allMatch(b -> !b.getMainHandItem().isEmpty()), "Hay saqueadores sin arma");
                 bandits.forEach(net.minecraft.world.entity.Entity::discard);
+            }
+            if (STRUCTURES[i].equals("capataz_corral")) {
+                var box = net.minecraft.world.phys.AABB.of(placed.getPieces().get(0).getBoundingBox());
+                var penned = level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, box,
+                        v -> v.getPersistentData().getBoolean(com.bryanamaya.tecnocinetico.lore.CorralRescue.CORRAL));
+                var guards = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box, m -> m instanceof net.minecraft.world.entity.monster.Enemy);
+                Tecnocinetico.LOGGER.info("[GameTest] corral: {} aldeanos encerrados, {} guardias", penned.size(), guards.size());
+                helper.assertTrue(penned.size() == com.bryanamaya.tecnocinetico.worldgen.structure.CapatazCorral.CELLS.length * 2,
+                        "El corral no tiene sus 12 aldeanos: " + penned.size());
+                helper.assertTrue(penned.stream().allMatch(com.bryanamaya.tecnocinetico.lore.CapatazVoice::confined),
+                        "Hay un aldeano del corral que no está encerrado en su celda");
+                helper.assertTrue(guards.size() >= 8, "El corral no tiene guardias: " + guards.size());
+                level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box).forEach(net.minecraft.world.entity.Entity::discard);
             }
             if (STRUCTURES[i].equals("survivor_settlement")) {
                 var survivors = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.SurvivorEntity.class,
@@ -414,7 +422,7 @@ public class WorldgenGameTests {
         var found = new StringBuilder();
         for (String id : new String[]{"ai_installation", "relay_antenna", "swarm_laboratory", "survivor_settlement", "survivor_bunker",
                 "abandoned_factory", "swarm_hive", "data_center", "sunken_city", "ruined_building_urban", "ruined_building_overgrown",
-                "ruined_building_frozen", "ruined_building_megacity", "ancient_workshop", "bandit_camp"}) {
+                "ruined_building_frozen", "ruined_building_megacity", "bandit_camp", "capataz_corral"}) {
             var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id)));
             var hit = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), origin, 150, false);
             if (hit == null) {

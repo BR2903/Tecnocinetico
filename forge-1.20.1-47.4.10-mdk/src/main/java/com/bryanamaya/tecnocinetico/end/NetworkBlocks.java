@@ -58,10 +58,10 @@ public final class NetworkBlocks {
 
     /**
      * Terminal de la Red: al usarlo muestra un registro de la IA ({@link #ENTRY}: 0-3 registros de la red, 4-7 del
-     * Puerto de Lanzamiento). Los textos están en el lang: {@code lore.tecnocinetico.terminal.<n>.title} y {@code .<n>.1..3}.
+     * Puerto de Lanzamiento, 8-9 del Corral del Capataz). Los textos están en el lang: {@code lore.tecnocinetico.terminal.<n>.title} y {@code .<n>.1..3}.
      */
     public static class Terminal extends Facing {
-        public static final IntegerProperty ENTRY = IntegerProperty.create("entry", 0, 7);
+        public static final IntegerProperty ENTRY = IntegerProperty.create("entry", 0, 15);
         public static final int LINES = 3;
 
         public Terminal(Properties props) {

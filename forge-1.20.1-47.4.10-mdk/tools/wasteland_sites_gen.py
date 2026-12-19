@@ -54,6 +54,18 @@ def main():
             item("module_quick_reload", 1), item("module_choke", 1), item("module_scope", 1)]},
         {"rolls": 1, "conditions": killed(0.3, 0.05), "entries": [item("pump_shotgun", 1)]},
         {"rolls": 1, "conditions": killed(0.1, 0.03), "entries": [item("core_processor", 1)]}])
+    # 1: Corral del Capataz (la sala de comercio de la IA: aldeanos en celdas)
+    structure("capataz_corral", "wasteland_site", LAND, {"site": 1}, 34, 12, 74123001, adaptation="beard_thin",
+              avoid="survivor_settlement")
+    chest("capataz_corral", [
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+            item("minecraft:emerald", 10, 2, 8), item("minecraft:paper", 5, 2, 6), item("minecraft:book", 4, 1, 3),
+            item("minecraft:wheat", 5, 3, 9), item("minecraft:bread", 5, 1, 4), item("minecraft:iron_ingot", 5, 1, 3),
+            item("scrap_metal", 6, 2, 6), item("standard_round", 5, 4, 10), item("minecraft:redstone", 5, 2, 6),
+            item("minecraft:copper_ingot", 4, 2, 5), item("minecraft:name_tag", 1)]},
+        {"rolls": 1, "entries": [
+            {"type": "minecraft:empty", "weight": 5}, item("core_processor", 2), item("crude_kinetic_coupler", 3),
+            item("minecraft:enchanted_book", 2), item("module_optic", 1), item("magazine", 2)]}])
     vanilla_structure_tags.main()
     print("ok: sitios del yermo")
 

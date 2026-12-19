@@ -30,10 +30,11 @@ public final class MapCatalog {
         mod("swarm_hive", 0x73EB96, Level.OVERWORLD);
         mod("swarm_laboratory", 0x4FC77A, Level.OVERWORLD);
         mod("abandoned_factory", 0xC8843C, Level.OVERWORLD);
-        mod("ancient_workshop", 0xE0B050, Level.OVERWORLD);
         mod("survivor_settlement", 0x5FA8FF, Level.OVERWORLD);
         mod("survivor_bunker", 0x8CA0B8, Level.OVERWORLD);
         mod("sunken_city", 0x3C78C8, Level.OVERWORLD);
+        mod("bandit_camp", 0xB0623A, Level.OVERWORLD);
+        mod("capataz_corral", 0xE0302C, Level.OVERWORLD);
         // Overworld vanilla
         vanilla("village", 0xD8C890, Level.OVERWORLD, "village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga");
         vanilla("stronghold", 0x6E6E6E, Level.OVERWORLD, "stronghold");

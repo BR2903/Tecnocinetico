@@ -36,6 +36,7 @@ public class WastelandSitePiece extends StructurePiece {
     public static int size(int site) {
         return switch (site) {
             case 0 -> 43;                                                      // fortín de saqueadores
+            case 1 -> CapatazCorral.S;                                         // corral del Capataz
             default -> 40;
         };
     }
@@ -75,6 +76,7 @@ public class WastelandSitePiece extends StructurePiece {
         Ctx c = new Ctx(level, box);
         switch (site) {
             case 0 -> BanditCamp.build(c);
+            case 1 -> CapatazCorral.build(c);
             default -> throw new IllegalStateException("Sitio del yermo desconocido: " + site);
         }
     }

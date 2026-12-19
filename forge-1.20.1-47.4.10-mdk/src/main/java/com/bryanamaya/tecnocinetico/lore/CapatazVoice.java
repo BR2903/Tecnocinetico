@@ -42,7 +42,7 @@ public final class CapatazVoice {
     /** Observaciones, en el orden en que suelen ocurrir. La clave de texto es capataz.tecnocinetico.&lt;id&gt;. */
     public enum Note {
         BRED("bred"), HELPLESS("helpless"), MINED("mined"), CONFINED("confined"), VILLAGER("villager"),
-        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss");
+        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed");
 
         public final String id;
 

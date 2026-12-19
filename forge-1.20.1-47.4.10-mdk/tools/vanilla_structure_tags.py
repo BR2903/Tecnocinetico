@@ -36,7 +36,7 @@ def main():
         values = data["values"]
         mod = [v for v in values if isinstance(v, str) and v.startswith("tecnocinetico:")]
         if not mod:
-            continue                                        # End, Templo-Taller...: ya usan biomas vanilla
+            continue                                        # End...: ya usan biomas vanilla
         wanted = list(values)
         for m in mod:
             for v in mapping.get(m, []):
