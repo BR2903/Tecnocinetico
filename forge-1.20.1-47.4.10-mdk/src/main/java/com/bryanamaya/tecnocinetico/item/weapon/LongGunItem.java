@@ -84,7 +84,7 @@ public class LongGunItem extends Item {
     }
 
     public LongGunItem(WeaponModule.Family family, Action action, Stats stats, Properties properties) {
-        super(properties.stacksTo(1).durability(switch (action) {
+        super(properties.stacksTo(1).setNoRepair().durability(switch (action) {
             case BREAK -> 500;
             case BOLT -> 700;
             case PUMP -> 900;
@@ -230,6 +230,9 @@ public class LongGunItem extends Item {
         if (!readyToFire(player, gun)) {
             return;                                                           // p. ej. la minigun aún gira
         }
+        if (!player.getAbilities().instabuild && WeaponWear.blockIfJammed(gun, player)) {
+            return;                                                           // gastada: al yunque
+        }
         boolean creative = player.getAbilities().instabuild;
         if (isLoading(gun)) {
             // Interrumpir no debe reproducir un cierre justo antes del estampido.
@@ -249,7 +252,7 @@ public class LongGunItem extends Item {
         shoot(level, player, gun, aiming, charge);
         if (!creative) {
             setAmmo(gun, getAmmo(gun) - 1);
-            gun.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            WeaponWear.wear(gun, player);                                      // nunca se rompe (perdería módulos y balas)
         }
         SoundEvent fire = fireSound();
         if (fire != null) {
@@ -336,12 +339,12 @@ public class LongGunItem extends Item {
         }
         AABB search = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0D);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, search,
-                e -> !e.isSpectator() && e.isPickable(), 0.0F);
+                e -> !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player), 0.0F);
         if (hit != null) {
             Entity t = hit.getEntity();
             end = t.getBoundingBox().clip(eye, end).orElse(t.getBoundingBox().getCenter());
             t.invulnerableTime = 0;
-            boolean hurt = t.hurt(level.damageSources().playerAttack(player), damage(gun));
+            boolean hurt = t.hurt(WeaponDamage.bullet(level, player), damage(gun));
             if (hurt && kineticCapable() && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof ServerLevel server) {
                 com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, damage(gun), dir);   // impacto cinético
             }
@@ -382,7 +385,7 @@ public class LongGunItem extends Item {
     // ------------------------------------------------------------------ recarga cartucho a cartucho
 
     public void startReload(Player player, ItemStack gun) {
-        if (isLoading(gun) || getAmmo(gun) >= stats.capacity()) {
+        if (isLoading(gun) || getAmmo(gun) >= stats.capacity() || !player.getAbilities().instabuild && !canReloadNow(gun)) {
             return;
         }
         if (!player.getAbilities().instabuild && count(player) == 0) {
@@ -405,6 +408,11 @@ public class LongGunItem extends Item {
         };
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.PISTOL_MAG_OUT.get(),
                 SoundSource.PLAYERS, 0.7F, pitch);
+    }
+
+    /** Las armas con célula o depósito solo recargan cuando su boxRefill aceptaría (si no, animación para nada). */
+    protected boolean canReloadNow(ItemStack gun) {
+        return true;
     }
 
     private void stopLoading(Player player, ItemStack gun) {
@@ -530,8 +538,12 @@ public class LongGunItem extends Item {
 
     private int takeFromMagazine(Player player, int want, ItemStack gun) {
         ItemStack best = ItemStack.EMPTY;
+        // con balas dentro, solo cargadores del mismo tipo (si no, las que quedan cambiarían de normales a cinéticas)
+        boolean loaded = getAmmo(gun) > 0;
+        boolean gunKinetic = com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun);
         for (ItemStack s : TacticalGear.ammoSources(player)) {
-            if (GunMagazines.of(this).contains(s.getItem()) && MagazineItem.getRounds(s) > MagazineItem.getRounds(best)) {
+            if (GunMagazines.of(this).contains(s.getItem()) && MagazineItem.getRounds(s) > MagazineItem.getRounds(best)
+                    && (!loaded || MagazineItem.isKinetic(s) == gunKinetic)) {
                 best = s;
             }
         }

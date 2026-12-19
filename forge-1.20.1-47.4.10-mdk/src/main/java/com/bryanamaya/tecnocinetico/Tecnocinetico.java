@@ -239,6 +239,8 @@ public class Tecnocinetico {
         public static void registerReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
             event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm ->
                     com.bryanamaya.tecnocinetico.client.Armor3DModels.clear());          // armaduras 3D: recargar con F3+T
+            event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm ->
+                    com.bryanamaya.tecnocinetico.client.GlowMask.clear());               // máscaras de brillo: texturas nuevas
         }
 
         @SubscribeEvent

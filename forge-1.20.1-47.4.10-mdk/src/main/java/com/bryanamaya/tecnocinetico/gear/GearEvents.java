@@ -75,7 +75,8 @@ public final class GearEvents {
         original.invalidateCaps();
     }
 
-    @SubscribeEvent
+    /** Prioridad máxima: el equipo entra en los drops antes de que un mod de tumbas los recoja o cancele el evento. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void drops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof Player player)
                 || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
@@ -115,7 +116,11 @@ public final class GearEvents {
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        THRUSTING.remove(event.getEntity().getUUID());
+        java.util.UUID id = event.getEntity().getUUID();
+        THRUSTING.remove(id);
+        com.bryanamaya.tecnocinetico.gear.ThrusterElytraItem.THRUSTING.remove(id);
+        com.bryanamaya.tecnocinetico.item.weapon.ThermalLanceItem.forget(id);
+        com.bryanamaya.tecnocinetico.end.NetworkHack.forget(id);
     }
 
     private static ModNetwork.WornGadgetsPacket worn(Player p, TacticalGear g) {
@@ -147,7 +152,9 @@ public final class GearEvents {
         }
         TacticalGear.of(sp).ifPresent(g -> {
             serverTick(sp, g);
-            if (g.takeDirty()) {
+            // volando, el jetpack gasta batería cada 2 ticks: basta con mandar el equipo cada medio segundo
+            boolean flying = THRUSTING.contains(sp.getUUID()) || ThrusterElytraItem.THRUSTING.contains(sp.getUUID());
+            if ((!flying || sp.level().getGameTime() % 10 == 0) && g.takeDirty()) {
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new ModNetwork.SyncGearPacket(g.save()));
                 if (g.takeWornChanged()) {                                                  // solo si cambia lo que se ve
                     ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> sp), worn(sp, g));

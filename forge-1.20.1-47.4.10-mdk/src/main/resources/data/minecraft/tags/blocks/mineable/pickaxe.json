@@ -66,6 +66,10 @@
     "tecnocinetico:network_plating",
     "tecnocinetico:server_rack",
     "tecnocinetico:network_terminal",
-    "tecnocinetico:data_crystal"
+    "tecnocinetico:data_crystal",
+    "tecnocinetico:assembler_part",
+    "tecnocinetico:reactor_shell",
+    "tecnocinetico:reaction_chamber_part",
+    "tecnocinetico:industrial_assembler"
   ]
 }

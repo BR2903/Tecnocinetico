@@ -51,6 +51,14 @@
 - **Tamaño del repo** (DECIDIDO 2026-11-12: se quedan en el repo):: `texturas_originales_backup/` (21 MB) y `tools/sound_sources/` (7 MB): Git LFS o fuera del repo.
 - **Prensa**: receta de fragmentación (cristal solo) es subconjunto de Transductor y Servo; con tolvas, si falta el cobre los cristales se fragmentan.
 
+## De la revisión del 12 dic (2026-12-18), sin arreglar
+- Petróleo, menas y taller también en mundos normales: **intencional** (el usuario quiere el contenido en cualquier mundo). Vigilar si `oil_pocket` deja fluido flotando en cuevas.
+- El misil de la nave pierde el objetivo al recargar el chunk (vive 6 s: no compensa guardarlo).
+- Mapa: `NavigationData` reenvía la lista entera de estructuras en cada hallazgo; `MapEvents.locate()` busca (radio 100) en el hilo del servidor; `MapExplorer` guarda GZIP en el hilo de render sin escritura atómica.
+- `EndArena.spawnDragon/emergePoint` carga chunks de forma síncrona (posible tirón al empezar la pelea).
+- GameTests frágiles: `EndStructureGameTests` (coordenadas al azar del End), `PerformanceGameTests.radiationSkipsCleanSections` (falla con uranio cerca), `WeaponPresentationGameTests` (FakePlayer con UUID nuevo).
+- Probar en el juego: encasquillado de armas, Arco Voltaico, Kit de Estructura en zona protegida, reactor con otro multibloque pegado.
+
 ## Pruebas frágiles
 - ~~Arreglado 2026-11-14 (plataforma propia en `air()`)~~ `GuardianGameTests.watcherAttacks` (y probablemente otras que usan el heightmap) dependen del terreno del mundo de prueba `run/world`, que no está en git y tiene semilla al azar: en una copia nueva del repo puede fallar. Fijar `level-seed` para el servidor de pruebas o montar el suelo en la propia prueba.
 

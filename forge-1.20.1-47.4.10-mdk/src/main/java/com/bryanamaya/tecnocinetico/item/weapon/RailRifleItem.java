@@ -89,7 +89,7 @@ public class RailRifleItem extends LongGunItem {
                 continue;
             }
             t.invulnerableTime = 0;
-            boolean hurt = t.hurt(level.damageSources().playerAttack(player), dmg);
+            boolean hurt = t.hurt(WeaponDamage.bullet(level, player), dmg);
             if (hurt && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof net.minecraft.server.level.ServerLevel server) {
                 com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, dmg, dir);                         // impacto cinético
             }

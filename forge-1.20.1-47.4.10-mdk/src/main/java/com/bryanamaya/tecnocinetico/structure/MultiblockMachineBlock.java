@@ -63,6 +63,25 @@ public class MultiblockMachineBlock extends ElectricMachineBlock {
         return new ItemStack(kit.get());
     }
 
+    /**
+     * Una estructura grande no se gira (llaves de otros mods, comandos): el núcleo giraría solo y sus piezas quedarían
+     * huérfanas, con la plantilla apuntando a otro sitio. Para girarla, se desmonta y se vuelve a colocar con el kit.
+     */
+    @Override
+    public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state;
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, net.minecraft.world.level.LevelAccessor level, BlockPos pos, net.minecraft.world.level.block.Rotation rotation) {
+        return state;
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state;
+    }
+
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (state.is(newState.getBlock()) || level.isClientSide) {

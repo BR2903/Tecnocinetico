@@ -26,8 +26,8 @@ public final class MiningSkillEvents {
         return tool.is(ModItems.KINETIC_HAMMER.get()) && tool.isCorrectToolForDrops(state);
     }
 
-    /** XP al romper un bloque con el martillo (los minerales dan más). */
-    @SubscribeEvent
+    /** XP al romper un bloque con el martillo (los minerales dan más). Prioridad mínima: si una protección cancela la rotura, no llega. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()
                 && usingHammerOn(player, event.getState())) {

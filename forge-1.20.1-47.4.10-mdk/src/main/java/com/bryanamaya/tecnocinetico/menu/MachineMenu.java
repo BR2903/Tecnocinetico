@@ -43,10 +43,10 @@ public class MachineMenu extends AbstractContainerMenu {
         this.machineSlots = kind.slots();
         checkContainerDataCount(data, ElectricMachineBlockEntity.DATA_COUNT + kind.extraData);
         for (int i = 0; i < kind.inputs.length; i++) {
-            addSlot(new SlotItemHandler(machine, i, kind.inputs[i][0], kind.inputs[i][1]));
+            addSlot(new SavingSlot(machine, i, kind.inputs[i][0], kind.inputs[i][1]));
         }
         for (int i = 0; i < kind.outputs.length; i++) {
-            addSlot(new SlotItemHandler(machine, kind.inputs.length + i, kind.outputs[i][0], kind.outputs[i][1]) {
+            addSlot(new SavingSlot(machine, kind.inputs.length + i, kind.outputs[i][0], kind.outputs[i][1]) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -125,7 +125,7 @@ public class MachineMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {
-            slot.setChanged();
+            slot.set(stack);                                                  // set (no setChanged): avisa al inventario de la máquina y se guarda
         }
         return original;
     }
@@ -133,6 +133,6 @@ public class MachineMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity
-                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0, true);
+                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 256.0, true);   // 16 bloques: el reactor (9x9x6) se abre desde cualquier pieza
     }
 }

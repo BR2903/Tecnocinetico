@@ -37,6 +37,11 @@ public final class ClientWeaponEffects {
     @SubscribeEvent
     public static void logout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
+        // estado de cliente que no debe pasar de un mundo/servidor a otro
+        com.bryanamaya.tecnocinetico.item.custom.GunAnimState.reset();
+        DashClient.reset();
+        com.bryanamaya.tecnocinetico.nether.ClientHazardData.reset();
+        com.bryanamaya.tecnocinetico.skill.ClientSkillData.reset();
     }
 
     private static void clear() {

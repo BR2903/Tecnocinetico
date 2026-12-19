@@ -12,6 +12,11 @@ public final class ClientHazardData {
         ash = a;
     }
 
+    public static void reset() {
+        heat = 0;
+        ash = 0;
+    }
+
     public static int heat() {
         return heat;
     }

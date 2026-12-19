@@ -45,7 +45,7 @@ public class TacticalMenu extends AbstractContainerMenu {
         super(ModMenus.TACTICAL_GEAR.get(), id);
         for (int i = 0; i < TacticalGear.SIZE; i++) {
             final int slot = i;
-            addSlot(new SlotItemHandler(gear, i, POS[i][0], POS[i][1]) {
+            addSlot(new SavingSlot(gear, i, POS[i][0], POS[i][1]) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return TacticalGear.accepts(slot, stack);
@@ -98,7 +98,7 @@ public class TacticalMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) {
             slot.set(ItemStack.EMPTY);
         } else {
-            slot.setChanged();
+            slot.set(stack);                                                  // set (no setChanged): avisa al inventario de la máquina y se guarda
         }
         return copy;
     }

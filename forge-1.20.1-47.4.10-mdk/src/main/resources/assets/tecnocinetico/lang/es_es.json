@@ -1134,5 +1134,14 @@
   "guide.tecnocinetico.total": "PROGRESO %s%% · %s/%s",
   "guide.tecnocinetico.empty": "Sin datos de la guía.",
   "guide.tecnocinetico.jei_where": "§lDónde:§r %s",
-  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s"
+  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s",
+  "message.tecnocinetico.weapon_jammed": "Arma gastada: repárala en el yunque",
+  "death.attack.tecnocinetico.bullet": "%1$s fue abatido a tiros",
+  "death.attack.tecnocinetico.bullet.player": "%2$s abatió a tiros a %1$s",
+  "death.attack.tecnocinetico.bullet.item": "%2$s abatió a tiros a %1$s con %3$s",
+  "death.attack.tecnocinetico.energy_weapon": "%1$s fue fulminado por un arma de energía",
+  "death.attack.tecnocinetico.energy_weapon.player": "%2$s fulminó a %1$s",
+  "death.attack.tecnocinetico.energy_weapon.item": "%2$s fulminó a %1$s con %3$s",
+  "message.tecnocinetico.end_crystal_refused": "El portal no responde: la red del End aún duerme. Acércate al centro de la isla para despertarla.",
+  "message.tecnocinetico.kit_protected": "No puedes montar aquí la estructura (%s): parte de la zona está protegida"
 }

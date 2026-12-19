@@ -369,6 +369,11 @@ public abstract class NetherBossEntity extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        net.minecraft.nbt.ListTag f = new net.minecraft.nbt.ListTag();          // quién luchó (botín por jugador) tras guardar
+        for (UUID id : fighters) {
+            f.add(NbtUtils.createUUID(id));
+        }
+        tag.put("Fighters", f);
         if (console != null) {
             tag.put("Console", NbtUtils.writeBlockPos(console));
         }
@@ -381,6 +386,10 @@ public abstract class NetherBossEntity extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        fighters.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("Fighters", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) {
+            fighters.add(NbtUtils.loadUUID(t));
+        }
         if (tag.contains("Console")) {
             console = NbtUtils.readBlockPos(tag.getCompound("Console"));
         }

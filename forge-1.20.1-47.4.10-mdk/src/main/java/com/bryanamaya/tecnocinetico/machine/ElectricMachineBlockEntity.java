@@ -339,6 +339,9 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
                 return false;
             }
             energy -= amount;
+            if (amount > 0) {
+                setChanged();
+            }
             return true;
         }
 
@@ -346,6 +349,9 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
         public int drain(int amount) {
             int d = Math.min(energy, amount);
             energy -= d;
+            if (d > 0) {
+                setChanged();
+            }
             return d;
         }
 
@@ -353,6 +359,9 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
         public int produce(int amount) {
             int p = Math.min(amount, capacity - energy);
             energy += p;
+            if (p > 0) {
+                setChanged();
+            }
             return p;
         }
 

@@ -410,6 +410,17 @@ public final class EndArena {
     private static void fight(ServerLevel end, EndDragonFight fight, EndArenaData data) {
         EnderDragon d = dragon(end);
         if (d == null) {
+            // al descargar y volver a cargar el End, vanilla puede recrear al Dragón con otro UUID: se adopta
+            for (EnderDragon other : end.getDragons()) {
+                if (other.isAlive() && isCorrupted(other)) {
+                    data.dragon = other.getUUID();
+                    data.setDirty();
+                    d = other;
+                    break;
+                }
+            }
+        }
+        if (d == null) {
             if (fight.dragonKilled && end.getDragons().isEmpty()) {           // terminó la animación de muerte
                 defeated(end, data);
             }
@@ -573,6 +584,22 @@ public final class EndArena {
                 event.setCanceled(true);
             } else {
                 corrupt(d);                                                   // p. ej. reaparecido con cristales
+            }
+        } else if (event.getEntity() instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal crystal && !crystal.showsBottom()
+                && Math.abs(crystal.getX()) <= 4 && Math.abs(crystal.getZ()) <= 4) {
+            // cristales en el portal antes del despertar: vanilla haría reaparecer al Dragón (y reconstruiría las torres
+            // con cristales que curan). Se devuelven hasta que la arena despierte.
+            EndArenaData data = EndArenaData.get(end);
+            if (data.state == EndArenaData.State.DORMANT || data.state == EndArenaData.State.AWAKENING) {
+                event.setCanceled(true);
+                double x = crystal.getX(), y = crystal.getY(), z = crystal.getZ();
+                end.getServer().execute(() -> end.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(end, x, y + 0.5, z,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.END_CRYSTAL))));
+                for (ServerPlayer p : end.players()) {
+                    if (p.distanceToSqr(x, y, z) < 16 * 16) {
+                        p.displayClientMessage(Component.translatable("message.tecnocinetico.end_crystal_refused").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                    }
+                }
             }
         } else if (event.getEntity() instanceof AreaEffectCloud cloud && cloud.getOwner() != null && isCorrupted(cloud.getOwner())) {
             cloud.setParticle(ModParticles.DATA_GLITCH.get());               // aliento corrupto

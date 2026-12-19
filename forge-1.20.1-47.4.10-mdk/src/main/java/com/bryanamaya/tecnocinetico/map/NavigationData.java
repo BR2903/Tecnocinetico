@@ -28,7 +28,7 @@ public class NavigationData extends SavedData {
             b.writeUUID(owner);
             b.writeUtf(ownerName, 32);
             b.writeUtf(name, MAX_NAME);
-            b.writeUtf(dim, 64);
+            b.writeUtf(dim, 256);
             b.writeInt(x);
             b.writeInt(y);
             b.writeInt(z);
@@ -37,7 +37,7 @@ public class NavigationData extends SavedData {
         }
 
         public static Marker read(FriendlyByteBuf b) {
-            return new Marker(b.readUUID(), b.readUUID(), b.readUtf(32), b.readUtf(MAX_NAME), b.readUtf(64), b.readInt(), b.readInt(), b.readInt(),
+            return new Marker(b.readUUID(), b.readUUID(), b.readUtf(32), b.readUtf(MAX_NAME), b.readUtf(256), b.readInt(), b.readInt(), b.readInt(),
                     b.readInt(), b.readBoolean());
         }
 
@@ -66,13 +66,13 @@ public class NavigationData extends SavedData {
     public record Found(String key, String dim, int x, int z) {
         public void write(FriendlyByteBuf b) {
             b.writeUtf(key, 64);
-            b.writeUtf(dim, 64);
+            b.writeUtf(dim, 256);
             b.writeInt(x);
             b.writeInt(z);
         }
 
         public static Found read(FriendlyByteBuf b) {
-            return new Found(b.readUtf(64), b.readUtf(64), b.readInt(), b.readInt());
+            return new Found(b.readUtf(64), b.readUtf(256), b.readInt(), b.readInt());
         }
 
         /** Misma estructura (misma entrada, dimensión y a menos de 48 bloques). */

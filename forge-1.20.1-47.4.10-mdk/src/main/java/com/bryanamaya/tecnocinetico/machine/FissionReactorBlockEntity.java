@@ -205,7 +205,9 @@ public class FissionReactorBlockEntity extends ElectricMachineBlockEntity implem
             meltdown();
             return false;
         }
-        setChanged();
+        if (output > 0 || heat > 0 || burnLeft > 0) {
+            setChanged();                                                         // parado y frío no hay nada que guardar ni sincronizar
+        }
         return burnLeft > 0;
     }
 
@@ -257,7 +259,10 @@ public class FissionReactorBlockEntity extends ElectricMachineBlockEntity implem
             targets.clear();
             for (var e : exterior()) {
                 BlockEntity n = level.isLoaded(e.getKey()) ? level.getBlockEntity(e.getKey()) : null;
-                if (n != null && !(n instanceof com.bryanamaya.tecnocinetico.structure.StructurePartBlockEntity) && !(n instanceof FissionReactorBlockEntity)
+                // piezas de otra estructura pegada (p. ej. una máquina grande) sí reciben; las de este reactor no
+                if (n != null && !(n instanceof com.bryanamaya.tecnocinetico.structure.StructurePartBlockEntity part
+                                && (part.core() == null || part.core().equals(worldPosition) || part.coreEntity() instanceof FissionReactorBlockEntity))
+                        && !(n instanceof FissionReactorBlockEntity)
                         && n.getCapability(ForgeCapabilities.ENERGY, e.getValue()).map(IEnergyStorage::canReceive).orElse(false)) {
                     targets.add(e);
                 }

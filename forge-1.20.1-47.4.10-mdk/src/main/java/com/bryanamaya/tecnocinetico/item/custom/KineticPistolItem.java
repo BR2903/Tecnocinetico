@@ -240,6 +240,9 @@ public class KineticPistolItem extends Item {
         }
         Level level = player.level();
         boolean creative = player.getAbilities().instabuild;
+        if (!creative && com.bryanamaya.tecnocinetico.item.weapon.WeaponWear.blockIfJammed(pistol, player)) {
+            return;                                                           // gastada: al yunque
+        }
 
         if (!creative && getAmmo(pistol) <= 0) {
             startReload(player, pistol); // recarga automática (avisa si no hay fragmentos)
@@ -253,7 +256,7 @@ public class KineticPistolItem extends Item {
                 setGuided(pistol, getGuided(pistol) - 1);   // las guiadas van arriba del cargador
             }
             setAmmo(pistol, getAmmo(pistol) - 1);
-            pistol.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+            com.bryanamaya.tecnocinetico.item.weapon.WeaponWear.wear(pistol, player);   // nunca se rompe
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.PISTOL_FIRE.get(), SoundSource.PLAYERS, 1.0F, 0.95F + level.random.nextFloat() * 0.1F);
@@ -362,7 +365,7 @@ public class KineticPistolItem extends Item {
         // Arma base: disparo recto, solo acierta si el rayo toca la caja real del objetivo.
         // Con la Guía de Enjambre se añade un margen y la bala "busca" mobs cercanos al rayo.
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, player, eye, end, search,
-                e -> !e.isSpectator() && e.isPickable(), getAimAssist(pistol));
+                e -> !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player), getAimAssist(pistol));
         if (entityHit != null) {
             Entity target = entityHit.getEntity();
             end = impactPoint(target, eye, end);
@@ -377,7 +380,7 @@ public class KineticPistolItem extends Item {
     private static void hitTarget(Level level, Player player, ItemStack pistol, Entity target, Vec3 dir) {
         // Sin esto, los disparos rápidos (cada 8 ticks) chocan con la invulnerabilidad de 10 ticks
         target.invulnerableTime = 0;
-        boolean hurt = target.hurt(level.damageSources().playerAttack(player), getShotDamage(pistol));
+        boolean hurt = target.hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level, player), getShotDamage(pistol));
         if (hurt && KineticRounds.is(pistol) && level instanceof ServerLevel server) {
             KineticRounds.onHit(server, player, target, getShotDamage(pistol), dir);    // impacto cinético
         }
@@ -563,6 +566,11 @@ public class KineticPistolItem extends Item {
         setAmmo(stack, pending.getInt("Rounds"));
         setGuided(stack, Math.min(pending.getInt("Guided"), getAmmo(stack)));
         KineticRounds.set(stack, pending.getBoolean("Kinetic"));
+        // los módulos pudieron cambiar en el banco durante la recarga: si ya no vale, el cargador vuelve entero
+        ItemStack bad = ejectIfIncompatible(stack);
+        if (!bad.isEmpty()) {
+            com.bryanamaya.tecnocinetico.gear.TacticalGear.giveBackAmmo(player, bad);
+        }
     }
 
     // ------------------------------------------------------------------ interfaz

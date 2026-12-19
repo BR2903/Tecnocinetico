@@ -45,6 +45,9 @@ public final class CorruptionSpawns {
         }
         event.setSpawnCancelled(true);                                          // el vanilla no entra al mundo
         event.setCanceled(true);                                                // ni se inicializa (sin jinetes)
+        // Las estructuras (p. ej. ahogados de las ruinas oceánicas en una WorldGenRegion) no miran la cancelación y lo
+        // añadirían igual: quedaría el vanilla y el corrupto. Un mob descartado no se guarda en el chunk ni entra.
+        vanilla.discard();
         Mob mob = to.get().create(event.getLevel().getLevel());
         if (mob == null) {
             return;

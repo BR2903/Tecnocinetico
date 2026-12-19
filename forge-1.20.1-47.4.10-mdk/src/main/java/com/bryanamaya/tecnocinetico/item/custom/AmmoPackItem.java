@@ -23,6 +23,15 @@ import java.util.List;
  */
 public class AmmoPackItem extends Item {
 
+    /**
+     * Un paquete abierto no se apila: roundsIn() cuenta solo el de arriba como empezado, así que dos abiertos con el mismo
+     * resto apilados valdrían uno empezado más uno lleno (balas gratis).
+     */
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return stack.hasTag() && stack.getTag().contains(TAG_LEFT) ? 1 : super.getMaxStackSize(stack);
+    }
+
     public static final String TAG_LEFT = "RoundsLeft";
     private final int rounds;
 

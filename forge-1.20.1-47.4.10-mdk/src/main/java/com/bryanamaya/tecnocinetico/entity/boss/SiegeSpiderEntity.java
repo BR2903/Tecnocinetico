@@ -278,8 +278,10 @@ public class SiegeSpiderEntity extends Monster {
             }
         }
         // sin jugadores cerca un minuto: se reinicia el combate
-        Player near = level().getNearestPlayer(this, 40.0D);
-        if (near == null || near.isCreative() || near.isSpectator()) {
+        // el más cercano que cuenta (un creativo o espectador cerca no tapa al de supervivencia)
+        Player near = level().getNearestPlayer(getX(), getY(), getZ(), 40.0D,
+                e -> e instanceof Player pl && !pl.isCreative() && !pl.isSpectator() && pl.isAlive());
+        if (near == null) {
             if (++lonely > 1200) {
                 resetFight();
             }
@@ -591,6 +593,7 @@ public class SiegeSpiderEntity extends Monster {
             tag.put("Console", NbtUtils.writeBlockPos(console));
         }
         tag.putInt("Phase", phase);
+        tag.putInt("Stun", stun);
         tag.putByte("Legs", entityData.get(LEGS));
     }
 
@@ -601,6 +604,10 @@ public class SiegeSpiderEntity extends Monster {
             console = NbtUtils.readBlockPos(tag.getCompound("Console"));
         }
         phase = Math.max(1, tag.getInt("Phase"));
+        stun = tag.getInt("Stun");
+        if (phase > 1) {
+            bossBar.setColor(phase == 3 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PINK);   // como al cambiar de fase
+        }
         entityData.set(LEGS, tag.getByte("Legs"));
         if (hasCustomName()) {
             bossBar.setName(getDisplayName());

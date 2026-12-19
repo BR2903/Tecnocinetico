@@ -57,6 +57,11 @@ public class ThermalLanceItem extends Item {
     private static final String FUEL = "Fuel", HEAT = "Heat", OVERHEATED = "Overheated", FIRING = "Firing", RELOAD_END = "ReloadEnd";
     /** Jugadores con el gatillo apretado (servidor) y el último tick en que lo confirmaron. */
     private static final Map<UUID, Long> TRIGGER = new HashMap<>();
+
+    /** El jugador se fue: olvidar su gatillo. */
+    public static void forget(UUID id) {
+        TRIGGER.remove(id);
+    }
     /** Sin confirmación del cliente en este tiempo, se suelta el gatillo (por si se pierde el paquete de soltar). */
     private static final int TRIGGER_TIMEOUT = 15;
 
@@ -187,8 +192,9 @@ public class ThermalLanceItem extends Item {
             for (Entity e : beam(level, player).hits()) {
                 if (e instanceof LivingEntity l) {
                     l.invulnerableTime = 0;                                                // es un rayo: sin tiempo de invulnerabilidad
-                    l.hurt(level.damageSources().playerAttack(player), DAMAGE);
-                    l.setSecondsOnFire(4);
+                    if (l.hurt(WeaponDamage.energy(level, player), DAMAGE)) {
+                        l.setSecondsOnFire(4);                                    // sin fuego amigo el golpe se anula: el fuego también
+                    }
                 }
             }
         }
@@ -224,7 +230,8 @@ public class ThermalLanceItem extends Item {
         Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
         List<Entity> hits = new ArrayList<>();
         AABB area = new AABB(eye, end).inflate(1.0);
-        for (Entity e : level.getEntities(player, area, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
+        for (Entity e : level.getEntities(player, area, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator()
+                && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player))) {
             if (e.getBoundingBox().inflate(0.3).clip(eye, end).isPresent()) {
                 hits.add(e);
             }

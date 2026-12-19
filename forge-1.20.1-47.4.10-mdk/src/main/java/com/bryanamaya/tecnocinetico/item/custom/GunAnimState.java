@@ -33,8 +33,20 @@ public final class GunAnimState {
         roll = randomRoll;
     }
 
-    /** Ticks (con fracción) desde el último disparo. */
+    /** Ticks (con fracción) desde el último disparo. Si el reloj va por detrás (otro mundo), como si hiciera mucho. */
     public static float ticksSinceShot(long gameTime, float partialTick) {
+        if (gameTime < lastShotTick) {
+            lastShotTick = Long.MIN_VALUE / 2;
+        }
         return (gameTime - lastShotTick) + partialTick;
+    }
+
+    /** Al salir del mundo: nada de retroceso ni puntería pendientes. */
+    public static void reset() {
+        lastShotTick = Long.MIN_VALUE / 2;
+        kickStrength = 1.0F;
+        roll = 0.0F;
+        aim = 0.0F;
+        prevAim = 0.0F;
     }
 }

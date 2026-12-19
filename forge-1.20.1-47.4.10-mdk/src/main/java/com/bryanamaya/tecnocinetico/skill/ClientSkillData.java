@@ -16,6 +16,10 @@ public final class ClientSkillData {
         data = tag.copy();
     }
 
+    public static void reset() {
+        data = new CompoundTag();
+    }
+
     public static int getXp(Skill skill) {
         return data.getInt(skill.id());
     }

@@ -30,7 +30,8 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
         return stack.is(ModItems.EMPTY_PULSE_CELL.get()) || stack.getItem() instanceof GadgetItem
-                || stack.getCapability(ForgeCapabilities.ENERGY).map(IEnergyStorage::canReceive).orElse(false);
+                || stack.getMaxStackSize() == 1                                  // una pila de baterías compartiría la carga: 1 paga, todas se llenan
+                && stack.getCapability(ForgeCapabilities.ENERGY).map(IEnergyStorage::canReceive).orElse(false);
     }
 
     @Override
@@ -78,12 +79,15 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
         // Objeto con batería FE
         IEnergyStorage cell = in.getCapability(ForgeCapabilities.ENERGY).orElse(null);
         if (cell != null) {
-            maxProgress = Math.max(1, cell.getMaxEnergyStored() / 100);
+            if (in.getCount() > 1) {
+                return false;
+            }
+            maxProgress = 1000;                                                   // en milésimas: ContainerData es de 16 bits
             usage = ITEM_FE_PER_TICK;
             int want = cell.receiveEnergy(Math.min(ITEM_FE_PER_TICK, energy.getEnergyStored()), true);
             if (want > 0) {
                 energy.drain(cell.receiveEnergy(want, false));
-                progress = cell.getEnergyStored() / 100;
+                progress = (int) (1000L * cell.getEnergyStored() / Math.max(1, cell.getMaxEnergyStored()));
                 setChanged();
                 return true;
             }

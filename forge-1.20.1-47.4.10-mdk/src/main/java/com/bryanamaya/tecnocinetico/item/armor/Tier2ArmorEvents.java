@@ -92,6 +92,11 @@ public final class Tier2ArmorEvents {
         if (!Tier2ArmorItem.hasFullSet(p, Kind.EXO) || exoCharge(p) < EXO_LEAP_COST) {
             return;
         }
+        // el servidor no se fía del cliente: un salto cada 1,5 s y no estando ya cayendo (sin encadenar saltos en el aire)
+        if (p.level().getGameTime() - p.getPersistentData().getLong(TAG_LEAP) < 30 || p.fallDistance > 1.5F
+                || p.isFallFlying() || p.isPassenger()) {
+            return;
+        }
         setCharge(p, exoCharge(p) - EXO_LEAP_COST);
         Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
         p.setDeltaMovement(look.x * 1.1D, 1.05D, look.z * 1.1D);

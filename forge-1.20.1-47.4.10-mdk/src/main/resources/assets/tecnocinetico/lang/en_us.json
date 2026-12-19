@@ -1134,5 +1134,14 @@
   "guide.tecnocinetico.total": "PROGRESS %s%% · %s/%s",
   "guide.tecnocinetico.empty": "No guide data.",
   "guide.tecnocinetico.jei_where": "§lWhere:§r %s",
-  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s"
+  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s",
+  "message.tecnocinetico.weapon_jammed": "Weapon worn out: repair it at an anvil",
+  "death.attack.tecnocinetico.bullet": "%1$s was shot",
+  "death.attack.tecnocinetico.bullet.player": "%1$s was shot by %2$s",
+  "death.attack.tecnocinetico.bullet.item": "%1$s was shot by %2$s using %3$s",
+  "death.attack.tecnocinetico.energy_weapon": "%1$s was struck down by an energy weapon",
+  "death.attack.tecnocinetico.energy_weapon.player": "%1$s was struck down by %2$s",
+  "death.attack.tecnocinetico.energy_weapon.item": "%1$s was struck down by %2$s using %3$s",
+  "message.tecnocinetico.end_crystal_refused": "The portal does not respond: the End network is still dormant. Approach the island centre to wake it.",
+  "message.tecnocinetico.kit_protected": "You cannot build the structure (%s) here: part of the area is protected"
 }

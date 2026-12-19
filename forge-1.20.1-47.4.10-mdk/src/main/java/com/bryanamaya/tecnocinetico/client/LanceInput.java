@@ -54,6 +54,11 @@ public final class LanceInput {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        if (mc.getConnection() == null) {                                      // desconectado (kick, servidor caído): nada que enviar
+            held = false;
+            keepAlive = 0;
+            return;
+        }
         boolean want = holdingLance(mc.player) && mc.screen == null && mc.options.keyAttack.isDown()
                 && !ThermalLanceItem.reloading(mc.player.getMainHandItem());
         if (want != held || (want && ++keepAlive >= 5)) {

@@ -34,6 +34,11 @@ public class PulseCannonItem extends LongGunItem {
     }
 
     @Override
+    protected boolean canReloadNow(ItemStack gun) {
+        return getAmmo(gun) <= 0;                                                 // la célula solo se cambia agotada
+    }
+
+    @Override
     protected int boxRefill(Player player, ItemStack gun) {
         if (getAmmo(gun) > 0 && !player.getAbilities().instabuild) {
             return 0;                                                            // solo con la célula agotada
@@ -56,7 +61,7 @@ public class PulseCannonItem extends LongGunItem {
         Vec3 look = player.getLookAngle();
         int hits = 0;
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
-                t -> t != player && t.isAlive() && !t.isSpectator())) {
+                t -> t != player && t.isAlive() && !t.isSpectator() && !player.isPassengerOfSameVehicle(t) && !t.hasPassenger(player))) {
             Vec3 to = t.position().add(0, t.getBbHeight() * 0.5, 0).subtract(eye);
             double d = to.length();
             if (d > RANGE || d < 1e-3 || to.normalize().dot(look) < CONE_COS) {
@@ -71,7 +76,7 @@ public class PulseCannonItem extends LongGunItem {
             }
             float dmg = (float) (damage(gun) * (1.0 - d / (RANGE + 2.0)));
             t.invulnerableTime = 0;
-            if (t.hurt(level.damageSources().playerAttack(player), dmg)) {
+            if (t.hurt(WeaponDamage.energy(level, player), dmg)) {
                 hits++;
                 if (t instanceof Enemy) {
                     PlayerSkills.addXp(player, Skill.WEAPON_HANDLING, 1 + (t.isAlive() ? 0 : 4));

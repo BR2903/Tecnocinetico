@@ -520,7 +520,7 @@ public class CoreFighterEntity extends Entity {
         if (hit != null) {
             end = hit.getEntity().getBoundingBox().clip(from, end).orElse(hit.getEntity().getBoundingBox().getCenter());
             hit.getEntity().invulnerableTime = 0;
-            hit.getEntity().hurt(damageSources().playerAttack(pilot), 6.0F);
+            hit.getEntity().hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level(), pilot), 6.0F);
         }
         com.bryanamaya.tecnocinetico.util.ParticleShapes.line(server, ModParticles.KINETIC_TRACER.get(), from, end, (int) (end.distanceTo(from) * 2));
         server.sendParticles(ModParticles.KINETIC_SPARK.get(), end.x, end.y, end.z, 4, 0.05, 0.05, 0.05, 0.2);

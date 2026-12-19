@@ -238,7 +238,8 @@ public class CombustionDrillItem extends Item {
         BREAKING.add(player.getUUID());
         try {
             for (BlockPos p : area(center, face(player, center))) {
-                if (!hasFuel(drill) || p.equals(center)) {
+                // siempre queda combustible para el bloque central (si no, no soltaría nada)
+                if (fuel(drill) < 2 * FUEL_PER_BLOCK || p.equals(center)) {
                     continue;
                 }
                 BlockState s = level.getBlockState(p);

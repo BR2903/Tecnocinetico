@@ -120,7 +120,7 @@ public class ModItems {
 
     // --- ARMAMENTO CINÉTICO TIER 1 ---
     public static final RegistryObject<Item> KINETIC_PISTOL = ITEMS.register("kinetic_pistol",
-            () -> new KineticPistolItem(new Item.Properties().stacksTo(1).defaultDurability(500)));
+            () -> new KineticPistolItem(new Item.Properties().stacksTo(1).defaultDurability(500).setNoRepair()));
 
     // --- MUNDO POST-APOCALÍPTICO ---
     /** Chatarra: sale de los Montones de Chatarra; se funde en pepitas de hierro (reciclaje). */

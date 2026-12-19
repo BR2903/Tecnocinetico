@@ -61,6 +61,19 @@ public class StructureKitItem extends Item {
             }
             return InteractionResult.FAIL;
         }
+        // protecciones (spawn, mods de claims): cada bloque que ocupará la estructura debe poder colocarse
+        for (BlockPos p : t.occupied(origin, facing)) {
+            boolean denied = !level.mayInteract(ctx.getPlayer(), p) || !ctx.getPlayer().mayUseItemAt(p, Direction.UP, ctx.getItemInHand())
+                    || !level.isClientSide && net.minecraftforge.event.ForgeEventFactory.onBlockPlace(ctx.getPlayer(),
+                            net.minecraftforge.common.util.BlockSnapshot.create(level.dimension(), level, p), Direction.UP);
+            if (denied) {
+                if (!level.isClientSide) {
+                    ctx.getPlayer().displayClientMessage(Component.translatable("message.tecnocinetico.kit_protected", sizeText)
+                            .withStyle(ChatFormatting.RED), true);
+                }
+                return InteractionResult.FAIL;
+            }
+        }
         if (!level.isClientSide) {
             t.place(level, origin, facing, s -> s.setValue(MultiblockMachineBlock.FACING, facing.getOpposite()));
             level.playSound(null, start, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.7F);

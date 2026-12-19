@@ -65,6 +65,11 @@ public final class NetworkHack {
 
     private static final Map<UUID, Job> JOBS = new HashMap<>();
 
+    /** El jugador se fue: cancelar su hackeo en curso. */
+    public static void forget(UUID id) {
+        JOBS.remove(id);
+    }
+
     private NetworkHack() {}
 
     // ------------------------------------------------------------------ estado

@@ -42,7 +42,24 @@ public class UniversalCellItem extends Item {
 
     @Override
     public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new FluidHandlerItemStack(stack, CAPACITY);
+        // Las celdas vacías se apilan, pero solo se llena o vacía una sola: si otro mod (tanque, bomba) llenara el
+        // montón entero, saldrían 64 celdas llenas con 1 cubo.
+        return new FluidHandlerItemStack(stack, CAPACITY) {
+            @Override
+            public int fill(net.minecraftforge.fluids.FluidStack resource, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction action) {
+                return container.getCount() != 1 ? 0 : super.fill(resource, action);
+            }
+
+            @Override
+            public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack resource, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction action) {
+                return container.getCount() != 1 ? net.minecraftforge.fluids.FluidStack.EMPTY : super.drain(resource, action);
+            }
+
+            @Override
+            public net.minecraftforge.fluids.FluidStack drain(int maxDrain, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction action) {
+                return container.getCount() != 1 ? net.minecraftforge.fluids.FluidStack.EMPTY : super.drain(maxDrain, action);
+            }
+        };
     }
 
     public static FluidStack contents(ItemStack stack) {

@@ -24,6 +24,9 @@ public final class DashClient {
             return;
         }
         long now = p.level().getGameTime();
+        if (now < lastDash) {                                                   // otro mundo con el reloj por detrás
+            lastDash = -100;
+        }
         if (now - lastDash < DashEvents.COOLDOWN || DashEvents.thruster(p).isEmpty()) {
             return;
         }
@@ -45,8 +48,15 @@ public final class DashClient {
         ModNetwork.CHANNEL.sendToServer(new ModNetwork.DashPacket());
     }
 
+    public static void reset() {
+        lastDash = -100;
+    }
+
     /** Progreso del enfriamiento (0 listo .. 1 recién usado), para la interfaz. */
     public static float cooldown(LocalPlayer p) {
+        if (p.level().getGameTime() < lastDash) {
+            return 0.0F;
+        }
         return Math.max(0.0F, 1.0F - (p.level().getGameTime() - lastDash) / (float) DashEvents.COOLDOWN);
     }
 }

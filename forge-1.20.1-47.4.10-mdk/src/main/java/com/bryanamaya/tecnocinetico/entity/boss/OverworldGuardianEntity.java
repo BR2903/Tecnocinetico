@@ -406,7 +406,7 @@ public class OverworldGuardianEntity extends Monster {
         tag.putByte("BrokenCapacitors", entityData.get(BROKEN));
         tag.putFloat("Capacitor0", capacitorDamage[0]); tag.putFloat("Capacitor1", capacitorDamage[1]);
         tag.putInt("Stun", stun);
-        tag.putInt("GuardianBalance", 2);
+        tag.putInt("GuardianBalance", 3);
         tag.putInt("SummonCooldown", summonCooldown);
         tag.putInt("MinionCount", minions.size());
         int i = 0;
@@ -414,12 +414,13 @@ public class OverworldGuardianEntity extends Monster {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.getInt("GuardianBalance") < 2) {
+        if (tag.getInt("GuardianBalance") < 3) {
+            // jefes guardados con valores viejos: pasan a los actuales de attributes() (la v2 los dejaba en los viejos)
             float fraction = getHealth() / getMaxHealth();
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(isWatcher() ? 700 : 1000);
-            getAttribute(Attributes.ARMOR).setBaseValue(isWatcher() ? 18 : 22);
-            getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(isWatcher() ? 8 : 12);
-            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(isWatcher() ? 22 : 28);
+            getAttribute(Attributes.ARMOR).setBaseValue(isWatcher() ? 15 : 16);
+            getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(isWatcher() ? 6 : 8);
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(isWatcher() ? 18 : 22);
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(isWatcher() ? .3 : .36);
             getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(64);
             setHealth(getMaxHealth() * fraction);

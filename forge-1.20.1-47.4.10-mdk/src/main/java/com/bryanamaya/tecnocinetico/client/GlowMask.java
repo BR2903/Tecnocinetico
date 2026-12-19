@@ -37,6 +37,11 @@ public final class GlowMask {
     public static final int FULL_BRIGHT = 15728640;
     private static final Map<RenderType, ResourceLocation> TEXTURES = new ConcurrentHashMap<>();
     private static final Map<Model, Map<ResourceLocation, Mask>> MASKS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** Al recargar los recursos (F3+T, paquetes de texturas) las máscaras se rehacen con las texturas nuevas. */
+    public static void clear() {
+        MASKS.clear();
+    }
     private static final Map<Class<?>, List<Field>> PART_FIELDS = new ConcurrentHashMap<>();
     private static final Mask NONE = new Mask(new ModelPart[0], new ModelPart[0]);
 

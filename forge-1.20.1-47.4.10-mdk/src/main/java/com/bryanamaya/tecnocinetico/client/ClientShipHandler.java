@@ -59,6 +59,11 @@ public final class ClientShipHandler {
                 flashStart = System.currentTimeMillis();                          // destello del salto
             }
         }
+        if (mc.getConnection() == null) {                                      // desconectado: olvidar el estado enviado
+            sentGuns = false;
+            sentMissile = false;
+            return;
+        }
         if (guns != sentGuns || missile != sentMissile) {
             sentGuns = guns;
             sentMissile = missile;
@@ -78,8 +83,11 @@ public final class ClientShipHandler {
     private static final java.util.Set<net.minecraft.world.entity.player.Player> TILTED =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-    /** El piloto se dibuja inclinado con la nave (cabeceo y alabeo), girando alrededor de su asiento. */
-    @SubscribeEvent
+    /**
+     * El piloto se dibuja inclinado con la nave (cabeceo y alabeo), girando alrededor de su asiento.
+     * Prioridad mínima: si otro mod cancela el Pre no habrá Post, y el pushPose quedaría sin su popPose.
+     */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onRenderPilotPre(net.minecraftforge.client.event.RenderPlayerEvent.Pre event) {
         if (!(event.getEntity().getVehicle() instanceof CoreFighterEntity ship)) {
             return;

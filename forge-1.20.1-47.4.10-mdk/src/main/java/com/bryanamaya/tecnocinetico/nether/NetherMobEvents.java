@@ -108,6 +108,9 @@ public final class NetherMobEvents {
 
     /** Vida mejorada de cada mob vanilla (0 = no se mejora). */
     private static double upgradedHealth(Mob mob) {
+        if (!vanilla(mob)) {
+            return 0;                                                         // subclases de otros mods: tal cual las hizo su autor
+        }
         if (mob instanceof PiglinBrute) {
             return 72;
         }
@@ -140,7 +143,12 @@ public final class NetherMobEvents {
 
     /** Piglins, brutos y zombificados, de cualquier edad: todos llevan arma en el Nether. */
     public static boolean armedPiglin(Mob mob) {
-        return mob instanceof AbstractPiglin || mob instanceof ZombifiedPiglin;
+        return (mob instanceof AbstractPiglin || mob instanceof ZombifiedPiglin) && vanilla(mob);
+    }
+
+    /** Solo los mobs de Minecraft (no los de otros mods que heredan de sus clases). */
+    public static boolean vanilla(Mob mob) {
+        return "minecraft".equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(mob.getType()).getNamespace());
     }
 
     /** ¿Lleva ya una de las armas del Nether? */

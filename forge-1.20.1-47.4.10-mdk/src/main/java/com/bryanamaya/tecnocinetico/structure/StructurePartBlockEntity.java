@@ -54,6 +54,17 @@ public class StructurePartBlockEntity extends BlockEntity {
         }
     }
 
+    /** El cliente también sabe cuál es su núcleo (clic, contorno y capacidades del lado del cliente). */
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);

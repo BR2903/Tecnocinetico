@@ -46,7 +46,7 @@ public class ArcCasterItem extends PulseCannonItem {
             end = block.getLocation();
         }
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, new AABB(eye, end).inflate(1.0),
-                e -> e instanceof LivingEntity && !e.isSpectator() && e.isPickable(), 0.6F);
+                e -> e instanceof LivingEntity && !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player), 0.6F);
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
         if (hit == null) {
             WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, end, true);
@@ -60,7 +60,7 @@ public class ArcCasterItem extends PulseCannonItem {
             if (i == 0) WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, at, true);
             else bolt(level, from, at);
             cur.invulnerableTime = 0;
-            if (cur.hurt(level.damageSources().playerAttack(player), dmg) && cur instanceof Enemy) {
+            if (cur.hurt(WeaponDamage.energy(level, player), dmg) && cur instanceof Enemy) {
                 PlayerSkills.addXp(player, Skill.WEAPON_HANDLING, 1 + (cur.isAlive() ? 0 : 4));
             }
             struck.add(cur);
@@ -68,7 +68,8 @@ public class ArcCasterItem extends PulseCannonItem {
             from = at;
             Vec3 fromF = from;
             cur = level.getEntitiesOfClass(LivingEntity.class, cur.getBoundingBox().inflate(JUMP),
-                            e -> e != player && e.isAlive() && !struck.contains(e) && !e.isSpectator())
+                            e -> e != player && e.isAlive() && !struck.contains(e) && !e.isSpectator()
+                                    && chainTarget(player, e) && clearPath(level, fromF, e))
                     .stream().min(Comparator.comparingDouble(e -> e.getBoundingBox().getCenter().distanceToSqr(fromF))).orElse(null);
         }
         if (!struck.isEmpty()) {                                                  // chasquido en el último alcanzado
@@ -76,6 +77,22 @@ public class ArcCasterItem extends PulseCannonItem {
             level.playSound(null, last.getX(), last.getY(), last.getZ(), com.bryanamaya.tecnocinetico.sound.ModSounds.ARC_FIRE.get(),
                     SoundSource.PLAYERS, 0.6F, 1.3F);
         }
+    }
+
+    /** El arco solo salta a enemigos (no a aldeanos, mascotas ni compañeros con el fuego amigo apagado). */
+    private static boolean chainTarget(net.minecraft.world.entity.player.Player player, LivingEntity e) {
+        if (e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.TamableAnimal tame && tame.isTame()
+                || e instanceof net.minecraft.world.entity.animal.IronGolem golem && golem.isPlayerCreated()) {
+            return false;
+        }
+        return !com.bryanamaya.tecnocinetico.rules.FriendlyFire.blocks(player, e)
+                && (e instanceof Enemy || e instanceof net.minecraft.world.entity.player.Player || e == player.getLastHurtMob());
+    }
+
+    /** Sin paredes entre el último alcanzado y el siguiente. */
+    private static boolean clearPath(Level level, Vec3 from, Entity to) {
+        return level.clip(new net.minecraft.world.level.ClipContext(from, to.getBoundingBox().getCenter(), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, to)).getType() == HitResult.Type.MISS;
     }
 
     /** Rayo quebrado entre dos puntos. */

@@ -423,14 +423,25 @@ public class AmmoGameTests {
         ((com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) flame.getItem()).tryFire(sp, false);
         boolean burned = p1.isOnFire() && p1.getHealth() < p1.getMaxHealth();
         p1.discard();
-        // arco voltaico: dos cerdos juntos
-        var a1 = pig.apply(6.0, 0.0);
-        var a2 = pig.apply(6.0, 3.0);
+        // arco voltaico: dos enemigos juntos (salta) y un cerdo al lado (no salta a animales)
+        java.util.function.BiFunction<Double, Double, net.minecraft.world.entity.monster.Husk> husk = (dx, dz) -> {
+            var h = net.minecraft.world.entity.EntityType.HUSK.create(level);
+            h.moveTo(col.getX() + 0.5 + dx, y + 0.9, col.getZ() + 0.5 + dz, 0, 0);
+            h.setNoAi(true);
+            h.setNoGravity(true);
+            level.addFreshEntity(h);
+            spawned.add(h);
+            return h;
+        };
+        var a1 = husk.apply(6.0, 0.0);
+        var a2 = husk.apply(6.0, 3.0);
+        var bystander = pig.apply(6.0, -3.0);
         ItemStack arc = new ItemStack(ModItems.ARC_CASTER.get());
         arc.getOrCreateTag().putInt("Ammo", 12);
         sp.getInventory().setItem(0, arc);
         ((com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) arc.getItem()).tryFire(sp, false);
-        boolean chained = a1.getHealth() < a1.getMaxHealth() && a2.getHealth() < a2.getMaxHealth();
+        boolean chained = a1.getHealth() < a1.getMaxHealth() && a2.getHealth() < a2.getMaxHealth()
+                && bystander.getHealth() >= bystander.getMaxHealth();
         // minigun: el primer intento solo gira (no gasta munición)
         ItemStack mini = new ItemStack(ModItems.MINIGUN.get());
         mini.getOrCreateTag().putInt("Ammo", 200);
@@ -447,7 +458,7 @@ public class AmmoGameTests {
         spawned.forEach(net.minecraft.world.entity.Entity::discard);
         sp.getInventory().clearContent();
         helper.assertTrue(burned, "El lanzallamas no quemó al cerdo");
-        helper.assertTrue(chained, "El arco voltaico no saltó al segundo cerdo");
+        helper.assertTrue(chained, "El arco voltaico no saltó al segundo enemigo (o saltó al cerdo)");
         helper.assertTrue(spins, "La minigun disparó sin girar o no giró");
         helper.assertTrue(charged && scope, "La cuchilla no se cargó o el francotirador no tiene mira");
         helper.succeed();

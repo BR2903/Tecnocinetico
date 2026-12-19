@@ -52,9 +52,9 @@ public class AutoKineticPressMenu extends AbstractContainerMenu {
         checkContainerDataCount(data, AutoKineticPressBlockEntity.DATA_COUNT);
 
         for (int i = 0; i < AutoKineticPressBlockEntity.INPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(machine, i, INPUT_POS[i][0], INPUT_POS[i][1]));
+            addSlot(new SavingSlot(machine, i, INPUT_POS[i][0], INPUT_POS[i][1]));
         }
-        addSlot(new SlotItemHandler(machine, AutoKineticPressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
+        addSlot(new SavingSlot(machine, AutoKineticPressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false; // solo salida
@@ -107,7 +107,7 @@ public class AutoKineticPressMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {
-            slot.setChanged();
+            slot.set(stack);                                                  // set (no setChanged): avisa al inventario de la máquina y se guarda
         }
         return original;
     }

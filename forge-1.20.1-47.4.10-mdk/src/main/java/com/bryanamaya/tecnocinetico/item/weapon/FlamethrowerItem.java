@@ -28,6 +28,11 @@ public class FlamethrowerItem extends LongGunItem {
     }
 
     @Override
+    protected boolean canReloadNow(ItemStack gun) {
+        return getAmmo(gun) <= stats().capacity() / 2;                             // el depósito solo se cambia medio vacío
+    }
+
+    @Override
     protected int boxRefill(Player player, ItemStack gun) {
         if (getAmmo(gun) > stats().capacity() / 2 && !player.getAbilities().instabuild) {
             return 0;                                                            // solo se cambia el depósito medio vacío
@@ -52,7 +57,7 @@ public class FlamethrowerItem extends LongGunItem {
                 continue;
             }
             t.invulnerableTime = 0;
-            t.hurt(level.damageSources().playerAttack(player), damage(gun));
+            t.hurt(WeaponDamage.energy(level, player), damage(gun));
             t.setSecondsOnFire(6);
         }
         if (level instanceof ServerLevel server) {
