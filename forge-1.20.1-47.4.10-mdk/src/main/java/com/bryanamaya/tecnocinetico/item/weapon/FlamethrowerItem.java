@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Lanzallamas (tier 2): mientras se mantiene el clic suelta un chorro de fuego en cono (7 bloques) que quema y
- * hiere a lo que alcance (atraviesa enemigos, no paredes). Usa un Depósito de Combustible por recarga (100
+ * hiere a lo que alcance (atraviesa enemigos, no paredes). Con Combustible Cinético hace +30 % de daño (+80 % a máquinas). Usa un Depósito de Combustible por recarga (100
  * unidades, 1 por disparo, 10 disparos/s). No prende bloques.
  */
 public class FlamethrowerItem extends LongGunItem {
@@ -57,7 +57,9 @@ public class FlamethrowerItem extends LongGunItem {
                 continue;
             }
             t.invulnerableTime = 0;
-            t.hurt(WeaponDamage.energy(level, player), damage(gun));
+            boolean kinetic = com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun);   // Combustible Cinético
+            float dmg = damage(gun) * (kinetic ? (t.getType().is(com.bryanamaya.tecnocinetico.item.custom.KineticRounds.MACHINES) ? 1.8F : 1.3F) : 1.0F);
+            t.hurt(WeaponDamage.energy(level, player), dmg);
             t.setSecondsOnFire(6);
         }
         if (level instanceof ServerLevel server) {
@@ -65,6 +67,10 @@ public class FlamethrowerItem extends LongGunItem {
             Vec3 muzzle = WeaponEffects.muzzle(player, gun, aiming);
             var r = player.getRandom();
             WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.FLAME, look, false);
+            if (com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) {   // polvo de cinetrita en el chorro
+                Vec3 sp = muzzle.add(look.scale(1.5 + r.nextDouble() * 5));
+                server.sendParticles(com.bryanamaya.tecnocinetico.particle.ModParticles.KINETIC_SPARK.get(), sp.x, sp.y, sp.z, 2, 0.3, 0.3, 0.3, 0.05);
+            }
             if (r.nextFloat() < 0.4F) {                                          // humo negro del combustible
                 Vec3 sm = muzzle.add(look.scale(4 + r.nextDouble() * 3));
                 server.sendParticles(ParticleTypes.LARGE_SMOKE, sm.x, sm.y + 0.5, sm.z, 1, 0.3, 0.2, 0.3, 0.01);

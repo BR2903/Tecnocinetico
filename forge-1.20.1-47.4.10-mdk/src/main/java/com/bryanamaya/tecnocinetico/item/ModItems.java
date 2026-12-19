@@ -151,7 +151,10 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.custom.MagazineItem(2, 18, () -> STANDARD_ROUND.get(), new Item.Properties().stacksTo(16)));
     /** Munición Guiada: solo funciona en una pistola con la Guía de Enjambre (ver KineticPistolItem). */
     public static final RegistryObject<Item> GUIDED_ROUND = ITEMS.register("guided_round",
-            () -> new com.bryanamaya.tecnocinetico.item.custom.GuidedRoundItem(new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.item.custom.GuidedRoundItem(6, "guided_round", new Item.Properties()));
+    /** Balas de Rifle Perseguidoras: solo persiguen en el Francotirador (en otros rifles vuelan rectas). */
+    public static final RegistryObject<Item> SEEKER_RIFLE_ROUND = ITEMS.register("seeker_rifle_round",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.GuidedRoundItem(5, "seeker_rifle_round", new Item.Properties()));
 
     /** Objeto que corresponde a cada módulo. */
     public static Item moduleItem(WeaponModule module) {
@@ -406,7 +409,10 @@ public class ModItems {
     public static final RegistryObject<Item> CORE_PROCESSOR = ITEMS.register("core_processor",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> KINETIC_GRENADE = ITEMS.register("kinetic_grenade",
-            () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGrenadeItem(new Item.Properties().stacksTo(16)));
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGrenadeItem(true, new Item.Properties().stacksTo(16)));
+    /** Granada (de pólvora): la normal; la Granada Cinética es su versión con núcleo de cinetrita. */
+    public static final RegistryObject<Item> GRENADE = ITEMS.register("grenade",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGrenadeItem(false, new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> PULSE_CELL = ITEMS.register("pulse_cell", () -> new Item(new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> EMPTY_PULSE_CELL = ITEMS.register("empty_pulse_cell", () -> new Item(new Item.Properties().stacksTo(8)));
     /** Rifle de Riel: carga 1,5 s (mantener el clic), 32 de daño a carga completa, atraviesa 4 enemigos, 100 bloques. */
@@ -422,7 +428,7 @@ public class ModItems {
     /** Lanzagranadas: tambor de 4 Granadas Cinéticas (rebotan, estallan sin romper bloques). */
     public static final RegistryObject<Item> GRENADE_LAUNCHER = ITEMS.register("grenade_launcher",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.GrenadeLauncherItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    4, () -> KINETIC_GRENADE.get(), 1, 0.0F, 0.0D, 1.5F, 0.6F, 16, 18, 5.0F, 1.5F, 0.85F, 0.6F),
+                    4, () -> GRENADE.get(), 1, 0.0F, 0.0D, 1.5F, 0.6F, 16, 18, 5.0F, 1.5F, 0.85F, 0.6F),
                     new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Cañón de Impulso: cono de onda (8 bloques) que hiere, lanza y aturde; 6 disparos por Célula de Impulso. */
     public static final RegistryObject<Item> PULSE_CANNON = ITEMS.register("pulse_cannon",
@@ -531,6 +537,9 @@ public class ModItems {
     /** Célula de Plasma Ígneo: munición de la Lanza Térmica. */
     public static final RegistryObject<Item> PLASMA_CELL = ITEMS.register("plasma_cell", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
     public static final RegistryObject<Item> FUEL_CANISTER = ITEMS.register("fuel_canister", () -> new Item(new Item.Properties().stacksTo(16)));
+    /** Depósito de Combustible Cinético: llama con polvo de cinetrita (más daño, sobrecarga máquinas). */
+    public static final RegistryObject<Item> KINETIC_FUEL_CANISTER = ITEMS.register("kinetic_fuel_canister",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("kinetic_fuel_canister", new Item.Properties().stacksTo(16)));
 
     // ---- Taladro de Combustión (tier 3): se monta en el Ensamblador de Armas con dos piezas del Ensamblador Industrial
     /** Motosierra (tier 2): tala árboles enteros con gasolina. */
@@ -546,6 +555,11 @@ public class ModItems {
     public static final RegistryObject<Item> COMBUSTION_ENGINE = ITEMS.register("combustion_engine",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> GUIDED_ROCKET = ITEMS.register("guided_rocket", () -> new Item(new Item.Properties().stacksTo(8)));
+    /** Cohete Cinético (guía láser + estallido cinético) y Cohete Perseguidor (fija al enemigo y lo sigue solo). */
+    public static final RegistryObject<Item> KINETIC_ROCKET = ITEMS.register("kinetic_rocket",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("kinetic_rocket", new Item.Properties().stacksTo(8)));
+    public static final RegistryObject<Item> SEEKER_ROCKET = ITEMS.register("seeker_rocket",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.GuidedRoundItem(1, "seeker_rocket", new Item.Properties().stacksTo(8)));
     /** Revólver (tier 1): 6 balas cinéticas cargadas una a una, 9 de daño. */
     public static final RegistryObject<Item> REVOLVER = ITEMS.register("revolver",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.HEAVY, com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.DRUM, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(

@@ -246,16 +246,21 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.SHORT_RIFLE_MAGAZINE.get());
                         // tier 2
                         out.accept(ModItems.FUEL_CANISTER.get());
+                        out.accept(ModItems.KINETIC_FUEL_CANISTER.get());
                         out.accept(ModItems.RIFLE_BELT.get());
                         out.accept(ModItems.BELT_BOX.get());
                         // tier 3
                         out.accept(ModItems.RIFLE_MAGAZINE.get());
                         out.accept(ModItems.MINIGUN_BOX.get());
+                        out.accept(ModItems.GRENADE.get());
                         out.accept(ModItems.KINETIC_GRENADE.get());
                         out.accept(ModItems.GUIDED_ROCKET.get());
+                        out.accept(ModItems.KINETIC_ROCKET.get());
+                        out.accept(ModItems.SEEKER_ROCKET.get());
                         out.accept(ModItems.PULSE_CELL.get());
                         out.accept(ModItems.EMPTY_PULSE_CELL.get());
                         out.accept(ModItems.GUIDED_ROUND.get());
+                        out.accept(ModItems.SEEKER_RIFLE_ROUND.get());
                     })
                     .build());
 

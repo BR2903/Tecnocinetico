@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:kinetic_rifle_round"
+    },
+    {
+      "item": "tecnocinetico:kinetic_rifle_round"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:seeker_rifle_round",
+    "count": 2
+  }
+}

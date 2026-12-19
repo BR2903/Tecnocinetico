@@ -331,7 +331,7 @@ public class LongGunItem extends Item {
         return look.add(right.scale(Math.cos(a) * m)).add(up2.scale(Math.sin(a) * m)).normalize();
     }
 
-    private void firePellet(Level level, Player player, ItemStack gun, Vec3 eye, Vec3 dir, boolean aiming, boolean flash) {
+    protected void firePellet(Level level, Player player, ItemStack gun, Vec3 eye, Vec3 dir, boolean aiming, boolean flash) {
         Vec3 end = eye.add(dir.scale(range(gun)));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) {
@@ -388,8 +388,11 @@ public class LongGunItem extends Item {
         if (isLoading(gun) || getAmmo(gun) >= stats.capacity() || !player.getAbilities().instabuild && !canReloadNow(gun)) {
             return;
         }
+        if (seekerAmmo() != null && getAmmo(gun) == 0) {                     // Mayús+R: munición perseguidora
+            gun.getOrCreateTag().putBoolean(TAG_LOAD_SEEKER, player.isShiftKeyDown());
+        }
         if (!player.getAbilities().instabuild && count(player) == 0) {
-            Item need = GunMagazines.magazineFed(this) ? GunMagazines.of(this).get(0) : stats.ammo().get();
+            Item need = GunMagazines.magazineFed(this) ? GunMagazines.of(this).get(0) : loadSeeker(gun) ? seekerAmmo() : stats.ammo().get();
             player.displayClientMessage(Component.translatable(GunMagazines.magazineFed(this) ? "message.tecnocinetico.no_magazine_for"
                     : "message.tecnocinetico.no_ammo_for", need.getDescription()).withStyle(ChatFormatting.RED), true);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.PISTOL_DRY_FIRE.get(),
@@ -493,6 +496,39 @@ public class LongGunItem extends Item {
         return AmmoPackItem.take(player, stats.ammo().get(), want);
     }
 
+    private static final String TAG_LOAD_SEEKER = "LoadSeeker", TAG_SEEKER_LOADED = "SeekerLoaded";
+
+    /**
+     * Munición perseguidora que carga directamente (lanzacohetes: Cohete Perseguidor, con Mayús+R), o null.
+     * El francotirador la recibe de un peine con Balas de Rifle Perseguidoras ({@link #seeksFromMagazine()}).
+     */
+    @Nullable
+    protected Item seekerAmmo() {
+        return null;
+    }
+
+    /** ¿Las balas perseguidoras de sus cargadores persiguen? (francotirador). En otras armas vuelan rectas. */
+    protected boolean seeksFromMagazine() {
+        return false;
+    }
+
+    private static boolean loadSeeker(ItemStack gun) {
+        return gun.getTag() != null && gun.getTag().getBoolean(TAG_LOAD_SEEKER);
+    }
+
+    /** Balas perseguidoras cargadas (van arriba: se disparan primero). */
+    public static int seekerLoaded(ItemStack gun) {
+        return gun.getTag() == null ? 0 : Math.min(gun.getTag().getInt(TAG_SEEKER_LOADED), getAmmo(gun));
+    }
+
+    protected static void setSeekerLoaded(ItemStack gun, int n) {
+        if (n > 0) {
+            gun.getOrCreateTag().putInt(TAG_SEEKER_LOADED, n);
+        } else if (gun.getTag() != null) {
+            gun.removeTagKey(TAG_SEEKER_LOADED);
+        }
+    }
+
     /** Balas que puede cargar: en cargadores compatibles o, si no usa cargador, en paquetes. */
     /** ¿Su munición tiene versión cinética? (todas las de balas: pistola, rifle, escopeta) */
     public boolean kineticCapable() {
@@ -505,6 +541,9 @@ public class LongGunItem extends Item {
     }
 
     protected int count(Player player) {
+        if (!GunMagazines.magazineFed(this) && loadSeeker(player.getMainHandItem())) {
+            return AmmoPackItem.available(player, seekerAmmo());
+        }
         if (!GunMagazines.magazineFed(this)) {
             if (kineticCapable()) {
                 ItemStack held = player.getMainHandItem();
@@ -524,6 +563,19 @@ public class LongGunItem extends Item {
 
     /** Una bala (carga bala a bala: escopetas y revólver; abre un paquete si hace falta). */
     protected boolean take(Player player) {
+        ItemStack held = player.getMainHandItem();
+        if (seekerAmmo() != null && held.getItem() == this) {
+            boolean seeker = loadSeeker(held);
+            if (seeker) {
+                if (AmmoPackItem.take(player, seekerAmmo(), 1) > 0) {
+                    com.bryanamaya.tecnocinetico.item.custom.KineticRounds.set(held, false);
+                    com.bryanamaya.tecnocinetico.item.custom.KineticRounds.setSeeker(held, true);
+                    return true;
+                }
+                return false;
+            }
+            com.bryanamaya.tecnocinetico.item.custom.KineticRounds.setSeeker(held, false);
+        }
         if (kineticCapable()) {                                                          // un tipo de bala a la vez
             ItemStack gun = player.getMainHandItem();
             boolean kinetic = getAmmo(gun) > 0 ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) : com.bryanamaya.tecnocinetico.item.custom.KineticRounds.chooseFor(player, stats.ammo().get());
@@ -555,7 +607,11 @@ public class LongGunItem extends Item {
         com.bryanamaya.tecnocinetico.item.custom.KineticRounds.set(gun, MagazineItem.isKinetic(best));   // el arma toma el tipo del cargador
         ItemStack mag = best.getCount() > 1 ? best.split(1) : best;          // varios cargadores iguales apilados
         boolean magKinetic = MagazineItem.isKinetic(mag);
-        MagazineItem.setContents(mag, rounds - got, Math.max(0, MagazineItem.getGuided(mag) - got));
+        int magSeekers = MagazineItem.getGuided(mag);
+        if (seeksFromMagazine()) {
+            setSeekerLoaded(gun, seekerLoaded(gun) + Math.min(got, magSeekers));   // las perseguidoras van arriba
+        }
+        MagazineItem.setContents(mag, rounds - got, Math.max(0, magSeekers - got));
         if (rounds - got > 0) {
             com.bryanamaya.tecnocinetico.item.custom.KineticRounds.set(mag, magKinetic);
         }

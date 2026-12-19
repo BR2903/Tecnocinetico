@@ -74,7 +74,86 @@ public final class KineticRounds {
         if (normal == ModItems.RIFLE_BELT.get()) {
             return ModItems.KINETIC_RIFLE_BELT.get();
         }
+        if (normal == ModItems.GRENADE.get()) {
+            return ModItems.KINETIC_GRENADE.get();
+        }
+        if (normal == ModItems.GUIDED_ROCKET.get()) {
+            return ModItems.KINETIC_ROCKET.get();
+        }
+        if (normal == ModItems.FUEL_CANISTER.get()) {
+            return ModItems.KINETIC_FUEL_CANISTER.get();
+        }
         return null;
+    }
+
+    // ------------------------------------------------------------------ munición perseguidora
+
+    /** Marca del arma (lanzacohetes) que lleva cargada munición perseguidora. */
+    public static final String SEEKER_TAG = "SeekerRounds";
+
+    /**
+     * Versión perseguidora de una munición normal (pistola: Balas Perseguidoras; francotirador: Balas de Rifle
+     * Perseguidoras; lanzacohetes: Cohete Perseguidor), o null. Traen su propio circuito: no necesitan módulo.
+     */
+    @javax.annotation.Nullable
+    public static Item seekerOf(Item normal) {
+        if (normal == ModItems.STANDARD_ROUND.get()) {
+            return ModItems.GUIDED_ROUND.get();
+        }
+        if (normal == ModItems.RIFLE_ROUND.get()) {
+            return ModItems.SEEKER_RIFLE_ROUND.get();
+        }
+        if (normal == ModItems.GUIDED_ROCKET.get()) {
+            return ModItems.SEEKER_ROCKET.get();
+        }
+        return null;
+    }
+
+    public static boolean isSeeker(ItemStack stack) {
+        return stack.getTag() != null && stack.getTag().getBoolean(SEEKER_TAG);
+    }
+
+    public static void setSeeker(ItemStack stack, boolean seeker) {
+        if (seeker) {
+            stack.getOrCreateTag().putBoolean(SEEKER_TAG, true);
+        } else if (stack.getTag() != null) {
+            stack.removeTagKey(SEEKER_TAG);
+        }
+    }
+
+    /**
+     * Objetivo de una munición perseguidora: el mob HOSTIL más alineado con la mira dentro del cono, al alcance y con
+     * línea de visión (nunca supervivientes, animales ni mascotas). Null si no hay: entonces va recta.
+     */
+    @javax.annotation.Nullable
+    public static LivingEntity seekTarget(net.minecraft.world.level.Level level, Player player, Vec3 eye, Vec3 look,
+                                          double range, double coneDeg) {
+        double minCos = Math.cos(Math.toRadians(coneDeg));
+        LivingEntity best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
+                e -> e != player && e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy && !e.isSpectator())) {
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            double dist = to.length();
+            if (dist > range || dist < 1e-3) {
+                continue;
+            }
+            double cos = to.scale(1.0D / dist).dot(look);
+            if (cos < minCos) {
+                continue;
+            }
+            if (level.clip(new net.minecraft.world.level.ClipContext(eye, e.getBoundingBox().getCenter(),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
+                    .getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                continue;
+            }
+            double score = (1.0D - cos) * 60.0D + dist * 0.05D;       // prioriza lo que está en la mira
+            if (score < bestScore) {
+                bestScore = score;
+                best = e;
+            }
+        }
+        return best;
     }
 
     public static boolean hasKinetic(Item normal) {

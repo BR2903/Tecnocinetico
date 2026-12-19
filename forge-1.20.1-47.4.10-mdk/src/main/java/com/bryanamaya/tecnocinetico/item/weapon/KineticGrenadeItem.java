@@ -28,8 +28,16 @@ public class KineticGrenadeItem extends Item {
 
     public static final int FUSE = KineticGrenadeEntity.FUSE, FULL_POWER = 20;
 
-    public KineticGrenadeItem(Properties properties) {
+    /** true = Granada Cinética (núcleo de cinetrita); false = Granada de pólvora. */
+    private final boolean kinetic;
+
+    public KineticGrenadeItem(boolean kinetic, Properties properties) {
         super(properties);
+        this.kinetic = kinetic;
+    }
+
+    public boolean kinetic() {
+        return kinetic;
     }
 
     @Override
@@ -59,7 +67,7 @@ public class KineticGrenadeItem extends Item {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         int held = heldTicks(stack, remaining);
         if (!level.isClientSide && held >= FUSE) {                               // demasiado tiempo: estalla en la mano
-            KineticGrenadeEntity g = new KineticGrenadeEntity(level, user);
+            KineticGrenadeEntity g = new KineticGrenadeEntity(level, user, kinetic);
             g.setPos(user.getX(), user.getEyeY() - 0.4, user.getZ());
             g.setFuse(0);
             level.addFreshEntity(g);
@@ -78,7 +86,7 @@ public class KineticGrenadeItem extends Item {
             return;
         }
         float power = Math.min(1.0F, held / (float) FULL_POWER);
-        KineticGrenadeEntity g = new KineticGrenadeEntity(level, user);
+        KineticGrenadeEntity g = new KineticGrenadeEntity(level, user, kinetic);
         g.setFuse(FUSE - held);
         g.setImpact(false);
         g.shootFromRotation(user, user.getXRot() - 8.0F, user.getYRot(), 0.0F, 0.4F + 0.9F * power, 1.0F);
@@ -104,6 +112,6 @@ public class KineticGrenadeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.kinetic_grenade").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(kinetic ? "tooltip.tecnocinetico.kinetic_grenade" : "tooltip.tecnocinetico.grenade").withStyle(ChatFormatting.GRAY));
     }
 }

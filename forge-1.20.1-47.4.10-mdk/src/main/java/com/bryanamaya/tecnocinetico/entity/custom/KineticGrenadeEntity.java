@@ -34,8 +34,31 @@ public class KineticGrenadeEntity extends ThrowableItemProjectile {
         super(type, level);
     }
 
-    public KineticGrenadeEntity(Level level, LivingEntity shooter) {
+    /** Granada Cinética (estallido cian, empuja más y sobrecarga máquinas) o de pólvora (fogonazo y humo). */
+    private boolean kinetic = true;
+
+    public KineticGrenadeEntity(Level level, LivingEntity shooter, boolean kinetic) {
         super(ModEntities.KINETIC_GRENADE.get(), shooter, level);
+        this.kinetic = kinetic;
+        setItem(new net.minecraft.world.item.ItemStack(kinetic ? ModItems.KINETIC_GRENADE.get() : ModItems.GRENADE.get()));
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Kinetic", kinetic);
+        tag.putInt("Fuse", fuse);
+        tag.putBoolean("Impact", impact);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        kinetic = !tag.contains("Kinetic") || tag.getBoolean("Kinetic");
+        if (tag.contains("Fuse")) {
+            fuse = tag.getInt("Fuse");
+            impact = tag.getBoolean("Impact");
+        }
     }
 
     public void setFuse(int ticks) {
@@ -61,7 +84,7 @@ public class KineticGrenadeEntity extends ThrowableItemProjectile {
         super.tick();
         if (level() instanceof ServerLevel server) {
             if (tickCount % 2 == 0) {
-                server.sendParticles(ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 1, 0, 0, 0, 0.01);
+                server.sendParticles(kinetic ? ModParticles.KINETIC_SPARK.get() : ParticleTypes.SMOKE, getX(), getY(), getZ(), 1, 0, 0, 0, 0.01);
             }
             if (tickCount >= fuse) {
                 explode();
@@ -108,9 +131,48 @@ public class KineticGrenadeEntity extends ThrowableItemProjectile {
         }
         level().explode(this, getX(), getY(0.0625), getZ(), 3.0F, Level.ExplosionInteraction.NONE);
         if (level() instanceof ServerLevel server) {
-            server.sendParticles(ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 40, 0.6, 0.6, 0.6, 0.4);
-            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 20, 0.8, 0.8, 0.8, 0.2);
+            if (kinetic) {
+                server.sendParticles(ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 40, 0.6, 0.6, 0.6, 0.4);
+                server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 20, 0.8, 0.8, 0.8, 0.2);
+                kineticBurst(server, position(), 3.5, 6.0F, getOwner());
+            } else {
+                server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 14, 0.5, 0.4, 0.5, 0.03);
+                server.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 16, 0.4, 0.3, 0.4, 0.08);
+                server.sendParticles(ModParticles.BULLET_SPARK.get(), getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.35);   // metralla
+            }
         }
         discard();
+    }
+
+    /**
+     * Estallido cinético de los explosivos de cinetrita (granada y cohete cinéticos): empuja hacia fuera y hace daño
+     * que atraviesa armadura a las máquinas de la IA del radio (sobrecarga sus circuitos). Respeta el fuego amigo.
+     */
+    public static void kineticBurst(ServerLevel level, Vec3 at, double radius, float machineDamage, @javax.annotation.Nullable net.minecraft.world.entity.Entity owner) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius),
+                e -> e.isAlive() && !e.isSpectator() && e != owner)) {
+            if (owner instanceof net.minecraft.world.entity.player.Player p && com.bryanamaya.tecnocinetico.rules.FriendlyFire.blocks(p, e)) {
+                continue;
+            }
+            Vec3 d = e.position().subtract(at);
+            double dist = d.length();
+            if (dist > radius) {
+                continue;
+            }
+            Vec3 push = new Vec3(d.x, 0, d.z);
+            if (push.lengthSqr() > 1e-4) {
+                push = push.normalize().scale(0.6 * (1 - dist / radius));
+                e.push(push.x, 0.2, push.z);
+                e.hurtMarked = true;
+            }
+            if (e.getType().is(com.bryanamaya.tecnocinetico.item.custom.KineticRounds.MACHINES)) {
+                e.invulnerableTime = 0;
+                e.hurt(new net.minecraft.world.damagesource.DamageSource(level.registryAccess()
+                        .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                        .getHolderOrThrow(com.bryanamaya.tecnocinetico.item.custom.KineticRounds.KINETIC_IMPACT), owner),
+                        machineDamage * (float) (1 - dist / radius * 0.5));
+            }
+        }
+        level.sendParticles(ModParticles.KINETIC_BURST.get(), at.x, at.y, at.z, 0, radius / 3.0, 0, 0, 1);
     }
 }

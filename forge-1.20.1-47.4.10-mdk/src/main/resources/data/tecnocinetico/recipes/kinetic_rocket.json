@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:guided_rocket"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:kinetic_rocket",
+    "count": 1
+  }
+}

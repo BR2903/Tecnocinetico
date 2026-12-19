@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:fuel_canister"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    },
+    {
+      "item": "tecnocinetico:cinetrite_shard"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:kinetic_fuel_canister",
+    "count": 1
+  }
+}

@@ -17,9 +17,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Cohete Guiado (Lanzacohetes): acelera hasta 2,2 bloques/tick; mientras su dueño lleve el lanzacohetes en la mano,
- * gira hacia el punto que mira (guía láser, 128 bloques). Estalla al tocar algo (potencia 4, no rompe bloques) o a
- * los 8 s.
+ * Cohete del Lanzacohetes: acelera hasta 2,2 bloques/tick y estalla al tocar algo (potencia 4, no rompe bloques) o a
+ * los 8 s. Normal y Cinético: mientras su dueño lleve el lanzacohetes en la mano, giran hacia el punto que mira (guía
+ * láser, 128 bloques); el cinético suma un estallido cinético. Perseguidor: sigue al objetivo fijado al disparar (sin
+ * objetivo, va recto).
  */
 public class GuidedRocketEntity extends ThrowableItemProjectile {
 
@@ -29,8 +30,49 @@ public class GuidedRocketEntity extends ThrowableItemProjectile {
         super(type, level);
     }
 
-    public GuidedRocketEntity(Level level, LivingEntity owner) {
+    public enum Kind { NORMAL, KINETIC, SEEKER }
+
+    private Kind kind = Kind.NORMAL;
+    @javax.annotation.Nullable
+    private java.util.UUID targetId;
+
+    public GuidedRocketEntity(Level level, LivingEntity owner, Kind kind) {
         super(ModEntities.GUIDED_ROCKET.get(), owner, level);
+        this.kind = kind;
+        setItem(new net.minecraft.world.item.ItemStack(switch (kind) {
+            case NORMAL -> ModItems.GUIDED_ROCKET.get();
+            case KINETIC -> ModItems.KINETIC_ROCKET.get();
+            case SEEKER -> ModItems.SEEKER_ROCKET.get();
+        }));
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Perseguidor: objetivo fijado al disparar (null = va recto). */
+    public void lockOn(@javax.annotation.Nullable LivingEntity target) {
+        targetId = target == null ? null : target.getUUID();
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("Kind", kind.name());
+        if (targetId != null) {
+            tag.putUUID("Target", targetId);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        try {
+            kind = Kind.valueOf(tag.getString("Kind"));
+        } catch (IllegalArgumentException e) {
+            kind = Kind.NORMAL;
+        }
+        targetId = tag.hasUUID("Target") ? tag.getUUID("Target") : null;
     }
 
     @Override
@@ -48,7 +90,12 @@ public class GuidedRocketEntity extends ThrowableItemProjectile {
         Vec3 v = getDeltaMovement();
         double sp = Math.min(MAX_SPEED, v.length() + 0.12);
         Vec3 dir = v.lengthSqr() > 1e-6 ? v.normalize() : Vec3.directionFromRotation(getXRot(), getYRot());
-        if (!level().isClientSide && getOwner() instanceof Player p && p.isAlive()
+        if (kind == Kind.SEEKER) {
+            if (!level().isClientSide && targetId != null && tickCount > 2
+                    && ((ServerLevel) level()).getEntity(targetId) instanceof LivingEntity t && t.isAlive()) {
+                dir = dir.lerp(t.getBoundingBox().getCenter().subtract(position()).normalize(), 0.25).normalize();   // persigue
+            }
+        } else if (!level().isClientSide && getOwner() instanceof Player p && p.isAlive()
                 && p.getMainHandItem().getItem() instanceof RocketLauncherItem && tickCount > 2) {
             Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(128));
             HitResult aim = level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -85,6 +132,10 @@ public class GuidedRocketEntity extends ThrowableItemProjectile {
             return;
         }
         level().explode(this, getX(), getY(), getZ(), 4.0F, Level.ExplosionInteraction.NONE);
+        if (kind == Kind.KINETIC && level() instanceof ServerLevel server) {
+            server.sendParticles(com.bryanamaya.tecnocinetico.particle.ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 50, 0.8, 0.8, 0.8, 0.5);
+            KineticGrenadeEntity.kineticBurst(server, position(), 5.0, 12.0F, getOwner());
+        }
         discard();
     }
 }

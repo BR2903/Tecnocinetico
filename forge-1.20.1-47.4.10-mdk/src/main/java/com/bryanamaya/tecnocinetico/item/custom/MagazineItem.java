@@ -46,9 +46,20 @@ public class MagazineItem extends Item {
         return ammo.get();
     }
 
-    /** ¿Admite Munición Guiada? (solo los de pistola: Bala Normal / Cinética). */
+    /**
+     * Munición perseguidora que admite (va arriba y se dispara primero): Balas Perseguidoras en los de pistola, Balas
+     * de Rifle Perseguidoras en el Peine (el del francotirador). Null si no admite.
+     */
+    @Nullable
+    public Item guidedPack() {
+        if (ammo.get() == ModItems.STANDARD_ROUND.get()) {
+            return ModItems.GUIDED_ROUND.get();
+        }
+        return this == ModItems.STRIPPER_CLIP.get() ? ModItems.SEEKER_RIFLE_ROUND.get() : null;
+    }
+
     public boolean acceptsGuided() {
-        return ammo.get() == ModItems.STANDARD_ROUND.get();
+        return guidedPack() != null;
     }
 
     /** ¿Admite este paquete? Su munición normal o su versión cinética (un tipo por cargador). */
@@ -133,7 +144,7 @@ public class MagazineItem extends Item {
         // un tipo por cargador: si está vacío, cinéticas si hay; si no, el que ya lleva
         boolean capable = KineticRounds.hasKinetic(magItem.ammo());
         boolean kinetic = capable && (rounds == 0 ? KineticRounds.chooseFor(player, magItem.ammo()) : isKinetic(held));
-        Item ammo = guided ? ModItems.GUIDED_ROUND.get() : KineticRounds.pack(magItem.ammo(), kinetic);
+        Item ammo = guided ? magItem.guidedPack() : KineticRounds.pack(magItem.ammo(), kinetic);
         if (free <= 0) {
             player.displayClientMessage(Component.translatable("message.tecnocinetico.magazine_full")
                     .withStyle(ChatFormatting.YELLOW), true);

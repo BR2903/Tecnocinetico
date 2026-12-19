@@ -113,7 +113,7 @@ public class BanditChiefEntity extends BanditEntity {
     }
 
     private void throwGrenade(LivingEntity t, double dist) {
-        KineticGrenadeEntity g = new KineticGrenadeEntity(level(), this);
+        KineticGrenadeEntity g = new KineticGrenadeEntity(level(), this, false);   // granada de pólvora
         g.setImpact(false);
         g.setFuse(45);
         double dx = t.getX() - getX(), dz = t.getZ() - getZ(), dy = t.getY() - getEyeY();

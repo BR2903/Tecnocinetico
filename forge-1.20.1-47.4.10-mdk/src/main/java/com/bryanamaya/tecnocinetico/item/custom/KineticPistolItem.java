@@ -172,8 +172,7 @@ public class KineticPistolItem extends Item {
      */
     public static ItemStack ejectIfIncompatible(ItemStack pistol) {
         boolean badMag = getMagType(pistol) != 0 && !acceptsMagazine(pistol, getMagType(pistol));
-        boolean badGuided = getGuided(pistol) > 0 && !WeaponModule.has(pistol, WeaponModule.SEEKER);
-        return badMag || badGuided ? ejectMagazine(pistol) : ItemStack.EMPTY;
+        return badMag ? ejectMagazine(pistol) : ItemStack.EMPTY;
     }
 
     public static int getGuided(ItemStack stack) {
@@ -249,7 +248,7 @@ public class KineticPistolItem extends Item {
             return;
         }
 
-        boolean guided = getGuided(pistol) > 0 && WeaponModule.has(pistol, WeaponModule.SEEKER);
+        boolean guided = getGuided(pistol) > 0;                       // traen su circuito: no necesitan módulo
         fire(level, player, InteractionHand.MAIN_HAND, pistol, aiming, guided);
         if (!creative) {
             if (getGuided(pistol) > 0) {
@@ -305,46 +304,14 @@ public class KineticPistolItem extends Item {
                 Mth.clamp(near.z, box.minZ, box.maxZ));
     }
 
-    /**
-     * Munición Guiada: el mob HOSTIL más alineado con la mira dentro del cono, al alcance y con línea de visión
-     * (nunca supervivientes, animales ni mascotas). Null si no hay ninguno: entonces la bala va recta.
-     */
-    @Nullable
-    private static LivingEntity guidedTarget(Level level, Player player, Vec3 eye, Vec3 look, double range) {
-        double minCos = Math.cos(Math.toRadians(GUIDED_CONE_DEG));
-        LivingEntity best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
-                e -> e != player && e.isAlive() && e instanceof Enemy && !e.isSpectator())) {
-            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
-            double dist = to.length();
-            if (dist > range || dist < 1e-3) {
-                continue;
-            }
-            double cos = to.scale(1.0D / dist).dot(look);
-            if (cos < minCos) {
-                continue;
-            }
-            BlockHitResult wall = level.clip(new ClipContext(eye, e.getBoundingBox().getCenter(),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-            if (wall.getType() != HitResult.Type.MISS) {
-                continue;
-            }
-            double score = (1.0D - cos) * 60.0D + dist * 0.05D;       // prioriza lo que está en la mira
-            if (score < bestScore) {
-                bestScore = score;
-                best = e;
-            }
-        }
-        return best;
-    }
-
     private static void fire(Level level, Player player, InteractionHand hand, ItemStack pistol, boolean aiming, boolean guided) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         Vec3 end = eye.add(look.scale(getRange(pistol)));
 
-        LivingEntity seek = guided ? guidedTarget(level, player, eye, look, getRange(pistol)) : null;
+        // la Guía de Enjambre amplía el cono de búsqueda de las Balas Perseguidoras
+        LivingEntity seek = guided ? KineticRounds.seekTarget(level, player, eye, look, getRange(pistol),
+                WeaponModule.has(pistol, WeaponModule.SEEKER) ? GUIDED_CONE_DEG * 1.6 : GUIDED_CONE_DEG) : null;
         if (seek != null) {
             Vec3 hit = seek.getBoundingBox().getCenter();
             hitTarget(level, player, pistol, seek, look);
@@ -476,9 +443,7 @@ public class KineticPistolItem extends Item {
         if (!canReload(pistol)) {
             return;
         }
-        boolean seeker = WeaponModule.has(pistol, WeaponModule.SEEKER);
         int bestSlot = -1, bestRounds = getMagType(pistol) == 0 ? 0 : getAmmo(pistol);
-        boolean blockedByGuided = false;
         // primero las ranuras de munición del Equipo Táctico, luego el inventario
         java.util.List<ItemStack> sources = com.bryanamaya.tecnocinetico.gear.TacticalGear.ammoSources(player);
         for (int i = 0; i < sources.size(); i++) {
@@ -487,10 +452,6 @@ public class KineticPistolItem extends Item {
                 continue;
             }
             int rounds = MagazineItem.getRounds(s);
-            if (MagazineItem.getGuided(s) > 0 && !seeker) {
-                blockedByGuided |= rounds > 0;
-                continue;
-            }
             if (rounds > bestRounds || (rounds == bestRounds && rounds > 0 && bestSlot >= 0
                     && m.type() > ((MagazineItem) sources.get(bestSlot).getItem()).type())) {
                 bestSlot = i;
@@ -511,8 +472,7 @@ public class KineticPistolItem extends Item {
             pending.putInt("Type", type);
             pending.putInt("Rounds", MagazineItem.capacityOfType(type));
         } else {
-            player.displayClientMessage(Component.translatable(blockedByGuided ? "message.tecnocinetico.guided_needs_module"
-                    : "message.tecnocinetico.no_magazine").withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable("message.tecnocinetico.no_magazine").withStyle(ChatFormatting.RED), true);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.PISTOL_DRY_FIRE.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             return;
@@ -595,7 +555,7 @@ public class KineticPistolItem extends Item {
         if (isReloading(stack)) {
             return 0xFFB13B;
         }
-        return getGuided(stack) > 0 && WeaponModule.has(stack, WeaponModule.SEEKER) ? 0xD86CFF : 0x46E3F5;
+        return getGuided(stack) > 0 ? 0xD86CFF : 0x46E3F5;
     }
 
     @Override
@@ -618,8 +578,7 @@ public class KineticPistolItem extends Item {
                     .withStyle(ChatFormatting.AQUA));
         }
         if (getGuided(stack) > 0) {
-            tooltip.add(Component.translatable(WeaponModule.has(stack, WeaponModule.SEEKER)
-                    ? "tooltip.tecnocinetico.guided_loaded" : "tooltip.tecnocinetico.guided_inactive", getGuided(stack))
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.guided_loaded", getGuided(stack))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         // Módulos instalados

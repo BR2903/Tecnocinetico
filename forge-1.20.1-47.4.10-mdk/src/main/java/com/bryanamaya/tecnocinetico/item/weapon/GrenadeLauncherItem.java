@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lanzagranadas (tier 3): tambor de 4 Granadas Cinéticas que se cargan una a una. La granada sale en parábola,
+ * Lanzagranadas (tier 3): tambor de 4 granadas (normales o cinéticas, un tipo a la vez) que se cargan una a una. La granada sale en parábola,
  * rebota en las paredes y estalla al tocar a un enemigo o a los 2,5 s (daño en área, no rompe bloques).
  */
 public class GrenadeLauncherItem extends LongGunItem {
@@ -21,7 +21,7 @@ public class GrenadeLauncherItem extends LongGunItem {
 
     @Override
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
-        KineticGrenadeEntity g = new KineticGrenadeEntity(level, player);
+        KineticGrenadeEntity g = new KineticGrenadeEntity(level, player, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun));
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
         g.setPos(from.x, from.y, from.z);
         g.shootFromRotation(player, player.getXRot() - 4.0F, player.getYRot(), 0.0F, 1.35F, spread(gun, aiming));

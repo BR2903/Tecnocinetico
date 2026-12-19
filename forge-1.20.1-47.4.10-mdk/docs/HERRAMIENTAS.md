@@ -64,6 +64,9 @@ En `pistol_gen.py`:
 
 Los resultados de los scripts actuales son reproducibles (semillas aleatorias fijas): regenerar sin cambios produce archivos idénticos.
 
+## ammo_variants_gen.py (variantes de munición)
+- `python tools/ammo_variants_gen.py`: crea Granada, Cohete Cinético/Perseguidor, Balas de Rifle Perseguidoras y Depósito de Combustible Cinético recoloreando la textura de la munición de origen (misma geometría, UV y vistas). Vista previa: `build/municion_variantes.png`.
+
 ## lote_gen.py (humanoides de Lote y Creeper de Lote)
 - `python tools/lote_gen.py`: pinta a mano las pieles de los humanoides de Lote (`textures/entity/remodel/corrupted/{wanderer,worker,crystal,raider,soldier,drowned}.png` + `_glow`, atlas 128x128: piel 64x64 + materiales propios de cada variante: acero, material principal, caucho, crotal, LED, tela, acento), su relieve (`LoteLayers.java`: malla, `OPTIONAL` y `VISIBLE` por variante; lo usa `CorruptedHumanModel`) y la textura del Creeper de Lote (`remodel/corrupted_creeper.png`, regiones `c_*` del rig `creeper()` de `mob_remodel_rigs.py`). Vista previa fiel: `build/lote/lote.png` (frente y espalda).
 - Si cambias el rig del creeper, ejecuta antes `remodel_mobs.py` (escribe `RemodeledMobLayers`) y luego `lote_gen.py`. `remodel_mobs.py` ya no genera los humanoides de Lote ni la textura del creeper.

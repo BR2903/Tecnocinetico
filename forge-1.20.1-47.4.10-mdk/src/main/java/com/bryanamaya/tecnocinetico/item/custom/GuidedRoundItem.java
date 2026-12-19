@@ -11,18 +11,21 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Munición Guiada: bala de cinetrita con circuito de guiado. La pistola solo la carga si tiene la Guía de
- * Enjambre instalada (sin ella no sirve); entonces busca al enemigo más alineado con la mira.
+ * Munición perseguidora (Balas Perseguidoras, Balas de Rifle Perseguidoras, Cohete Perseguidor): trae su propio
+ * circuito de guiado y busca al enemigo más alineado con la mira. No necesita módulo.
  */
 public class GuidedRoundItem extends AmmoPackItem {
 
-    public GuidedRoundItem(Properties properties) {
-        super(6, properties);                                                 // paquete de 6, como la Bala Cinética
+    private final String key;
+
+    public GuidedRoundItem(int rounds, String key, Properties properties) {
+        super(rounds, properties);
+        this.key = key;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.guided_round").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico." + key).withStyle(ChatFormatting.GRAY));
     }
 }

@@ -59,7 +59,7 @@ public class MagazineLoadingRecipe extends CustomRecipe {
                 normal += AmmoPackItem.left(s);
             } else if (s.is(m.ammo())) {
                 normal += AmmoPackItem.left(s);
-            } else if (s.is(ModItems.GUIDED_ROUND.get()) && m.acceptsGuided()) {
+            } else if (m.guidedPack() != null && s.is(m.guidedPack())) {
                 guided += AmmoPackItem.left(s);
             } else {
                 return null;                                                 // otro calibre

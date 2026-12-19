@@ -1,31 +1,45 @@
 package com.bryanamaya.tecnocinetico.item.weapon;
 
 import com.bryanamaya.tecnocinetico.entity.custom.GuidedRocketEntity;
+import com.bryanamaya.tecnocinetico.item.ModItems;
+import com.bryanamaya.tecnocinetico.item.custom.KineticRounds;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
-import com.bryanamaya.tecnocinetico.particle.ModParticles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lanzacohetes (tier 3): un Cohete Guiado cada vez. Mientras lo tengas en la mano, el cohete sigue el punto al que
- * apuntas (guía láser); si lo sueltas o cambias de objeto, sigue recto. Explosión grande que no rompe bloques.
+ * Lanzacohetes (tier 3): un cohete cada vez. Cohete normal: mientras tengas el lanzacohetes en la mano sigue el punto
+ * al que apuntas (guía láser). Cinético: igual, con estallido cinético (empuja y sobrecarga máquinas). Perseguidor
+ * (Mayús+R para cargarlo): fija al enemigo más alineado con la mira al disparar y lo sigue solo. Explosión grande que
+ * no rompe bloques.
  */
 public class RocketLauncherItem extends LongGunItem {
+
+    public static final double SEEKER_RANGE = 96.0D, SEEKER_CONE = 20.0D;
 
     public RocketLauncherItem(Stats stats, Properties properties) {
         super(WeaponModule.Family.HEAVY, Action.DRUM, stats, properties);
     }
 
     @Override
+    protected Item seekerAmmo() {
+        return ModItems.SEEKER_ROCKET.get();
+    }
+
+    @Override
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
         Vec3 look = player.getLookAngle();
-        GuidedRocketEntity r = new GuidedRocketEntity(level, player);
+        GuidedRocketEntity.Kind kind = KineticRounds.isSeeker(gun) ? GuidedRocketEntity.Kind.SEEKER
+                : KineticRounds.is(gun) ? GuidedRocketEntity.Kind.KINETIC : GuidedRocketEntity.Kind.NORMAL;
+        GuidedRocketEntity r = new GuidedRocketEntity(level, player, kind);
+        if (kind == GuidedRocketEntity.Kind.SEEKER) {
+            r.lockOn(KineticRounds.seekTarget(level, player, player.getEyePosition(), look, SEEKER_RANGE, SEEKER_CONE));
+        }
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
         r.setPos(from.x, from.y, from.z);
         r.setDeltaMovement(look.scale(0.9));

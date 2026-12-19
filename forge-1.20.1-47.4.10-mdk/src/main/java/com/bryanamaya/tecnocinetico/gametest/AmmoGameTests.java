@@ -325,7 +325,7 @@ public class AmmoGameTests {
         // granada junto a un cerdo
         var p3 = pig.apply(0.0, 0.0);
         p3.moveTo(col.getX() + 0.5, y + 12, col.getZ() + 6.5, 0, 0);
-        var grenade = new com.bryanamaya.tecnocinetico.entity.custom.KineticGrenadeEntity(level, sp);
+        var grenade = new com.bryanamaya.tecnocinetico.entity.custom.KineticGrenadeEntity(level, sp, true);
         grenade.setPos(col.getX() + 0.5, y + 12.3, col.getZ() + 7.5);
         grenade.setDeltaMovement(0, 0, -0.3);
         level.addFreshEntity(grenade);
