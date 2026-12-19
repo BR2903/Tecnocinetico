@@ -23,7 +23,12 @@ MODELS={
 }
 
 
-def atlas(name, family="machine", base=None, source_glow=None, accent=(65,210,230)):
+CAPATAZ_STATES=[("charge",(255,205,70)),("rage",(255,240,220)),("alert",(245,130,30))]
+SURVIVOR_STATES=[("charge",(235,243,255)),("rage",(255,65,48)),("alert",(245,75,38))]
+
+
+def atlas(name, family="machine", base=None, source_glow=None, accent=(235,44,36), states=CAPATAZ_STATES):
+    """accent: rojo del Capataz (capataz_palette.py); los Supervivientes conservan su cian (equipo de cinetrita)."""
     im=Image.new("RGBA",(128,128),(28,32,38,255)); glow=Image.new("RGBA",(128,128))
     for y in range(128):
         for x in range(128):
@@ -55,7 +60,8 @@ def atlas(name, family="machine", base=None, source_glow=None, accent=(65,210,23
         if source_glow and source_glow.exists(): glow.paste(Image.open(source_glow).convert("RGBA"),(0,0))
     target=TEXTURES / "remodel" / f"{name}.png"; target.parent.mkdir(parents=True,exist_ok=True)
     im.save(target); glow.save(target.with_name(target.stem+"_glow.png"))
-    for suffix,color in [("charge",(235,243,255)),("rage",(255,65,48)),("alert",(245,75,38))]:
+    # estados sobre el rojo base: carga amarilla, alerta naranja, furia al rojo blanco
+    for suffix,color in states:
         g=glow.copy(); g.putdata([(*color,p[3]) if p[3] else p for p in glow.get_flattened_data()])
         g.save(target.with_name(target.stem+"_"+suffix+".png"))
 
@@ -134,7 +140,7 @@ def main():
         methods.append(layer_method(kind,rig))
         (CLIENT/f"{meta[0]}.java").write_text(wrapper(kind,meta),encoding="utf-8")
         if kind=="swarm_wasp":
-            for role,color in [("scout",(85,220,220)),("stinger",(230,177,65)),("guard",(100,161,240))]:
+            for role,color in [("scout",(235,44,36)),("stinger",(230,177,65)),("guard",(232,228,214))]:
                 atlas("swarm_wasp/"+role,"swarm",accent=color)
                 hidden={"guard0","guard2"} if role!="guard" else set()
                 if role!="scout": hidden.add("scoutSensor")
@@ -143,7 +149,7 @@ def main():
             (glow.parent/"glow.png").write_bytes(glow.read_bytes())
         else:
             atlas(kind,"machine" if kind in {"siege_spider","drone","sentry_turret","anchor"} else "swarm",
-                  accent=(120,205,155) if kind=="corrupted_spider" else (65,210,230))
+                  accent=(235,44,36))
             preview(rig,"remodel/"+kind)
     cr=creeper(); validate(cr); methods.append(layer_method("creeper",cr)); atlas("corrupted_creeper","swarm"); preview(cr,"remodel/corrupted_creeper")
     for corrupted in (True,False):
@@ -152,7 +158,8 @@ def main():
         folder="corrupted" if corrupted else "survivor"
         for name in names:
             source=TEXTURES/f"{folder}/{name}.png"
-            atlas(f"{folder}/{name}",folder,source,source.with_name(name+"_glow.png"))
+            if corrupted: atlas(f"{folder}/{name}",folder,source,source.with_name(name+"_glow.png"))
+            else: atlas(f"{folder}/{name}",folder,source,source.with_name(name+"_glow.png"),accent=(65,210,230),states=SURVIVOR_STATES)
             if corrupted:
                 hidden={"worker_pack","worker_helmet","crystal_growth","raider_pad","raider_mask","soldier_helmet","soldier_chest","drowned_tank","drowned_mask"}
                 visible={"worker":{"worker_pack","worker_helmet"},"crystal":{"crystal_growth"},"raider":{"raider_pad","raider_mask"},

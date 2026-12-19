@@ -64,6 +64,9 @@ En `pistol_gen.py`:
 
 Los resultados de los scripts actuales son reproducibles (semillas aleatorias fijas): regenerar sin cambios produce archivos idénticos.
 
+## capataz_palette.py (paleta del Capataz)
+- `python tools/capataz_palette.py` aplica a las pieles fuente `textures/entity/corrupted/` el estilo del Capataz: cian -> rojo LED, piel gris azulada -> ceniza, crotal amarillo y código de lote. Idempotente. `corrupted_skin_gen.py` lo llama al final; después hay que ejecutar `remodel_mobs.py` (que ya genera las máquinas en rojo) y `preview_mob_remodel.py` para ver la hoja `build/mob_remodel/todos_los_mobs.png`.
+
 ## sync_lang.py (idiomas)
 - `python tools/sync_lang.py` copia `es_es.json` a es_ar, es_cl, es_ec, es_mx, es_uy y es_ve. Ejecutar tras editar los textos en español (world_blocks_gen.py ya lo hace al final).
 

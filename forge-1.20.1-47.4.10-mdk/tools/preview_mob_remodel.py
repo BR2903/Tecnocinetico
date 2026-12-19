@@ -10,10 +10,10 @@ ENTRIES=[
     ("siege_spider","Araña de Asedio"),("drone","Dron del Núcleo"),("sentry_turret","Torreta Centinela"),
     ("anchor","Anclador"),("swarm_body","Cuerpo de Enjambre"),("hive_node","Nodo de Colmena"),
     ("swarm_wasp/scout","Avispa exploradora"),("swarm_wasp/stinger","Avispa aguijón"),("swarm_wasp/guard","Avispa escolta"),
-    ("corrupted_spider","Arañas corruptas"),("corrupted_creeper","Creeper Corrupto"),
-    ("corrupted/wanderer","Corrupto errante"),("corrupted/worker","Corrupto trabajador"),
-    ("corrupted/crystal","Corrupto cristalizado"),("corrupted/raider","Tirador saqueador"),
-    ("corrupted/soldier","Tirador soldado"),("corrupted/drowned","Ahogado Corrupto"),
+    ("corrupted_spider","Arañas de Lote"),("corrupted_creeper","Creeper de Lote"),
+    ("corrupted/wanderer","Zombi de Lote errante"),("corrupted/worker","Zombi de Lote trabajador"),
+    ("corrupted/crystal","Zombi de Lote cristalizado"),("corrupted/raider","Tirador de Lote saqueador"),
+    ("corrupted/soldier","Tirador de Lote soldado"),("corrupted/drowned","Ahogado de Lote"),
     ("survivor/scrapper","Superviviente chatarrero"),("survivor/gunsmith","Superviviente armero"),("survivor/farmer","Superviviente agricultor"),
 ]
 

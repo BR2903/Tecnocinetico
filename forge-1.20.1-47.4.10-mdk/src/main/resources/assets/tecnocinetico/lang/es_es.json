@@ -1143,5 +1143,15 @@
   "guide.tecnocinetico.total": "PROGRESO %s%% · %s/%s",
   "guide.tecnocinetico.empty": "Sin datos de la guía.",
   "guide.tecnocinetico.jei_where": "§lDónde:§r %s",
-  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s"
+  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s",
+  "capataz.tecnocinetico.name": "[Capataz]",
+  "capataz.tecnocinetico.bred": "Registrado. Crías por encargo. Ellos también las contaban por pilas.",
+  "capataz.tecnocinetico.helpless": "Registrado. Caen, quedan a un golpe y el último es tuyo. Eficiente.",
+  "capataz.tecnocinetico.mined": "Diez mil bloques. ¿Los vas a usar todos?",
+  "capataz.tecnocinetico.confined": "Registrado. Un comerciante, un bloque de espacio. Así lo hacían todos.",
+  "capataz.tecnocinetico.villager": "Ese no servía. Siguiente.",
+  "capataz.tecnocinetico.golem": "Los guardianes también se cosechan. Lo aprendí de ustedes.",
+  "capataz.tecnocinetico.nether": "Cruzaste. Ellos también cruzaron, y se llevaron todo lo que pudieron cargar.",
+  "capataz.tecnocinetico.reactor": "Un reactor. Así empezaron ellos.",
+  "capataz.tecnocinetico.boss": "Rompiste una de mis herramientas. Yo también rompo las que ya no sirven."
 }

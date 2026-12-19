@@ -77,6 +77,9 @@ public class StructureKitItem extends Item {
         if (!level.isClientSide) {
             t.place(level, origin, facing, s -> s.setValue(MultiblockMachineBlock.FACING, facing.getOpposite()));
             level.playSound(null, start, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8F, 0.7F);
+            if (core.get() == com.bryanamaya.tecnocinetico.block.ModBlocks.FISSION_REACTOR.get()) {
+                com.bryanamaya.tecnocinetico.lore.CapatazVoice.observe(ctx.getPlayer(), com.bryanamaya.tecnocinetico.lore.CapatazVoice.Note.REACTOR);
+            }
             if (!ctx.getPlayer().getAbilities().instabuild) {
                 ctx.getItemInHand().shrink(1);
             }

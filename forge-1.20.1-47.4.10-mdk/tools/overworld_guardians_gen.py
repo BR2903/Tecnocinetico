@@ -11,7 +11,7 @@ ASSETS = ROOT / "src/main/resources/assets/tecnocinetico"
 def texture(name, watcher):
     img = Image.new("RGBA", (128, 128), (30, 34, 40, 255))
     glow = Image.new("RGBA", (128, 128))
-    color = (60, 205, 235) if watcher else (95, 190, 125)
+    color = (235, 44, 36)                                  # rojo del Capataz (antes cian / verde)
     for y in range(128):
         for x in range(128):
             if y < 38:
@@ -37,7 +37,7 @@ def texture(name, watcher):
     tex = ASSETS / "textures/entity"
     tex.mkdir(parents=True, exist_ok=True)
     img.save(tex / f"{name}.png"); glow.save(tex / f"{name}_glow.png")
-    for suffix, color in [("charge", (255, 85, 40)), ("exposed", (235, 245, 255))]:
+    for suffix, color in [("charge", (255, 205, 70)), ("exposed", (235, 245, 255))]:
         layer = glow.copy()
         layer.putdata([(*color, p[3]) if p[3] else p for p in glow.get_flattened_data()])
         layer.save(tex / f"{name}_{suffix}.png")

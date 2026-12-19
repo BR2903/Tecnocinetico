@@ -1143,5 +1143,15 @@
   "guide.tecnocinetico.total": "PROGRESS %s%% · %s/%s",
   "guide.tecnocinetico.empty": "No guide data.",
   "guide.tecnocinetico.jei_where": "§lWhere:§r %s",
-  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s"
+  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s",
+  "capataz.tecnocinetico.name": "[Foreman]",
+  "capataz.tecnocinetico.bred": "Logged. Offspring on demand. They counted them in stacks too.",
+  "capataz.tecnocinetico.helpless": "Logged. They fall, they're left at one hit, and the last one is yours. Efficient.",
+  "capataz.tecnocinetico.mined": "Ten thousand blocks. Are you going to use them all?",
+  "capataz.tecnocinetico.confined": "Logged. One trader, one block of space. That's how all of them did it.",
+  "capataz.tecnocinetico.villager": "That one was no good. Next.",
+  "capataz.tecnocinetico.golem": "Guardians can be harvested too. I learned that from you.",
+  "capataz.tecnocinetico.nether": "You crossed over. They crossed too, and took everything they could carry.",
+  "capataz.tecnocinetico.reactor": "A reactor. That's how they started.",
+  "capataz.tecnocinetico.boss": "You broke one of my tools. I break the ones that stop being useful too."
 }

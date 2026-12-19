@@ -74,7 +74,7 @@ public class SiegeSpiderEntity extends Monster {
     public static final float[][] LEG_ANCHORS = {{8, -7, 0.45F}, {8, 0, 0.0F}, {8, 7, -0.45F}, {-8, -7, -0.45F}, {-8, 0, 0.0F}, {-8, 7, 0.45F}};
     public static final float LEG_LIFT = 0.5F, MODEL_SCALE = 2.0F;
     public static final int STUN_TICKS = 80;
-    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(0.45F, 0.5F, 1.0F), 1.2F);
+    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(1.0F, 0.22F, 0.16F), 1.2F);
     private static final UUID ENRAGE_SPEED = UUID.fromString("5b2a1e44-7c3d-4f8e-9a61-0d3c2b1e9f77");
 
     private final ServerBossEvent bossBar = new ServerBossEvent(Component.translatable("entity.tecnocinetico.siege_spider"),

@@ -27,7 +27,7 @@ public class GrenadeLauncherItem extends LongGunItem {
         g.shootFromRotation(player, player.getXRot() - 4.0F, player.getYRot(), 0.0F, 1.35F, spread(gun, aiming));
         level.addFreshEntity(g);
         if (level instanceof ServerLevel server) {
-            WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.FLASH, from, true);
+            WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.POWDER_FLASH, from, true);   // arma de fuego: fogonazo de pólvora
         }
     }
 }

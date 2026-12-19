@@ -1,4 +1,4 @@
-"""Pistola Cinética realista: modelo 3D por piezas, textura con sombreado, icono y fotogramas de recarga.
+"""Pistola realista (arma de fuego normal, sin cinetrita desde 2026-12-18): modelo 3D por piezas, textura con sombreado, icono y fotogramas de recarga.
 
 python pistol_gen.py <assets/tecnocinetico> [carpeta_preview]
 Genera:
@@ -33,9 +33,11 @@ BARREL = (108, 112, 119)       # acero del cañón (sin pavonar)
 BARREL_LO = (70, 73, 79)
 MAG = (58, 60, 65)
 COPPER = (150, 92, 56)
-CYAN = (64, 206, 228)
-CYAN_HI = (176, 246, 255)
 BLACK = (10, 10, 12)
+RED_DOT = (236, 52, 40)         # indicador de recámara cargada y punto rojo de la mira
+TRITIUM = (130, 255, 120)       # miras de tritio (verde, como las reales)
+BRASS = (190, 146, 60)          # vainas de latón
+BRASS_HI = (236, 200, 116)
 OUTLINE = (14, 15, 18)
 
 
@@ -111,12 +113,11 @@ def m_slide(f, x, y):
         # estrías traseras de agarre
         if z > 0.8 and 0.12 < v < 0.88:
             return col(STEEL_LO) if x % 2 == 0 else shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
-        # ventanas delanteras: se ven las bobinas de cinetrita/cobre del cañón
+        # cortes de aligeramiento delanteros: dejan ver el acero del cañón
         if 0.07 < z < 0.4 and 0.32 < v < 0.72:
             if z < 0.1 or z > 0.37 or v < 0.38 or v > 0.66:
                 return col(BLACK)
-            phase = int(z * f.w) % 3
-            return col(CYAN, 1.0 if phase == 0 else 0.0) if phase == 0 else col(COPPER, 0.9 if phase == 1 else 0.6)
+            return shaded(BARREL, (150, 154, 160), BARREL_LO, f, x, y, 0.02)
         # ventana de expulsión (solo lado derecho)
         if f.name == "east" and 0.5 < z < 0.72 and v < 0.62:
             if v < 0.1:
@@ -142,7 +143,7 @@ def m_slide(f, x, y):
             return col(STEEL_LO) if y % 2 == 0 else shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
         if abs(x - cx) < 0.6:
             if 0.66 < z < 0.74:
-                return col(CYAN_HI)                                  # indicador de carga
+                return col(RED_DOT)                                  # indicador de recámara cargada
             return col(STEEL_LO)                                     # ranura de puntería
         return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y, scratches=0.012)
     return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
@@ -172,7 +173,7 @@ def m_barrel(f, x, y):
         if d < f.w * 0.28:
             return col(BLACK)                                        # ánima
         if d < f.w * 0.38:
-            return col(CYAN, 0.55)                                   # brillo residual de la bobina
+            return col(BARREL_LO, 0.8)                               # corona de la boca
     return shaded(BARREL, (150, 154, 160), BARREL_LO, f, x, y, 0.03)
 
 
@@ -194,16 +195,21 @@ def m_sight(f, x, y):
     if f.name == "south":
         cx, cy = (f.w - 1) / 2, (f.h - 1) / 2
         if abs(x - cx) < 0.6 and abs(y - cy) < 0.6:
-            return col(CYAN_HI)                                      # punto luminoso (tritio cinético)
+            return col(TRITIUM)                                      # punto de tritio
     return col(BLACK, 1.4)
 
 
 def m_cell(f, x, y):
-    """Célula de cinetrita en la tapa del armazón: ventana con brillo."""
-    if f.w > 2 and f.h > 1 and (x == 0 or x == f.w - 1):
+    """Riel de accesorios bajo el armazón (antes célula de cinetrita): ranuras transversales."""
+    if f.name in ("down", "east", "west") and x % 3 == 0:
         return col(POLY_LO)
+    return shaded(POLY, POLY_HI, POLY_LO, f, x, y, noise=0.05)
+
+
+def m_lens(f, x, y):
+    """Lente del sensor de la Guía de Enjambre: rojo apagado (tecnología de la IA)."""
     t = abs((x + 0.5) / f.w - 0.5) * 2
-    return col(mix(CYAN_HI, CYAN, t))
+    return col(mix((255, 120, 100), RED_DOT, t))
 
 
 INERCITA = (64, 72, 90)
@@ -223,20 +229,20 @@ def window(f, x, y, u0, u1, v0, v1):
 
 
 def glow(f, x, y):
-    """Brillo cian con centro más claro."""
+    """Lumbrera de escape: hueco oscuro con el fondo algo más claro (sin brillo: es un arma de fuego)."""
     t = min(1.0, abs(f.vf(y) - 0.5) * 2.2)
-    return col(mix(CYAN_HI, CYAN, t))
+    return col(mix((46, 44, 42), BLACK, t))
 
 
 def m_comp(f, x, y):
-    """Compensador / Transductor Piezo-Cúprico: ranuras de escape que brillan en cian."""
+    """Compensador: lumbreras de escape de gases."""
     if f.name == "north":
         cx, cy = (f.w - 1) / 2, (f.h - 1) / 2
         d = math.hypot(x - cx, y - cy)
         if d < f.w * 0.2:
             return col(BLACK)
         if d < f.w * 0.3:
-            return col(CYAN)
+            return col(STEEL_LO)
         return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
     if f.side or f.name == "up":
         z = f.zf(x, y)
@@ -249,32 +255,24 @@ def m_comp(f, x, y):
 
 
 def m_coupler(f, x, y):
-    """Acoplador Cinético: carcasa de cobre con tapas de inercita y ventana de energía."""
-    if f.name in ("up", "down"):
-        return shaded(INERCITA, INERCITA_HI, INERCITA_LO, f, x, y)
-    w = window(f, x, y, 0.22, 0.78, 0.2, 0.8)
-    if w == 1:
-        return col(BLACK, 1.5)
-    if w == 2:
-        return glow(f, x, y)
+    """Bloque del mecanismo (antes acoplador cinético): acero con el pasador de desmontaje."""
+    if f.side and f.w > 4 and f.h > 3 and abs(f.uf(x) - 0.5) < 0.15 and abs(f.vf(y) - 0.5) < 0.25:
+        return col(STEEL_HI, 1.1)                                    # pasador
     if f.w > 4 and f.h > 3 and x in (1, f.w - 2) and y in (1, f.h - 2):
-        return col(INERCITA_HI)                                      # remaches
-    return shaded(COPPER, (196, 128, 84), (96, 56, 32), f, x, y)
+        return col(STEEL_HI)                                         # tornillos
+    return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
 
 
 def m_substrate(f, x, y):
-    """Sustrato Lógico de Pizarra: losetas de pizarra con pistas de circuito cian."""
+    """Cachas de polímero con punteado y un tornillo (antes sustrato lógico con circuitos)."""
     if not f.side:
-        return shaded(DEEPSLATE, (80, 83, 94), (30, 31, 37), f, x, y)
+        return shaded(POLY, POLY_HI, POLY_LO, f, x, y)
     if x == 0 or y == 0 or x == f.w - 1 or y == f.h - 1:
         return col(POLY_LO)                                          # marco de la cacha
-    traces, nodes = circuit(f.w, f.h)
-    if (x, y) in nodes:
-        return col(CYAN_HI)                                          # nodos / soldaduras
-    if (x, y) in traces:
-        return col(CYAN, 0.6)                                        # pistas finas y tenues
-    rnd = random.Random(x * 31 + y * 17 + f.w)
-    return col(DEEPSLATE, 1 + rnd.uniform(-0.07, 0.07))
+    if abs(x - (f.w - 1) / 2) < 0.6 and abs(y - (f.h - 1) / 2) < 0.6:
+        return col(STEEL_HI)                                         # tornillo
+    c = mix(POLY, POLY_HI, 0.25) if (x + y) % 2 == 0 else POLY_LO
+    return col(c, 1 + random.Random(x * 31 + y * 17 + f.w).uniform(-0.06, 0.06))
 
 
 _CIRCUITS = {}
@@ -314,26 +312,25 @@ def m_inercita(f, x, y):
 
 
 def m_rearplate(f, x, y):
-    """Placa trasera con tres luces de carga."""
-    if f.name == "south" and abs(f.vf(y) - 0.4) < 0.12:
-        if any(abs(f.uf(x) - c) < 0.09 for c in (0.25, 0.5, 0.75)):
-            return col(CYAN_HI)
+    """Placa trasera de la corredera con estrías."""
+    if f.name == "south" and y % 2 == 1:
+        return col(STEEL_LO)
     return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
 
 
 def m_mag_window(f, x, y):
-    """Cargador con ventana: se ven los Fragmentos de Cinetrita apilados."""
+    """Cargador con ventana: se ven los cartuchos de latón apilados."""
     if f.side:
         w = window(f, x, y, 0.26, 0.74, 0.1, 0.9)
         if w == 1:
             return col(BLACK)
         if w == 2:
-            return col(CYAN_HI) if y % 3 == 0 else col(CYAN, 0.8)
+            return col(BRASS_HI) if y % 3 == 0 else col(BRASS, 0.85)
     return m_mag(f, x, y)
 
 
 def m_optic(f, x, y):
-    """Mira de Puntería Cinética: carcasa oscura, lente cian y retícula luminosa por detrás."""
+    """Mira de punto rojo: carcasa oscura, cristal con tratamiento y retícula roja."""
     if f.name in ("north", "south"):
         w = window(f, x, y, 0.12, 0.88, 0.14, 0.86)
         if w == 1:
@@ -343,47 +340,45 @@ def m_optic(f, x, y):
             if f.name == "south":
                 d = math.hypot(x - cx, y - cy)
                 if d < 0.8:
-                    return col(CYAN_HI)                              # punto de la retícula
+                    return col(RED_DOT)                              # punto de la retícula
                 if abs(d - 2.6) < 0.5:
-                    return col(CYAN, 0.9)                            # anillo de la retícula
+                    return col(RED_DOT, 0.7)                         # anillo de la retícula
             if (x - y) % 7 == 0:
-                return col((120, 200, 215))                          # reflejo en el cristal
-            return col((26, 78, 92))                                 # cristal tintado
+                return col((170, 160, 130))                          # reflejo en el cristal
+            return col((48, 52, 44))                                 # cristal con tratamiento
     if f.name == "up":
         return shaded(INERCITA, INERCITA_HI, INERCITA_LO, f, x, y)
     if f.side and abs(f.vf(y) - 0.5) < 0.12 and abs(f.uf(x) - 0.5) < 0.12:
-        return col(CYAN)                                             # botón de calibración
+        return col(POLY_HI)                                          # botón de brillo
     return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
 
 
 def m_optic_frame(f, x, y):
-    """Marco de la mira holográfica: acero oscuro con un filo cian."""
-    if f.name == "up" and abs(f.uf(x) - 0.5) < 0.12:
-        return col(CYAN, 0.8)
+    """Marco de la mira: acero oscuro."""
     return shaded(STEEL_BLK, STEEL_HI, STEEL_LO, f, x, y)
 
 
 def m_optic_glass(f, x, y):
-    """Cristal de la mira: cian muy tenue y TRANSLÚCIDO (se ve a través), con un reflejo diagonal."""
+    """Cristal de la mira: tinte ámbar muy tenue y TRANSLÚCIDO (se ve a través), con un reflejo diagonal."""
     if (x - y) % 9 == 0:
-        return (170, 235, 245, 70)     # reflejo
-    return (90, 200, 220, 38)          # tinte casi transparente
+        return (235, 220, 180, 70)     # reflejo
+    return (200, 170, 110, 34)         # tinte casi transparente
 
 
 def m_reticle(f, x, y):
     """Punto de la retícula (luminoso)."""
-    return col(CYAN_HI)
+    return col(RED_DOT)
 
 
 def m_comp_inercita(f, x, y):
-    """Cañón de Inercita: compensador largo con cuatro ranuras de energía."""
+    """Cañón de Inercita: compensador largo con cuatro lumbreras."""
     if f.name == "north":
         cx, cy = (f.w - 1) / 2, (f.h - 1) / 2
         d = math.hypot(x - cx, y - cy)
         if d < f.w * 0.2:
             return col(BLACK)
         if d < f.w * 0.3:
-            return col(CYAN)
+            return col(INERCITA_LO)
     if f.side or f.name == "up":
         z = f.zf(x, y)
         across = f.vf(y) if f.side else f.uf(x)
@@ -395,9 +390,9 @@ def m_comp_inercita(f, x, y):
 
 
 def m_magwell(f, x, y):
-    """Acelerador de Recarga: brocal de cobre con una línea de energía."""
+    """Acelerador de Recarga: brocal de cobre con una ranura."""
     if f.side and abs(f.vf(y) - 0.5) < 0.5 / f.h + 0.05:
-        return col(CYAN, 0.85)
+        return col((96, 56, 32))
     return shaded(COPPER, (210, 140, 92), (96, 56, 32), f, x, y, 0.03)
 
 
@@ -406,7 +401,7 @@ MATERIALS = {"slide": m_slide, "frame": m_frame, "grip": m_grip, "barrel": m_bar
              "comp": m_comp, "coupler": m_coupler, "substrate": m_substrate, "copper": m_copper,
              "inercita": m_inercita, "rearplate": m_rearplate, "mag_window": m_mag_window,
              "optic": m_optic, "comp_inercita": m_comp_inercita, "magwell": m_magwell,
-             "optic_frame": m_optic_frame, "optic_glass": m_optic_glass, "reticle": m_reticle}
+             "optic_frame": m_optic_frame, "optic_glass": m_optic_glass, "reticle": m_reticle, "lens": m_lens}
 
 # Bits de los módulos (deben coincidir con el orden de WeaponModule.java)
 OPTIC, EXTENDED_MAG, INERCITA_BARREL, QUICK_RELOAD, SEEKER = 1, 2, 4, 8, 16
@@ -430,12 +425,12 @@ ELEMENTS = [
     # --- armazón de polímero ---
     {"name": "frame", "mat": "frame", "from": [7.05, 11, 2.6], "to": [8.95, 12, 12.6]},
     {"name": "kinetic_cell", "mat": "cell", "from": [7.0, 11.2, 3.2], "to": [9.0, 11.6, 5.6]},
-    {"name": "beavertail", "mat": "inercita", "from": [7.25, 11.1, 12.6], "to": [8.75, 11.8, 13.6]},
+    {"name": "beavertail", "mat": "poly", "from": [7.25, 11.1, 12.6], "to": [8.75, 11.8, 13.6]},
     # --- piezas de la receta (detalles del mod) ---
     {"name": "compensator", "mat": "comp", "from": [7.15, 12.2, 0.4], "to": [8.85, 14.3, 1.6], "unless": INERCITA_BARREL},
     {"name": "kinetic_coupler", "mat": "coupler", "from": [6.75, 10.95, 6.4], "to": [9.25, 11.95, 8.3]},
-    {"name": "conduit_l", "mat": "copper", "from": [6.85, 11.45, 5.4], "to": [7.05, 11.7, 6.4]},
-    {"name": "conduit_r", "mat": "copper", "from": [8.95, 11.45, 5.4], "to": [9.15, 11.7, 6.4]},
+    {"name": "conduit_l", "mat": "steel", "from": [6.85, 11.45, 5.4], "to": [7.05, 11.7, 6.4]},
+    {"name": "conduit_r", "mat": "steel", "from": [8.95, 11.45, 5.4], "to": [9.15, 11.7, 6.4]},
     {"name": "grip_panel_l", "mat": "substrate", "from": [6.88, 6.4, 9.45], "to": [7.0, 10.3, 12.25], "rotation": GRIP_ROT},
     {"name": "grip_panel_r", "mat": "substrate", "from": [9.0, 6.4, 9.45], "to": [9.12, 10.3, 12.25], "rotation": GRIP_ROT},
     {"name": "slide_stop", "mat": "steel", "from": [6.9, 11.65, 6.6], "to": [7.05, 12.0, 8.6]},
@@ -462,10 +457,10 @@ ELEMENTS = [
     {"name": "mag_base_ext", "group": "mag", "mat": "inercita", "from": [7.1, 2.3, 9.15], "to": [8.9, 2.9, 12.65], "rotation": GRIP_ROT, "if": EXTENDED_MAG},
     {"name": "inercita_barrel", "mat": "comp_inercita", "from": [7.1, 12.15, -1.8], "to": [8.9, 14.35, 1.6], "if": INERCITA_BARREL},
     {"name": "magwell", "mat": "magwell", "from": [6.75, 5.15, 8.85], "to": [9.25, 6.2, 12.95], "rotation": GRIP_ROT, "if": QUICK_RELOAD},
-    # Guía de Enjambre: sensor biomecánico bajo el armazón delantero (riel, cuerpo con circuitos, lente cian, aletas de cobre)
+    # Guía de Enjambre: sensor biomecánico bajo el armazón delantero (riel, cuerpo con circuitos, lente roja, aletas de cobre)
     {"name": "seeker_rail", "mat": "steel", "from": [7.4, 10.75, 2.7], "to": [8.6, 11.0, 5.5], "if": SEEKER},
     {"name": "seeker_body", "mat": "coupler", "from": [7.25, 9.85, 2.85], "to": [8.75, 10.75, 5.3], "if": SEEKER},
-    {"name": "seeker_lens", "mat": "cell", "from": [7.5, 10.0, 2.78], "to": [8.5, 10.6, 2.85], "if": SEEKER, "glow": True},
+    {"name": "seeker_lens", "mat": "lens", "from": [7.5, 10.0, 2.78], "to": [8.5, 10.6, 2.85], "if": SEEKER, "glow": True},
     {"name": "seeker_fin_l", "mat": "copper", "from": [7.05, 10.05, 4.5], "to": [7.25, 10.55, 5.2], "if": SEEKER},
     {"name": "seeker_fin_r", "mat": "copper", "from": [8.75, 10.05, 4.5], "to": [8.95, 10.55, 5.2], "if": SEEKER},
 ]
@@ -654,7 +649,7 @@ ICON = [
     "................",
 ]
 ICON_PAL = {"s": (86, 90, 98), "S": (52, 55, 61), "d": (24, 25, 28), "F": (40, 41, 45), "G": (50, 52, 57),
-            "g": (32, 33, 36), "T": (70, 72, 78), "C": CYAN, "c": CYAN_HI, "B": BARREL, "m": (62, 64, 70)}
+            "g": (32, 33, 36), "T": (70, 72, 78), "C": RED_DOT, "c": TRITIUM, "B": BARREL, "m": (62, 64, 70)}
 icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 for yy, row in enumerate(ICON):
     for xx, ch in enumerate(row):

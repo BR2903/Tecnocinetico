@@ -47,8 +47,8 @@ public class AnchorEntity extends Monster {
 
     /** 0 = en reposo, 1 = cargando el haz, 2 = preparando el pisotón (brillo y animación). */
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(AnchorEntity.class, EntityDataSerializers.BYTE);
-    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(0.45F, 0.5F, 1.0F), 0.9F);
-    private static final DustParticleOptions BEAM_CORE = new DustParticleOptions(new Vector3f(0.85F, 0.85F, 1.0F), 0.6F);
+    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(1.0F, 0.22F, 0.16F), 0.9F);
+    private static final DustParticleOptions BEAM_CORE = new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.7F), 0.6F);
 
     private static final int BEAM_CHARGE = 20, BEAM_COOLDOWN = 80, STOMP_WINDUP = 12, STOMP_COOLDOWN = 60;
     private static final double BEAM_RANGE = 28.0D, STOMP_RADIUS = 4.5D;

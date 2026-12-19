@@ -27,8 +27,8 @@ public final class BossAnchor {
 
     public static final double RANGE = 28.0D;
     private static final int CHARGE = 20, COOLDOWN = 80;
-    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(0.45F, 0.5F, 1.0F), 1.1F);
-    private static final DustParticleOptions BEAM_CORE = new DustParticleOptions(new Vector3f(0.85F, 0.85F, 1.0F), 0.8F);
+    private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(1.0F, 0.22F, 0.16F), 1.1F);
+    private static final DustParticleOptions BEAM_CORE = new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.7F), 0.8F);
 
     private final Mob boss;
     private final double emitterHeight;

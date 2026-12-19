@@ -43,7 +43,7 @@ public class DroneEntity extends Monster {
 
     /** 0 = patrulla (ojo cian), 1 = ataque (ojo rojo), 2 = cargando la ráfaga (rojo parpadeante). */
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(DroneEntity.class, EntityDataSerializers.BYTE);
-    private static final DustParticleOptions SCAN = new DustParticleOptions(new Vector3f(0.3F, 0.9F, 1.0F), 0.5F);
+    private static final DustParticleOptions SCAN = new DustParticleOptions(new Vector3f(1.0F, 0.2F, 0.15F), 0.5F);
 
     private static final double SIGHT = 24.0D, ALERT_RADIUS = 32.0D, ORBIT = 9.0D;
     // ráfaga: 6 tiros de 2 cada 2 ticks; cargado: 1 s de carga, se fija 0,35 s antes y hace 10 de daño

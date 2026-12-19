@@ -381,6 +381,8 @@ if __name__ == "__main__":
         s = fn()
         s.img.save(OUT / f"{name}.png")
         s.glow.save(OUT / f"{name}_glow.png")
+    import capataz_palette                                     # lore 2026-12-18: rojo del Capataz, piel ceniza y crotal
+    capataz_palette.skins()
         imgs.append(s.img)
     if len(sys.argv) > 1:
         preview(imgs, sys.argv[1])
