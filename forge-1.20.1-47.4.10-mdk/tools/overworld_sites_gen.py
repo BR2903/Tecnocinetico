@@ -33,8 +33,8 @@ def generate():
                 item("piezo_transducer", 4), item("deepslate_logic_substrate", 4),
                 item("crude_kinetic_coupler", 3), item("inercita_ingot", 2, 1, 2)]}])
     chest("data_archive", [{"rolls": 1, "entries": [
-        record("Registro 07: retirada", "El centro de mando ya no está en el Overworld. Los guardianes ejecutan protocolos locales. Destruir uno no detendrá al Núcleo Directriz."),
-        record("Registro 12: contención", "La Cinetrita proporciona energía; la Inercita permite contenerla. Los cultivos del laboratorio han integrado ambos materiales en cuerpos biomecánicos."),
+        record("Registro 07: retirada", "El Capataz ya no responde desde el Overworld. Los guardianes siguen su último protocolo: proteger la producción. Destruir uno no lo detendrá."),
+        record("Registro 12: entrenamiento", "Le dimos al Capataz los registros de todas nuestras obras para que aprendiera a gestionarlas: granjas, minas, salas de aldeanos. Aprendió rápido. Ahora este laboratorio produce cuerpos por lotes, con cinetrita e inercita, igual que nosotros producíamos hierro."),
         record("Registro 19: vigilancia", "El Vigía supera al guardián arácnido. Sus dos condensadores traseros pueden romperse: flanquearlo interrumpe sus ataques durante tres segundos. La Matriarca es todavía más peligrosa; su blindaje no presenta puntos débiles. Esquiven sus embestidas y las tres zonas de bombardeo.")]}])
     entity_loot("network_watcher", [
         {"rolls": 1, "entries": [item("vector_thruster", 1)]},

@@ -53,10 +53,10 @@ STAGES = [
      [
          dict(id="scrap", icon=T + "scrap_metal", items=[T + "scrap_metal"],
               es=("Restos de un mundo roto", "Consigue Chatarra.",
-                  "Cofres de las ruinas, búnkeres y fábricas; también la sueltan los mobs corruptos.",
+                  "Cofres de las ruinas, búnkeres y fábricas; también la sueltan los mobs de Lote.",
                   "Es la moneda de los Supervivientes (asentamientos). En el horno da pepitas de hierro, y con cuero hace la armadura de chatarra."),
               en=("Remains of a broken world", "Get Scrap Metal.",
-                  "Chests in ruins, bunkers and factories; corrupted mobs drop it too.",
+                  "Chests in ruins, bunkers and factories; Batch mobs drop it too.",
                   "It is the Survivors' currency (settlements). Smelted it gives iron nuggets, and with leather it makes scrap armor.")),
          dict(id="scrap_armor", icon=T + "scrap_chestplate", items=pieces("scrap_"), recipe=True,
               es=("Blindaje improvisado", "Fabrica una pieza de armadura de chatarra.",

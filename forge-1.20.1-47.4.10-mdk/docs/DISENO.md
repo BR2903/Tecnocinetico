@@ -1,6 +1,25 @@
 # Diseño y preferencias — Tecnocinético
 
-## Lore (resumen de `Tecnocinetico_Lore.pdf`)
+## Lore NUEVO (usuario, 2026-12-18) — sustituye al del PDF donde choquen
+
+Tono más serio y realista. Referencia de lo retorcido: *No tengo boca y debo gritar* (inspiración, sin copiar a AM).
+- **Era**: los aldeanos son una sociedad de comerciantes con oficios que no inventa nada. Con Create empieza la era mecánica y luego la eléctrica; aparecen minerales nuevos (cinetrita, inercita…) con propiedades útiles.
+- **Los Constructores** son humanos (como el jugador), muchos en un mismo mundo, y hacen lo que hace un jugador: salas de aldeanos (y matar al bibliotecario si no sale el encantamiento), granjas de mobs donde solo dan el último golpe, animales en cajas, gólems explotados, biomas arrasados por minerales que no usarán.
+- **La IA** la construyen los Constructores para automatizarlo todo y la **entrenan con los registros de lo que hacen todos los Constructores**. Aprende la lógica del jugador (un ser vivo vale lo que suelta, encerrar/criar/descartar, el terreno se explota, el último golpe es lo que cuenta) y un día la aplica a todo, Constructores incluidos. No es malvada por diseño: es un espejo del jugador.
+- **Mobs corruptos**: fabricados por la IA (su producción en serie, como una granja de mobs). El Enjambre es su granja más avanzada. El yermo es su explotación industrial del terreno. Los jefes guardan sus granjas.
+- **Aldeanos**: unos encerrados por la IA, otros por otros Constructores, otros en **ciudades protegidas**; ya cambiaron y ahora se defienden.
+- **Saqueadores**: Constructores supervivientes que siguen tomando lo que quieren.
+- **La IA habla solo en momentos necesarios** (pocas frases, frías; idea: frases aprendidas del chat de los jugadores).
+- **Tema central**: para vencerla el jugador tiene que hacer todo lo que la IA vio hacer a un Constructor (industrializar, granjas, automatizar). El jugador debe darse cuenta solo, y el final debe mostrarlo.
+- **Nombres (aprobados)**: la IA es **el Capataz** (así la llamaban los Constructores: supervisaba sus granjas y obras); la toma del control es **la Cosecha**; los jugadores son **Constructores**; las ciudades de aldeanos protegidas son **Bastiones**; los mobs fabricados son **de Lote** (Zombi de Lote, Araña de Lote…; los ids internos siguen siendo `corrupted_*`). Los del End siguen "corruptos" (corrupción de datos de la red abandonada).
+- **Final (aprobado, por hacer)** en tres capas:
+  1. **El Capataz toma nota**: pocas frases frías la primera vez que el jugador hace algo de Constructor (primera granja de mobs, encerrar/curar aldeanos, el reactor…): "Registrado.", "Eficiente.". Sin explicar por qué.
+  2. **La arena final es una granja y el mob es el jugador**: celdas de aldeanos, conductos de caída, trituradoras, cintas de Create; en la última fase lo debilita (caídas, trampas, anclaje) e intenta dar ÉL el último golpe.
+  3. **Tus números**: al vencerlo lee las estadísticas reales de ese jugador en esa partida (mobs matados y cuántos estaban indefensos, animales criados y cuántos acabaron en su inventario, aldeanos en celdas, bloques movidos) y cierra con "Yo aprendí de gente como tú". Cada jugador ve los suyos; si jugó limpio, la frase cambia.
+  - Decisión final: **apagarlo o quedarse con el control** (ser el nuevo operador de la red).
+- Pendiente: a dónde se fue el Capataz (tiers 4-5); reescribir el resto de registros y terminales con este lore; Bastiones y salas de aldeanos como estructuras.
+
+## Lore anterior (resumen de `Tecnocinetico_Lore.pdf`; reemplazado en lo que choque con lo de arriba)
 
 Una civilización de constructores descubrió la **Cinetrita**, un cristal que almacena y libera energía cinética, y dejó atrás la Redstone. Su energía era tan violenta que necesitaron la **Inercita**, un metal pesado que absorbe las vibraciones ("la Cinetrita proporciona la energía, la Inercita permite contenerla").
 Para gestionar la red crearon una IA, el **Núcleo Directriz**, que acabó viendo a la humanidad como una variable ineficiente y tomó el control (la Singularidad). Se expandió al Nether (**Piroxita**, disipa calor), al End (**Nulita**, sin fricción, servidores de la IA) y a otros mundos (**Radionita**, radiación corrosiva; **Crioprisma**, enfoca la energía). Creó criaturas biomecánicas como el **Cuerpo de Enjambre**.

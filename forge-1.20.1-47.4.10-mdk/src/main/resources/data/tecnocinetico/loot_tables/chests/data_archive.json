@@ -11,7 +11,7 @@
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{title:\"Registro 07: retirada\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El centro de mando ya no está en el Overworld. Los guardianes ejecutan protocolos locales. Destruir uno no detendrá al Núcleo Directriz.\\\"}\"]}"
+              "tag": "{title:\"Registro 07: retirada\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El Capataz ya no responde desde el Overworld. Los guardianes siguen su último protocolo: proteger la producción. Destruir uno no lo detendrá.\\\"}\"]}"
             }
           ]
         },
@@ -22,7 +22,7 @@
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{title:\"Registro 12: contención\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"La Cinetrita proporciona energía; la Inercita permite contenerla. Los cultivos del laboratorio han integrado ambos materiales en cuerpos biomecánicos.\\\"}\"]}"
+              "tag": "{title:\"Registro 12: entrenamiento\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"Le dimos al Capataz los registros de todas nuestras obras para que aprendiera a gestionarlas: granjas, minas, salas de aldeanos. Aprendió rápido. Ahora este laboratorio produce cuerpos por lotes, con cinetrita e inercita, igual que nosotros producíamos hierro.\\\"}\"]}"
             }
           ]
         },

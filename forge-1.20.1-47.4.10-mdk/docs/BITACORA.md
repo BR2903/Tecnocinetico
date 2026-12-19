@@ -1029,3 +1029,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Memoria/rendimiento: `GlowMask` se vacía al recargar recursos; paquetes de munición abiertos no se apilan (daban balas gratis); el reactor parado y frío no se marca cada tick; el Equipo Táctico se sincroniza cada 0,5 s mientras se vuela (antes 10/s con las 31 ranuras).
 - GameTest `moreWeapons`: el arco salta entre dos husks y no al cerdo de al lado. 113 pruebas pasan.
 - No cambiado (ver PENDIENTES): petróleo/menas en mundos normales (intencional), misil de la nave tras recargar, mapa (lista completa, locate síncrono, guardado del explorador), carga síncrona de chunks del Dragón, GameTests frágiles.
+
+## 2026-12-18 — Claude — Lore nuevo: el Capataz aprendió de los jugadores
+- Decidido con el usuario (detalle en `DISENO.md`, "Lore NUEVO"): era eléctrica con Create; aldeanos comerciantes; los Constructores (humanos, como el jugador) hacen lo que hace un jugador (salas de aldeanos, granjas de mobs, arrasar biomas); la IA se entrenó con sus registros y aplicó esa lógica a todo. Mobs fabricados por la IA. Final en tres capas (toma nota, arena-granja, tus estadísticas) y elección final.
+- Aplicado ya: nombres en el juego (Zombi/Tirador/Araña/Araña de Cueva/Ahogado/Creeper **de Lote**, "Batch" en inglés; "el Capataz" en las terminales del End; "la Cosecha" en el logro raíz); registros 07 y 12 del archivo de datos reescritos (el 12 cuenta el entrenamiento). 113 pruebas pasan.
