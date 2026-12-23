@@ -81,9 +81,9 @@ def bow(stage):
         parts.append(bar(at(start[0], start[1] + 0.3), at(mid[0], mid[1]), 0.35, 0.9, "rust"))
         # polea: dos cuadrados girados (octógono) de latón con eje
         cx, cy = at(*tip)
-        for rr in (0, 45):
+        for rr, dz in ((0, .32), (45, .26)):      # grosores distintos: si no, sus caras coinciden y parpadean
             r = {"axis": "z", "angle": rr, "origin": [round(cx, 4), round(cy, 4), ZC]} if rr else None
-            parts.append(el([cx - .85, cy - .85, ZC - .32], [cx + .85, cy + .85, ZC + .32], "brass", rot=r))
+            parts.append(el([cx - .85, cy - .85, ZC - dz], [cx + .85, cy + .85, ZC + dz], "brass", rot=r))
         parts.append(el([cx - .28, cy - .28, ZC - .6], [cx + .28, cy + .28, ZC + .6], "steel_hi"))
         tips[sign] = tip
     # cuerda: de la parte trasera de cada polea
@@ -104,10 +104,10 @@ def bow(stage):
     nock = (0.0, a_up[1] - depth)
     up_pt, lo_pt = (h, a_up[1]), (-h, a_up[1])
     parts.append(bar(at(*up_pt), at(*nock), 0.14, 0.14, "ceramic"))
-    parts.append(bar(at(*nock), at(*lo_pt), 0.14, 0.14, "ceramic"))
+    parts.append(bar(at(*nock), at(*lo_pt), 0.12, 0.11, "ceramic"))   # algo más fina: en la muesca no coincide con la otra
     if h < half:   # tramo hasta la polea por su borde interior
-        parts.append(bar(at(h, a_up[1]), at(half, a_up[1]), 0.14, 0.14, "ceramic"))
-        parts.append(bar(at(-half, a_up[1]), at(-h, a_up[1]), 0.14, 0.14, "ceramic"))
+        parts.append(bar(at(h, a_up[1]), at(half, a_up[1]), 0.13, 0.125, "ceramic"))       # grosor intermedio: sin caras
+        parts.append(bar(at(-half, a_up[1]), at(-h, a_up[1]), 0.13, 0.125, "ceramic"))     # coincidentes en las uniones
     # flecha de chatarra montada
     n = nock[1]
     parts.append(bar(at(0, n), at(0, n + 9.0), 0.28, 0.28, "wood"))
