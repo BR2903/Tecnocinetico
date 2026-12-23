@@ -1,8 +1,8 @@
 # Tecnocinético
 
-A post-apocalyptic tech mod for **Minecraft 1.20.1 (Forge)**, built as an add-on for **Create**. The world was destroyed by an AI, the **Núcleo Directriz** (Directive Core): you start from nothing among ruins, recover technology and craft weapons, machines and gear to reach it. Slow, hard progression designed for **playing with friends** (LAN or server). No magic, only technology.
+A post-apocalyptic tech mod for **Minecraft 1.20.1 (Forge)**, built as an add-on for **Create**. The world was harvested by an AI, **the Capataz** (the Foreman): trained on everything the old Builders did, it caught their consciousness through the kinetic-crystal network and now treats the world as its farm, and you as its favourite toy. You start from nothing among ruins, recover technology and craft weapons, machines and gear to reach it. Slow, hard progression designed for **playing with friends** (LAN or server). No magic, only technology.
 
-Author: **Bryan Amaya**. *Versión en español: [README_ES.md](README_ES.md).*
+Author: **Bryan Amaya**. *Versión en español: [README_ES.md](README_ES.md).* Story (Spanish): [LORE.md](LORE.md) · [PDF](Tecnocinetico_Lore.pdf).
 
 <!-- TODO: add screenshots or a GIF here, e.g. docs/img/biomes.png, docs/img/boss.png -->
 

@@ -21,7 +21,7 @@ Al terminar una tarea, **añade una entrada a `docs/BITACORA.md`** y actualiza l
 - Mod **Forge 1.20.1 (47.4.10)**, mappings oficiales de Mojang, Java 17. `mod_id = tecnocinetico`, paquete `com.bryanamaya.tecnocinetico`.
 - Autor: Bryan Amaya. **Todo en español** (código comentado en español, textos del juego en `es_es.json` + traducción en `en_us.json`).
 - Es un **complemento de Create**: las máquinas automáticas usan **electricidad (Forge Energy, FE)** como la que generan los alternadores de **Create Crafts & Additions**. **No** usan la energía cinética (rotación) de Create.
-- Lore: `../Tecnocinetico_Lore.pdf` (un nivel por encima de esta carpeta). Resumen en `docs/DISENO.md`.
+- Lore: `../LORE.md` (versión 2; el PDF `../Tecnocinetico_Lore.pdf` se genera con `tools/lore_pdf.py`). Detalle en `docs/DISENO.md`. Si cambias el lore, actualiza `LORE.md` y regenera el PDF.
 
 ## 2. Comandos (Windows)
 

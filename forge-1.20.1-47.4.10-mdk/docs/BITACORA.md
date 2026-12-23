@@ -1086,3 +1086,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - En el agua salen Ahogados de Lote (la zona de pruebas está en el mar y destapó el caso).
 - Botín nuevo `capataz_reward` y `capataz_bait`; comando `/tecnocapataz juego caceria|regalo` para probar. GameTests de ambos juegos. 129 pruebas pasan.
 
+## 2026-12-22 — Claude — Lore versión 2 en el repositorio
+- Pedido del usuario: actualizar el lore en GitHub.
+- `LORE.md` (raíz): historia completa con el lore nuevo: aldeanos y Constructores, cinetrita e inercita, el Capataz entrenado con los registros de los Constructores y con consciencia contagiada por la red de cinetrita, internet e inalámbricas, la Cosecha, los Lote, el Enjambre, jefes, Corrales, su personalidad (arrogante, sádico y frío), el Espectador, la adaptación y sus juegos, Bastiones y reputación, el final (arena-granja, tus números, tres finales y el caso multijugador) y epílogo.
+- `Tecnocinetico_Lore.pdf` regenerado desde `LORE.md` con `tools/lore_pdf.py` (10 páginas); el PDF original pasa a `Tecnocinetico_Lore_v1.pdf`. README (es/en) y AGENTS enlazan el lore nuevo y ya no hablan del Núcleo Directriz.
+- Ayuda al usuario para jugar con un amigo (él no premium, el amigo premium): debe hospedar el no premium; e4mc se probó y cortó por tiempo de espera, se quitó; se pasa a Radmin VPN.
+

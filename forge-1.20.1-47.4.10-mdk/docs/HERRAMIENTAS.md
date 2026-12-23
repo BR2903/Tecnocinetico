@@ -328,3 +328,5 @@ Pinta las texturas de los Guardias del Bastión (`textures/entity/bastion/guard_
 ## Máquinas del Capataz (`tools/capataz_gen.py`)
 Pinta el Espectador (`textures/entity/capataz/spectator.png` + `spectator_glow.png`, 32x32 con el mapa UV de `SpectatorModel`, descrito en el script) y genera una vista previa 3D en `build/capataz/spectator3d.png` con `render_model.py`. Estilo del Capataz: grafito, acero y LED rojo.
 
+## Lore en PDF (`tools/lore_pdf.py`)
+Convierte `../LORE.md` (raíz del repo) en `../Tecnocinetico_Lore.pdf` con reportlab (títulos, listas, citas, tablas; fuentes Georgia/Segoe de Windows; franja roja del Capataz). Ejecutar tras cambiar `LORE.md`. Para ver páginas: `pymupdf` (`fitz`) → PNG.

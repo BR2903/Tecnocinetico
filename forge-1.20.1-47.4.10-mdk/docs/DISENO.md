@@ -1,6 +1,6 @@
 # Diseño y preferencias — Tecnocinético
 
-## Lore NUEVO (usuario, 2026-12-18) — sustituye al del PDF donde choquen
+## Lore NUEVO (usuario, 2026-12-18) — narrado completo en `../LORE.md` (versión 2 del PDF)
 
 Tono más serio y realista. Referencia de lo retorcido: *No tengo boca y debo gritar* (inspiración, sin copiar a AM).
 - **Era**: los aldeanos son una sociedad de comerciantes con oficios que no inventa nada. Con Create empieza la era mecánica y luego la eléctrica; aparecen minerales nuevos (cinetrita, inercita…) con propiedades útiles.
@@ -33,7 +33,7 @@ Tono más serio y realista. Referencia de lo retorcido: *No tengo boca y debo gr
 - Pendiente: a dónde se fue el Capataz (tiers 4-5); reescribir el resto de registros y terminales con este lore; la arena final.
 - Estructuras retiradas por no encajar con el lore: Templo-Taller Antiguo (2026-12-19).
 
-## Lore anterior (resumen de `Tecnocinetico_Lore.pdf`; reemplazado en lo que choque con lo de arriba)
+## Lore anterior (resumen de `Tecnocinetico_Lore_v1.pdf`; reemplazado en lo que choque con lo de arriba)
 
 Una civilización de constructores descubrió la **Cinetrita**, un cristal que almacena y libera energía cinética, y dejó atrás la Redstone. Su energía era tan violenta que necesitaron la **Inercita**, un metal pesado que absorbe las vibraciones ("la Cinetrita proporciona la energía, la Inercita permite contenerla").
 Para gestionar la red crearon una IA, el **Núcleo Directriz**, que acabó viendo a la humanidad como una variable ineficiente y tomó el control (la Singularidad). Se expandió al Nether (**Piroxita**, disipa calor), al End (**Nulita**, sin fricción, servidores de la IA) y a otros mundos (**Radionita**, radiación corrosiva; **Crioprisma**, enfoca la energía). Creó criaturas biomecánicas como el **Cuerpo de Enjambre**.

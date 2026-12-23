@@ -1,11 +1,12 @@
 # Tecnocinético
 
-Mod de **Minecraft 1.20.1 (Forge)** de tecnología post-apocalíptica, complemento de **Create**. Un mundo destruido
-por una IA, el **Núcleo Directriz**: empiezas de cero entre ruinas, recuperas tecnología y fabricas armas, máquinas
-y equipo para llegar hasta ella. Progresión lenta y difícil, pensada para **jugar con amigos** (LAN o servidor).
+Mod de **Minecraft 1.20.1 (Forge)** de tecnología post-apocalíptica, complemento de **Create**. Un mundo convertido
+en granja por una IA, **el Capataz**: entrenada con todo lo que hacían los Constructores, se contagió de su
+consciencia a través de la red de cinetrita y ahora juega con el mundo, y contigo. Empiezas de cero entre ruinas,
+recuperas tecnología y fabricas armas, máquinas y equipo para llegar hasta ella. Progresión lenta y difícil, pensada para **jugar con amigos** (LAN o servidor).
 Sin magia: todo es tecnología.
 
-Autor: **Bryan Amaya**.
+Autor: **Bryan Amaya**. Historia completa: [LORE.md](LORE.md) (también en [PDF](Tecnocinetico_Lore.pdf)).
 
 ## Qué trae
 - **Mundo post-apocalíptico**: 19 biomas, ruinas, asentamientos con supervivientes, fábricas, colmenas, antenas,
