@@ -83,6 +83,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.SURVIVOR_SPAWN_EGG.get());
                         out.accept(ModItems.BASTION_GUARD_SPAWN_EGG.get());
                         out.accept(ModItems.BASTION_MERCHANT_SPAWN_EGG.get());
+                        out.accept(ModItems.SPECTATOR_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_GUNNER_SPAWN_EGG.get());
                         out.accept(ModItems.BANDIT_SPAWN_EGG.get());

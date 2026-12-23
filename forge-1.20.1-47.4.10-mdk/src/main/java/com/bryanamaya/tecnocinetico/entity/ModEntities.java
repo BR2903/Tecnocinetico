@@ -46,6 +46,14 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("bastion_merchant"));
 
+    // El Espectador: ojo volador del Capataz que sigue al jugador (entity/capataz)
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.capataz.SpectatorEntity>> SPECTATOR =
+            ENTITY_TYPES.register("capataz_spectator", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.capataz.SpectatorEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.capataz.SpectatorEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.5f)
+                    .clientTrackingRange(10)
+                    .build("capataz_spectator"));
+
     // Enjambre de avispas biomecánicas (entity/swarm): avispas y su Nodo de Colmena
     public static final RegistryObject<EntityType<SwarmWaspEntity>> SWARM_WASP =
             ENTITY_TYPES.register("swarm_wasp", () -> EntityType.Builder.<SwarmWaspEntity>of(SwarmWaspEntity::new, MobCategory.MONSTER)

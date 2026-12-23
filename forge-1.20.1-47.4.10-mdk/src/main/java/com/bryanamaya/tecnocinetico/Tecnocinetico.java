@@ -98,6 +98,7 @@ public class Tecnocinetico {
             event.put(ModEntities.SURVIVOR.get(), com.bryanamaya.tecnocinetico.entity.custom.SurvivorEntity.createAttributes().build());
             event.put(ModEntities.BASTION_GUARD.get(), com.bryanamaya.tecnocinetico.entity.bastion.BastionGuardEntity.createAttributes().build());
             event.put(ModEntities.BASTION_MERCHANT.get(), com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity.createAttributes().build());
+            event.put(ModEntities.SPECTATOR.get(), com.bryanamaya.tecnocinetico.entity.capataz.SpectatorEntity.createAttributes().build());
         }
 
         @SubscribeEvent
@@ -327,6 +328,8 @@ public class Tecnocinetico {
                     com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.BastionGuardRenderer.LAYER,
                     com.bryanamaya.tecnocinetico.entity.client.BastionGuardModel::createLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SpectatorModel.LAYER,
+                    com.bryanamaya.tecnocinetico.entity.client.SpectatorModel::createLayer);
         }
 
         /** Gadgets del Equipo Táctico dibujados sobre el jugador (ambos tipos de brazos: "default" y "slim"). */
@@ -385,6 +388,7 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.SURVIVOR.get(), com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer::new);
             event.registerEntityRenderer(ModEntities.BASTION_GUARD.get(), com.bryanamaya.tecnocinetico.entity.client.BastionGuardRenderer::new);
             event.registerEntityRenderer(ModEntities.BASTION_MERCHANT.get(), com.bryanamaya.tecnocinetico.entity.client.BastionMerchantRenderer::new);
+            event.registerEntityRenderer(ModEntities.SPECTATOR.get(), com.bryanamaya.tecnocinetico.entity.client.SpectatorRenderer::new);
         }
     }
 }

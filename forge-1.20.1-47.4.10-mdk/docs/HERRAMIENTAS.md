@@ -325,3 +325,6 @@ En `runClient`, con trucos: `/tecnoperf arena` pone delante una cuadrícula con 
 ## Bastiones (`tools/bastion_gen.py`)
 Pinta las texturas de los Guardias del Bastión (`textures/entity/bastion/guard_crossbow.png`, `guard_blade.png`, 64x64 con el mapa UV de `BastionGuardModel`, descrito en el script) y el pañuelo verde de los comerciantes (`scarf.png`, sobre la túnica del aldeano vanilla). Vista previa plana en `build/bastion/bastion.png`. Verde = Bastiones (cian es la cinetrita; rojo, el Capataz).
 
+## Máquinas del Capataz (`tools/capataz_gen.py`)
+Pinta el Espectador (`textures/entity/capataz/spectator.png` + `spectator_glow.png`, 32x32 con el mapa UV de `SpectatorModel`, descrito en el script) y genera una vista previa 3D en `build/capataz/spectator3d.png` con `render_model.py`. Estilo del Capataz: grafito, acero y LED rojo.
+

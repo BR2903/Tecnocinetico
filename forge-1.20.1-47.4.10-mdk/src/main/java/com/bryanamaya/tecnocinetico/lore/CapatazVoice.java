@@ -45,7 +45,9 @@ public final class CapatazVoice {
     public enum Note {
         BRED("bred"), HELPLESS("helpless"), MINED("mined"), CONFINED("confined"), VILLAGER("villager"),
         GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero"),
-        DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad");
+        DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad"),
+        SPECTATOR("spectator"), SPECTATOR_BROKEN("spectator_broken"),
+        COPIED_RANGED("copied_ranged"), COPIED_MELEE("copied_melee"), COPIED_EXPLOSIVE("copied_explosive"), COPIED_FLIGHT("copied_flight");
 
         public final String id;
 

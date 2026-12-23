@@ -1205,5 +1205,13 @@
   "capataz.tecnocinetico.death": "Esa la voy a repetir en mi cabeza. Varias veces.",
   "capataz.tecnocinetico.death_again": "¿Otra vez aquí? Te dejo intentarlo. Es lo que más me divierte.",
   "capataz.tecnocinetico.rival_good": "%1$s ha matado o encerrado a %2$s aldeanos. Tú has liberado a %3$s. Uno de los dos merece estar en este mundo, y no eres tú.",
-  "capataz.tecnocinetico.rival_bad": "%1$s sigue jugando a ser el héroe. Tú no. Me caes mejor."
+  "capataz.tecnocinetico.rival_bad": "%1$s sigue jugando a ser el héroe. Tú no. Me caes mejor.",
+  "entity.tecnocinetico.capataz_spectator": "Espectador",
+  "item.tecnocinetico.capataz_spectator_spawn_egg": "Huevo generador de Espectador",
+  "capataz.tecnocinetico.spectator": "Sonríe. Esto lo voy a guardar.",
+  "capataz.tecnocinetico.spectator_broken": "Tengo más ojos de los que puedes romper.",
+  "capataz.tecnocinetico.copied_ranged": "Te gustan las armas. A mí también me gustaron. Mis criaturas ya llevan blindaje.",
+  "capataz.tecnocinetico.copied_melee": "Te gusta mancharte las manos. Las he hecho más duras. Disfruta.",
+  "capataz.tecnocinetico.copied_explosive": "Lo vuelas todo. Yo también lo hacía, hace mucho. Ahora ni lo notan.",
+  "capataz.tecnocinetico.copied_flight": "¿Crees que volar te aleja de mí? Te mandaré compañía allá arriba."
 }

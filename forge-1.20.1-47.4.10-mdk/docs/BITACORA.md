@@ -1074,3 +1074,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `CapatazVoice`: las 11 frases reescritas con ese tono; notas nuevas `death`, `death_again` (morir otra vez a menos de 12 bloques de la muerte anterior) y, en multijugador, `rival_good`/`rival_bad` (compara cada minuto a los conectados: uno con reputación negativa y otro Aliado o más). Las frases admiten parámetros (nombre del compañero, cifras) y no se dicen mientras el jugador está muerto.
 - GameTests nuevos en `CapatazGameTests` (muertes, comparación). 125 pruebas pasan.
 
+## 2026-12-22 — Claude — El Espectador y la adaptación de los mobs de Lote
+- Pedido del usuario: el dron que lo sigue y que los mobs se adapten a su forma de jugar (preguntó si pesaría: no, son contadores y una búsqueda del jugador más cercano al aparecer cada Lote).
+- **Espectador** (`entity/capataz/SpectatorEntity`, `lore/CapatazSpectator`): aparece a cada jugador al aire libre (a los 10 min y luego cada 15-30 min), orbita a 9 bloques mirándolo, lo escanea con un haz rojo cada 3 s, se va a los 3 min o si pierde al jugador; 8 de vida, suelta chatarra y redstone (a veces un transductor). Modelo propio (núcleo de grafito, lente roja, rotores, antena) y textura de `tools/capataz_gen.py`. Frases nuevas al verlo y al romperlo. Huevo generador en la pestaña creativa.
+- **Adaptación** (`lore/CapatazAdaptation`): estilos a distancia / cuerpo a cuerpo / explosivos / vuelo, 2 niveles; efectos en los Lote cercanos (blindaje + casco y peto de chatarra, vida + machete, resistencia a explosiones, drones de escolta). Equipo sin probabilidad de soltarse. Cuatro frases "copié tu estilo".
+- GameTests `CapatazWatchGameTests` (el Espectador se va sin su jugador; el Lote se blinda contra el tirador y un estilo minoritario no cuenta). 127 pruebas pasan.
+

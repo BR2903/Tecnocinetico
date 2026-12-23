@@ -1205,5 +1205,13 @@
   "capataz.tecnocinetico.death": "I'm going to replay that one in my head. Several times.",
   "capataz.tecnocinetico.death_again": "Here again? I'll let you try. It's what amuses me most.",
   "capataz.tecnocinetico.rival_good": "%1$s has killed or caged %2$s villagers. You have freed %3$s. One of you deserves to be in this world, and it isn't you.",
-  "capataz.tecnocinetico.rival_bad": "%1$s is still playing the hero. You aren't. I like you better."
+  "capataz.tecnocinetico.rival_bad": "%1$s is still playing the hero. You aren't. I like you better.",
+  "entity.tecnocinetico.capataz_spectator": "Spectator",
+  "item.tecnocinetico.capataz_spectator_spawn_egg": "Spectator Spawn Egg",
+  "capataz.tecnocinetico.spectator": "Smile. I'm keeping this one.",
+  "capataz.tecnocinetico.spectator_broken": "I have more eyes than you can break.",
+  "capataz.tecnocinetico.copied_ranged": "You like guns. I liked them too. My creatures wear armor now.",
+  "capataz.tecnocinetico.copied_melee": "You like getting your hands dirty. I made them tougher. Enjoy.",
+  "capataz.tecnocinetico.copied_explosive": "You blow everything up. I used to, long ago. Now they barely notice.",
+  "capataz.tecnocinetico.copied_flight": "You think flying takes you away from me? I'll send you company up there."
 }
