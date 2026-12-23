@@ -1124,3 +1124,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-23 — Claude — Fuera lo místico; prensa menos oxidada
 - Pedido del usuario: la prensa "descuidada pero no tan oxidada, si no parece frágil": `assembly_press_gen.py` con mucho menos óxido y parches de acero soldado.
 - Nombres que sonaban místicos (el usuario eligió cuáles): Cubierta de Aleación Antigua → **Carcasa de Aleación Industrial** (fuera "los antiguos" y los Talleres Antiguos de los textos), Plasma Ígneo → **Plasma Incendiario**, Espectro de Datos → **Proyección de Datos**. Solo textos (es/en, guía, generadores, docs); los ids no cambian, los mundos se conservan. Se quedan: Cristal de Cinetrita y lo "Abisal" del Nether.
+
+## 2026-12-23 — Claude — Materiales visibles en la prensa; ItemPhysic Lite
+- Prensa de Ensamblaje manual: los materiales cargados se ven tumbados sobre el yunque (renderer nuevo + sincronización del inventario con los clientes; antes el cliente no los conocía).
+- Instalado **ItemPhysic Lite 1.6.13** + **CreativeCore 2.12.44** (Modrinth, LGPL, SHA-1 comprobado) en el modpack del escritorio y en la instancia de pruebas: los objetos tirados quedan tumbados en el suelo. Es **solo de cliente**: no va en `build.gradle` (tumba `runGameTestServer`) ni en un servidor dedicado.

@@ -240,6 +240,8 @@ public class Tecnocinetico {
                     com.bryanamaya.tecnocinetico.client.FissionReactorRenderer::new);
             event.registerBlockEntityRenderer(com.bryanamaya.tecnocinetico.block.entity.ModBlockEntities.AUTO_KINETIC_PRESS_BE.get(),
                     com.bryanamaya.tecnocinetico.client.AutoPressRenderer::new);
+            event.registerBlockEntityRenderer(com.bryanamaya.tecnocinetico.block.entity.ModBlockEntities.KINETIC_ASSEMBLY_PRESS_BE.get(),
+                    com.bryanamaya.tecnocinetico.client.AssemblyPressRenderer::new);
             event.registerBlockEntityRenderer(com.bryanamaya.tecnocinetico.machine.MachineBlockEntities.REACTION_CHAMBER.get(),
                     com.bryanamaya.tecnocinetico.client.ReactionChamberRenderer::new);
         }

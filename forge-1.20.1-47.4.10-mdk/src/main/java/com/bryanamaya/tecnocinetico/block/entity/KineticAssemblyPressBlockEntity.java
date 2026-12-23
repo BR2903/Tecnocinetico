@@ -30,6 +30,9 @@ public class KineticAssemblyPressBlockEntity extends BlockEntity {
         protected void onContentsChanged(int slot) {
             strikeCount = 0; // Si cambian los materiales, se reinicia el trabajo
             setChanged();
+            if (level != null && !level.isClientSide) {   // los jugadores cercanos ven los materiales sobre el yunque
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
         }
 
         @Override
@@ -77,6 +80,16 @@ public class KineticAssemblyPressBlockEntity extends BlockEntity {
 
     public IItemHandler getItemHandler() {
         return itemHandler;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public @Nullable net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
