@@ -64,4 +64,32 @@ public class CapatazGameTests {
         h.assertTrue(!CapatazVoice.confined(free), "Tomó por encerrado a un aldeano libre");
         h.succeed();
     }
+
+    private static boolean noted(Player p, Note n) {
+        return CapatazVoice.said(p, n) || CapatazVoice.pending(p, n);
+    }
+
+    @GameTest(template = "empty")
+    public static void capatazMocksDeathsAndRepeats(GameTestHelper h) {
+        Player p = survivor(h);
+        CapatazVoice.died(p);
+        h.assertTrue(noted(p, Note.DEATH) && !noted(p, Note.DEATH_AGAIN), "La primera muerte no se comentó (o ya contó como repetida)");
+        p.setPos(p.getX() + 4, p.getY(), p.getZ());
+        CapatazVoice.died(p);
+        h.assertTrue(noted(p, Note.DEATH_AGAIN), "Morir otra vez en el mismo sitio no se comentó");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void capatazComparesRivalPlayers(GameTestHelper h) {
+        Player good = survivor(h), bad = survivor(h), neutral = survivor(h);
+        CapatazVoice.data(good).putInt(com.bryanamaya.tecnocinetico.lore.BastionReputation.REP, 5);
+        CapatazVoice.data(bad).putInt(com.bryanamaya.tecnocinetico.lore.BastionReputation.REP, -4);
+        CapatazVoice.compare(java.util.List.of(neutral, good));
+        h.assertFalse(noted(good, Note.RIVAL_GOOD), "Comparó sin nadie de mala reputación");
+        CapatazVoice.compare(java.util.List.of(good, bad, neutral));
+        h.assertTrue(noted(good, Note.RIVAL_GOOD) && noted(bad, Note.RIVAL_BAD) && !noted(neutral, Note.RIVAL_GOOD),
+                "No comparó al bueno con el malo");
+        h.succeed();
+    }
 }

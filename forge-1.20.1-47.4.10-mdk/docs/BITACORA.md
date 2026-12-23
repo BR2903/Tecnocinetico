@@ -1069,3 +1069,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Arte: `tools/bastion_gen.py` (guardias con cabeza de aldeano, brazalete verde; ballestero con banda y carcaj, machete con peto de chatarra y la torre del Bastión; pañuelo de los comerciantes). Pendiente: Encargos del Consejo, la arena final y los tres finales.
 - GameTests: generación del Bastión, `BastionGameTests` (rangos y precios, catálogo por rango, contratar solo siendo Protector, matar aldeanos baja la reputación). 123 pruebas pasan.
 
+## 2026-12-22 — Claude — El Capataz retorcido: voz reescrita
+- Conversación con el usuario sobre la IA: deja de ser una máquina de eficiencia y pasa a tener consciencia propia (contagiada por la cinetrita, que guardó lo que sentían los Constructores al jugar); arrogante, condescendiente, sádico y frío, nunca amable; no destruye los Bastiones porque le divierte ver a los humanos como ratas. El mundo tiene internet y redes inalámbricas. Todo anotado en DISENO.
+- `CapatazVoice`: las 11 frases reescritas con ese tono; notas nuevas `death`, `death_again` (morir otra vez a menos de 12 bloques de la muerte anterior) y, en multijugador, `rival_good`/`rival_bad` (compara cada minuto a los conectados: uno con reputación negativa y otro Aliado o más). Las frases admiten parámetros (nombre del compañero, cifras) y no se dicen mientras el jugador está muerto.
+- GameTests nuevos en `CapatazGameTests` (muertes, comparación). 125 pruebas pasan.
+

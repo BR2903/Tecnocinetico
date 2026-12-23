@@ -29,9 +29,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * La voz del Capataz (lore de 2026-12-18, primera capa del final): toma nota, con pocas frases frías, la primera vez
- * que el jugador hace algo de Constructor (lo mismo que la IA aprendió de ellos). No explica nada: el jugador debe
- * darse cuenta solo. Además lleva la cuenta de lo que hace cada jugador para leérsela al final (tercera capa).
+ * La voz del Capataz (primera capa del final): comenta, una sola vez y con desprecio, cuando el jugador hace algo de
+ * Constructor, cuando muere y, en multijugador, cuando dos jugadores juegan de forma opuesta. Tono (usuario,
+ * 2026-12-22): arrogante, condescendiente y retorcido; se cree el mejor jugador que ha existido, ve a los humanos como
+ * ratas y nunca es amable. Llega por la red inalámbrica: está en todas partes. Además lleva la cuenta de lo que hace
+ * cada jugador para leérsela al final (tercera capa).
  *
  * Todo es por jugador y vive en sus datos persistentes (sobrevive a la muerte); nada estático. Habla como mucho una
  * vez cada {@link #GAP} ticks: lo que ocurra mientras tanto queda pendiente y se dice después.
@@ -42,7 +44,8 @@ public final class CapatazVoice {
     /** Observaciones, en el orden en que suelen ocurrir. La clave de texto es capataz.tecnocinetico.&lt;id&gt;. */
     public enum Note {
         BRED("bred"), HELPLESS("helpless"), MINED("mined"), CONFINED("confined"), VILLAGER("villager"),
-        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero");
+        GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero"),
+        DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad");
 
         public final String id;
 
@@ -59,7 +62,10 @@ public final class CapatazVoice {
     static final int HELPLESS_NEEDED = 10, BRED_NEEDED = 25, MINED_NEEDED = 10_000;
     private static final int ENV_HURT_WINDOW = 200;                // muerte "regalada": daño del entorno en los últimos 10 s
     private static final String ROOT = "TecnocineticoCapataz", SAID = "Said", PENDING = "Pending", LAST = "LastSpoke",
-            ENV_HURT = "TecnocineticoEnvHurt", BRED_BY = "TecnocineticoBredBy", REP_TRADED = "TecnocineticoRepTraded";
+            ENV_HURT = "TecnocineticoEnvHurt", BRED_BY = "TecnocineticoBredBy", REP_TRADED = "TecnocineticoRepTraded",
+            ARGS = "Args", LAST_DEATH = "LastDeath", LAST_DEATH_DIM = "LastDeathDim";
+    /** Muerte "en el mismo sitio": a menos de este radio de la anterior, en la misma dimensión. */
+    static final double SAME_PLACE = 12.0D;
 
     private CapatazVoice() {}
 
@@ -99,11 +105,20 @@ public final class CapatazVoice {
     }
 
     /** El jugador hizo algo de Constructor: si es la primera vez, el Capataz lo dirá (ahora o en cuanto pueda). */
-    public static void observe(Player player, Note note) {
+    public static void observe(Player player, Note note, String... args) {
         if (player.level().isClientSide || player.isCreative() || player.isSpectator() || said(player, note) || pending(player, note)) {
             return;
         }
         CompoundTag d = data(player);
+        if (args.length > 0) {                                             // nombres o cifras que irán en la frase
+            ListTag a = new ListTag();
+            for (String s : args) {
+                a.add(StringTag.valueOf(s));
+            }
+            CompoundTag all = d.getCompound(ARGS);
+            all.put(note.id, a);
+            d.put(ARGS, all);
+        }
         ListTag list = d.getList(PENDING, Tag.TAG_STRING);
         list.add(StringTag.valueOf(note.id));
         d.put(PENDING, list);
@@ -115,8 +130,8 @@ public final class CapatazVoice {
         CompoundTag d = data(player);
         ListTag list = d.getList(PENDING, Tag.TAG_STRING);
         long now = player.level().getGameTime();
-        if (list.isEmpty() || d.contains(LAST) && now - d.getLong(LAST) < GAP && now >= d.getLong(LAST)) {
-            return false;
+        if (list.isEmpty() || !player.isAlive() || d.contains(LAST) && now - d.getLong(LAST) < GAP && now >= d.getLong(LAST)) {
+            return false;                                                  // muerto: lo dirá al reaparecer
         }
         String id = list.remove(0).getAsString();
         d.put(PENDING, list);
@@ -124,9 +139,15 @@ public final class CapatazVoice {
         said.putBoolean(id, true);
         d.put(SAID, said);
         d.putLong(LAST, now);
+        ListTag a = d.getCompound(ARGS).getList(id, Tag.TAG_STRING);
+        Object[] args = new Object[a.size()];
+        for (int i = 0; i < args.length; i++) {
+            args[i] = a.getString(i);
+        }
+        d.getCompound(ARGS).remove(id);
         if (player instanceof ServerPlayer sp) {
             sp.sendSystemMessage(Component.translatable("capataz.tecnocinetico.name").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
-                    .append(Component.literal(" ")).append(Component.translatable("capataz.tecnocinetico." + id)
+                    .append(Component.literal(" ")).append(Component.translatable("capataz.tecnocinetico." + id, args)
                             .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
             sp.playNotifySound(SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 0.5F, 0.6F);   // un zumbido que se apaga
         }
@@ -139,6 +160,9 @@ public final class CapatazVoice {
     public static void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer sp && sp.tickCount % 100 == 0) {
             speakIfReady(sp);
+            if (sp.tickCount % 1200 == 0 && sp.server.getPlayerCount() > 1) {      // cada minuto, con compañía
+                compare(sp.server.getPlayerList().getPlayers());
+            }
         }
     }
 
@@ -152,6 +176,9 @@ public final class CapatazVoice {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void death(LivingDeathEvent event) {
+        if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer dead) {
+            died(dead);
+        }
         if (event.isCanceled() || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -182,6 +209,40 @@ public final class CapatazVoice {
         } else if (victim instanceof com.bryanamaya.tecnocinetico.entity.boss.SiegeSpiderEntity
                 || victim instanceof com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity) {
             observe(player, Note.BOSS);
+        }
+    }
+
+    /** El jugador muere: la primera vez, y la primera vez que vuelve a morir en el mismo sitio. */
+    public static void died(Player player) {
+        CompoundTag d = data(player);
+        String dim = player.level().dimension().location().toString();
+        BlockPos pos = player.blockPosition();
+        if (d.contains(LAST_DEATH) && dim.equals(d.getString(LAST_DEATH_DIM))
+                && BlockPos.of(d.getLong(LAST_DEATH)).distSqr(pos) <= SAME_PLACE * SAME_PLACE) {
+            observe(player, Note.DEATH_AGAIN);
+        }
+        observe(player, Note.DEATH);
+        d.putLong(LAST_DEATH, pos.asLong());
+        d.putString(LAST_DEATH_DIM, dim);
+    }
+
+    /**
+     * Multijugador: si entre los jugadores conectados hay uno de reputación baja (Sospechoso o peor) y otro Aliado o
+     * más, el Capataz los compara: al "bueno" le echa en cara al otro, y al "malo" le dice que le cae mejor.
+     */
+    public static void compare(java.util.List<? extends Player> players) {
+        for (Player bad : players) {
+            if (BastionReputation.get(bad) >= 0) {
+                continue;
+            }
+            for (Player good : players) {
+                if (good != bad && BastionReputation.rank(good).atLeast(BastionReputation.Rank.ALLY)) {
+                    int harmed = count(bad, VILLAGERS_KILLED) + count(bad, CONFINED_TRADES);
+                    observe(good, Note.RIVAL_GOOD, bad.getGameProfile().getName(), String.valueOf(harmed),
+                            String.valueOf(count(good, CorralRescue.FREED)));
+                    observe(bad, Note.RIVAL_BAD, good.getGameProfile().getName());
+                }
+            }
         }
     }
 
