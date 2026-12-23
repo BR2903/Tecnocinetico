@@ -2,8 +2,8 @@
 
 Modelo 3D (gunkit) colocado como el arco de Minecraft: en el plano XY, con las palas en la diagonal
 abajo-izquierda / arriba-derecha y la flecha apuntando arriba-izquierda, para que la vista en la mano del
-arco normal (copiada abajo) lo sostenga bien. Cuatro estados: reposo y tres de tensado (predicados pull/pulling).
-La cuerda forma una V con ángulos de 22,5° o 45° (los únicos que permite Minecraft).
+arco normal (copiada abajo) lo sostenga bien. Siete estados: reposo y seis de tensado (predicados pull/pulling) en los que la muesca solo retrocede y las
+poleas giran. Cada mitad de la cuerda es uno o dos tramos con ángulos múltiplos de 22,5° (lo que permite Minecraft).
 Flecha de Chatarra: icono plano 16x16 (objeto pequeño).
 
 Uso: python tools/compound_bow_gen.py   (luego gui_fit y vista previa en build/compound_bow_preview.png)
@@ -61,7 +61,29 @@ def limb_tip(sign):
     return (sign * (s + 3.2 * ca), 0.1 - 3.2 * sa)
 
 
-def bow(stage):
+FRAMES = 6          # pasos de tensado (además del reposo)
+
+
+def string_half(p, n, depths, mat="ceramic"):
+    """Tramo de cuerda de p a n (coordenadas a, b). Minecraft solo gira de 22,5 en 22,5 grados: si el ángulo real
+    cae entre dos permitidos, se hace con dos tramos (uno de cada ángulo) que llegan justo al punto."""
+    da, db = n[0] - p[0], n[1] - p[1]
+    ang = math.degrees(math.atan2(db, da))
+    lo = math.floor(ang / 22.5 + 1e-9) * 22.5
+    if abs(ang - lo) < 1e-6:
+        return [bar(at(*p), at(*n), depths[0], depths[0], mat)]
+    hi = lo + 22.5
+    u1 = (math.cos(math.radians(lo)), math.sin(math.radians(lo)))
+    u2 = (math.cos(math.radians(hi)), math.sin(math.radians(hi)))
+    det = u1[0] * u2[1] - u1[1] * u2[0]
+    l1 = (da * u2[1] - db * u2[0]) / det
+    l2 = (u1[0] * db - u1[1] * da) / det
+    m = (p[0] + u1[0] * l1, p[1] + u1[1] * l1)
+    return [bar(at(*p), at(*m), depths[0], depths[0], mat), bar(at(*m), at(*n), depths[1], depths[1], mat)]
+
+
+def bow(k):
+    """k = 0: reposo; 1..FRAMES: tensado progresivo (la muesca solo retrocede y las poleas giran 22,5° por paso)."""
     parts = []
     # cuerpo: tubo de chatarra con la empuñadura envuelta en cinta
     parts.append(bar(at(-3.5, 0.3), at(3.5, 0.3), 1.0, 1.3, "steel", side="rust"))
@@ -79,35 +101,33 @@ def bow(stage):
         parts.append(bar(at(*start), at(*tip), 0.55, 1.1, "steel_dark", side="steel"))
         mid = ((start[0] + tip[0]) / 2, (start[1] + tip[1]) / 2 + 0.3)
         parts.append(bar(at(start[0], start[1] + 0.3), at(mid[0], mid[1]), 0.35, 0.9, "rust"))
-        # polea: dos cuadrados girados (octógono) de latón con eje
+        # polea: octógono de latón (dos cuadrados de grosor distinto, si no parpadean) que gira al tensar
         cx, cy = at(*tip)
-        for rr, dz in ((0, .32), (45, .26)):      # grosores distintos: si no, sus caras coinciden y parpadean
+        turn = sign * k * 22.5
+        for base, dz in ((0, .32), (45, .26)):
+            rr = (base + turn + 45) % 90 - 45
             r = {"axis": "z", "angle": rr, "origin": [round(cx, 4), round(cy, 4), ZC]} if rr else None
             parts.append(el([cx - .85, cy - .85, ZC - dz], [cx + .85, cy + .85, ZC + dz], "brass", rot=r))
+        # radio y perno del cable: marcan el giro
+        th = math.radians(turn + 90)
+        e1 = (cx + math.cos(th) * .7, cy + math.sin(th) * .7)
+        e2 = (cx - math.cos(th) * .7, cy - math.sin(th) * .7)
+        parts.append(bar(e2, e1, 0.3, 0.78, "steel_dark"))
+        parts.append(el([e1[0] - .2, e1[1] - .2, ZC - .45], [e1[0] + .2, e1[1] + .2, ZC + .45], "steel_hi"))
         parts.append(el([cx - .28, cy - .28, ZC - .6], [cx + .28, cy + .28, ZC + .6], "steel_hi"))
         tips[sign] = tip
-    # cuerda: de la parte trasera de cada polea
+    # cuerda: sale de la parte trasera de cada polea
     back = 0.8
     a_up = (tips[1][0], tips[1][1] - back)
     a_lo = (tips[-1][0], tips[-1][1] - back)
     half = a_up[0]
-    if stage == "rest":
+    if k == 0:
         parts.append(bar(at(*a_up), at(*a_lo), 0.14, 0.14, "ceramic"))
         return parts
-    if stage == "p0":
-        phi, h = 22.5, half
-    elif stage == "p1":
-        phi, h = 45, half - 1.0
-    else:
-        phi, h = 45, half
-    depth = h * math.tan(math.radians(phi))
+    depth = half * k / FRAMES                       # a tope, la V forma 45° con las palas
     nock = (0.0, a_up[1] - depth)
-    up_pt, lo_pt = (h, a_up[1]), (-h, a_up[1])
-    parts.append(bar(at(*up_pt), at(*nock), 0.14, 0.14, "ceramic"))
-    parts.append(bar(at(*nock), at(*lo_pt), 0.12, 0.11, "ceramic"))   # algo más fina: en la muesca no coincide con la otra
-    if h < half:   # tramo hasta la polea por su borde interior
-        parts.append(bar(at(h, a_up[1]), at(half, a_up[1]), 0.13, 0.125, "ceramic"))       # grosor intermedio: sin caras
-        parts.append(bar(at(-half, a_up[1]), at(-h, a_up[1]), 0.13, 0.125, "ceramic"))     # coincidentes en las uniones
+    parts += string_half(a_up, nock, (0.14, 0.12))
+    parts += string_half(a_lo, nock, (0.13, 0.11))  # grosores distintos: sin caras coincidentes en las uniones
     # flecha de chatarra montada
     n = nock[1]
     parts.append(bar(at(0, n), at(0, n + 9.0), 0.28, 0.28, "wood"))
@@ -156,19 +176,22 @@ def scrap_arrow_icon():
 
 
 def main():
-    pulls = [({"pulling": 1}, "p0"), ({"pulling": 1, "pull": 0.65}, "p1"), ({"pulling": 1, "pull": 0.9}, "p2")]
-    for _, st in pulls:
-        gunkit.model(f"compound_bow_{st}", bow(st), DISPLAY, group="compound_bow")
-    gunkit.model("compound_bow", bow("rest"), DISPLAY,
-                 [{"predicate": p, "model": f"tecnocinetico:item/compound_bow_{st}"} for p, st in pulls], group="compound_bow")
+    names = [f"compound_bow_pull{k}" for k in range(1, FRAMES + 1)]
+    for old in (ASSETS / "models/item").glob("compound_bow_p[0-9].json"):      # estados de la versión anterior
+        old.unlink()
+    overrides = []
+    for k, name in enumerate(names, 1):
+        gunkit.model(name, bow(k), DISPLAY, group="compound_bow")
+        pred = {"pulling": 1} if k == 1 else {"pulling": 1, "pull": round((k - 1) / FRAMES, 3)}
+        overrides.append({"predicate": pred, "model": f"tecnocinetico:item/{name}"})
+    gunkit.model("compound_bow", bow(0), DISPLAY, overrides, group="compound_bow")
     gunkit.flush()
     scrap_arrow_icon()
     py = sys.executable
-    subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(ASSETS), "0,0,0", "compound_bow",
-                    "compound_bow_p0", "compound_bow_p1", "compound_bow_p2"], check=True)
+    subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(ASSETS), "0,0,0", "compound_bow", *names], check=True)
     (ROOT / "build").mkdir(exist_ok=True)
     subprocess.run([py, str(ROOT / "tools/render_model.py"), str(ASSETS), str(ROOT / "build/compound_bow_preview.png"),
-                    "compound_bow", "compound_bow_p0", "compound_bow_p1", "compound_bow_p2"], check=True)
+                    "compound_bow", *names[::2], names[-1]], check=True)
 
 
 if __name__ == "__main__":
