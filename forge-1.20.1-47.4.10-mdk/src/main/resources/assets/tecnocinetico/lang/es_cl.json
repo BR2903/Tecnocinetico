@@ -1213,5 +1213,14 @@
   "capataz.tecnocinetico.copied_ranged": "Te gustan las armas. A mí también me gustaron. Mis criaturas ya llevan blindaje.",
   "capataz.tecnocinetico.copied_melee": "Te gusta mancharte las manos. Las he hecho más duras. Disfruta.",
   "capataz.tecnocinetico.copied_explosive": "Lo vuelas todo. Yo también lo hacía, hace mucho. Ahora ni lo notan.",
-  "capataz.tecnocinetico.copied_flight": "¿Crees que volar te aleja de mí? Te mandaré compañía allá arriba."
+  "capataz.tecnocinetico.copied_flight": "¿Crees que volar te aleja de mí? Te mandaré compañía allá arriba.",
+  "capataz.tecnocinetico.game.hunt_start": "Juguemos a algo. Aguanta dos minutos. Yo cuento.",
+  "capataz.tecnocinetico.game.hunt_bar": "El juego del Capataz: aguanta",
+  "capataz.tecnocinetico.game.hunt_wave": "Oleada %s",
+  "capataz.tecnocinetico.game.hunt_win": "Sobreviviste. Qué aburrido. Toma, para que vuelvas a intentarlo.",
+  "capataz.tecnocinetico.game.hunt_lose": "Ya está. Lo voy a ver otra vez.",
+  "capataz.tecnocinetico.game.bait_start": "Te dejé un regalo en %s, %s. Algo bueno. De verdad.",
+  "capataz.tecnocinetico.game.bait_trap": "Sabía que vendrías. Siempre vienen.",
+  "capataz.tecnocinetico.game.bait_expired": "¿No viniste? Más listo de lo que pensaba. Un poco.",
+  "capataz.tecnocinetico.game.bait_lose": "Ni siquiera llegaste al regalo. Lo guardo para el siguiente."
 }

@@ -74,4 +74,51 @@ public class CapatazWatchGameTests {
         zombie.discard();
         h.succeed();
     }
+
+    private static net.minecraftforge.common.util.FakePlayer survivorAt(GameTestHelper h, BlockPos rel) {
+        var level = h.getLevel();
+        var fp = net.minecraftforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "presa"));
+        BlockPos col = h.absolutePos(rel);
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, col.getX(), col.getZ());
+        fp.setPos(col.getX() + 0.5, top, col.getZ() + 0.5);
+        return fp;
+    }
+
+    private static java.util.List<net.minecraft.world.entity.Mob> gameMobs(GameTestHelper h, BlockPos around) {
+        return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(around).inflate(24, 32, 24),
+                m -> m.getPersistentData().getBoolean("TecnocineticoGame"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void capatazHuntWavesAndReward(GameTestHelper h) {
+        var p = survivorAt(h, new BlockPos(1, 0, 1));
+        h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazGames.start(p, com.bryanamaya.tecnocinetico.lore.CapatazGames.Type.HUNT),
+                "La cacería no empezó");
+        long now = h.getLevel().getGameTime();
+        com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now);
+        var first = gameMobs(h, p.blockPosition());
+        h.assertTrue(first.size() >= 3 && first.stream().anyMatch(m -> m.getTarget() == p), "La primera oleada no salió: " + first.size());
+        com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now + com.bryanamaya.tecnocinetico.lore.CapatazGames.HUNT_TICKS);
+        h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazGames.game(p) == null, "La cacería no terminó a su hora");
+        h.assertTrue(gameMobs(h, p.blockPosition()).size() > first.size(), "No salieron las otras oleadas");
+        gameMobs(h, p.blockPosition()).forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void capatazBaitAmbushes(GameTestHelper h) {
+        var p = survivorAt(h, new BlockPos(1, 0, 1));
+        BlockPos crate = p.blockPosition().offset(3, 0, 0);
+        com.bryanamaya.tecnocinetico.lore.CapatazGames.startBait(p, crate);
+        h.assertTrue(h.getLevel().getBlockState(crate).is(net.minecraft.world.level.block.Blocks.BARREL), "No hay caja del regalo");
+        com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, h.getLevel().getGameTime());
+        var ambush = gameMobs(h, crate);
+        h.assertTrue(ambush.size() >= 5 && com.bryanamaya.tecnocinetico.lore.CapatazGames.game(p) == null,
+                "El regalo no tendió la emboscada: " + ambush.size());
+        ambush.forEach(net.minecraft.world.entity.Entity::discard);
+        h.getLevel().setBlock(crate, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        h.getLevel().setBlock(crate.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        h.succeed();
+    }
 }

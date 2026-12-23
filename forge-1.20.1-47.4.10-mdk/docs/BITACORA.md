@@ -1080,3 +1080,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Adaptación** (`lore/CapatazAdaptation`): estilos a distancia / cuerpo a cuerpo / explosivos / vuelo, 2 niveles; efectos en los Lote cercanos (blindaje + casco y peto de chatarra, vida + machete, resistencia a explosiones, drones de escolta). Equipo sin probabilidad de soltarse. Cuatro frases "copié tu estilo".
 - GameTests `CapatazWatchGameTests` (el Espectador se va sin su jugador; el Lote se blinda contra el tirador y un estilo minoritario no cuenta). 127 pruebas pasan.
 
+## 2026-12-22 — Claude — Los juegos del Capataz: la cacería y el regalo
+- Pedido del usuario: las oleadas y los cebos del Capataz, con commit.
+- `lore/CapatazGames`: **la cacería** (aguantar 2 min con barra roja y 3 oleadas de Lote que te persiguen y se adaptan a tu estilo; premio: caja de suministros y experiencia) y **el regalo** (caja con buen botín a 35-60 bloques con coordenadas y columna roja; emboscada al acercarse; caduca a los 10 min). Frases con el tono retorcido para inicio, victoria, derrota, trampa y caducidad. Cada 40-70 min por jugador (el primero a los 30), al aire libre en el Overworld; nada en pacífico; salir del juego lo cancela.
+- En el agua salen Ahogados de Lote (la zona de pruebas está en el mar y destapó el caso).
+- Botín nuevo `capataz_reward` y `capataz_bait`; comando `/tecnocapataz juego caceria|regalo` para probar. GameTests de ambos juegos. 129 pruebas pasan.
+

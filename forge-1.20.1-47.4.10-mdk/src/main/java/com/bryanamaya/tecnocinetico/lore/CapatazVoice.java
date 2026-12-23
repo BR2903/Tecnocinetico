@@ -127,6 +127,20 @@ public final class CapatazVoice {
         speakIfReady(player);
     }
 
+    /**
+     * Habla YA, sin esperar turno (los juegos del Capataz, que ocurren en el momento). Las observaciones pendientes
+     * esperan otro intervalo completo para no amontonarse.
+     */
+    public static void say(Player player, String id, Object... args) {
+        data(player).putLong(LAST, player.level().getGameTime());
+        if (player instanceof ServerPlayer sp) {
+            sp.sendSystemMessage(Component.translatable("capataz.tecnocinetico.name").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+                    .append(Component.literal(" ")).append(Component.translatable("capataz.tecnocinetico." + id, args)
+                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+            sp.playNotifySound(SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 0.5F, 0.6F);
+        }
+    }
+
     /** Dice la primera frase pendiente si ya pasó el tiempo desde la última. Devuelve true si habló. */
     static boolean speakIfReady(Player player) {
         CompoundTag d = data(player);

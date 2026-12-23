@@ -78,6 +78,23 @@ def main():
         {"rolls": 1, "entries": [
             {"type": "minecraft:empty", "weight": 6}, item("minecraft:emerald", 3, 6, 12), item("piezo_transducer", 2),
             item("minecraft:crossbow", 2), item("magazine", 1)]}])
+    # juegos del Capataz: premio de la cacería y el cebo (que es real: por eso funciona)
+    chest("capataz_reward", [
+        {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 5}, "entries": [
+            item("standard_round", 8, 6, 16), item("kinetic_round", 5, 4, 10), item("shotgun_shell", 5, 4, 10),
+            item("rifle_round", 4, 4, 8), item("minecraft:cooked_beef", 6, 2, 5), item("minecraft:iron_ingot", 6, 2, 5),
+            item("scrap_metal", 6, 4, 10), item("cinetrite_ingot", 3, 1, 3), item("minecraft:golden_apple", 1)]},
+        {"rolls": 1, "entries": [
+            {"type": "minecraft:empty", "weight": 4}, item("grenade", 3, 2, 4), item("module_quick_reload", 1),
+            item("piezo_transducer", 2), item("magazine", 2)]}])
+    chest("capataz_bait", [
+        {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [
+            item("kinetic_round", 6, 6, 14), item("cinetrite_ingot", 6, 2, 5), item("inercita_ingot", 5, 1, 4),
+            item("minecraft:diamond", 3, 1, 3), item("minecraft:emerald", 5, 3, 9), item("guided_round", 2),
+            item("kinetic_grenade", 3, 1, 3), item("minecraft:golden_apple", 3, 1, 2), item("titanium_ingot", 4, 1, 3)]},
+        {"rolls": 1, "entries": [
+            item("module_optic", 2), item("module_extended_mag", 2), item("module_seeker", 1), item("core_processor", 1),
+            item("dash_thruster", 1), item("kinetic_servo", 2), item("precision_mechanism", 2)]}])
     # mapas de los cartógrafos del Bastión
     write(DATA / NS / "tags/worldgen/structure/on_raider_maps.json", {"values": ["tecnocinetico:bandit_camp"]})
     write(DATA / NS / "tags/worldgen/structure/on_corral_maps.json", {"values": ["tecnocinetico:capataz_corral"]})

@@ -1213,5 +1213,14 @@
   "capataz.tecnocinetico.copied_ranged": "You like guns. I liked them too. My creatures wear armor now.",
   "capataz.tecnocinetico.copied_melee": "You like getting your hands dirty. I made them tougher. Enjoy.",
   "capataz.tecnocinetico.copied_explosive": "You blow everything up. I used to, long ago. Now they barely notice.",
-  "capataz.tecnocinetico.copied_flight": "You think flying takes you away from me? I'll send you company up there."
+  "capataz.tecnocinetico.copied_flight": "You think flying takes you away from me? I'll send you company up there.",
+  "capataz.tecnocinetico.game.hunt_start": "Let's play a game. Last two minutes. I'll count.",
+  "capataz.tecnocinetico.game.hunt_bar": "The Foreman's game: survive",
+  "capataz.tecnocinetico.game.hunt_wave": "Wave %s",
+  "capataz.tecnocinetico.game.hunt_win": "You survived. How boring. Here, so you'll try again.",
+  "capataz.tecnocinetico.game.hunt_lose": "There it is. I'm going to watch that again.",
+  "capataz.tecnocinetico.game.bait_start": "I left you a gift at %s, %s. Something good. Really.",
+  "capataz.tecnocinetico.game.bait_trap": "I knew you'd come. They always come.",
+  "capataz.tecnocinetico.game.bait_expired": "You didn't come? Smarter than I thought. A little.",
+  "capataz.tecnocinetico.game.bait_lose": "You didn't even reach the gift. I'll keep it for the next one."
 }
