@@ -117,13 +117,13 @@ def bow(stage):
     return parts
 
 
-# vista en la mano del arco de Minecraft (models/item/bow.json) y del objeto genérico
+# vista en la mano del arco de Minecraft (models/item/bow.json) agrandada ~40 % (el usuario lo quiere más grande)
 DISPLAY = {
-    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
-    "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
-    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-    "ground": {"translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [1.25, 1.25, 1.25]},
+    "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [1.25, 1.25, 1.25]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.95, 0.95, 0.95]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"translation": [0, 2, 0], "scale": [0.7, 0.7, 0.7]},
     "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7]},
     "fixed": {"rotation": [0, 180, 0]},
 }
