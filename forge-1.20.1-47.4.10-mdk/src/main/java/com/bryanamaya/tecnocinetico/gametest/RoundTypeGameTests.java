@@ -64,13 +64,15 @@ public class RoundTypeGameTests {
         level.addFreshEntity(a);
         level.addFreshEntity(b);
         float hpA = a.getHealth(), hpB = b.getHealth();
-        a.hurt(level.damageSources().playerAttack(player), 8.0F);                           // bala normal
-        b.hurt(level.damageSources().playerAttack(player), 8.0F);                           // bala cinética
+        a.hurt(level.damageSources().playerAttack(player), KineticRounds.bulletDamage(a, 8.0F, false));   // bala normal
+        b.hurt(level.damageSources().playerAttack(player), KineticRounds.bulletDamage(b, 8.0F, true));    // bala cinética
         KineticRounds.onHit(level, player, b, 8.0F, new Vec3(1, 0, 0));
         float lostA = hpA - a.getHealth(), lostB = hpB - b.getHealth();
         a.discard();
         b.discard();
-        helper.assertTrue(lostB >= lostA + 2.5F, "El impacto cinético no añade daño que atraviesa la armadura: " + lostA + " / " + lostB);
+        helper.assertTrue(lostA > lostB + 1.0F && lostB > 0, "Contra la carne la bala normal debe hacer más daño que la cinética: " + lostA + " / " + lostB);
+        helper.assertTrue(KineticRounds.bulletDamage(com.bryanamaya.tecnocinetico.entity.ModEntities.SENTRY_TURRET.get().create(level), 8.0F, false) == 4.0F,
+                "Las balas normales no rebotan en las máquinas");
         helper.succeed();
     }
 
@@ -98,7 +100,38 @@ public class RoundTypeGameTests {
         float lostD = hpD - drone.getHealth(), lostZ = hpZ - zombie.getHealth();
         drone.discard();
         zombie.discard();
-        helper.assertTrue(lostZ > 2.5F && lostD > lostZ + 3.0F, "El bonus contra máquinas no se aplica: máquina " + lostD + " / zombi " + lostZ);
+        helper.assertTrue(lostZ == 0 && lostD > 3.0F, "El bonus contra máquinas no se aplica: máquina " + lostD + " / zombi " + lostZ);
+        helper.succeed();
+    }
+
+    /** Arco de Poleas: tensado completo en 14 ticks y las flechas hacen la mitad a las máquinas. */
+    @GameTest(template = "empty")
+    public static void arrowsGlanceOffMachines(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("arrows".getBytes()), "[arrows]"));
+        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(14) == 1.0F
+                && com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(7) == 0.5F, "El arco de poleas no se tensa en 14 ticks");
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        var a = com.bryanamaya.tecnocinetico.entity.ModEntities.SENTRY_TURRET.get().create(level);
+        var b = com.bryanamaya.tecnocinetico.entity.ModEntities.SENTRY_TURRET.get().create(level);
+        a.setNoAi(true);
+        b.setNoAi(true);
+        a.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        b.moveTo(at.getX() + 3.5, at.getY(), at.getZ() + 0.5);
+        level.addFreshEntity(a);
+        level.addFreshEntity(b);
+        var arrow = new com.bryanamaya.tecnocinetico.entity.custom.ScrapArrowEntity(level, player);
+        float hpA = a.getHealth(), hpB = b.getHealth();
+        a.hurt(level.damageSources().arrow(arrow, player), 8.0F);
+        b.hurt(level.damageSources().playerAttack(player), 8.0F);
+        float lostA = hpA - a.getHealth(), lostB = hpB - b.getHealth();
+        a.discard();
+        b.discard();
+        arrow.discard();
+        helper.assertTrue(lostA > 0 && lostA < lostB * 0.7F, "Las flechas no rebotan en las máquinas: " + lostA + " / " + lostB);
+        helper.assertTrue(new ItemStack(com.bryanamaya.tecnocinetico.item.ModItems.SCRAP_ARROW.get()).is(net.minecraft.tags.ItemTags.ARROWS),
+                "La Flecha de Chatarra no cuenta como flecha para el arco");
         helper.succeed();
     }
 }

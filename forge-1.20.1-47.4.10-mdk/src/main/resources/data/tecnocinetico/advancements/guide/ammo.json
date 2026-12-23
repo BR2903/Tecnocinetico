@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/pistol",
+  "parent": "tecnocinetico:guide/bow",
   "display": {
     "icon": {
       "item": "tecnocinetico:kinetic_round"
@@ -15,7 +15,7 @@
     "announce_to_chat": false
   },
   "criteria": {
-    "kinetic_round": {
+    "has_0": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -27,13 +27,25 @@
         ]
       }
     },
-    "magazine": {
+    "has_1": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "tecnocinetico:magazine"
+              "tecnocinetico:kinetic_shotgun_shell"
+            ]
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_rifle_round"
             ]
           }
         ]
@@ -42,10 +54,9 @@
   },
   "requirements": [
     [
-      "kinetic_round"
-    ],
-    [
-      "magazine"
+      "has_0",
+      "has_1",
+      "has_2"
     ]
   ]
 }

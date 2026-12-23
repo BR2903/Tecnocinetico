@@ -307,6 +307,11 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.armor.ScrapArmorItem(net.minecraft.world.item.ArmorItem.Type.LEGGINGS, new Item.Properties()));
     public static final RegistryObject<Item> SCRAP_BOOTS = ITEMS.register("scrap_boots",
             () -> new com.bryanamaya.tecnocinetico.item.armor.ScrapArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS, new Item.Properties()));
+    /** Arco de Poleas (tier 1): se tensa en 0,7 s, +1 de daño base; flechas a la mitad contra máquinas. */
+    public static final RegistryObject<Item> COMPOUND_BOW = ITEMS.register("compound_bow",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem(new Item.Properties()));
+    public static final RegistryObject<Item> SCRAP_ARROW = ITEMS.register("scrap_arrow",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.ScrapArrowItem(new Item.Properties()));
     public static final RegistryObject<Item> SCRAP_MACHETE = ITEMS.register("scrap_machete",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.MacheteItem(new Item.Properties()));
     /** Munición en paquetes (el objeto es 1; el modelo muestra varias): cartuchos 6, balas de rifle 5, cinta 15. */
@@ -335,11 +340,11 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.custom.MagazineItem(0, 60, () -> RIFLE_BELT.get(), new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> MINIGUN_BOX = ITEMS.register("minigun_box",
             () -> new com.bryanamaya.tecnocinetico.item.custom.MagazineItem(0, 180, () -> RIFLE_BELT.get(), new Item.Properties().stacksTo(4)));
-    /** Escopeta de caño: 2 cartuchos, 8 perdigones de 2.5 (20 de cerca), mucha dispersión, 14 bloques. */
+    /** Escopeta de caño: 2 cartuchos, 6 perdigones de 2.5 (15 de cerca), mucha dispersión, 14 bloques. */
     public static final RegistryObject<Item> PIPE_SHOTGUN = ITEMS.register("pipe_shotgun",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.SHOTGUN,
                     new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    2, () -> SHOTGUN_SHELL.get(), 8, 2.5F, 14.0D, 7.0F, 5.0F, 14, 16, 9.0F, 3.0F, 0.85F, 0.65F), new Item.Properties()));
+                    2, () -> SHOTGUN_SHELL.get(), 6, 2.5F, 14.0D, 7.0F, 5.0F, 14, 16, 9.0F, 3.0F, 0.85F, 0.65F), new Item.Properties()));
     /** Rifle de cerrojo: 5 balas, 16 de daño, 60 bloques, preciso; 24 ticks entre disparos (cerrojo). */
     public static final RegistryObject<Item> BOLT_RIFLE = ITEMS.register("bolt_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.RIFLE,
@@ -401,7 +406,7 @@ public class ModItems {
     /** Escopeta de corredera: 6 cartuchos, 8 perdigones de 2.8, 18 bloques, bombea entre disparos. */
     public static final RegistryObject<Item> PUMP_SHOTGUN = ITEMS.register("pump_shotgun",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.SHOTGUN, com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.PUMP, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    6, () -> SHOTGUN_SHELL.get(), 8, 2.8F, 18.0D, 6.0F, 4.0F, 16, 12, 8.0F, 2.5F, 0.85F, 0.75F), new Item.Properties()));
+                    6, () -> SHOTGUN_SHELL.get(), 8, 3.6F, 18.0D, 6.0F, 4.0F, 16, 12, 8.0F, 2.5F, 0.85F, 0.75F), new Item.Properties()));
     /** Rifle semiautomático: cargador de 10, 13 de daño, 60 bloques, 8 ticks entre disparos (33/s). */
     public static final RegistryObject<Item> SEMI_RIFLE = ITEMS.register("semi_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.RIFLE, com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.SEMI, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
@@ -581,7 +586,7 @@ public class ModItems {
     /** Francotirador cinético (tier 2): cerrojo, 5 balas de rifle, 26 de daño, 150 bloques, mira integrada. */
     public static final RegistryObject<Item> KINETIC_SNIPER = ITEMS.register("kinetic_sniper",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.SniperItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    5, () -> RIFLE_ROUND.get(), 1, 26.0F, 150.0D, 2.0F, 0.0F, 30, 16, 8.0F, 1.2F, 0.15F, 0.7F), new Item.Properties()));
+                    5, () -> RIFLE_ROUND.get(), 1, 42.0F, 150.0D, 2.0F, 0.0F, 30, 16, 8.0F, 1.2F, 0.15F, 0.7F), new Item.Properties()));
     /** Cuchilla cinética (tier 2): espada de inercita que acumula carga y la suelta en un tajo de onda. */
     public static final RegistryObject<Item> KINETIC_BLADE = ITEMS.register("kinetic_blade",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticBladeItem(new Item.Properties()));

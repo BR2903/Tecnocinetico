@@ -79,11 +79,11 @@
           ]
         },
         {
-          "id": "pistol",
-          "icon": "tecnocinetico:kinetic_pistol",
+          "id": "bow",
+          "icon": "tecnocinetico:compound_bow",
           "recipe": true,
           "jei": [
-            "tecnocinetico:kinetic_pistol"
+            "tecnocinetico:compound_bow"
           ]
         },
         {
@@ -92,7 +92,8 @@
           "recipe": true,
           "jei": [
             "tecnocinetico:kinetic_round",
-            "tecnocinetico:magazine"
+            "tecnocinetico:kinetic_shotgun_shell",
+            "tecnocinetico:kinetic_rifle_round"
           ]
         },
         {
@@ -108,6 +109,12 @@
           "icon": "tecnocinetico:module_optic",
           "recipe": true,
           "jei": [
+            "tecnocinetico:module_sawed_off",
+            "tecnocinetico:module_speed_loader",
+            "tecnocinetico:module_choke",
+            "tecnocinetico:module_scope",
+            "tecnocinetico:module_polished_bolt",
+            "tecnocinetico:module_rifle_barrel",
             "tecnocinetico:module_optic",
             "tecnocinetico:module_extended_mag",
             "tecnocinetico:module_inercita_barrel",
@@ -160,6 +167,14 @@
             "tecnocinetico:inercita_plate",
             "tecnocinetico:precision_mechanism",
             "tecnocinetico:kinetic_servo"
+          ]
+        },
+        {
+          "id": "pistol",
+          "icon": "tecnocinetico:kinetic_pistol",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:kinetic_pistol"
           ]
         },
         {

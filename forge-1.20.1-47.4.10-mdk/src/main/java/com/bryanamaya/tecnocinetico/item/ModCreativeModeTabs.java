@@ -143,6 +143,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.MODULE_SCOPE.get());
                         out.accept(ModItems.MODULE_POLISHED_BOLT.get());
                         out.accept(ModItems.MODULE_RIFLE_BARREL.get());
+                        out.accept(ModItems.COMPOUND_BOW.get());
+                        out.accept(ModItems.SCRAP_ARROW.get());
                         out.accept(ModItems.SCRAP_MACHETE.get());
                         // tier 2
                         out.accept(ModItems.KINETIC_SMG.get());

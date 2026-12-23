@@ -195,6 +195,20 @@ public final class KineticRounds {
         return player.getAbilities().instabuild || AmmoPackItem.available(player, ModItems.KINETIC_ROUND.get()) > 0;
     }
 
+    /** Balas normales contra máquinas: rebotan en el blindaje. */
+    public static final float NORMAL_VS_MACHINE = 0.5F;
+    /** Balas cinéticas contra carne: la atraviesan sin frenarse y dejan menos daño. */
+    public static final float KINETIC_VS_FLESH = 0.6F;
+
+    /**
+     * Daño del disparo según la munición y el objetivo: las normales son para la carne (Lote, saqueadores, mobs) y
+     * las cinéticas para las máquinas de la IA (etiqueta {@link #MACHINES}).
+     */
+    public static float bulletDamage(Entity target, float damage, boolean kinetic) {
+        boolean machine = target.getType().is(MACHINES);
+        return damage * (machine ? (kinetic ? 1.0F : NORMAL_VS_MACHINE) : (kinetic ? KINETIC_VS_FLESH : 1.0F));
+    }
+
     /** Impacto cinético: daño extra que atraviesa la armadura, empuje en la dirección del disparo y estallido cian. */
     public static void onHit(ServerLevel level, Player shooter, Entity target, float baseDamage, Vec3 dir) {
         if (!(target instanceof LivingEntity living) || !living.isAlive()) {
@@ -202,8 +216,10 @@ public final class KineticRounds {
         }
         living.invulnerableTime = 0;
         boolean machine = living.getType().is(MACHINES);
-        living.hurt(new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(KINETIC_IMPACT),
-                shooter), baseDamage * (PIERCE + (machine ? MACHINE_BONUS : 0)));
+        if (machine) {   // contra la carne solo empuja: el daño extra es para los circuitos
+            living.hurt(new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(KINETIC_IMPACT),
+                    shooter), baseDamage * (PIERCE + MACHINE_BONUS));
+        }
         Vec3 d = new Vec3(dir.x, 0, dir.z);
         if (d.lengthSqr() > 1e-6) {
             d = d.normalize().scale(PUSH);

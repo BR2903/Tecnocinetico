@@ -10,6 +10,12 @@
     "tecnocinetico:siege_spider",
     "tecnocinetico:network_watcher",
     "tecnocinetico:swarm_matriarch",
-    "tecnocinetico:abyss_foundry"
+    "tecnocinetico:abyss_foundry",
+    "tecnocinetico:capataz_spectator",
+    "tecnocinetico:anchor",
+    "tecnocinetico:end_relay_turret",
+    "tecnocinetico:ash_sentinel",
+    "tecnocinetico:slag_devourer",
+    "tecnocinetico:data_specter"
   ]
 }

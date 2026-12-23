@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/tier2_parts",
+  "parent": "tecnocinetico:guide/pistol",
   "display": {
     "icon": {
       "item": "tecnocinetico:electric_refiner"

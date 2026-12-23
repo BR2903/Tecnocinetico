@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/parts",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:compound_bow"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.bow.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.bow.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:compound_bow"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

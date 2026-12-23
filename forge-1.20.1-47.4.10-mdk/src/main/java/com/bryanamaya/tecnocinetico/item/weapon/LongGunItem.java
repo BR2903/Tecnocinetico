@@ -344,7 +344,8 @@ public class LongGunItem extends Item {
             Entity t = hit.getEntity();
             end = t.getBoundingBox().clip(eye, end).orElse(t.getBoundingBox().getCenter());
             t.invulnerableTime = 0;
-            boolean hurt = t.hurt(WeaponDamage.bullet(level, player), damage(gun));
+            boolean hurt = t.hurt(WeaponDamage.bullet(level, player), kineticCapable()
+                    ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, damage(gun), com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) : damage(gun));
             if (hurt && kineticCapable() && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof ServerLevel server) {
                 com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, damage(gun), dir);   // impacto cinético
             }

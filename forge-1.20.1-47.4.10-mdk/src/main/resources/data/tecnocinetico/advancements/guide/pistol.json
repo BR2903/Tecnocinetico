@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/parts",
+  "parent": "tecnocinetico:guide/tier2_parts",
   "display": {
     "icon": {
       "item": "tecnocinetico:kinetic_pistol"
@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancements.tecnocinetico.guide.pistol.description"
     },
-    "frame": "goal",
+    "frame": "task",
     "show_toast": true,
     "announce_to_chat": false
   },

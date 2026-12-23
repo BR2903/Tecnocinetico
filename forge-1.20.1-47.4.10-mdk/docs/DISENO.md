@@ -161,3 +161,9 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 **Armas de fuego y cinetrita (usuario, 2026-12-18):** las armas de fuego son mecánicas y no llevan cinetrita (ni piezas que la lleven). La cinetrita va en la munición cinética y en armas especiales donde tenga sentido (energía: riel, impulso, arco; hoja y martillo cinéticos). Inercita en armas de nivel 2+; titanio solo desde el nivel 3 (es difícil de procesar).
 **Create (usuario, 2026-12-18):** es fundamental para industrializar; por ahora se integra en la munición (ensamblaje secuencial, mezclador). A mano rinde poco, Create mucho.
 **Lore (usuario, 2026-12-18):** le parece poco serio; quiere algo más serio. Pendiente de hablarlo antes de seguir con más estructuras (destructor, submarino, avión, base militar en pausa).
+
+## Balance de armas y munición (usuario, 2026-12-23)
+- **Una munición para cada enemigo**: las balas normales son para la carne (Lote, saqueadores, mobs) y en las máquinas de la IA (etiqueta `machines`: drones, torretas, Enjambre, Anclador, Espectador, torreta-repetidor, Centinela de Ceniza, Espectro de Datos y los jefes mecánicos) hacen la mitad. Las cinéticas son para las máquinas (daño completo + impacto que atraviesa la armadura: ×1,85 en total) y a la carne la atraviesan (60 %, solo empujan). Las flechas también hacen la mitad a las máquinas. Las armas de energía, fuego y explosivos no cambian.
+- La **Pistola** hace mucho daño: no se bajó, pasó a **tier 2** (2 placas de inercita + cañón reforzado + mecanismo de disparo + hierro).
+- **Francotirador** 26 → 42. **Escopeta de Caño** 6 perdigones (15 por disparo); **de Corredera** 8 × 3,6 (28,8).
+- Arma nueva de tier 1: **Arco de Poleas** (modelo 3D de chatarra con poleas): tensa en 14 ticks, +1 de daño base, durabilidad 500, se repara con chatarra. **Flecha de Chatarra** (2,5 de daño base, salen 6). Primer paso de arma de la guía; la pistola va ahora en Electricidad.

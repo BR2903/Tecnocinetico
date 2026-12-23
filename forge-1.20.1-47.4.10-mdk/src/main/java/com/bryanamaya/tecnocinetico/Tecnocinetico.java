@@ -142,6 +142,12 @@ public class Tecnocinetico {
                         MenuScreens.register(ModMenus.machine(kind).get(), com.bryanamaya.tecnocinetico.client.MachineScreen::new);
                     }
                 }
+                // arco de poleas: mismos predicados que el arco normal, con su tensado más rápido
+                ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, lvl, entity, seed) ->
+                        entity == null || entity.getUseItem() != stack ? 0.0F
+                                : com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(stack.getUseDuration() - entity.getUseItemRemainingTicks()));
+                ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, lvl, entity, seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 ItemProperties.register(ModItems.THERMAL_LANCE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "lance_state"),
                         (stack, lvl, entity, seed) -> com.bryanamaya.tecnocinetico.item.weapon.ThermalLanceItem.state(stack, entity));
                 // motosierra: cadena en marcha mientras corta (el jugador local pica; los demás, mientras mueven el brazo)
@@ -369,6 +375,7 @@ public class Tecnocinetico {
                     new com.bryanamaya.tecnocinetico.entity.client.InfernalRenderer(c,
                             com.bryanamaya.tecnocinetico.entity.client.InfernalRenderer.SENTINEL, "ash_sentinel", 1.1F, 0.7F));
             event.registerEntityRenderer(ModEntities.KINETIC_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+            event.registerEntityRenderer(ModEntities.SCRAP_ARROW.get(), com.bryanamaya.tecnocinetico.client.ScrapArrowRenderer::new);
             event.registerEntityRenderer(ModEntities.CORE_FIGHTER.get(), com.bryanamaya.tecnocinetico.entity.client.CoreFighterRenderer::new);
             event.registerEntityRenderer(ModEntities.SHIP_MISSILE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.SIEGE_SPIDER.get(), com.bryanamaya.tecnocinetico.entity.client.SiegeSpiderRenderer::new);

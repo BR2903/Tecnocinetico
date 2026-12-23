@@ -25,9 +25,9 @@ def armor(prefix):
 
 
 KITS = {
-    '1 · Superficie (chatarra, pistola, prensa)': [T + 'kinetic_pistol', T + 'pipe_shotgun', T + 'bolt_rifle', T + 'kinetic_assembly_press',
+    '1 · Superficie (chatarra, arco, prensa)': [T + 'compound_bow', T + 'pipe_shotgun', T + 'bolt_rifle', T + 'kinetic_assembly_press',
                                                     T + 'weapon_bench', *armor('scrap'), *armor('combat_mk1')],
-    '2 · Inercita y electricidad': [T + 'kinetic_smg', T + 'semi_rifle', T + 'pump_shotgun', T + 'auto_kinetic_press', T + 'electric_refiner',
+    '2 · Inercita y electricidad': [T + 'kinetic_pistol', T + 'kinetic_smg', T + 'semi_rifle', T + 'pump_shotgun', T + 'auto_kinetic_press', T + 'electric_refiner',
                                     T + 'chemical_lab', T + 'ammo_fabricator', T + 'cell_charger', T + 'jetpack', *armor('inercita'),
                                     *armor('combat_mk2')],
     '3 · Núcleo y ensambladores': [T + 'assault_rifle', T + 'rail_rifle', T + 'weapon_assembler', T + 'reaction_chamber',

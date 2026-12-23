@@ -153,6 +153,14 @@ public class ModEntities {
                     .updateInterval(5)
                     .build("kinetic_grenade"));
 
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.ScrapArrowEntity>> SCRAP_ARROW =
+            ENTITY_TYPES.register("scrap_arrow", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.ScrapArrowEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.custom.ScrapArrowEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .build("scrap_arrow"));
+
     // Caza del Núcleo (nave de fin de juego) y su misil
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>> CORE_FIGHTER =
             ENTITY_TYPES.register("core_fighter", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>of(com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity::new, MobCategory.MISC)

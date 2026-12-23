@@ -1103,3 +1103,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Supervivientes: frase del Capataz al comerciar la primera vez con uno; lore en LORE.md y DISENO. PLAN_MUNDO sin "Núcleo Directriz".
 - GameTests: red con 6 nodos que caen para siempre; el Centro de Datos principal se genera con su Núcleo. 130 pruebas pasan.
 
+## 2026-12-23 — Claude — Balance de armas: munición por enemigo, pistola tier 2, arco de poleas
+- Pedido del usuario: que haya que usar la bala adecuada para cada enemigo (eligió "dos tipos opuestos"), la pistola sin bajar daño pero de tier 2, subir el francotirador, distinguir las escopetas y un arco de tier 1 (eligió el de poleas de chatarra).
+- `KineticRounds.bulletDamage`: normal ×0,5 a máquinas; cinética ×0,6 a la carne (y su impacto extra solo a máquinas). Etiqueta `machines` ampliada (espectador, anclador, torreta-repetidor, centinela de ceniza, devorador, espectro de datos). Flechas ×0,5 a máquinas. Línea de ayuda en la munición (`client/AmmoTooltips`).
+- Pistola: receta de tier 2 (placas de inercita + cañón reforzado). Francotirador 42. Escopeta de caño 6 perdigones; de corredera 8 × 3,6.
+- Arco de Poleas + Flecha de Chatarra (`tools/compound_bow_gen.py`, recetas, etiqueta `minecraft:arrows`, entidad `scrap_arrow`). Guía: paso "bow" en Supervivencia, munición explica la regla, módulos de arma en general, pistola en Electricidad.
+- Juegos del Capataz: `spawnRing` busca más cerca si el anillo está bloqueado (la prueba de la cacería fallaba a veces).
+- GameTests: munición por enemigo y flechas contra máquinas; 131 pruebas pasan.
+

@@ -21,7 +21,7 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:module_optic"
+              "tecnocinetico:module_sawed_off"
             ]
           }
         ]
@@ -33,7 +33,7 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:module_extended_mag"
+              "tecnocinetico:module_speed_loader"
             ]
           }
         ]
@@ -45,13 +45,85 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:module_inercita_barrel"
+              "tecnocinetico:module_choke"
             ]
           }
         ]
       }
     },
     "has_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_scope"
+            ]
+          }
+        ]
+      }
+    },
+    "has_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_polished_bolt"
+            ]
+          }
+        ]
+      }
+    },
+    "has_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_rifle_barrel"
+            ]
+          }
+        ]
+      }
+    },
+    "has_6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_optic"
+            ]
+          }
+        ]
+      }
+    },
+    "has_7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_extended_mag"
+            ]
+          }
+        ]
+      }
+    },
+    "has_8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_inercita_barrel"
+            ]
+          }
+        ]
+      }
+    },
+    "has_9": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -69,7 +141,13 @@
       "has_0",
       "has_1",
       "has_2",
-      "has_3"
+      "has_3",
+      "has_4",
+      "has_5",
+      "has_6",
+      "has_7",
+      "has_8",
+      "has_9"
     ]
   ]
 }

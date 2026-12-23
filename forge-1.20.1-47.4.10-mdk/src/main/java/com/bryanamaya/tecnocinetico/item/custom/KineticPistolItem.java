@@ -347,7 +347,8 @@ public class KineticPistolItem extends Item {
     private static void hitTarget(Level level, Player player, ItemStack pistol, Entity target, Vec3 dir) {
         // Sin esto, los disparos rápidos (cada 8 ticks) chocan con la invulnerabilidad de 10 ticks
         target.invulnerableTime = 0;
-        boolean hurt = target.hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level, player), getShotDamage(pistol));
+        boolean hurt = target.hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level, player),
+                KineticRounds.bulletDamage(target, getShotDamage(pistol), KineticRounds.is(pistol)));
         if (hurt && KineticRounds.is(pistol) && level instanceof ServerLevel server) {
             KineticRounds.onHit(server, player, target, getShotDamage(pistol), dir);    // impacto cinético
         }

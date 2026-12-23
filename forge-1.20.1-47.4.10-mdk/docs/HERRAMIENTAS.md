@@ -335,3 +335,6 @@ Convierte `../LORE.md` (raíz del repo) en `../Tecnocinetico_Lore.pdf` con repor
 
 ## Nodos de la red (`tools/network_nodes_gen.py`)
 Estructuras `node_*`, sus `structure_set` en anillos concéntricos (distancias 8/14/20/27: mismo rayo desde (0,0), radios proporcionales), etiquetas de biomas (`node_*` y `node_*_preferred`), y el bloque Núcleo de la Red (textura, modelo, estado). Ejecuta `vanilla_structure_tags.py` al final.
+
+## Arco de Poleas (`tools/compound_bow_gen.py`)
+Modelo 3D con gunkit en el plano del arco de Minecraft (diagonal; copia su vista en la mano), 4 estados (reposo y tensado p0/p1/p2 con overrides `pulling`/`pull`); cuerda en V con ángulos de 22,5°/45°. Icono plano de la Flecha de Chatarra. Ajusta el inventario con `gui_fit.py` y deja la vista previa en `build/compound_bow_preview.png` (el astil de la flecha puede no verse en p0 por la heurística del renderizador).
