@@ -1111,3 +1111,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Juegos del Capataz: `spawnRing` busca más cerca si el anillo está bloqueado (la prueba de la cacería fallaba a veces).
 - GameTests: munición por enemigo y flechas contra máquinas; 131 pruebas pasan.
 
+
+## 2026-12-23 — Claude — Arco de Poleas: orientación corregida
+- En la mano la flecha apuntaba hacia arriba: el modelo tenía la flecha y las palas en las diagonales cambiadas respecto a la textura del arco de Minecraft (flecha arriba-izquierda, cuerda abajo-derecha). Corregido en `compound_bow_gen.py` (comparado con `bow_pulling_2.png`).

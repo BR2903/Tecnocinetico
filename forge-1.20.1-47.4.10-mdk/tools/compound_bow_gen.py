@@ -1,7 +1,7 @@
 """Arco de Poleas (tier 1) y Flecha de Chatarra.
 
 Modelo 3D (gunkit) colocado como el arco de Minecraft: en el plano XY, con las palas en la diagonal
-arriba-izquierda / abajo-derecha y la flecha apuntando arriba-derecha, para que la vista en la mano del
+abajo-izquierda / arriba-derecha y la flecha apuntando arriba-izquierda, para que la vista en la mano del
 arco normal (copiada abajo) lo sostenga bien. Cuatro estados: reposo y tres de tensado (predicados pull/pulling).
 La cuerda forma una V con ángulos de 22,5° o 45° (los únicos que permite Minecraft).
 Flecha de Chatarra: icono plano 16x16 (objeto pequeño).
@@ -22,8 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/tecnocinetico"
 
 C = (8.0, 8.0)
-L = (-1 / math.sqrt(2), 1 / math.sqrt(2))      # hacia la pala de arriba
-F = (1 / math.sqrt(2), 1 / math.sqrt(2))       # hacia donde vuela la flecha
+# Como la textura del arco de Minecraft: palas de abajo-izquierda a arriba-derecha y la flecha hacia arriba-izquierda
+# (en la mano, esa diagonal apunta hacia delante, al centro de la pantalla). La cuerda queda abajo-derecha.
+L = (1 / math.sqrt(2), 1 / math.sqrt(2))       # hacia la pala de arriba
+F = (-1 / math.sqrt(2), 1 / math.sqrt(2))      # hacia donde vuela la flecha
 ZC = 8.0
 
 
