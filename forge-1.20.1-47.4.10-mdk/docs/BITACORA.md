@@ -1120,3 +1120,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 ## 2026-12-23 — Claude — Prensa de Ensamblaje: textura de taller de chatarra
 - La textura anterior (imagen reducida con rótulos y anillos cian) no encajaba con la temática. Nueva textura con `tools/assembly_press_gen.py`, estilo "taller de chatarra" elegido por el usuario entre tres: placas oxidadas, parches soldados, franjas de peligro gastadas, yunque pulido, placa de latón y manómetro. Mismo modelo, UV rehechos.
+
+## 2026-12-23 — Claude — Fuera lo místico; prensa menos oxidada
+- Pedido del usuario: la prensa "descuidada pero no tan oxidada, si no parece frágil": `assembly_press_gen.py` con mucho menos óxido y parches de acero soldado.
+- Nombres que sonaban místicos (el usuario eligió cuáles): Cubierta de Aleación Antigua → **Carcasa de Aleación Industrial** (fuera "los antiguos" y los Talleres Antiguos de los textos), Plasma Ígneo → **Plasma Incendiario**, Espectro de Datos → **Proyección de Datos**. Solo textos (es/en, guía, generadores, docs); los ids no cambian, los mundos se conservan. Se quedan: Cristal de Cinetrita y lo "Abisal" del Nether.

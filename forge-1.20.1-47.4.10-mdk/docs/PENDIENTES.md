@@ -14,7 +14,7 @@
 
 ## Limitaciones conocidas / deuda técnica
 - ~~**Equilibrio del mundo**~~ HECHO 2026-11-14 (inercita 4 vetas de 6; cinetrita 8 de 8). Antes: la Inercita (nivel diamante) aparece en 9 vetas de 7 por chunk → más común que el diamante. Cinetrita: 14 vetas de 9. Revisar `worldgen/placed_feature`.
-- ~~**Receta de Aleación Antigua**~~ HECHO 2026-11-14 (6 hierro + 2 inercita + 1 cinetrita). Antes: usa 8 hierro + cinetrita, pero el lore dice que el hierro "se deformaba" con la cinetrita → quizá debería llevar Inercita.
+- ~~**Receta de Aleación Industrial**~~ HECHO 2026-11-14 (6 hierro + 2 inercita + 1 cinetrita). Antes: usa 8 hierro + cinetrita, pero el lore dice que el hierro "se deformaba" con la cinetrita → quizá debería llevar Inercita.
 - La Prensa Automática no sincroniza su inventario con el cliente fuera del menú (no hace falta salvo que se añada un renderizador de los objetos).
 - Las bonificaciones de la pistola no se recalculan si se cambia de módulos durante una recarga (la recarga en curso termina con su duración original).
 - `run/` contiene mundos de prueba con objetos que ya no existen (objetos "Vista 1-5"): el aviso de "registros no identificados" al cargarlos es inofensivo.

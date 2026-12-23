@@ -2,8 +2,9 @@
 
 Mismo modelo de 5 piezas (base, yunque, columna, cabezal y caja superior) con UV limpios a 1 px por unidad
 sobre un atlas 64x64 pintado por cara. Tres estilos para elegir:
-  scrap  - taller de chatarra: placas oxidadas con parches soldados y franjas de peligro gastadas
-  alloy  - Aleación Antigua restaurada: placas oscuras con remaches y latón, un cristal de cinetrita en el cabezal
+  scrap  - taller de chatarra: placas de acero usadas, poco óxido (el usuario: "descuidada pero no tan oxidada,
+             si no parece frágil"), con parches soldados y franjas de peligro gastadas
+  alloy  - Aleación Industrial restaurada: placas oscuras con remaches y latón, un cristal de cinetrita en el cabezal
   forge  - forja: hierro ennegrecido, yunque pulido por los golpes y cabezal tiznado de calor
 
 python tools/assembly_press_gen.py preview      -> build/press_styles.png (los tres, sin tocar el mod)
@@ -32,7 +33,7 @@ def dims(fr, to, face):
 
 STYLES = {
     "scrap": dict(steel=[(38, 36, 34), (58, 54, 50), (80, 74, 66), (108, 100, 90)], rust=[(96, 48, 24), (130, 70, 34), (164, 98, 52)],
-                  trim=[(150, 120, 40), (196, 160, 60)], rustiness=0.07, patches=True, stripes=True, crystal=False, heat=False),
+                  trim=[(150, 120, 40), (196, 160, 60)], rustiness=0.012, patches=True, stripes=True, crystal=False, heat=False),
     "alloy": dict(steel=[(28, 30, 36), (44, 47, 55), (64, 68, 78), (92, 98, 110)], rust=[(84, 46, 26), (112, 62, 34), (140, 84, 48)],
                   trim=[(150, 112, 50), (204, 164, 84)], rustiness=0.015, patches=False, stripes=False, crystal=True, heat=False),
     "forge": dict(steel=[(22, 22, 24), (36, 36, 38), (54, 53, 54), (78, 76, 76)], rust=[(70, 40, 26), (96, 56, 34), (120, 72, 44)],
@@ -86,7 +87,7 @@ def paint_face(img, x0, y0, w, h, part, face, st, rnd):
     if st["patches"] and big and rnd.random() < 0.8:  # parche soldado
         pw, ph = rnd.randint(3, max(3, w // 2)), rnd.randint(2, max(2, h // 2))
         px, py = rnd.randint(1, w - pw - 1), rnd.randint(1, h - ph - 1)
-        tone = rnd.choice([S[2], st["rust"][1], (70, 78, 70)])
+        tone = rnd.choice([S[2], S[3], (70, 78, 70)])          # parches de acero, no de óxido
         for y in range(py, py + ph):
             for x in range(px, px + pw):
                 put(x, y, tuple(v + rnd.uniform(-5, 5) for v in tone))
@@ -100,8 +101,8 @@ def paint_face(img, x0, y0, w, h, part, face, st, rnd):
     if big:
         for rx, ry in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
             put(rx, ry, S[3])
-            if ry == 1 and rnd.random() < st["rustiness"] * 8:
-                for k in range(1, rnd.randint(2, max(2, h - 2))):
+            if ry == 1 and rnd.random() < st["rustiness"] * 4:
+                for k in range(1, rnd.randint(2, max(2, min(4, h - 2)))):
                     put(rx, ry + k, st["rust"][0 if k > 1 else 1])
     # caja superior por delante: placa estampada y manómetro
     if part == "housing" and face == "north":

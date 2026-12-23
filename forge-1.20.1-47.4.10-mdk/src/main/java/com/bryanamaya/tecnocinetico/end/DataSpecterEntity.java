@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
- * Espectro de Datos (End, islas exteriores): proyección de luz sólida de la red de la IA alrededor de un pequeño
+ * Proyección de Datos (End, islas exteriores): proyección de luz sólida de la red de la IA alrededor de un pequeño
  * emisor. No es magia: mientras está <b>desfasado</b> ({@link #PHASED}) la proyección no tiene masa y nada le da
  * (las balas y flechas lo atraviesan); ronda al jugador y salta de sitio con glitches.
  * <ul>

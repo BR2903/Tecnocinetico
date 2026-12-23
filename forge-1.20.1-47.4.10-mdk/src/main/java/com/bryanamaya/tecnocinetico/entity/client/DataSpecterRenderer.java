@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 import javax.annotation.Nullable;
 
 /**
- * Espectro de Datos (modelo de Codex, {@link DataSpecterModel}). Translúcido: desfasado es una proyección tenue que
+ * Proyección de Datos (modelo de Codex, {@link DataSpecterModel}). Translúcido: desfasado es una proyección tenue que
  * parpadea; al materializarse gana opacidad hasta ser sólido. Brillo emisivo aparte.
  */
 public class DataSpecterRenderer extends MobRenderer<DataSpecterEntity, DataSpecterModel<DataSpecterEntity>> {

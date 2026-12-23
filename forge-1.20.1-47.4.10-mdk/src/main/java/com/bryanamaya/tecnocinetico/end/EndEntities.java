@@ -23,7 +23,7 @@ public final class EndEntities {
 
     public static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Tecnocinetico.MOD_ID);
 
-    /** Espectro de Datos: proyección de luz sólida, intangible hasta que se materializa para atacar. */
+    /** Proyección de Datos: proyección de luz sólida, intangible hasta que se materializa para atacar. */
     public static final RegistryObject<EntityType<DataSpecterEntity>> DATA_SPECTER = TYPES.register("data_specter",
             () -> EntityType.Builder.<DataSpecterEntity>of(DataSpecterEntity::new, MobCategory.MONSTER).sized(0.9F, 2.2F).fireImmune()
                     .clientTrackingRange(10).build("data_specter"));

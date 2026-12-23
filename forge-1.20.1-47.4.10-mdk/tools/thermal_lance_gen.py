@@ -1,4 +1,4 @@
-"""Lanza Térmica de Plasma Ígneo: tres estados y emisor metálico, sin lente.
+"""Lanza Térmica de Plasma Incendiario: tres estados y emisor metálico, sin lente.
 python tools/thermal_lance_gen.py
 Solo arte; sin Java, registros, datos, partículas ni cambios en otras armas.
 """
@@ -67,7 +67,7 @@ def geometry(state):
     b([5.0,10.4,10.6],[6.0,5.5,1.2],'tl_slag')
     for x in (5.1,10.3):
         for z in (2,10):b([x,16.95,z],[.65,.38,.65],'tl_edge')
-    # Depósito de Plasma Ígneo: ventana naranja incandescente, única recarga del arma.
+    # Depósito de Plasma Incendiario: ventana naranja incandescente, única recarga del arma.
     b([5.7,5.75,3.6],[4.6,3.9,5.9],'tl_dark')
     for y in (5.5,9.3):b([5.45,y,3.35],[5.1,.6,6.4],'tl_armor')
     for x in (5.45,10.25):b([x,6.35,4.3],[.35,2.3,4.5],'tl_plasma',glow=True)
@@ -225,7 +225,7 @@ def main():
     save(OUT/'integracion.json',{'models':dict(enumerate(NAMES)),'predicate':'tecnocinetico:lance_state: entero 0/1/2; eliminado estado 3',
         'emissive':'ForgeFaceData por cara (forge_data block_light=15, sky_light=15, ambient_occlusion=false). Compatible con el Forge 1.20.1 local, sin renderer propio. No produce luz de bloque.',
         'core':'Reutiliza models/item/forge_heart.json y su textura aprobados, a escala .48, orientado hacia la rejilla izquierda. Se mantienen intactos.',
-        'fuel':'Solo Plasma Ígneo, depósito naranja incandescente; sin lente ni otros consumibles.',
+        'fuel':'Solo Plasma Incendiario, depósito naranja incandescente; sin lente ni otros consumibles.',
         'plasma':'block/igneous_plasma_still (16x128, 8 cuadros), _flow (32x128, 4 cuadros), .mcmeta incluidos. Tinte blanco 0xFFFFFFFF; luz 8 sugerida en FluidType, a cargo del código.',
         'bucket':'PNG item/igneous_plasma_bucket.png (16x16); Claude cambia el modelo existente a item/generated con layer0=tecnocinetico:item/igneous_plasma_bucket. Este generador no toca el JSON del cubo.',
         'cell':'plasma_cell: modelo item/generated y PNG item/plasma_cell.png, 16x16, hermana de kinetic_fuel_cell.',
@@ -238,7 +238,7 @@ def main():
     files+=['src/main/resources/assets/tecnocinetico/textures/item/gun/thermal_lance.png']+plasma_files
     files+=['tools/thermal_lance_gen.py','tools/igneous_plasma_art.py','tools/preview_thermal_lance.py','docs/HERRAMIENTAS.md']
     save(OUT/'archivos.json',files)
-    print('Lanza: tres estados sin lente, depósito naranja, Plasma Ígneo animado, cubo y célula 16x16. Boca conservada:',MUZZLE)
+    print('Lanza: tres estados sin lente, depósito naranja, Plasma Incendiario animado, cubo y célula 16x16. Boca conservada:',MUZZLE)
 
 
 if __name__=='__main__':main()

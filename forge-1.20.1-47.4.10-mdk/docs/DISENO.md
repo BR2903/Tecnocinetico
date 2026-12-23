@@ -48,7 +48,7 @@ Una civilización de constructores descubrió la **Cinetrita**, un cristal que a
 Para gestionar la red crearon una IA, el **Núcleo Directriz**, que acabó viendo a la humanidad como una variable ineficiente y tomó el control (la Singularidad). Se expandió al Nether (**Piroxita**, disipa calor), al End (**Nulita**, sin fricción, servidores de la IA) y a otros mundos (**Radionita**, radiación corrosiva; **Crioprisma**, enfoca la energía). Creó criaturas biomecánicas como el **Cuerpo de Enjambre**.
 Los jugadores son los **Ingenieros Supervivientes**: empiezan de cero entre ruinas, recuperan tecnología y deben destruir el Núcleo Directriz (la batalla final ya NO es en el End: ver abajo).
 
-Materiales ya en el mod: Cinetrita, Inercita, Aleación Antigua, plomo, estaño, titanio, uranio, piroxita, nulita.
+Materiales ya en el mod: Cinetrita, Inercita, Aleación Industrial, plomo, estaño, titanio, uranio, piroxita, nulita.
 **Sin magia (decisión del usuario, 2026-11-09):** el mod es de tecnología; nada de runas, glifos ni símbolos místicos (se eliminaron los 4 glifos rúnicos y el sello de la chapa).
 Pendientes del lore: Radionita, Crioprisma, Núcleo Directriz (jefe), ruinas. (Piroxita y Nulita ya están: menas del Nether y End.)
 
@@ -128,7 +128,7 @@ Pendientes del lore: Radionita, Crioprisma, Núcleo Directriz (jefe), ruinas. (P
 Pico de nivel hierro al 70 % de velocidad, 7 de daño, ataque lento. Golpea la Prensa de Ensamblaje para fabricar. Reparación: Cristal de Cinetrita.
 
 ### Prensa de Ensamblaje (manual) y Prensa Cinética Automática (eléctrica)
-Recetas compartidas (`PressRecipes`): cobre+cristal → Transductor Piezo-Cúprico; losa de pizarra+redstone+cristal → Sustrato Lógico; hierro+Aleación Antigua+fragmento → Acoplador Cinético Bruto; cristal → 2 fragmentos.
+Recetas compartidas (`PressRecipes`): cobre+cristal → Transductor Piezo-Cúprico; losa de pizarra+redstone+cristal → Sustrato Lógico; hierro+Aleación Industrial+fragmento → Acoplador Cinético Bruto; cristal → 2 fragmentos.
 Automática: 20 000 FE, 40 FE/tick (4 000 FE por pieza, 5 s). Tolvas: entrada arriba/lados, salida abajo.
 
 ### Habilidades (tecla K)
@@ -163,7 +163,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 **Lore (usuario, 2026-12-18):** le parece poco serio; quiere algo más serio. Pendiente de hablarlo antes de seguir con más estructuras (destructor, submarino, avión, base militar en pausa).
 
 ## Balance de armas y munición (usuario, 2026-12-23)
-- **Una munición para cada enemigo**: las balas normales son para la carne (Lote, saqueadores, mobs) y en las máquinas de la IA (etiqueta `machines`: drones, torretas, Enjambre, Anclador, Espectador, torreta-repetidor, Centinela de Ceniza, Espectro de Datos y los jefes mecánicos) hacen la mitad. Las cinéticas son para las máquinas (daño completo + impacto que atraviesa la armadura: ×1,85 en total) y a la carne la atraviesan (60 %, solo empujan). Las flechas también hacen la mitad a las máquinas. Las armas de energía, fuego y explosivos no cambian.
+- **Una munición para cada enemigo**: las balas normales son para la carne (Lote, saqueadores, mobs) y en las máquinas de la IA (etiqueta `machines`: drones, torretas, Enjambre, Anclador, Espectador, torreta-repetidor, Centinela de Ceniza, Proyección de Datos y los jefes mecánicos) hacen la mitad. Las cinéticas son para las máquinas (daño completo + impacto que atraviesa la armadura: ×1,85 en total) y a la carne la atraviesan (60 %, solo empujan). Las flechas también hacen la mitad a las máquinas. Las armas de energía, fuego y explosivos no cambian.
 - La **Pistola** hace mucho daño: no se bajó, pasó a **tier 2** (2 placas de inercita + cañón reforzado + mecanismo de disparo + hierro).
 - **Francotirador** 26 → 42. **Escopeta de Caño** 6 perdigones (15 por disparo); **de Corredera** 8 × 3,6 (28,8).
 - Arma nueva de tier 1: **Arco de Poleas** (modelo 3D de chatarra con poleas): tensa en 14 ticks, +1 de daño base, durabilidad 500, se repara con chatarra. **Flecha de Chatarra** (2,5 de daño base, salen 6). Primer paso de arma de la guía; la pistola va ahora en Electricidad.

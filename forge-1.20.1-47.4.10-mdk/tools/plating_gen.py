@@ -1,6 +1,6 @@
-"""Chapa de Aleación Antigua (textures/block/ancient_alloy_plating.png, 128 px): 4 placas de acero oscuro con bisel,
+"""Chapa de Aleación Industrial (textures/block/ancient_alloy_plating.png, 128 px): 4 placas de acero oscuro con bisel,
 remaches en las esquinas, arañazos y óxido en los bordes. Sin símbolos (el mod es tecnológico, no mágico).
-La usan el Bloque de Aleación Antigua y los laterales del Ensamblador de Armas y de las máquinas eléctricas.
+La usan el Bloque de Aleación Industrial y los laterales del Ensamblador de Armas y de las máquinas eléctricas.
 
 python tools/plating_gen.py
 """

@@ -1,4 +1,4 @@
-"""Plasma Ígneo original: remolinos térmicos animados, cubo y célula plana.
+"""Plasma Incendiario original: remolinos térmicos animados, cubo y célula plana.
 python tools/igneous_plasma_art.py
 thermal_lance_gen.py lo invoca automáticamente. No modifica otros fluidos ni el modelo del cubo.
 """

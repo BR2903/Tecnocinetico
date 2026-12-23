@@ -1,4 +1,4 @@
-"""Arte del End: Espectro de Datos corrupto, sin dependencias de entidades.
+"""Arte del End: Proyección de Datos corrupto, sin dependencias de entidades.
 Regenerar: python tools/end_part3_gen.py (Pillow + numpy).
 Solo escribe el modelo del espectro, sus dos texturas y build/end_part3/.
 """

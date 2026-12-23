@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** End, parte 3: Espectro de Datos (en el End de verdad, lejos de otras pruebas). */
+/** End, parte 3: Proyección de Datos (en el End de verdad, lejos de otras pruebas). */
 @GameTestHolder(Tecnocinetico.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class EndEnemyGameTests {
