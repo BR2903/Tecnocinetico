@@ -1117,3 +1117,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Arco más grande en la mano (pedido del usuario): escala de primera persona 0,68 → 0,95, tercera 0,9 → 1,25, suelo 0,5 → 0,7.
 - Parpadeo en las poleas (z-fighting): los dos cuadrados de cada polea y los tramos de cuerda que se unen tenían caras en el mismo plano con rotaciones distintas (`check_zfight.py` no lo detecta); ahora tienen grosores distintos.
 - Tensado rehecho (pedido del usuario): la cuerda "saltaba y volvía" porque el 2.º paso la enganchaba más dentro de las poleas; ahora son 6 pasos con la muesca siempre retrocediendo y las poleas giran (radio y perno, 22,5° por paso).
+
+## 2026-12-23 — Claude — Prensa de Ensamblaje: textura de taller de chatarra
+- La textura anterior (imagen reducida con rótulos y anillos cian) no encajaba con la temática. Nueva textura con `tools/assembly_press_gen.py`, estilo "taller de chatarra" elegido por el usuario entre tres: placas oxidadas, parches soldados, franjas de peligro gastadas, yunque pulido, placa de latón y manómetro. Mismo modelo, UV rehechos.

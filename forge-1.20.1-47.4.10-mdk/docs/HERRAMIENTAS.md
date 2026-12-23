@@ -338,3 +338,6 @@ Estructuras `node_*`, sus `structure_set` en anillos concéntricos (distancias 8
 
 ## Arco de Poleas (`tools/compound_bow_gen.py`)
 Modelo 3D con gunkit en el plano del arco de Minecraft (diagonal; copia su vista en la mano), 7 estados (reposo y 6 de tensado `compound_bow_pull1..6` con overrides `pulling`/`pull`): la muesca solo retrocede y las poleas giran 22,5° por paso (radio y perno). Cada mitad de la cuerda son 1-2 tramos con ángulos múltiplos de 22,5° que llegan justo a la muesca (`string_half`). Icono plano de la Flecha de Chatarra. Ajusta el inventario con `gui_fit.py` y deja la vista previa en `build/compound_bow_preview.png` (el astil puede no verse en algún paso por la heurística del renderizador).
+
+## Prensa de Ensamblaje (`tools/assembly_press_gen.py`)
+Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un atlas 64x64, con el modelo de 5 piezas y UV limpios. `preview` compara los tres estilos (`build/press_styles.png`); `scrap` es el elegido por el usuario (2026-12-23), `alloy` y `forge` quedan como alternativas.
