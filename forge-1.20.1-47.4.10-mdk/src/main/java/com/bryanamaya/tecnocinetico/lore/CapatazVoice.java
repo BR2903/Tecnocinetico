@@ -47,6 +47,7 @@ public final class CapatazVoice {
         GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero"),
         DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad"),
         SPECTATOR("spectator"), SPECTATOR_BROKEN("spectator_broken"),
+        BED("bed"), LOTE("lote"),
         COPIED_RANGED("copied_ranged"), COPIED_MELEE("copied_melee"), COPIED_EXPLOSIVE("copied_explosive"), COPIED_FLIGHT("copied_flight");
 
         public final String id;
@@ -58,10 +59,10 @@ public final class CapatazVoice {
 
     /** Contadores para el final (lo que el Capataz le leerá a cada jugador). */
     public static final String KILLS = "Kills", HELPLESS_KILLS = "HelplessKills", BRED_COUNT = "Bred", BRED_KILLED = "BredKilled",
-            VILLAGERS_KILLED = "VillagersKilled", CONFINED_TRADES = "ConfinedTrades", MINED_COUNT = "Mined";
+            VILLAGERS_KILLED = "VillagersKilled", CONFINED_TRADES = "ConfinedTrades", MINED_COUNT = "Mined", LOTE_KILLS = "LoteKills";
 
     static final int GAP = 6000;                                   // 5 minutos entre frases
-    static final int HELPLESS_NEEDED = 10, BRED_NEEDED = 25, MINED_NEEDED = 10_000;
+    static final int HELPLESS_NEEDED = 10, BRED_NEEDED = 25, MINED_NEEDED = 10_000, LOTE_NEEDED = 50;
     private static final int ENV_HURT_WINDOW = 200;                // muerte "regalada": daño del entorno en los últimos 10 s
     private static final String ROOT = "TecnocineticoCapataz", SAID = "Said", PENDING = "Pending", LAST = "LastSpoke",
             ENV_HURT = "TecnocineticoEnvHurt", BRED_BY = "TecnocineticoBredBy", REP_TRADED = "TecnocineticoRepTraded",
@@ -220,6 +221,11 @@ public final class CapatazVoice {
             add(player, VILLAGERS_KILLED);
             BastionReputation.add(player, BastionReputation.KILL_VILLAGER, "killed_villager");
             observe(player, Note.VILLAGER);
+        } else if (victim instanceof net.minecraft.world.entity.Mob m && CapatazAdaptation.isLote(m)) {
+            int n = add(player, LOTE_KILLS);
+            if (n >= LOTE_NEEDED) {
+                observe(player, Note.LOTE, String.valueOf(n));             // eran Constructores
+            }
         } else if (victim instanceof IronGolem) {
             observe(player, Note.GOLEM);
         } else if (victim instanceof com.bryanamaya.tecnocinetico.entity.boss.SiegeSpiderEntity
@@ -304,6 +310,15 @@ public final class CapatazVoice {
         if (!event.isCanceled() && event.getPlayer() instanceof ServerPlayer player && !player.isCreative()
                 && add(player, MINED_COUNT) >= MINED_NEEDED) {
             observe(player, Note.MINED);
+        }
+    }
+
+    /** La primera vez que fija su cama (o un ancla): el Capataz sabe dónde reaparecerá. */
+    @SubscribeEvent
+    public static void spawnSet(net.minecraftforge.event.entity.player.PlayerSetSpawnEvent event) {
+        BlockPos at = event.getNewSpawn();
+        if (at != null && !event.isForced() && event.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
+            observe(player, Note.BED, String.valueOf(at.getX()), String.valueOf(at.getZ()));
         }
     }
 

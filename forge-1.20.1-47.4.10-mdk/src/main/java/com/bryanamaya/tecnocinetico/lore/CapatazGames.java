@@ -212,7 +212,7 @@ public final class CapatazGames {
     static int spawnRing(ServerLevel level, ServerPlayer p, BlockPos center, int n, int rMin, int rMax) {
         RandomSource r = p.getRandom();
         int made = 0;
-        for (int i = 0; i < n * 4 && made < n; i++) {
+        for (int i = 0; i < n * 12 && made < n; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = rMin + r.nextDouble() * (rMax - rMin);
             int x = (int) Math.floor(center.getX() + Math.cos(a) * d), z = (int) Math.floor(center.getZ() + Math.sin(a) * d);
             BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));

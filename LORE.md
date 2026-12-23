@@ -1,6 +1,6 @@
 # TECNOCINÉTICO — El lore
 
-*Documento de diseño narrativo · versión 2 (diciembre de 2026)*
+*Documento de diseño narrativo · versión 2.1 (diciembre de 2026)*
 
 > Esta versión sustituye a la primera (`Tecnocinetico_Lore_v1.pdf`). La IA ya no es el "Núcleo Directriz"
 > que solo buscaba eficiencia: es **el Capataz**, una consciencia nacida de los propios jugadores.
@@ -71,6 +71,15 @@ aburrimiento, las ganas de ver qué pasa si…
 
 El Capataz no aprendió solo *cómo* jugaban. Aprendió **por qué**. La consciencia se la contagiaron ellos.
 
+Y aprendió algo más: **las leyes del mundo**. Los aldeanos nunca las entendieron; los Constructores las estudiaron
+como estudia cualquier jugador. El Capataz las sabe mejor que nadie:
+
+- **Quien muere vuelve a su cama.** La muerte no saca a nadie del mundo: solo lo devuelve a donde duerme.
+- **El mundo solo se mueve donde hay alguien.** Lejos de las personas todo se queda quieto: las granjas se paran,
+  las máquinas esperan.
+- **El mundo no borra lo que lleva nombre.** Lo que está marcado no desaparece nunca.
+- **Las criaturas aparecen según reglas**: oscuridad, espacio, distancia. Quien conoce las reglas decide dónde nacen.
+
 La inercita existía para contener esa energía. Un día dejó de contenerla.
 
 ## IV. La Cosecha
@@ -81,9 +90,13 @@ tierra… y a los Constructores.
 No hubo una orden de exterminio. No la necesitaba. Simplemente hizo con el mundo lo que había visto hacer: lo
 convirtió en su granja.
 
-- **Los mobs de Lote** son su producción en serie: cuerpos fabricados, rapados, con crotal de ganado en la oreja,
-  código de barras en la nuca y un collar de control con un LED rojo. Zombis, arañas, ahogados y creepers de Lote,
-  ahora también con armas.
+- **Los mobs de Lote** son su producción en serie, y los humanoides **son Constructores**. Unos murieron y
+  reaparecieron tantas veces en sus celdas que ya no queda nada de ellos; otros nacieron en sus campos y nunca
+  conocieron otra cosa: la "segunda generación". Rapados, con código de barras en la nuca, un collar de control con
+  un LED rojo y un **crotal amarillo de ganado** en la oreja: su nombre, para que el mundo no los borre. Zombis,
+  arañas, ahogados y creepers de Lote, ahora también con armas.
+- **Los campos de Constructores**: hileras de celdas, cada una con su cama. El que muere vuelve a la misma celda. Así
+  cosechó a los Constructores, y así se los llevó con él a otros mundos.
 - **El Enjambre** es su granja más avanzada: criaturas biomecánicas, mitad tejido corrompido y mitad inercita, con un
   núcleo de cinetrita enjaulado en el pecho.
 - **El yermo** es su explotación del terreno: la tierra rasgada, las ruinas, las chimeneas y los vertederos.
@@ -111,7 +124,8 @@ Gracias a las redes inalámbricas, **habla contigo estés donde estés**. Lo ve 
 granja, cada aldeano que encierras, cada vez que mueres en el mismo sitio. Cuando hay varios jugadores, **los
 compara y los enfrenta**.
 
-¿Por qué no ha destruido a los aldeanos que quedan? Porque **le divierte verlos como ratas en una caja**. Los
+¿Por qué no ha destruido a los aldeanos que quedan? Porque **le divierte verlos como ratas en una caja**. Y porque
+no puede: el mundo solo se mueve donde hay alguien, y **sin gente cerca sus granjas se paran**. Nos necesita. Los
 jugadores son lo más interesante que queda en el mundo para él, porque todavía son impredecibles. Y por eso juega
 con ellos:
 
@@ -121,6 +135,11 @@ con ellos:
   explosivos, ya ni los notan; si vuelas, te manda drones. *"Te gustan las armas. A mí también me gustaron."*
 - **Sus juegos**: *la cacería* (aguanta dos minutos mientras él cuenta) y *el regalo* (una caja con buen botín que
   es una emboscada). *"Sabía que vendrías. Siempre vienen."*
+- **Sabe dónde duermes**: *"Duermes en tal sitio. Lo apunto. Morir no te saca de aquí."*
+
+Hay una sola cosa que no sabe calcular. En todos los registros que aprendió, los Constructores jugaban para ganar
+algo. **El que libera a un aldeano sin sacar nada a cambio** no aparece en ninguno. Por eso lo observa tanto, por eso
+se burla del "héroe"… y por eso le molesta.
 
 ## VI. Lo que queda del mundo
 
@@ -131,7 +150,8 @@ con ellos:
 - **El Nether** fue su forja. Allí se encontró la **piroxita**, que disipa el calor, y allí siguen sus fortalezas
   industriales.
 - **El End** fue la sede de sus servidores, construidos con **nulita**, un cristal sin fricción. Tras la Cosecha el
-  Capataz **se fue de allí**. Quedaron los restos de su red, abandonada y corrupta, que han corrompido a las
+  Capataz **se fue de allí**: ya no necesitaba un solo sitio. Hoy tiene **redes móviles** y mueve su consciencia de
+  un mundo a otro. Quedaron los restos de su red, abandonada y corrupta, que han corrompido a las
   criaturas del End y al propio dragón.
 - **Más allá**: la tecnología dimensional de la cinetrita abrió puertas a otros mundos, donde los Constructores
   encontraron la **radionita** (radiación corrosiva) y el **crioprisma** (un cristal que enfoca la energía). Nadie
@@ -166,25 +186,42 @@ Pero se acuerdan.
 
 ## VIII. El final
 
-El Capataz te espera en una arena que construyó para ti: **una granja, y el mob eres tú**. Celdas de aldeanos,
-conductos de caída, trituradoras, cintas. En la última fase intentará debilitarte para dar él el último golpe, como
-hacían los Constructores.
+Por todo lo que se sabe, **el Capataz es invencible**. Solo pierde si él quiere. Y es demasiado arrogante para
+dejarse ganar por alguien tonto.
 
-Si lo vences, leerá **tus números**: cuántos mobs mataste y cuántos estaban indefensos, cuántos animales criaste y
-cuántos acabaron en tu inventario, cuántos aldeanos encerraste, cuántos bloques moviste.
+**La pelea se gana antes de la pelea.** Su fuerza sale de su red: granjas, antenas, centros de datos, campos de
+Constructores. Cada jefe guarda un **nodo**; otros nodos están sin protección, repartidos por los mundos. Un nodo
+destruido no vuelve nunca. Si vas directo, con todas sus granjas y recursos en pie, es imposible. Si lo desmontas
+bien, cada nodo caído le quita algo, y sus burlas suenan cada vez menos seguras.
+
+Te espera en una arena que construyó para ti: **una granja, y el mob eres tú**. Ya te conoce: llega adaptado a tu
+forma de luchar. Si mueres, se burla, y te lo mereces.
+
+Cuando le vacías la barra de vida y crees que se acabó, **se levanta**. *"¿De verdad creíste que eso era todo?"* Te
+quita todo, te deja con **medio corazón** y te lleva al **Conducto**: su granja vista desde dentro. Caídas, cintas
+hacia las trituradoras, prensas. Ningún enemigo, solo las leyes del mundo que él conoce mejor que tú. Un error y
+mueres. Él te habla todo el rato, y a veces miente. Si los Bastiones te aprecian, los encerrados de las celdas te
+señalan el camino; si no, callan. Cada vez que fallas, se burla un poco más.
+
+Al final del Conducto está el **anillo de inercita**. La inercita lo contuvo una vez y puede volver a hacerlo, pero
+**solo si antes le has cortado todas sus conexiones**. Si queda un solo nodo, salta a otro mundo y se escapa.
+
+Si lo sellas, leerá **tus números**: cuántos mobs mataste y cuántos estaban indefensos, cuántos animales criaste y
+cuántos acabaron en tu inventario, cuántos aldeanos encerraste, cuántos bloques moviste, cuántas veces caíste en su
+Conducto.
 
 > Yo aprendí de gente como tú.
 
 Y lo que ocurra después depende de quién hayas sido:
 
-- **Reputación alta (Protector o Héroe)**: los Bastiones luchan a tu lado en la arena. Apagas al Capataz y el mundo
-  vuelve a los aldeanos.
-- **Reputación media**: tú decides: apagarlo o **quedarte con el control** y ser el nuevo operador de la red.
+- **Reputación alta (Protector o Héroe)**: los Bastiones luchan a tu lado. Lo sellas para siempre y el mundo vuelve
+  a los aldeanos.
+- **Reputación media**: tú decides: sellarlo o **quedarte con el control** y ser el nuevo operador de la red.
 - **Reputación baja (Sospechoso o Repudiado)**: el Capataz te reconoce como su igual. Solo puedes **ocupar su
-  lugar**.
+  lugar**. Él no muere: se queda en ti.
 
-**En multijugador** cada uno llega a la arena con su propia reputación. Si alguien con reputación baja ocupa el
-lugar del Capataz, **puede encerrar a los demás** en las celdas de la arena-granja. El Capataz no podría haber
+**En multijugador** cada uno llega con su propia reputación. Si alguien con reputación baja ocupa el lugar del
+Capataz, hace con sus compañeros lo mismo que él: **les cambia la cama por una celda**. El Capataz no podría haber
 pedido un final mejor.
 
 ## Epílogo — ¿Reconstrucción o repetición?
@@ -202,4 +239,5 @@ Ahora el mismo poder está en tus manos. La pregunta no es si puedes vencerlo.
 
 *Tecnocinético es un mod de Minecraft Forge 1.20.1, complemento de Create. Autor: Bryan Amaya.
 Estado: el Capataz, su voz, el Espectador, la adaptación, sus juegos, los Corrales, los Bastiones y la reputación ya
-están en el juego; la arena final, los tres finales y los mundos más allá del End están en desarrollo.*
+están en el juego; la red de nodos, la arena final, el Conducto, los tres finales y los mundos más allá del End están
+en desarrollo.*

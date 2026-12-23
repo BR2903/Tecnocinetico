@@ -330,3 +330,5 @@ Pinta el Espectador (`textures/entity/capataz/spectator.png` + `spectator_glow.p
 
 ## Lore en PDF (`tools/lore_pdf.py`)
 Convierte `../LORE.md` (raíz del repo) en `../Tecnocinetico_Lore.pdf` con reportlab (títulos, listas, citas, tablas; fuentes Georgia/Segoe de Windows; franja roja del Capataz). Ejecutar tras cambiar `LORE.md`. Para ver páginas: `pymupdf` (`fitz`) → PNG.
+
+**Ojo:** ejecutar `overworld_sites_gen.py` (o `wasteland_sites_gen.py`) solo reescribe `tags/worldgen/biome/has_structure/*` sin los biomas vanilla que añade `vanilla_structure_tags.py`: después, restaura esas etiquetas con `git checkout` o ejecuta también ese script.

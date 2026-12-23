@@ -197,6 +197,7 @@ public class OverworldSitePiece extends StructurePiece {
         put(l, b, 22, 1, 10, Blocks.CRAFTING_TABLE); put(l, b, 22, 1, 12, Blocks.FURNACE);
         put(l, b, 22, 1, 14, Blocks.CAULDRON);
         chest(l, b, 21, 1, 23, IDS[2]); chest(l, b, 22, 1, 26, "settlement_storage");
+        chest(l, b, 8, 1, 9, "constructor_diary");                 // un diario junto a la primera cama
         shaft(l, b);
     }
 

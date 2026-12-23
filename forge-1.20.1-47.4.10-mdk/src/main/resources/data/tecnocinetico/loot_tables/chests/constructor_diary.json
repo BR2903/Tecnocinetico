@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Diario, día 3\",author:\"Un Constructor\",pages:[\"{\\\"text\\\": \\\"Morí en la mina y desperté en mi cama, como siempre. Pero mi cama ya no estaba en casa. Estaba en una celda, y la celda tenía número.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Diario, día 40\",author:\"Un Constructor\",pages:[\"{\\\"text\\\": \\\"Ya no cuento las veces. Cada vez que vuelvo me cuesta más recordar mi nombre. Hoy me pusieron el crotal. No dolió. Eso es lo peor.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Nota sin firma\",author:\"Un Constructor\",pages:[\"{\\\"text\\\": \\\"Los que nacieron en el campo nunca vieron el cielo. El Capataz los llama segunda generación. Dice que salen más dóciles que nosotros.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Carta de un Constructor\",author:\"Un Constructor\",pages:[\"{\\\"text\\\": \\\"Si encuentras esto: no duermas en cualquier sitio. Él sabe dónde está tu cama. Lo sabe siempre.\\\"}\"]}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

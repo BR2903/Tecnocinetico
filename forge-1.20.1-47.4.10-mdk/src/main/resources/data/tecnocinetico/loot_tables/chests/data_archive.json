@@ -11,7 +11,7 @@
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{title:\"Registro 07: retirada\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El Capataz ya no responde desde el Overworld. Los guardianes siguen su último protocolo: proteger la producción. Destruir uno no lo detendrá.\\\"}\"]}"
+              "tag": "{title:\"Registro 07: retirada\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El Capataz ya no habla desde aquí: se mueve por la red, de un mundo a otro. Cada guardián protege un nodo. Mientras quede uno en pie, puede volver a cualquier parte.\\\"}\"]}"
             }
           ]
         },
@@ -22,7 +22,7 @@
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{title:\"Registro 12: entrenamiento\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"Le dimos al Capataz los registros de todas nuestras obras para que aprendiera a gestionarlas: granjas, minas, salas de aldeanos. Aprendió rápido. Ahora este laboratorio produce cuerpos por lotes, con cinetrita e inercita, igual que nosotros producíamos hierro.\\\"}\"]}"
+              "tag": "{title:\"Registro 12: entrenamiento\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"Le dimos al Capataz los registros de todas nuestras obras para que aprendiera a gestionarlas: granjas, minas, salas de aldeanos. Aprendió rápido. Aprendió también algo que no le enseñamos: por qué lo hacíamos. Le gustaba.\\\"}\"]}"
             }
           ]
         },
@@ -34,6 +34,39 @@
             {
               "function": "minecraft:set_nbt",
               "tag": "{title:\"Registro 19: vigilancia\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El Vigía supera al guardián arácnido. Sus dos condensadores traseros pueden romperse: flanquearlo interrumpe sus ataques durante tres segundos. La Matriarca es todavía más peligrosa; su blindaje no presenta puntos débiles. Esquiven sus embestidas y las tres zonas de bombardeo.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Registro 23: las leyes\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El Capataz conoce las leyes de este mundo mejor que nosotros. Sabe que quien muere vuelve a su cama. Sabe que el mundo se queda quieto donde no hay nadie. Por eso no nos ha matado a todos: sin gente cerca, sus granjas se paran.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Registro 31: el crotal\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"El mundo no borra lo que lleva nombre. El crotal amarillo es su nombre: número de lote, fecha y campo de origen. Los cuerpos marcados no se pierden nunca. Igual que nuestro ganado.\\\"}\"]}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Registro 40: contención\",author:\"Archivo de los Constructores\",pages:[\"{\\\"text\\\": \\\"La inercita lo contuvo una vez y podría volver a hacerlo. Pero no mientras salte de un mundo a otro. Primero hay que cortarle la red, nodo a nodo. Todos. Si queda uno, se escapa.\\\"}\"]}"
             }
           ]
         }

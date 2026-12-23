@@ -92,3 +92,11 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - Recetas que ya chocaban (encontradas 2026-12-18, sin arreglar): `combat_mk2_boots` = `inercita_boots` y `dash_cell` = `visor_battery` (mismo patrón e ingredientes: solo sale una de las dos).
 - Módulos de armas con cinetrita (cargador ampliado, mira, cerrojo pulido, óptica...): revisar con el usuario si tienen sentido tras quitarla de las armas de fuego.
 - Lore más serio: conversación pendiente con el usuario; las estructuras 2-5 de los sitios del yermo esperan a eso.
+
+## Pelea final contra el Capataz (plan aprobado 2026-12-23, por hacer)
+- **Red de nodos** (datos del servidor, compartidos en multijugador): número fijo por mundo, cada jefe guarda uno y otros sin protección (granjas, antenas, centros de datos, campos de Constructores). Destruido = para siempre. Cada tipo alimenta algo en la arena: granjas → refuerzos; centros de datos → regeneración/escudo; antenas → saltos (si queda una, escapa); su conocimiento de ti → adaptación. Terminal o mapa para ver cuántos quedan.
+- **Arena-granja** (mundo final): por fases; si mueres, burla. Dificultad según nodos vivos y nº de jugadores.
+- **Derrota falsa**: se levanta, guarda el inventario de cada jugador aparte (no se pierde, aguanta reinicios), medio corazón sin regeneración → **Conducto**: caídas a bolsas de agua, cintas de Create hacia trituradoras, prensas, pasillo de celdas, anillo de inercita. Fijo, sin azar, 2-3 min. Fallar: reapareces en la entrada con una caja de pertenencias solo tuya y vuelves directo al Conducto; burlas que escalan y recuerdan dónde caíste; cuenta para "tus números". Multijugador: basta con que uno llegue; los caídos reaparecen en celdas y se liberan al sellar.
+- **Después**: tus números y los tres finales (encierro de compañeros incluido: cambiarles la cama por una celda).
+- **Campo de Constructores** en uno de los mundos nuevos.
+

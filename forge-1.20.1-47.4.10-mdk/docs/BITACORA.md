@@ -1092,3 +1092,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `Tecnocinetico_Lore.pdf` regenerado desde `LORE.md` con `tools/lore_pdf.py` (10 páginas); el PDF original pasa a `Tecnocinetico_Lore_v1.pdf`. README (es/en) y AGENTS enlazan el lore nuevo y ya no hablan del Núcleo Directriz.
 - Ayuda al usuario para jugar con un amigo (él no premium, el amigo premium): debe hospedar el no premium; e4mc se probó y cortó por tiempo de espera, se quitó; se pasa a Radmin VPN.
 
+## 2026-12-23 — Claude — El Capataz cerrado: lore 2.1 y primeros cambios en el juego
+- Conversación con el usuario sobre la IA (decisiones en DISENO; plan de la pelea final en PENDIENTES): no sabe que el mundo es virtual pero conoce sus leyes (reaparición, chunks, nombres, aparición); los Lote son Constructores (gastados y criados); campos de Constructores; redes móviles, sellado en inercita solo con la red cortada; pelea final con nodos, derrota falsa y el Conducto.
+- `LORE.md` 2.1 y PDF regenerado.
+- Juego: todo lo "del Núcleo" pasa a "del Capataz" (Dron, Procesador, armadura y Égida, Caza, Consola, Barrera, guía; en inglés "Foreman"); ids sin cambios. Terminales del End/Puerto reescritas (la red lo lleva a donde quiera; carga secundaria: 40 000 Constructores con sus camas; "Dejé las coordenadas a propósito. No me decepciones."). Archivo de datos con tres registros nuevos (las leyes, el crotal, la contención) y diario de un Constructor en el búnker (nuevo botín `constructor_diary`). Frases nuevas: al fijar la cama ("Duermes en X, Z… Morir no te saca de aquí") y tras 50 Lote ("¿Nunca te preguntaste qué eran antes del crotal? Eran como tú.").
+
