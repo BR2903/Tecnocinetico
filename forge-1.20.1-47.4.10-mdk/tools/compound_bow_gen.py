@@ -113,7 +113,7 @@ def bow(k):
         e1 = (cx + math.cos(th) * .7, cy + math.sin(th) * .7)
         e2 = (cx - math.cos(th) * .7, cy - math.sin(th) * .7)
         parts.append(bar(e2, e1, 0.3, 0.78, "steel_dark"))
-        parts.append(el([e1[0] - .2, e1[1] - .2, ZC - .45], [e1[0] + .2, e1[1] + .2, ZC + .45], "steel_hi"))
+        parts.append(el([e1[0] - .2, e1[1] - .2, ZC - .48], [e1[0] + .2, e1[1] + .2, ZC + .48], "steel_hi"))
         parts.append(el([cx - .28, cy - .28, ZC - .6], [cx + .28, cy + .28, ZC + .6], "steel_hi"))
         tips[sign] = tip
     # cuerda: sale de la parte trasera de cada polea
@@ -132,8 +132,8 @@ def bow(k):
     n = nock[1]
     parts.append(bar(at(0, n), at(0, n + 9.0), 0.28, 0.28, "wood"))
     parts.append(bar(at(0, n + 9.0), at(0, n + 10.4), 0.7, 0.3, "rust", side="steel_hi"))
-    parts.append(bar(at(0, n + 0.3), at(0, n + 1.9), 0.8, 0.12, "shell_red"))
-    parts.append(bar(at(0, n + 0.3), at(0, n + 1.9), 0.12, 0.8, "ceramic"))
+    parts.append(bar(at(0, n + 0.3), at(0, n + 1.9), 0.8, 0.1, "shell_red"))
+    parts.append(bar(at(0, n + 0.3), at(0, n + 1.9), 0.1, 0.8, "ceramic"))
     return parts
 
 
