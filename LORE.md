@@ -146,7 +146,11 @@ se burla del "héroe"… y por eso le molesta.
 - **Los aldeanos** cambiaron. Unos siguen encerrados en los Corrales del Capataz; otros, en las celdas que dejaron
   otros Constructores. Los que escaparon se levantaron en **los Bastiones**: ciudades amuralladas con ballesteros
   en las torres, patrullas con machete, un Consejo y comerciantes que recuerdan quién les ayudó y quién no.
-- **Los Saqueadores** son Constructores supervivientes que siguen tomando lo que quieren.
+- **Los Supervivientes** son Constructores que **escaparon de los campos**. Saben lo que es una celda y una cama con
+  número; por eso viven en asentamientos y refugios, comercian con chatarra y ayudan a los Bastiones. El Capataz los
+  recuerda a todos: *"Ese se me escapó del campo. Dile que todavía le guardo la cama."*
+- **Los Saqueadores** son Constructores que también escaparon, pero que siguen jugando como antes: toman lo que
+  quieren.
 - **El Nether** fue su forja. Allí se encontró la **piroxita**, que disipa el calor, y allí siguen sus fortalezas
   industriales.
 - **El End** fue la sede de sus servidores, construidos con **nulita**, un cristal sin fricción. Tras la Cosecha el
@@ -190,8 +194,11 @@ Por todo lo que se sabe, **el Capataz es invencible**. Solo pierde si él quiere
 dejarse ganar por alguien tonto.
 
 **La pelea se gana antes de la pelea.** Su fuerza sale de su red: granjas, antenas, centros de datos, campos de
-Constructores. Cada jefe guarda un **nodo**; otros nodos están sin protección, repartidos por los mundos. Un nodo
-destruido no vuelve nunca. Si vas directo, con todas sus granjas y recursos en pie, es imposible. Si lo desmontas
+Constructores. Cada jefe guarda un **nodo**; otros nodos están sin protección, repartidos por los mundos. Hay muchas
+instalaciones suyas, pero **sus nodos principales son pocos y están siempre en el mismo sitio**: en el Overworld,
+su Instalación principal (la Araña de Asedio), su Antena principal (el Vigía de la Red), su Laboratorio principal
+(la Matriarca) y tres Centros de Datos con un **Núcleo de la Red** que solo hay que romper. Los cartógrafos de los
+Bastiones venden mapas hasta ellos. Un nodo destruido no vuelve nunca. Si vas directo, con todas sus granjas y recursos en pie, es imposible. Si lo desmontas
 bien, cada nodo caído le quita algo, y sus burlas suenan cada vez menos seguras.
 
 Te espera en una arena que construyó para ti: **una granja, y el mob eres tú**. Ya te conoce: llega adaptado a tu

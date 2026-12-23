@@ -1224,5 +1224,19 @@
   "capataz.tecnocinetico.game.bait_expired": "¿No viniste? Más listo de lo que pensaba. Un poco.",
   "capataz.tecnocinetico.game.bait_lose": "Ni siquiera llegaste al regalo. Lo guardo para el siguiente.",
   "capataz.tecnocinetico.bed": "Duermes en %s, %s. Lo apunto. Morir no te saca de aquí: solo te devuelve a donde yo sé que estás.",
-  "capataz.tecnocinetico.lote": "Llevas %s de los míos. ¿Nunca te preguntaste qué eran antes del crotal? Eran como tú."
+  "capataz.tecnocinetico.lote": "Llevas %s de los míos. ¿Nunca te preguntaste qué eran antes del crotal? Eran como tú.",
+  "block.tecnocinetico.network_node_core": "Núcleo de la Red",
+  "network.tecnocinetico.type.node_production": "Producción (Instalación de la IA)",
+  "network.tecnocinetico.type.node_relay": "Repetidor (Antena)",
+  "network.tecnocinetico.type.node_farm": "Granja (Laboratorio del Enjambre)",
+  "network.tecnocinetico.type.node_data": "Datos (Centro de Datos)",
+  "message.tecnocinetico.network_node_down": "Nodo de la red del Capataz destruido: %s. Quedan %s.",
+  "message.tecnocinetico.network_status": "Red del Capataz: %s de %s nodos en pie.",
+  "item.tecnocinetico.map.network_nodes": "Mapa a un nodo del Capataz: %s",
+  "capataz.tecnocinetico.network.first": "Un nodo. ¿Sabes cuántos tengo? Quedan %s, y no necesito ninguno.",
+  "capataz.tecnocinetico.network.some": "Otro. Quedan %s. Rompes cosas igual que ellos.",
+  "capataz.tecnocinetico.network.few": "Quedan %s. ...Interesante. Sigue. Quiero ver hasta dónde llegas.",
+  "capataz.tecnocinetico.network.none": "Me has dejado sin red en este mundo. Bien. Aquí ya no tengo a dónde huir.",
+  "capataz.tecnocinetico.network.lost": "Ese nodo se lo tragó el mundo antes que tú. Quedan %s. No te lo apuntes.",
+  "capataz.tecnocinetico.survivor": "Ese se me escapó del campo. Dile que todavía le guardo la cama."
 }

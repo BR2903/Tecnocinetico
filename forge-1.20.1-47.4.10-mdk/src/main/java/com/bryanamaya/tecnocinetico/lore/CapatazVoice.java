@@ -47,7 +47,7 @@ public final class CapatazVoice {
         GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero"),
         DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad"),
         SPECTATOR("spectator"), SPECTATOR_BROKEN("spectator_broken"),
-        BED("bed"), LOTE("lote"),
+        BED("bed"), LOTE("lote"), SURVIVOR("survivor"),
         COPIED_RANGED("copied_ranged"), COPIED_MELEE("copied_melee"), COPIED_EXPLOSIVE("copied_explosive"), COPIED_FLIGHT("copied_flight");
 
         public final String id;
@@ -59,7 +59,8 @@ public final class CapatazVoice {
 
     /** Contadores para el final (lo que el Capataz le leerá a cada jugador). */
     public static final String KILLS = "Kills", HELPLESS_KILLS = "HelplessKills", BRED_COUNT = "Bred", BRED_KILLED = "BredKilled",
-            VILLAGERS_KILLED = "VillagersKilled", CONFINED_TRADES = "ConfinedTrades", MINED_COUNT = "Mined", LOTE_KILLS = "LoteKills";
+            VILLAGERS_KILLED = "VillagersKilled", CONFINED_TRADES = "ConfinedTrades", MINED_COUNT = "Mined", LOTE_KILLS = "LoteKills",
+            NODES_DESTROYED = "NodesDestroyed";
 
     static final int GAP = 6000;                                   // 5 minutos entre frases
     static final int HELPLESS_NEEDED = 10, BRED_NEEDED = 25, MINED_NEEDED = 10_000, LOTE_NEEDED = 50;
@@ -87,7 +88,7 @@ public final class CapatazVoice {
         return data(player).getInt(key);
     }
 
-    private static int add(Player player, String key) {
+    public static int add(Player player, String key) {
         CompoundTag d = data(player);
         int n = d.getInt(key) + 1;
         d.putInt(key, n);
@@ -281,6 +282,9 @@ public final class CapatazVoice {
     /** Comerciar con un aldeano que no puede moverse (celda de un bloque): la sala de comercio. */
     @SubscribeEvent
     public static void trade(TradeWithVillagerEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && event.getAbstractVillager() instanceof com.bryanamaya.tecnocinetico.entity.custom.SurvivorEntity) {
+            observe(p, Note.SURVIVOR);                                     // un Constructor que se le escapó
+        }
         if (event.getEntity() instanceof ServerPlayer player && confined(event.getAbstractVillager())) {
             add(player, CONFINED_TRADES);
             observe(player, Note.CONFINED);

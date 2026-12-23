@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "tecnocinetico:node_production",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "distance": 8,
+    "spread": 1,
+    "count": 1,
+    "preferred_biomes": "#tecnocinetico:has_structure/node_production_preferred",
+    "salt": 91307000
+  }
+}

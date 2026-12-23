@@ -1,0 +1,9 @@
+{
+  "type": "tecnocinetico:overworld_site",
+  "biomes": "#tecnocinetico:has_structure/node_data",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "site": 1,
+  "node": true
+}

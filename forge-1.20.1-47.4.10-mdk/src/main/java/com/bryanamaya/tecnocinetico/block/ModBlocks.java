@@ -65,6 +65,10 @@ public class ModBlocks {
     public static final RegistryObject<Block> NETWORK_PLATING = registerBlock("network_plating", () -> new Block(network()));
     public static final RegistryObject<Block> SERVER_RACK = registerBlock("server_rack",
             () -> new com.bryanamaya.tecnocinetico.end.NetworkBlocks.Facing(network().lightLevel(s -> 3)));
+    /** Núcleo de la Red: corazón de un Centro de Datos principal; romperlo destruye ese nodo del Capataz. */
+    public static final RegistryObject<Block> NETWORK_NODE_CORE = registerBlock("network_node_core",
+            () -> new NetworkNodeCoreBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                    .strength(50.0f, 1200.0f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> 9)));
     /** Terminal de la Red: muestra un registro de la IA (propiedad entry). */
     public static final RegistryObject<Block> NETWORK_TERMINAL = registerBlock("network_terminal",
             () -> new com.bryanamaya.tecnocinetico.end.NetworkBlocks.Terminal(network().lightLevel(s -> 5)));

@@ -79,7 +79,12 @@ public class BastionMerchantEntity extends AbstractVillager implements BastionMe
     /** Mapas del cartógrafo: estructura (etiqueta), rango mínimo y precio. */
     private record MapDeal(String tag, Rank min, int emeralds) {}
 
-    private static final MapDeal[] MAPS = {new MapDeal("on_raider_maps", Rank.REPUDIATED, 6), new MapDeal("on_corral_maps", Rank.ALLY, 8)};
+    /** El último ("network_nodes") lleva al nodo vivo más cercano de la red del Capataz: lo vende a cualquiera (el precio sí depende del rango). */
+    private static final MapDeal[] MAPS = {new MapDeal("on_raider_maps", Rank.REPUDIATED, 6), new MapDeal("on_corral_maps", Rank.ALLY, 8),
+            new MapDeal("network_nodes", Rank.REPUDIATED, 12)};
+    /** Nodo al que apunta el mapa de nodos guardado (si cae, se hace otro). */
+    @Nullable
+    private String nodeMapKey;
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(BastionMerchantEntity.class, EntityDataSerializers.INT);
 
     private int[] uses = new int[0];
@@ -233,6 +238,27 @@ public class BastionMerchantEntity extends AbstractVillager implements BastionMe
     }
 
     private ItemStack map(int m) {
+        if (MAPS[m].tag().equals("network_nodes") && level() instanceof ServerLevel sl) {
+            var nodes = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(sl.getServer());
+            boolean stale = maps[m] == null || nodes.stream().anyMatch(n -> n.destroyed() && n.key().equals(nodeMapKey));
+            if (stale) {
+                var n = sl.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                        ? com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nearestAlive(sl.getServer(), blockPosition()) : null;
+                if (n == null) {
+                    maps[m] = ItemStack.EMPTY;
+                } else {
+                    BlockPos pos = n.center();
+                    ItemStack map = MapItem.create(sl, pos.getX(), pos.getZ(), (byte) 3, true, true);
+                    MapItem.renderBiomePreviewMap(sl, map);
+                    MapItemSavedData.addTargetDecoration(map, pos, "+", MapDecoration.Type.RED_X);
+                    map.setHoverName(Component.translatable("item.tecnocinetico.map.network_nodes",
+                            Component.translatable("network.tecnocinetico.type." + n.type().id)));
+                    maps[m] = map;
+                    nodeMapKey = n.key();
+                }
+            }
+            return maps[m];
+        }
         if (maps[m] == null && level() instanceof ServerLevel sl) {
             TagKey<Structure> tag = TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, MAPS[m].tag()));
             BlockPos pos = sl.findNearestMapStructure(tag, blockPosition(), 100, false);

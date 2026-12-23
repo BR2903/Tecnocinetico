@@ -357,6 +357,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModBlocks.NETWORK_PLATING.get());
                         out.accept(ModBlocks.SERVER_RACK.get());
                         out.accept(ModBlocks.NETWORK_TERMINAL.get());
+                        out.accept(ModBlocks.NETWORK_NODE_CORE.get());
                         out.accept(ModBlocks.DATA_CRYSTAL.get());
                         out.accept(ModBlocks.DATA_CABLE.get());
                         out.accept(ModItems.RAW_NULLITE.get());

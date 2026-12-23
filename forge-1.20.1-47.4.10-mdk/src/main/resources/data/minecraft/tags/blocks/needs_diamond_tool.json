@@ -6,6 +6,7 @@
     "tecnocinetico:auto_kinetic_press",
     "tecnocinetico:weapon_assembler",
     "tecnocinetico:piroxite_ore",
-    "tecnocinetico:nullite_ore"
+    "tecnocinetico:nullite_ore",
+    "tecnocinetico:network_node_core"
   ]
 }

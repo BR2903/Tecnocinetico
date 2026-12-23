@@ -1097,3 +1097,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `LORE.md` 2.1 y PDF regenerado.
 - Juego: todo lo "del Núcleo" pasa a "del Capataz" (Dron, Procesador, armadura y Égida, Caza, Consola, Barrera, guía; en inglés "Foreman"); ids sin cambios. Terminales del End/Puerto reescritas (la red lo lleva a donde quiera; carga secundaria: 40 000 Constructores con sus camas; "Dejé las coordenadas a propósito. No me decepciones."). Archivo de datos con tres registros nuevos (las leyes, el crotal, la contención) y diario de un Constructor en el búnker (nuevo botín `constructor_diary`). Frases nuevas: al fijar la cama ("Duermes en X, Z… Morir no te saca de aquí") y tras 50 Lote ("¿Nunca te preguntaste qué eran antes del crotal? Eran como tú.").
 
+## 2026-12-23 — Claude — Red del Capataz (nodos principales) y Supervivientes
+- Pedido del usuario: aplicar los nodos principales fijos y que los Supervivientes sean Constructores escapados; los jefes del Overworld se quedan con combate directo (mecánicas nuevas en otros mundos).
+- `lore/CapatazNetwork` + `tools/network_nodes_gen.py`: 6 nodos principales en el Overworld (Producción/Araña, Repetidor/Vigía, Granja/Matriarca, 3 de Datos) con posición fija por semilla. Matar al jefe dentro de su estructura principal o romper el Núcleo de la Red (bloque nuevo, duro como obsidiana, a prueba de explosiones, rojo) destruye el nodo para siempre, para todo el servidor. Frases del Capataz según cuántos quedan. Nodo que no llegó a generarse = perdido. Mapas a nodos en el cartógrafo del Bastión; `/tecnocapataz red`.
+- Supervivientes: frase del Capataz al comerciar la primera vez con uno; lore en LORE.md y DISENO. PLAN_MUNDO sin "Núcleo Directriz".
+- GameTests: red con 6 nodos que caen para siempre; el Centro de Datos principal se genera con su Núcleo. 130 pruebas pasan.
+

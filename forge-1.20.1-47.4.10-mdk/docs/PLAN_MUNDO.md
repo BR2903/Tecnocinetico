@@ -49,7 +49,8 @@ Se reutiliza la **forma del terreno vanilla** (montañas, ríos, cuevas…) y se
 | **Fábrica abandonada** | — | Selva Industrial, Praderas | Botín con piezas de **Create** |
 | **Instalación de la IA** | mansión / fortalezas | Cicatrices, Tierras Fracturadas | Mazmorra con drones/torretas, módulos y planos |
 | Antena repetidora (`relay_antenna`) | — | Cumbres, Tierras Fracturadas | Torre con paneles, drones y arena del **Vigía de la Red** |
-| Centro de datos (`data_center`) | — | Megaciudad, Selva Industrial, Ruinas Invadidas | Racks, torretas y **registros del Núcleo Directriz** en libros |
+| Centro de datos (`data_center`) | — | Megaciudad, Selva Industrial, Ruinas Invadidas | Racks, torretas y **registros del Capataz** en libros |
+| **Nodos principales** de la red del Capataz (`node_*`) | — | Posición fija por semilla (anillos), cualquier bioma de tierra | Instalación (Araña), Antena (Vigía), Laboratorio (Matriarca) y 3 Centros de Datos con Núcleo de la Red; ver `lore/CapatazNetwork` |
 | Búnker (`survivor_bunker`) | — | Subsuelo de Praderas, Taiga, Tundra y Tierras Fracturadas | Refugio con dormitorios, taller, despensa y pozo de acceso |
 | Laboratorio del Enjambre (`swarm_laboratory`) | ciudad antigua | Instalación Profunda | Cultivos, Cuerpos de Enjambre y arena de la **Matriarca del Enjambre** |
 | Ciudad sumergida (`sunken_city`) | monumento / ruinas oceánicas | Mar de Escombros y variantes | Tres edificios inundados, avenida, pasarela y botín; requiere al menos 18 bloques de profundidad |
@@ -97,4 +98,5 @@ Texturas 16×16 o 32×32 (potencia de 2), estilo coherente con el mod.
 - **Crías de la Matriarca**: primer intento de invocación tras 4 s de combate; 2/3/4 por oleada según fase, cada 12/10/8 s, con un máximo de **6 activas por madre**. Diez de vida, 3 de daño, salto del Enjambre y tamaño 45 % del Cuerpo normal. Comparten objetivo con su madre; son aliados mutuos y no pueden herirse ni iniciar represalias. Sin botín ni XP. Propiedad persistente por UUID, huecos comprobados antes de aparecer y limpieza al morir o descartar al jefe; las crías descargadas se validan al volver a cargar para no saltarse el límite.
 - Las tres piezas exclusivas del caza (Motor Dimensional, Propulsor Vectorial y Núcleo de Vuelo Adaptativo) quedan preparadas para su futura receta; los dos componentes nuevos no tienen receta ni aparecen en cofres o comercios. Nuevos iconos planos de 32 px, conforme a la preferencia para componentes.
 - Los nuevos guardianes se activan con una consola configurada por la estructura. Victoria: salida abierta y consola vencida permanente. Abandono durante 60 s sin jugadores de supervivencia cerca: se descartan y permiten reintentar. Tipo de jefe, punto de aparición y sellos se guardan en NBT; las consolas antiguas siguen invocando a la Araña.
-- Son guardianes locales; el Núcleo Directriz sigue siendo el jefe final de las dimensiones futuras. Ninguno entrega la Guía de Enjambre.
+- Son guardianes locales; el Capataz es el jefe final, en un mundo futuro. Ninguno entrega la Guía de Enjambre. El de cada nodo principal guarda ese nodo de su red.
+- **Decisión del usuario (2026-12-23): en el Overworld los jefes se quedan así, solo combate directo.** Las mecánicas nuevas (puzles, terreno, sigilo…) van en los jefes de los otros mundos.

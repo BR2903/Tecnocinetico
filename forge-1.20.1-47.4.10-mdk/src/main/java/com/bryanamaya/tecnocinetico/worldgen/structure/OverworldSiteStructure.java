@@ -11,13 +11,17 @@ import java.util.Optional;
 /** Cinco instalaciones con un formato común; cada una conserva su distribución y colocación. */
 public class OverworldSiteStructure extends Structure {
     public static final Codec<OverworldSiteStructure> CODEC = RecordCodecBuilder.create(i -> i.group(
-            settingsCodec(i), Codec.intRange(0, 5).fieldOf("site").forGetter(s -> s.site)
+            settingsCodec(i), Codec.intRange(0, 5).fieldOf("site").forGetter(s -> s.site),
+            Codec.BOOL.optionalFieldOf("node", false).forGetter(s -> s.node)
     ).apply(i, OverworldSiteStructure::new));
     private final int site;
+    /** Nodo principal de la red del Capataz (structure_set node_*): el Centro de Datos lleva su Núcleo de la Red. */
+    private final boolean node;
 
-    public OverworldSiteStructure(StructureSettings settings, int site) {
+    public OverworldSiteStructure(StructureSettings settings, int site, boolean node) {
         super(settings);
         this.site = site;
+        this.node = node;
     }
 
     @Override
@@ -47,7 +51,7 @@ public class OverworldSiteStructure extends Structure {
         BlockPos origin = new BlockPos(x - 16, floor, z - 20);
         long seed = ctx.random().nextLong();
         return Optional.of(new GenerationStub(new BlockPos(x, floor, z),
-                b -> b.addPiece(new OverworldSitePiece(origin, surface, gen.getSeaLevel(), site, seed))));
+                b -> b.addPiece(new OverworldSitePiece(origin, surface, gen.getSeaLevel(), site, seed, node))));
     }
 
     @Override

@@ -332,3 +332,6 @@ Pinta el Espectador (`textures/entity/capataz/spectator.png` + `spectator_glow.p
 Convierte `../LORE.md` (raíz del repo) en `../Tecnocinetico_Lore.pdf` con reportlab (títulos, listas, citas, tablas; fuentes Georgia/Segoe de Windows; franja roja del Capataz). Ejecutar tras cambiar `LORE.md`. Para ver páginas: `pymupdf` (`fitz`) → PNG.
 
 **Ojo:** ejecutar `overworld_sites_gen.py` (o `wasteland_sites_gen.py`) solo reescribe `tags/worldgen/biome/has_structure/*` sin los biomas vanilla que añade `vanilla_structure_tags.py`: después, restaura esas etiquetas con `git checkout` o ejecuta también ese script.
+
+## Nodos de la red (`tools/network_nodes_gen.py`)
+Estructuras `node_*`, sus `structure_set` en anillos concéntricos (distancias 8/14/20/27: mismo rayo desde (0,0), radios proporcionales), etiquetas de biomas (`node_*` y `node_*_preferred`), y el bloque Núcleo de la Red (textura, modelo, estado). Ejecuta `vanilla_structure_tags.py` al final.

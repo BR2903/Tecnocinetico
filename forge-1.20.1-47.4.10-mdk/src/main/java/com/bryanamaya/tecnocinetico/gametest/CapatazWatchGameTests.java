@@ -121,4 +121,24 @@ public class CapatazWatchGameTests {
         h.getLevel().setBlock(crate.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         h.succeed();
     }
+
+    /** La red tiene sus nodos principales fijos y destruir uno lo quita para siempre (y solo cerca de su posición). */
+    @GameTest(template = "empty")
+    public static void capatazNetworkNodesFallForGood(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var nodes = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(server);
+        h.assertTrue(nodes.size() == 6, "La red debería tener 6 nodos principales y tiene " + nodes.size());
+        var data = nodes.stream().filter(n -> n.type() == com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA && !n.destroyed()).findFirst().orElseThrow();
+        int before = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
+        var ow = server.overworld();
+        h.assertFalse(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.destroyNear(ow, data.center().offset(900, 0, 900),
+                com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA, null), "Destruyó un nodo lejos de su sitio");
+        h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.destroyNear(ow, data.center(),
+                com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA, null), "No destruyó el nodo de datos");
+        h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server) == before - 1, "El nodo no quedó destruido");
+        h.assertFalse(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.destroyNear(ow, data.center(),
+                com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA, null), "Un nodo destruido volvió");
+        com.bryanamaya.tecnocinetico.lore.CapatazNetwork.data(server).destroyedForTests().remove(data.key());   // dejar la red como estaba
+        h.succeed();
+    }
 }

@@ -31,13 +31,14 @@ public class OverworldSitePiece extends StructurePiece {
     public static final String[] IDS = {"relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city"};
     private final int ox, oy, oz, surface, sea, site;
     private final long seed;
+    private final boolean node;
 
-    public OverworldSitePiece(BlockPos p, int surface, int sea, int site, long seed) {
+    public OverworldSitePiece(BlockPos p, int surface, int sea, int site, long seed, boolean node) {
         super(ModStructures.OVERWORLD_SITE_PIECE.get(), 0,
                 new BoundingBox(p.getX(), p.getY() - 4, p.getZ(), p.getX() + 32,
                         Math.max(surface + 6, p.getY() + 30), p.getZ() + 40));
         ox = p.getX(); oy = p.getY(); oz = p.getZ();
-        this.surface = surface; this.sea = sea; this.site = site; this.seed = seed;
+        this.surface = surface; this.sea = sea; this.site = site; this.seed = seed; this.node = node;
         setOrientation(null);
     }
 
@@ -45,12 +46,14 @@ public class OverworldSitePiece extends StructurePiece {
         super(ModStructures.OVERWORLD_SITE_PIECE.get(), tag);
         ox = tag.getInt("X"); oy = tag.getInt("Y"); oz = tag.getInt("Z");
         surface = tag.getInt("Surface"); sea = tag.getInt("Sea"); site = tag.getInt("Site"); seed = tag.getLong("Seed");
+        node = tag.getBoolean("Node");
     }
 
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext ctx, CompoundTag tag) {
         tag.putInt("X", ox); tag.putInt("Y", oy); tag.putInt("Z", oz);
         tag.putInt("Surface", surface); tag.putInt("Sea", sea); tag.putInt("Site", site); tag.putLong("Seed", seed);
+        tag.putBoolean("Node", node);
     }
 
     private BlockPos pos(int x, int y, int z) { return new BlockPos(ox + x, oy + y, oz + z); }
@@ -165,6 +168,11 @@ public class OverworldSitePiece extends StructurePiece {
         for (int x = 14; x <= 18; x += 2) put(l, b, x, 3, 34, Blocks.CYAN_STAINED_GLASS);
         chest(l, b, 8, 1, 34, IDS[1]); chest(l, b, 25, 1, 34, "data_archive");
         guard(l, b, 16, 1, 25, false); guard(l, b, 16, 1, 10, false);
+        if (node) {                                                  // nodo principal: el Núcleo de la Red en el pasillo central
+            fill(l, b, 15, 1, 17, 17, 1, 19, ModWorldBlocks.RUSTED_GRATE.get());
+            put(l, b, 16, 1, 18, ModBlocks.NETWORK_NODE_CORE.get());
+            guard(l, b, 13, 1, 18, false); guard(l, b, 19, 1, 18, false);
+        }
         // Acceso hasta el borde del volumen, sin una pared exterior que tape la puerta.
         fill(l, b, 15, 0, 0, 17, 0, 1, Blocks.POLISHED_DEEPSLATE);
         fill(l, b, 15, 1, 0, 17, 3, 1, Blocks.AIR);

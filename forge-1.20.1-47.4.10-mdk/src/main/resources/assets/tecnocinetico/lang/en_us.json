@@ -1224,5 +1224,19 @@
   "capataz.tecnocinetico.game.bait_expired": "You didn't come? Smarter than I thought. A little.",
   "capataz.tecnocinetico.game.bait_lose": "You didn't even reach the gift. I'll keep it for the next one.",
   "capataz.tecnocinetico.bed": "You sleep at %s, %s. Noted. Dying doesn't get you out: it just sends you back to where I know you are.",
-  "capataz.tecnocinetico.lote": "That's %s of mine. Ever wondered what they were before the ear tag? They were like you."
+  "capataz.tecnocinetico.lote": "That's %s of mine. Ever wondered what they were before the ear tag? They were like you.",
+  "block.tecnocinetico.network_node_core": "Network Core",
+  "network.tecnocinetico.type.node_production": "Production (AI Installation)",
+  "network.tecnocinetico.type.node_relay": "Relay (Antenna)",
+  "network.tecnocinetico.type.node_farm": "Farm (Swarm Laboratory)",
+  "network.tecnocinetico.type.node_data": "Data (Data Center)",
+  "message.tecnocinetico.network_node_down": "Foreman network node destroyed: %s. %s left.",
+  "message.tecnocinetico.network_status": "Foreman network: %s of %s nodes standing.",
+  "item.tecnocinetico.map.network_nodes": "Map to a Foreman node: %s",
+  "capataz.tecnocinetico.network.first": "One node. Do you know how many I have? %s left, and I need none of them.",
+  "capataz.tecnocinetico.network.some": "Another one. %s left. You break things just like they did.",
+  "capataz.tecnocinetico.network.few": "%s left. ...Interesting. Keep going. I want to see how far you get.",
+  "capataz.tecnocinetico.network.none": "You've left me without a network in this world. Good. Here I have nowhere left to run.",
+  "capataz.tecnocinetico.network.lost": "The world swallowed that node before you did. %s left. Don't take credit.",
+  "capataz.tecnocinetico.survivor": "That one escaped from my field. Tell them I'm still keeping their bed."
 }

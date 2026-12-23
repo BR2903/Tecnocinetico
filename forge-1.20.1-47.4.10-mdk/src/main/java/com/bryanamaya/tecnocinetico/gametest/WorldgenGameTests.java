@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion", "node_data"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -73,6 +73,10 @@ public class WorldgenGameTests {
                     helper.assertTrue(console instanceof com.bryanamaya.tecnocinetico.block.entity.CoreConsoleBlockEntity c
                                     && c.guardian().equals(relay ? "network_watcher" : "swarm_matriarch"),
                             "La arena generada no tiene una consola configurada para su jefe");
+                }
+                if (STRUCTURES[i].equals("node_data")) {
+                    helper.assertTrue(level.getBlockState(origin.offset(16, 1, 18)).is(com.bryanamaya.tecnocinetico.block.ModBlocks.NETWORK_NODE_CORE.get()),
+                            "El Centro de Datos principal no tiene su Núcleo de la Red");
                 }
                 if (STRUCTURES[i].equals("survivor_bunker")) {
                     helper.assertTrue(level.getBlockState(origin.offset(4, 1, 4)).is(net.minecraft.world.level.block.Blocks.LADDER)
