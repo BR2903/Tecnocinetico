@@ -21,7 +21,7 @@ def main():
     fitted=0
     for group in GROUPS+sorted(EXTRA_WEAPONS):
         models={p.stem for p in (ASSETS/"models/item").glob(group+"*.json")}
-        if group in {"pipe_shotgun","bolt_rifle","pump_shotgun","semi_rifle"}:
+        if group in {"pipe_shotgun","bolt_rifle","pump_shotgun","semi_rifle","kinetic_smg","light_machine_gun","kinetic_sniper"}:
             bases=[group]+[f"{group}_m{i}" for i in range(1,8)]
         else: bases=[group]
         for base in bases:

@@ -23,7 +23,11 @@ public class HeavyGunItem extends LongGunItem {
     private final double speedPenalty;
 
     public HeavyGunItem(double speedPenalty, Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.AUTO, stats, properties);
+        this(WeaponModule.Family.HEAVY, speedPenalty, stats, properties);
+    }
+
+    public HeavyGunItem(WeaponModule.Family family, double speedPenalty, Stats stats, Properties properties) {
+        super(family, Action.AUTO, stats, properties);
         this.speedPenalty = speedPenalty;
     }
 

@@ -56,13 +56,17 @@ def unrot_el(p, el):
 
 def hidden(el, face, elements):
     """La cara está dentro de otra pieza (p. ej. el cañón dentro de la corredera)."""
+    # Se oculta solo si el centro Y las cuatro esquinas (algo metidas) quedan dentro de la misma pieza: antes bastaba
+    # el centro, y una pieza pequeña que atravesaba el centro (un eje, un anillo) borraba la cara entera.
     pts = [rot_el(p, el) for p in corners(el, face)]
     c = tuple(sum(p[k] for p in pts) / 4 for k in range(3))
+    probes = [c] + [tuple(c[k] + (p[k] - c[k]) * 0.9 for k in range(3)) for p in pts]
     for other in elements:
         if other is el:
             continue
-        q = unrot_el(c, other)
-        if all(other["from"][k] + 1e-3 < q[k] < other["to"][k] - 1e-3 for k in range(3)):
+        qs = [unrot_el(pp, other) for pp in probes]
+        if all(other["from"][k] + 1e-3 < qs[0][k] < other["to"][k] - 1e-3 for k in range(3)) and all(
+                all(other["from"][k] - 1e-3 <= q[k] <= other["to"][k] + 1e-3 for k in range(3)) for q in qs[1:]):
             return True
     return False
 

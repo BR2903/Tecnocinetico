@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NLN",
+    "NBN"
+  ],
+  "key": {
+    "N": {
+      "item": "tecnocinetico:inercita_ingot"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_belt_box",
+    "count": 1
+  }
+}

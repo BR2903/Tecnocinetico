@@ -82,9 +82,21 @@ def string_half(p, n, depths, mat="ceramic"):
     return [bar(at(*p), at(*m), depths[0], depths[0], mat), bar(at(*m), at(*n), depths[1], depths[1], mat)]
 
 
-def bow(k):
-    """k = 0: reposo; 1..FRAMES: tensado progresivo (la muesca solo retrocede y las poleas giran 22,5° por paso)."""
+CAM, SIGHT, STAB = 1, 2, 4      # máscara local de módulos (orden de WeaponModule: CAM_PULLEYS, PIN_SIGHT, STABILIZER)
+
+
+def bow(k, mods=0):
+    """k = 0: reposo; 1..FRAMES: tensado progresivo (la muesca solo retrocede y las poleas giran 22,5° por paso).
+    mods: Poleas de Leva (cobre), Visor de Pines (sobre el apoyo de la flecha) y Estabilizador (varilla al frente)."""
     parts = []
+    if mods & SIGHT:
+        parts.append(bar(at(2.0, 0.7), at(2.0, 1.9), 0.3, 0.4, "steel_dark"))             # soporte
+        parts.append(bar(at(1.6, 2.1), at(2.6, 2.1), 0.5, 1.0, "steel_dark"))             # caja del visor
+        for a in (1.8, 2.1, 2.4):
+            parts.append(bar(at(a, 2.3), at(a, 2.6), 0.12, 0.12, "brass"))                # pines
+    if mods & STAB:
+        parts.append(bar(at(-1.0, 0.6), at(-1.0, 5.0), 0.4, 0.4, "graphite"))
+        parts.append(bar(at(-1.0, 5.0), at(-1.0, 6.2), 0.9, 0.9, "steel_dark"))
     # cuerpo: tubo de chatarra con la empuñadura envuelta en cinta
     parts.append(bar(at(-3.5, 0.3), at(3.5, 0.3), 1.0, 1.3, "steel", side="rust"))
     parts.append(bar(at(-1.3, -0.35), at(1.3, -0.35), 1.5, 1.6, "tape"))
@@ -107,7 +119,8 @@ def bow(k):
         for base, dz in ((0, .32), (45, .26)):
             rr = (base + turn + 45) % 90 - 45
             r = {"axis": "z", "angle": rr, "origin": [round(cx, 4), round(cy, 4), ZC]} if rr else None
-            parts.append(el([cx - .85, cy - .85, ZC - dz], [cx + .85, cy + .85, ZC + dz], "brass", rot=r))
+            parts.append(el([cx - .85, cy - .85, ZC - dz], [cx + .85, cy + .85, ZC + dz],
+                            "copper" if mods & CAM else "brass", rot=r))
         # radio y perno del cable: marcan el giro
         th = math.radians(turn + 90)
         e1 = (cx + math.cos(th) * .7, cy + math.sin(th) * .7)
@@ -176,14 +189,24 @@ def scrap_arrow_icon():
 
 
 def main():
-    names = [f"compound_bow_pull{k}" for k in range(1, FRAMES + 1)]
     for old in (ASSETS / "models/item").glob("compound_bow_p[0-9].json"):      # estados de la versión anterior
         old.unlink()
-    overrides = []
-    for k, name in enumerate(names, 1):
-        gunkit.model(name, bow(k), DISPLAY, group="compound_bow")
-        pred = {"pulling": 1} if k == 1 else {"pulling": 1, "pull": round((k - 1) / FRAMES, 3)}
-        overrides.append({"predicate": pred, "model": f"tecnocinetico:item/{name}"})
+    # 8 combinaciones de módulos x (reposo + FRAMES). Minecraft usa el ÚLTIMO override que encaja (>=):
+    # se ordenan por máscara y luego por tensado.
+    overrides, names = [], []
+    for m in range(8):
+        pre = "compound_bow" if m == 0 else f"compound_bow_m{m}"
+        if m:
+            gunkit.model(pre, bow(0, m), DISPLAY, group="compound_bow")
+            names.append(pre)
+            overrides.append({"predicate": {"tecnocinetico:modules": m}, "model": f"tecnocinetico:item/{pre}"})
+        for k in range(1, FRAMES + 1):
+            name = f"{pre}_pull{k}"
+            gunkit.model(name, bow(k, m), DISPLAY, group="compound_bow")
+            names.append(name)
+            pred = {"tecnocinetico:modules": m} if m else {}
+            pred.update({"pulling": 1} if k == 1 else {"pulling": 1, "pull": round((k - 1) / FRAMES, 3)})
+            overrides.append({"predicate": pred, "model": f"tecnocinetico:item/{name}"})
     gunkit.model("compound_bow", bow(0), DISPLAY, overrides, group="compound_bow")
     gunkit.flush()
     scrap_arrow_icon()
@@ -191,7 +214,7 @@ def main():
     subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(ASSETS), "0,0,0", "compound_bow", *names], check=True)
     (ROOT / "build").mkdir(exist_ok=True)
     subprocess.run([py, str(ROOT / "tools/render_model.py"), str(ASSETS), str(ROOT / "build/compound_bow_preview.png"),
-                    "compound_bow", *names[::2], names[-1]], check=True)
+                    "compound_bow", "compound_bow_pull6", "compound_bow_m7", "compound_bow_m7_pull6"], check=True)
 
 
 if __name__ == "__main__":

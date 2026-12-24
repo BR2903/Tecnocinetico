@@ -52,13 +52,22 @@ public final class WeaponStats {
                 rows.add(new Row("dps", total * 20.0 / cd, num(total * 20.0 / cd), true));
                 rows.add(new Row("range", g.range(s), num(g.range(s)), true));
             }
-            rows.add(new Row("mag", st.capacity(), String.valueOf(st.capacity()), true));
+            rows.add(new Row("mag", g.capacity(s), String.valueOf(g.capacity(s)), true));
             double reload = g.loadTicks(s) / 20.0;
             rows.add(new Row(g.action().boxReload() ? "reload" : "reload_each", reload, num(reload) + " s", false));
             if (dmg > 0) {
                 float spread = g.spread(s, false);
                 rows.add(new Row("spread", spread, num(spread) + "°", false));
             }
+        } else if (s.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem) {
+            // flecha normal (2 de base) a tensado completo: velocidad 3 -> daño = ceil(3 * base)
+            double full = Math.ceil(3.0 * (2.0 + com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.damageBonus(s, true)));
+            double draw = com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.fullDraw(s) / 20.0;
+            float inacc = com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.inaccuracy(s);
+            rows.add(new Row("damage_full", full, num(full), true));
+            rows.add(new Row("draw", draw, num(draw) + " s", false));
+            rows.add(new Row("dps", full / (draw + 0.25), num(full / (draw + 0.25)), true));
+            rows.add(new Row("accuracy", -inacc, inacc < 0.5F ? "★★★" : "★", true));
         }
         return rows;
     }

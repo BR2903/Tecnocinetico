@@ -46,6 +46,18 @@ public class WeaponBenchMenu extends AbstractContainerMenu {
             {93, 17},   // SCOPE: encima del cajón de mecanismos
             {120, 72},  // POLISHED_BOLT: junto al cerrojo
             {150, 36},  // RIFLE_BARREL: en la boca
+            {150, 36},  // SUPPRESSOR: en la boca
+            {66, 76},   // DRUM_MAG: debajo
+            {120, 72},  // FOREGRIP: bajo el guardamanos
+            {150, 36},  // MUZZLE_BRAKE: en la boca
+            {120, 72},  // FAST_BOLT: junto al cerrojo
+            {93, 17},   // PIERCING_BARREL: sobre el cañón
+            {93, 17},   // CAM_PULLEYS: arriba (poleas)
+            {120, 72},  // PIN_SIGHT: junto a la empuñadura
+            {150, 36},  // STABILIZER: delante
+            {120, 72},  // BIPOD: bajo el cañón
+            {150, 36},  // HEAVY_BARREL: en la boca
+            {66, 76},   // BELT_BOX: debajo
     };
     public static final int INVENTORY_Y = 108;
 
@@ -171,8 +183,11 @@ public class WeaponBenchMenu extends AbstractContainerMenu {
                 if (mask != WeaponModule.getMask(weapon)) {
                     WeaponModule.setMask(weapon, mask);
                     // Si el cargador puesto deja de valer (Ampliado sin su módulo, guiadas sin la Guía), sale entero
+                    // (armas largas: si se quita el tambor o la caja larga, lo que sobra sale en un cargador)
                     ItemStack ejected = weapon.getItem() instanceof KineticPistolItem
-                            ? KineticPistolItem.ejectIfIncompatible(weapon) : ItemStack.EMPTY;
+                            ? KineticPistolItem.ejectIfIncompatible(weapon)
+                            : weapon.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem g
+                            ? g.ejectOverflow(weapon) : ItemStack.EMPTY;
                     if (!ejected.isEmpty()) {
                         player.getInventory().placeItemBackInInventory(ejected);
                     }

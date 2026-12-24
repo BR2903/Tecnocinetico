@@ -208,6 +208,57 @@ public class AmmoGameTests {
         helper.succeed();
     }
 
+    /** Módulos del subfusil, francotirador, arco y ametralladora: cada uno cambia lo que dice y va en su arma. */
+    @GameTest(template = "empty")
+    public static void newWeaponModules(GameTestHelper helper) {
+        ItemStack smg = new ItemStack(ModItems.KINETIC_SMG.get()), sniper = new ItemStack(ModItems.KINETIC_SNIPER.get());
+        ItemStack lmg = new ItemStack(ModItems.LIGHT_MACHINE_GUN.get()), bow = new ItemStack(ModItems.COMPOUND_BOW.get());
+        helper.assertTrue(WeaponModule.familyOf(smg) == WeaponModule.Family.SMG && WeaponModule.familyOf(sniper) == WeaponModule.Family.SNIPER
+                && WeaponModule.familyOf(lmg) == WeaponModule.Family.LMG && WeaponModule.familyOf(bow) == WeaponModule.Family.BOW,
+                "Familias de armas mal asignadas");
+        helper.assertTrue(WeaponModule.DRUM_MAG.appliesTo(smg) && !WeaponModule.DRUM_MAG.appliesTo(lmg) && WeaponModule.PIN_SIGHT.appliesTo(bow)
+                && !WeaponModule.FAST_BOLT.appliesTo(smg), "Un módulo entra en un arma que no es la suya");
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("modules2".getBytes()), "[modules2]"));
+        var s = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) smg.getItem();
+        double range0 = s.range(smg);
+        int load0 = s.loadTicks(smg);
+        WeaponModule.install(smg, WeaponModule.SUPPRESSOR);
+        WeaponModule.install(smg, WeaponModule.DRUM_MAG);
+        WeaponModule.install(smg, WeaponModule.FOREGRIP);
+        helper.assertTrue(s.capacity(smg) == 35 && s.loadTicks(smg) > load0 && s.range(smg) < range0
+                && s.recoilFactor(smg, player) < 1.0F && com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.suppressed(smg)
+                && WeaponModule.localMask(smg) == 7, "Módulos del subfusil sin efecto");
+        // quitar el tambor con 30 balas: 18 quedan y 12 salen en un Cargador Ampliado
+        smg.getOrCreateTag().putInt("Ammo", 30);
+        WeaponModule.setMask(smg, WeaponModule.getMask(smg) & ~WeaponModule.DRUM_MAG.bit());
+        ItemStack out = s.ejectOverflow(smg);
+        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(smg) == 18 && out.is(ModItems.EXTENDED_MAGAZINE.get())
+                && com.bryanamaya.tecnocinetico.item.custom.MagazineItem.getRounds(out) == 12,
+                "Al quitar el tambor se pierden balas: quedan " + com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(smg));
+        var sn = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) sniper.getItem();
+        int cd0 = sn.cooldown(sniper);
+        WeaponModule.install(sniper, WeaponModule.FAST_BOLT);
+        WeaponModule.install(sniper, WeaponModule.MUZZLE_BRAKE);
+        WeaponModule.install(sniper, WeaponModule.PIERCING_BARREL);
+        helper.assertTrue(sn.cooldown(sniper) < cd0 && sn.recoilFactor(sniper, player) == 0.5F && sn.pierceCount(sniper) == 2,
+                "Módulos del francotirador sin efecto");
+        var mg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) lmg.getItem();
+        float dmg0 = mg.damage(lmg);
+        WeaponModule.install(lmg, WeaponModule.HEAVY_BARREL);
+        WeaponModule.install(lmg, WeaponModule.BELT_BOX);
+        WeaponModule.install(lmg, WeaponModule.BIPOD);
+        helper.assertTrue(mg.damage(lmg) > dmg0 && mg.capacity(lmg) == 100, "Módulos de la ametralladora sin efecto");
+        WeaponModule.install(bow, WeaponModule.CAM_PULLEYS);
+        WeaponModule.install(bow, WeaponModule.PIN_SIGHT);
+        WeaponModule.install(bow, WeaponModule.STABILIZER);
+        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(bow, 10) == 1.0F
+                && com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.inaccuracy(bow) < 1.0F
+                && com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.damageBonus(bow, true) > com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.damageBonus(bow, false)
+                && WeaponModule.localMask(bow) == 7, "Módulos del arco sin efecto");
+        helper.succeed();
+    }
+
     /**
      * Tier 2: las piezas "powered" solo salen de la prensa con energía; el rifle semiautomático recarga el cargador
      * entero de golpe; el subfusil gasta 1 bala por disparo y no dispara dos veces en el mismo tick; bonos de set.

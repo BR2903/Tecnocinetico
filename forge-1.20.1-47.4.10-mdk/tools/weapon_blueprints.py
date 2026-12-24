@@ -178,7 +178,21 @@ def kinetic_smg(mods,reload,spin):
     a.shell(-.8,11.5,"inercita",2.2,11.1,2.7); a.handle(False)
     a.cage(-5.6,5.5,.85,13,"copper")
     a.box(7.2,9.9,-.6,1.6,1.6,2.2,"graphite")
-    if not reload: a.magazine(.2,6.1,2.5,"steel")
+    if not reload:
+        if mods&2:                                       # Cargador de Tambor: disco de perfil octogonal
+            a.box(6.9,6.4,-.45,2.2,2.4,3.8,"graphite")
+            a.box(6.95,5.7,.25,2.1,3.8,2.4,"graphite")
+            for x in (6.75,9.05): a.box(x,7.1,.95,.2,1,1,"steel")
+            a.box(7.35,9.45,.1,1.3,.5,1.3,"steel")
+        else: a.magazine(.2,6.1,2.5,"steel")
+    if mods&1:                                           # Silenciador enroscado en la boca
+        a.cylinder(8,13,-11,4.6,.75,"graphite")
+        a.box(7.2,12.2,-6.8,1.6,1.6,.5,"steel")
+        a.box(7.45,12.45,-11.2,1.1,1.1,.2,"steel_dark",front="black")
+    if mods&4:                                           # Empuñadura frontal bajo el guardamanos
+        a.box(7.3,12.0,-4.6,1.4,.3,1.5,"steel_dark")
+        a.box(7.4,9.2,-4.4,1.2,2.8,1.1,"rubber")
+        for y in (9.8,10.6,11.4): a.box(7.35,y,-4.45,1.3,.18,1.2,"graphite")
     # Dos barras telescópicas y cantonera plegada, silueta de PDW.
     for x in (6.75,8.9): a.box(x,12,7,.35,.45,10.4,"steel_hi")
     a.box(6.7,10.7,17.1,2.6,2.8,.65,"rubber")
@@ -301,7 +315,12 @@ def flamethrower(mods,reload,spin):
 
 
 def light_machine_gun(mods,reload,spin):
-    a=Assembly(); a.tube(8,13,-15.4,18.2,.45,"steel_dark")
+    a=Assembly(); a.tube(8,13,-15.4,18.2,.62 if mods&2 else .45,"graphite" if mods&2 else "steel_dark")
+    if mods&2: a.tube(8,13,-15.4,.8,.78,"steel")         # Cañón Pesado: más grueso y con anillo de boca
+    if mods&1:                                           # Bípode plegado bajo el cañón
+        a.box(7.4,11.9,-15.0,1.2,.7,.8,"steel_dark")
+        a.box(7.0,11.55,-14.9,2.0,.32,.3,"steel")
+        for x in (7.0,8.68): a.box(x,11.55,-14.6,.32,.32,4.0,"steel")
     a.cage(-11.8,10.3,1.1,13,"steel")
     a.shell(-1.3,12.7,"olive",2.6,11,3); a.handle(False)
     a.box(6.8,13.9,.2,2.4,.5,8.8,"steel")
@@ -309,7 +328,12 @@ def light_machine_gun(mods,reload,spin):
     a.box(7.55,15.4,1.5,.9,.45,5.6,"rubber")
     a.stock(11.5,22,True)
     # Alimentación lateral izquierda, caja extraíble y eslabones visibles.
-    if not reload:
+    if not reload and mods&4:                            # Caja de Cinta Larga
+        a.box(3.9,6.6,1.0,2.8,5.8,6.6,"olive")
+        a.box(3.75,7.4,1.6,.15,4.2,5.4,"graphite")
+        a.box(4.6,12.4,3.2,1.4,.3,2.2,"steel")
+        for x in (5,5.6,6.2): a.box(x,12,2.7,.35,.35,1.8,"brass")
+    elif not reload:
         a.box(4.6,7.6,1.8,2.1,4.8,5,"olive")
         a.box(4.45,8.2,2.2,.2,3.4,4.2,"graphite")
         for x in (5,5.6,6.2): a.box(x,12,2.7,.35,.35,1.8,"brass")
@@ -323,7 +347,11 @@ def light_machine_gun(mods,reload,spin):
 
 def kinetic_sniper(mods,reload,spin):
     a=Assembly(); a.tube(8,13,-15.3,18.8,.42,"inercita")
-    a.tube(8,13,-16,1.3,.8,"steel")
+    if mods&1:                                           # Freno de Boca con lumbreras
+        a.box(7.2,12.2,-16,1.6,1.6,2.0,"steel_dark",front="black")
+        for z in (-15.6,-14.9): a.box(7.1,12.5,z,1.8,1.0,.4,"graphite")
+    else: a.tube(8,13,-16,1.3,.8,"steel")
+    if mods&4: a.tube(8,13,-14.6,6.5,.56,"graphite")     # Cañón Perforante: manguito reforzado
     a.cage(-7,9.8,1.05,12.6,"graphite")
     a.shell(3.2,8,"inercita",2.1,11.3,2.6); a.handle(False)
     a.stock(11.5,23,True)
@@ -334,8 +362,8 @@ def kinetic_sniper(mods,reload,spin):
     a.box(6.65,11.2,-5.5,2.7,.6,.55,"steel_dark")
     if not reload: a.magazine(5,8.8,2.6,"graphite")
     dz=2.3 if reload else 0
-    a.box(8.9,12.75,7+dz,1.2,.3,.45,"steel_hi")
-    a.box(9.75,12.2,6.85+dz,.6,.75,.75,"copper")
+    a.box(8.9,12.75,7+dz,1.2,.3,.45,"brass" if mods&2 else "steel_hi")       # Cerrojo Rápido: latón pulido
+    a.box(9.75,12.2,6.85+dz,.6,.75,.75,"brass" if mods&2 else "copper")
     return a.parts
 
 
@@ -473,6 +501,7 @@ def muzzle_point(name,mods=0):
     if name in {"pipe_shotgun","pump_shotgun"}:
         if mods&2: z=-4.8 if name=="pipe_shotgun" else -4.6
         if mods&1: z-=.6 if name=="pipe_shotgun" else .7
+    if name=="kinetic_smg" and mods&1: z=-11.2
     if name in {"bolt_rifle","semi_rifle"} and mods&4:
         z=-16 if name=="bolt_rifle" else -15.8
     return x,y,z

@@ -22,7 +22,7 @@ public class SniperItem extends LongGunItem {
     private static final DustParticleOptions SEEKER_TRAIL = new DustParticleOptions(new Vector3f(0.85F, 0.42F, 1.0F), 0.8F);
 
     public SniperItem(Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.BOLT, stats, properties);
+        super(WeaponModule.Family.SNIPER, Action.BOLT, stats, properties);
     }
 
     @Override

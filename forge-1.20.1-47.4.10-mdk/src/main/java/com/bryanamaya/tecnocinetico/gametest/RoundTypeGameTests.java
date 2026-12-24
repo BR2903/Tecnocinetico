@@ -110,8 +110,9 @@ public class RoundTypeGameTests {
         var level = helper.getLevel();
         var player = net.minecraftforge.common.util.FakePlayerFactory.get(level,
                 new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("arrows".getBytes()), "[arrows]"));
-        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(14) == 1.0F
-                && com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(7) == 0.5F, "El arco de poleas no se tensa en 14 ticks");
+        var bowStack = new net.minecraft.world.item.ItemStack(com.bryanamaya.tecnocinetico.item.ModItems.COMPOUND_BOW.get());
+        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(bowStack, 14) == 1.0F
+                && com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(bowStack, 7) == 0.5F, "El arco de poleas no se tensa en 14 ticks");
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         var a = com.bryanamaya.tecnocinetico.entity.ModEntities.SENTRY_TURRET.get().create(level);
         var b = com.bryanamaya.tecnocinetico.entity.ModEntities.SENTRY_TURRET.get().create(level);

@@ -167,3 +167,6 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - La **Pistola** hace mucho daño: no se bajó, pasó a **tier 2** (2 placas de inercita + cañón reforzado + mecanismo de disparo + hierro).
 - **Francotirador** 26 → 42. **Escopeta de Caño** 6 perdigones (15 por disparo); **de Corredera** 8 × 3,6 (28,8).
 - Arma nueva de tier 1: **Arco de Poleas** (modelo 3D de chatarra con poleas): tensa en 14 ticks, +1 de daño base, durabilidad 500, se repara con chatarra. **Flecha de Chatarra** (2,5 de daño base, salen 6). Primer paso de arma de la guía; la pistola va ahora en Electricidad.
+
+### Módulos por arma (Banco de Armas)
+Cada arma con módulos tiene 3 (la pistola 5), uno por ranura y combinables: pistola, escopetas, rifles, subfusil (silenciador, tambor, empuñadura), francotirador (freno de boca, cerrojo rápido, cañón perforante), arco de poleas (poleas de leva, visor de pines, estabilizador) y ametralladora (bípode, cañón pesado, caja de cinta larga). Las recetas de los módulos de armas de fuego no usan cinetrita. Pendiente: módulos para las armas de tier 3.

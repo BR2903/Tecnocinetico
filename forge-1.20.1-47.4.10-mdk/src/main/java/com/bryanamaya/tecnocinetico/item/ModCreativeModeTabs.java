@@ -143,6 +143,18 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.MODULE_SCOPE.get());
                         out.accept(ModItems.MODULE_POLISHED_BOLT.get());
                         out.accept(ModItems.MODULE_RIFLE_BARREL.get());
+                        out.accept(ModItems.MODULE_SUPPRESSOR.get());
+                        out.accept(ModItems.MODULE_DRUM_MAG.get());
+                        out.accept(ModItems.MODULE_FOREGRIP.get());
+                        out.accept(ModItems.MODULE_MUZZLE_BRAKE.get());
+                        out.accept(ModItems.MODULE_FAST_BOLT.get());
+                        out.accept(ModItems.MODULE_PIERCING_BARREL.get());
+                        out.accept(ModItems.MODULE_CAM_PULLEYS.get());
+                        out.accept(ModItems.MODULE_PIN_SIGHT.get());
+                        out.accept(ModItems.MODULE_STABILIZER.get());
+                        out.accept(ModItems.MODULE_BIPOD.get());
+                        out.accept(ModItems.MODULE_HEAVY_BARREL.get());
+                        out.accept(ModItems.MODULE_BELT_BOX.get());
                         out.accept(ModItems.COMPOUND_BOW.get());
                         out.accept(ModItems.SCRAP_ARROW.get());
                         out.accept(ModItems.SCRAP_MACHETE.get());

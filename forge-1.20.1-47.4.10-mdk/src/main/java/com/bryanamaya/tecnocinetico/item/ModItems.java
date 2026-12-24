@@ -139,6 +139,18 @@ public class ModItems {
     public static final RegistryObject<Item> MODULE_SCOPE = module(WeaponModule.SCOPE);
     public static final RegistryObject<Item> MODULE_POLISHED_BOLT = module(WeaponModule.POLISHED_BOLT);
     public static final RegistryObject<Item> MODULE_RIFLE_BARREL = module(WeaponModule.RIFLE_BARREL);
+    public static final RegistryObject<Item> MODULE_SUPPRESSOR = module(WeaponModule.SUPPRESSOR);
+    public static final RegistryObject<Item> MODULE_DRUM_MAG = module(WeaponModule.DRUM_MAG);
+    public static final RegistryObject<Item> MODULE_FOREGRIP = module(WeaponModule.FOREGRIP);
+    public static final RegistryObject<Item> MODULE_MUZZLE_BRAKE = module(WeaponModule.MUZZLE_BRAKE);
+    public static final RegistryObject<Item> MODULE_FAST_BOLT = module(WeaponModule.FAST_BOLT);
+    public static final RegistryObject<Item> MODULE_PIERCING_BARREL = module(WeaponModule.PIERCING_BARREL);
+    public static final RegistryObject<Item> MODULE_CAM_PULLEYS = module(WeaponModule.CAM_PULLEYS);
+    public static final RegistryObject<Item> MODULE_PIN_SIGHT = module(WeaponModule.PIN_SIGHT);
+    public static final RegistryObject<Item> MODULE_STABILIZER = module(WeaponModule.STABILIZER);
+    public static final RegistryObject<Item> MODULE_BIPOD = module(WeaponModule.BIPOD);
+    public static final RegistryObject<Item> MODULE_HEAVY_BARREL = module(WeaponModule.HEAVY_BARREL);
+    public static final RegistryObject<Item> MODULE_BELT_BOX = module(WeaponModule.BELT_BOX);
     /** Bala Cinética: la munición normal de la pistola (va dentro de un cargador). */
     /** Bala Normal (plomo, latón, pólvora): calibre de pistola, subfusil y revólver. Paquete de 6. */
     public static final RegistryObject<Item> STANDARD_ROUND = ITEMS.register("standard_round",
@@ -170,6 +182,18 @@ public class ModItems {
             case SCOPE -> MODULE_SCOPE.get();
             case POLISHED_BOLT -> MODULE_POLISHED_BOLT.get();
             case RIFLE_BARREL -> MODULE_RIFLE_BARREL.get();
+            case SUPPRESSOR -> MODULE_SUPPRESSOR.get();
+            case DRUM_MAG -> MODULE_DRUM_MAG.get();
+            case FOREGRIP -> MODULE_FOREGRIP.get();
+            case MUZZLE_BRAKE -> MODULE_MUZZLE_BRAKE.get();
+            case FAST_BOLT -> MODULE_FAST_BOLT.get();
+            case PIERCING_BARREL -> MODULE_PIERCING_BARREL.get();
+            case CAM_PULLEYS -> MODULE_CAM_PULLEYS.get();
+            case PIN_SIGHT -> MODULE_PIN_SIGHT.get();
+            case STABILIZER -> MODULE_STABILIZER.get();
+            case BIPOD -> MODULE_BIPOD.get();
+            case HEAVY_BARREL -> MODULE_HEAVY_BARREL.get();
+            case BELT_BOX -> MODULE_BELT_BOX.get();
         };
     }
 
@@ -581,7 +605,7 @@ public class ModItems {
                     100, () -> FUEL_CANISTER.get(), 1, 1.5F, 7.0D, 0.0F, 0.0F, 2, 40, 0.2F, 0.3F, 0.95F, 1.0F), new Item.Properties()));
     /** Ametralladora ligera (tier 2): 60 balas de rifle, 4 de daño, 10 disparos/s (40/s, por debajo del fusil de asalto); frena un 15 % al llevarla. */
     public static final RegistryObject<Item> LIGHT_MACHINE_GUN = ITEMS.register("light_machine_gun",
-            () -> new com.bryanamaya.tecnocinetico.item.weapon.HeavyGunItem(0.15, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.HeavyGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.LMG, 0.15, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     60, () -> RIFLE_ROUND.get(), 1, 4.0F, 60.0D, 3.5F, 1.8F, 2, 80, 1.4F, 1.1F, 0.75F, 0.9F), new Item.Properties()));
     /** Francotirador cinético (tier 2): cerrojo, 5 balas de rifle, 26 de daño, 150 bloques, mira integrada. */
     public static final RegistryObject<Item> KINETIC_SNIPER = ITEMS.register("kinetic_sniper",

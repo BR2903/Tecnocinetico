@@ -59,8 +59,8 @@ def semi_rifle(mag_out=False, mods=0):
 
 
 # ---------------------------------------------------------------- tier 2: subfusil (sin módulos)
-def smg(mag_out=False):
-    return build_weapon("kinetic_smg", reload=mag_out)
+def smg(mag_out=False, mods=0):
+    return build_weapon("kinetic_smg", mods=mods, reload=mag_out)
 
 
 # ---------------------------------------------------------------- tier 3: rifle de riel
@@ -167,12 +167,12 @@ def flamethrower(tank_out=False):
     return build_weapon("flamethrower", reload=tank_out)
 
 
-def light_machine_gun(mag_out=False):
-    return build_weapon("light_machine_gun", reload=mag_out)
+def light_machine_gun(mag_out=False, mods=0):
+    return build_weapon("light_machine_gun", mods=mods, reload=mag_out)
 
 
-def kinetic_sniper(bolt_back=False):
-    return build_weapon("kinetic_sniper", reload=bolt_back)
+def kinetic_sniper(bolt_back=False, mods=0):
+    return build_weapon("kinetic_sniper", mods=mods, reload=bolt_back)
 
 
 def kinetic_blade():
@@ -290,7 +290,9 @@ if __name__ == "__main__":
     # 8 combinaciones de módulos x (normal, recargando). Minecraft usa el ÚLTIMO override que encaja (>=):
     # se ordenan por máscara y luego por recarga.
     for base, fn, alt in (("pipe_shotgun", shotgun, "open"), ("bolt_rifle", rifle, "bolt"),
-                          ("pump_shotgun", pump_shotgun, "pumped"), ("semi_rifle", semi_rifle, "mag_out")):
+                          ("pump_shotgun", pump_shotgun, "pumped"), ("semi_rifle", semi_rifle, "mag_out"),
+                          ("kinetic_smg", smg, "mag_out"), ("light_machine_gun", light_machine_gun, "mag_out"),
+                          ("kinetic_sniper", kinetic_sniper, "bolt")):
         overrides = []
         for m in range(8):
             name = base if m == 0 else f"{base}_m{m}"
@@ -316,7 +318,6 @@ if __name__ == "__main__":
            {"predicate": {"tecnocinetico:spin": 1.0}, "model": "tecnocinetico:item/minigun_s2"},
            {"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/minigun_box_out"}])
     for base, fn, alt in (("revolver", revolver, "open"), ("flamethrower", flamethrower, "tank_out"),
-                          ("light_machine_gun", light_machine_gun, "mag_out"), ("kinetic_sniper", kinetic_sniper, "bolt"),
                           ("rocket_launcher", rocket_launcher, "empty"), ("arc_caster", arc_caster, "cell_out")):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
         model(base, fn(False), GUN_DISPLAY,
@@ -331,9 +332,6 @@ if __name__ == "__main__":
     model("kinetic_grenade", kinetic_grenade(), SMALL)
     model("pulse_cell", pulse_cell(True), SMALL)
     model("empty_pulse_cell", pulse_cell(False), SMALL)
-    model("kinetic_smg_mag_out", smg(True), GUN_DISPLAY)
-    model("kinetic_smg", smg(False), GUN_DISPLAY,
-          [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/kinetic_smg_mag_out"}])
     # objetos de los módulos: solo sus piezas, centradas
     module_parts = {
         "choke": [el([6.9, 7.4, 6.4], [8.0, 8.6, 7.6], "copper", front="black"), el([8.0, 7.4, 6.4], [9.1, 8.6, 7.6], "copper", front="black")],
@@ -346,6 +344,34 @@ if __name__ == "__main__":
                           el([9.4, 7.3, 9.9], [10.0, 8.0, 10.7], "cyan")],
         "rifle_barrel": [el([7.6, 7.6, 1.0], [8.4, 8.4, 14.0], "inercita", front="black"), el([7.3, 7.3, 0.0], [8.7, 8.7, 1.4], "steel_hi", front="black")],
     }
+    module_parts.update({
+        "suppressor": [el([7.3, 7.3, 3.0], [8.7, 8.7, 12.0], "graphite", front="black"), el([7.1, 7.1, 11.4], [8.9, 8.9, 12.6], "steel")],
+        "drum_mag": [el([6.9, 6.2, 5.2], [9.1, 9.8, 10.8], "graphite"), el([6.95, 5.2, 6.2], [9.05, 10.8, 9.8], "graphite"),
+                     el([6.75, 7.4, 7.4], [9.25, 8.6, 8.6], "steel"), el([7.4, 10.8, 7.4], [8.6, 11.4, 8.6], "steel")],
+        "foregrip": [el([7.4, 5.0, 7.4], [8.6, 10.0, 8.6], "rubber"), el([7.2, 10.0, 7.0], [8.8, 10.4, 9.0], "steel_dark")]
+                    + [el([7.35, y, 7.35], [8.65, y + 0.2, 8.65], "graphite") for y in (6.0, 7.0, 8.0)],
+        "muzzle_brake": [el([7.2, 7.2, 5.0], [8.8, 8.8, 11.0], "steel_dark", front="black")]
+                        + [el([7.05, 7.6, z], [8.95, 8.4, z + 0.6], "graphite") for z in (6.0, 7.5, 9.0)],
+        "fast_bolt": [el([7.8, 7.7, 5.0], [8.2, 8.3, 11.0], "steel_hi"), el([8.2, 7.7, 10.0], [9.6, 8.1, 10.6], "brass"),
+                      el([9.4, 7.3, 9.9], [10.0, 8.0, 10.7], "brass")],
+        "piercing_barrel": [el([7.6, 7.6, 1.0], [8.4, 8.4, 14.0], "steel_hi", front="black"), el([7.4, 7.4, 3.0], [8.6, 8.6, 11.0], "graphite")],
+        "cam_pulleys": [el([7.7, 5.5, 6.2], [8.3, 10.5, 9.8], "copper"), el([7.75, 6.2, 5.5], [8.25, 9.8, 10.5], "copper"),
+                        el([7.4, 7.7, 7.7], [8.6, 8.3, 8.3], "steel_hi")],
+        "pin_sight": [el([6.5, 5.7, 7.6], [9.5, 6.1, 8.4], "steel_dark"), el([6.5, 10.5, 7.6], [9.5, 10.9, 8.4], "steel_dark"),
+                      el([6.5, 6.1, 7.6], [6.9, 10.5, 8.4], "steel_dark"), el([9.1, 6.1, 7.6], [9.5, 10.5, 8.4], "steel_dark"),
+                      el([7.6, 5.1, 7.5], [8.4, 5.7, 8.5], "steel")]
+                     + [el([6.9, y, 7.9], [8.0, y + 0.2, 8.1], "brass") for y in (7.2, 8.2, 9.2)],
+        "stabilizer": [el([7.7, 7.7, 3.2], [8.3, 8.3, 12.0], "graphite"), el([7.3, 7.3, 1.4], [8.7, 8.7, 3.2], "steel_dark"),
+                       el([7.5, 7.5, 12.0], [8.5, 8.5, 13.0], "steel")],
+        "bipod": [el([7.2, 9.5, 7.3], [8.8, 10.3, 8.7], "steel_dark"), el([7.3, 4.0, 7.8], [7.6, 9.5, 8.2], "steel"),
+                  el([8.4, 4.0, 7.8], [8.7, 9.5, 8.2], "steel"), el([7.15, 3.6, 7.6], [7.75, 4.0, 8.4], "rubber"),
+                  el([8.25, 3.6, 7.6], [8.85, 4.0, 8.4], "rubber")],
+        "heavy_barrel": [el([7.4, 7.4, 1.0], [8.6, 8.6, 14.0], "graphite", front="black")]
+                        + [el([7.25, 7.25, z], [8.75, 8.75, z + 0.6], "steel") for z in (2.0, 7.0, 12.0)],
+        "belt_box": [el([6.6, 5.2, 5.0], [9.4, 10.8, 11.0], "olive"), el([6.45, 6.0, 5.6], [6.6, 10.0, 10.4], "graphite"),
+                     el([7.4, 10.8, 7.0], [8.6, 11.2, 9.0], "steel")]
+                    + [el([x, 10.8, 9.4], [x + 0.35, 11.15, 10.6], "brass") for x in (7.0, 8.6)],
+    })
     for mid, parts in module_parts.items():
         model(f"module_{mid}", parts, SMALL)
     model("scrap_machete", machete(), HANDHELD)

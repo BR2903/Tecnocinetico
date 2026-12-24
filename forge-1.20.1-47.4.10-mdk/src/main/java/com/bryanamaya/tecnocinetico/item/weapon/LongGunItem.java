@@ -119,7 +119,8 @@ public class LongGunItem extends Item {
     public float spread(ItemStack s, boolean aiming) {
         float base = aiming ? stats.aimSpreadDeg() : stats.spreadDeg();
         if (action == Action.AUTO && s.getTag() != null) {
-            base *= 1.0F + 0.12F * s.getTag().getFloat(TAG_HEAT);           // la ráfaga abre el grupo
+            float growth = has(s, WeaponModule.FOREGRIP) || has(s, WeaponModule.HEAVY_BARREL) ? 0.06F : 0.12F;
+            base *= 1.0F + growth * s.getTag().getFloat(TAG_HEAT);         // la ráfaga abre el grupo
         }
         if (has(s, WeaponModule.CHOKE)) {
             base *= 0.6F;
@@ -131,20 +132,74 @@ public class LongGunItem extends Item {
     }
 
     public float damage(ItemStack s) {
-        return stats.damage() * (has(s, WeaponModule.SAWED_OFF) ? 1.25F : 1.0F) + (has(s, WeaponModule.RIFLE_BARREL) ? 6.0F : 0.0F);
+        return stats.damage() * (has(s, WeaponModule.SAWED_OFF) ? 1.25F : 1.0F) * (has(s, WeaponModule.HEAVY_BARREL) ? 1.25F : 1.0F)
+                + (has(s, WeaponModule.RIFLE_BARREL) ? 6.0F : 0.0F);
     }
 
     public double range(ItemStack s) {
-        return stats.range() * (has(s, WeaponModule.SAWED_OFF) ? 0.7D : 1.0D) + (has(s, WeaponModule.RIFLE_BARREL) ? 20.0D : 0.0D);
+        return stats.range() * (has(s, WeaponModule.SAWED_OFF) ? 0.7D : 1.0D) * (has(s, WeaponModule.SUPPRESSOR) ? 0.85D : 1.0D)
+                + (has(s, WeaponModule.RIFLE_BARREL) ? 20.0D : 0.0D);
     }
 
     public int loadTicks(ItemStack s) {
-        return Math.max(4, Math.round(stats.loadTicks() * (has(s, WeaponModule.SPEED_LOADER) ? 0.6F : 1.0F)));
+        float f = (has(s, WeaponModule.SPEED_LOADER) ? 0.6F : 1.0F) * (has(s, WeaponModule.DRUM_MAG) ? 1.4F : 1.0F)
+                * (has(s, WeaponModule.BELT_BOX) ? 1.3F : 1.0F);
+        return Math.max(4, Math.round(stats.loadTicks() * f));
     }
 
     public int cooldown(ItemStack s) {
         // mínimo 4 ticks entre disparos salvo en las automáticas (antes el mínimo frenaba también al subfusil)
-        return Math.max(action == Action.AUTO ? 1 : 4, Math.round(stats.shotCooldown() * (has(s, WeaponModule.POLISHED_BOLT) ? 0.65F : 1.0F)));
+        return Math.max(action == Action.AUTO ? 1 : 4, Math.round(stats.shotCooldown()
+                * (has(s, WeaponModule.POLISHED_BOLT) ? 0.65F : 1.0F) * (has(s, WeaponModule.FAST_BOLT) ? 0.7F : 1.0F)));
+    }
+
+    /** Balas que caben (el Cargador de Tambor y la Caja de Cinta Larga lo suben). */
+    public int capacity(ItemStack s) {
+        return has(s, WeaponModule.DRUM_MAG) ? 35 : has(s, WeaponModule.BELT_BOX) ? 100 : stats.capacity();
+    }
+
+    /** Multiplicador del retroceso (lo aplica el cliente): empuñadura, freno de boca y bípode agachado. */
+    public float recoilFactor(ItemStack s, Player player) {
+        float f = 1.0F;
+        if (has(s, WeaponModule.FOREGRIP)) {
+            f *= 0.6F;
+        }
+        if (has(s, WeaponModule.MUZZLE_BRAKE)) {
+            f *= 0.5F;
+        }
+        if (has(s, WeaponModule.BIPOD) && player.isCrouching()) {
+            f *= 0.3F;
+        }
+        return f;
+    }
+
+    /** Silenciador: disparo apagado y sin fogonazo. */
+    public static boolean suppressed(ItemStack s) {
+        return has(s, WeaponModule.SUPPRESSOR);
+    }
+
+    /** Enemigos extra que atraviesa cada bala (Cañón Perforante). */
+    public int pierceCount(ItemStack s) {
+        return has(s, WeaponModule.PIERCING_BARREL) ? 2 : 0;
+    }
+
+    /**
+     * Al quitar un módulo de capacidad, las balas que ya no caben salen en un cargador del arma (no se pierden).
+     * Devuelve ese cargador o vacío.
+     */
+    public ItemStack ejectOverflow(ItemStack gun) {
+        int extra = getAmmo(gun) - capacity(gun);
+        if (extra <= 0) {
+            return ItemStack.EMPTY;
+        }
+        setAmmo(gun, capacity(gun));
+        if (!GunMagazines.magazineFed(this)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack mag = new ItemStack(GunMagazines.of(this).get(0));
+        MagazineItem.setContents(mag, extra, 0);
+        com.bryanamaya.tecnocinetico.item.custom.KineticRounds.set(mag, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun));
+        return mag;
     }
 
     public float zoom(ItemStack s) {
@@ -257,8 +312,10 @@ public class LongGunItem extends Item {
         SoundEvent fire = fireSound();
         if (fire != null) {
             float pitch = fire == ModSounds.PISTOL_FIRE.get() ? stats.firePitch() : firePitchFor();
+            boolean quiet = suppressed(gun);                                  // silenciador: se oye a pocos bloques
             level.playSound(null, player.getX(), player.getY(), player.getZ(), fire, SoundSource.PLAYERS,
-                    action == Action.AUTO ? 1.0F : 1.4F, pitch + level.random.nextFloat() * 0.06F);
+                    (action == Action.AUTO ? 1.0F : 1.4F) * (quiet ? 0.25F : 1.0F),
+                    pitch * (quiet ? 1.35F : 1.0F) + level.random.nextFloat() * 0.06F);
         }
         if (action != Action.AUTO) {
             player.getCooldowns().addCooldown(this, cooldown(gun));
@@ -312,7 +369,7 @@ public class LongGunItem extends Item {
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        float spread = spread(gun, aiming);
+        float spread = spread(gun, aiming) * (has(gun, WeaponModule.BIPOD) && player.isCrouching() ? 0.35F : 1.0F);
         for (int i = 0; i < stats.pellets(); i++) {
             Vec3 dir = spread(look, spread, player.getRandom());
             firePellet(level, player, gun, eye, dir, aiming, i == 0);
@@ -337,27 +394,48 @@ public class LongGunItem extends Item {
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
         }
-        AABB search = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0D);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, search,
-                e -> !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player), 0.0F);
-        if (hit != null) {
-            Entity t = hit.getEntity();
-            end = t.getBoundingBox().clip(eye, end).orElse(t.getBoundingBox().getCenter());
+        Vec3 rayEnd = end;
+        // Con Cañón Perforante la bala sigue tras el primer enemigo (hasta pierceCount más, cada uno -25 % de daño)
+        int pierce = pierceCount(gun);
+        java.util.List<Entity> done = new java.util.ArrayList<>();
+        Vec3 from = eye;
+        float dmg = damage(gun);
+        EntityHitResult hit = null;
+        for (int n = 0; n <= pierce; n++) {
+            AABB search = player.getBoundingBox().expandTowards(rayEnd.subtract(eye)).inflate(1.0D);
+            EntityHitResult h = ProjectileUtil.getEntityHitResult(level, player, from, rayEnd, search,
+                    e -> !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player)
+                            && !done.contains(e), 0.0F);
+            if (h == null) {
+                break;
+            }
+            hit = h;
+            Entity t = h.getEntity();
+            done.add(t);
+            Vec3 at = t.getBoundingBox().clip(from, rayEnd).orElse(t.getBoundingBox().getCenter());
+            if (n == 0 || pierce == 0) {
+                end = at;
+            }
+            from = at;
             t.invulnerableTime = 0;
             boolean hurt = t.hurt(WeaponDamage.bullet(level, player), kineticCapable()
-                    ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, damage(gun), com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) : damage(gun));
+                    ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, dmg, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) : dmg);
             if (hurt && kineticCapable() && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof ServerLevel server) {
-                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, damage(gun), dir);   // impacto cinético
+                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, dmg, dir);   // impacto cinético
             }
-            if (flash) {
+            if (flash && n == 0) {
                 player.playNotifySound(ModSounds.PISTOL_HIT.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
             }
             if (hurt && t instanceof Enemy && player instanceof ServerPlayer sp) {
                 PlayerSkills.addXp(sp, Skill.WEAPON_HANDLING, XP_PER_HIT + (t.isAlive() ? 0 : XP_PER_KILL));
             }
+            dmg *= 0.75F;
+        }
+        if (pierce > 0 && hit != null) {
+            end = rayEnd;                                                    // la traza atraviesa hasta el final
         }
         if (level instanceof ServerLevel server) {
-            effects(server, player, dir, end, hit == null ? block : null, aiming, flash);
+            effects(server, player, dir, end, hit == null || pierce > 0 ? block : null, aiming, flash);
         }
     }
 
@@ -368,6 +446,7 @@ public class LongGunItem extends Item {
         boolean kinetic = gun.getItem() instanceof LongGunItem lg && lg.kineticCapable()
                 && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun);
         if (player instanceof ServerPlayer sp) {
+            flash = flash && !suppressed(gun);                                 // silenciador: sin fogonazo
             WeaponEffects.send(sp, gun, aiming, rail ? com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC
                     : kinetic ? com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.KINETIC
                     : com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.TRACER, end, flash);
@@ -386,7 +465,7 @@ public class LongGunItem extends Item {
     // ------------------------------------------------------------------ recarga cartucho a cartucho
 
     public void startReload(Player player, ItemStack gun) {
-        if (isLoading(gun) || getAmmo(gun) >= stats.capacity() || !player.getAbilities().instabuild && !canReloadNow(gun)) {
+        if (isLoading(gun) || getAmmo(gun) >= capacity(gun) || !player.getAbilities().instabuild && !canReloadNow(gun)) {
             return;
         }
         if (seekerAmmo() != null && getAmmo(gun) == 0) {                     // Mayús+R: munición perseguidora
@@ -473,7 +552,7 @@ public class LongGunItem extends Item {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.PISTOL_MAG_IN.get(),
                     SoundSource.PLAYERS, 0.6F, 1.4F);                         // cartucho dentro
         }
-        if (getAmmo(gun) >= stats.capacity() || (!player.getAbilities().instabuild && count(player) == 0)) {
+        if (getAmmo(gun) >= capacity(gun) || (!player.getAbilities().instabuild && count(player) == 0)) {
             stopLoading(player, gun);
         } else {
             tag.putInt(TAG_TIMER, loadTicks(gun));
@@ -485,9 +564,23 @@ public class LongGunItem extends Item {
      * cargador compatible más lleno (lo que no cabe se queda en él); si no, de los paquetes de munición.
      */
     protected int boxRefill(Player player, ItemStack gun) {
-        int want = stats.capacity() - getAmmo(gun);
+        int want = capacity(gun) - getAmmo(gun);
         if (GunMagazines.magazineFed(this)) {
-            return player.getAbilities().instabuild ? want : takeFromMagazine(player, want, gun);
+            if (player.getAbilities().instabuild) {
+                return want;
+            }
+            // con tambor o caja larga caben más balas que en un cargador: se vacían varios (como mucho 3)
+            int got = 0;
+            for (int i = 0; i < 3 && got < want; i++) {
+                int n = takeFromMagazine(player, want - got, gun);
+                if (n <= 0) {
+                    break;
+                }
+                got += n;
+                setAmmo(gun, getAmmo(gun) + n);                               // (así el siguiente cargador ve el tipo cargado)
+            }
+            setAmmo(gun, getAmmo(gun) - got);
+            return got;
         }
         if (kineticCapable()) {
             boolean kinetic = getAmmo(gun) > 0 ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) : com.bryanamaya.tecnocinetico.item.custom.KineticRounds.chooseFor(player, stats.ammo().get());
@@ -637,7 +730,7 @@ public class LongGunItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * getAmmo(stack) / stats.capacity());
+        return Math.round(13.0F * getAmmo(stack) / capacity(stack));
     }
 
     @Override
@@ -657,7 +750,7 @@ public class LongGunItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.ammo", getAmmo(stack), stats.capacity()).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.ammo", getAmmo(stack), capacity(stack)).withStyle(ChatFormatting.AQUA));
         tooltip.add((GunMagazines.magazineFed(this)
                 ? Component.translatable("tooltip.tecnocinetico.uses_magazine", GunMagazines.of(this).get(0).getDescription(),
                         stats.ammo().get().getDescription())

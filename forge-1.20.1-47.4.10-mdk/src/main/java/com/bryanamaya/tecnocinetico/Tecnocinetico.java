@@ -145,7 +145,9 @@ public class Tecnocinetico {
                 // arco de poleas: mismos predicados que el arco normal, con su tensado más rápido
                 ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.withDefaultNamespace("pull"), (stack, lvl, entity, seed) ->
                         entity == null || entity.getUseItem() != stack ? 0.0F
-                                : com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(stack.getUseDuration() - entity.getUseItemRemainingTicks()));
+                                : com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem.pull(stack, stack.getUseDuration() - entity.getUseItemRemainingTicks()));
+                ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "modules"),
+                        (stack, lvl, entity, seed) -> com.bryanamaya.tecnocinetico.item.custom.WeaponModule.localMask(stack));
                 ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, lvl, entity, seed) ->
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 ItemProperties.register(ModItems.THERMAL_LANCE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "lance_state"),

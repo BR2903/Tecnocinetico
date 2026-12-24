@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    },
+    "R": {
+      "item": "tecnocinetico:reinforced_barrel"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_piercing_barrel",
+    "count": 1
+  }
+}

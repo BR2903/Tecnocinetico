@@ -39,10 +39,42 @@ public enum WeaponModule {
     /** Cerrojo Pulido: un 35 % más de cadencia. */
     POLISHED_BOLT("polished_bolt", Family.RIFLE),
     /** Cañón de Inercita (rifle): +6 de daño y +20 bloques de alcance. */
-    RIFLE_BARREL("rifle_barrel", Family.RIFLE);
+    RIFLE_BARREL("rifle_barrel", Family.RIFLE),
 
-    /** Tipo de arma al que pertenece cada módulo. */
-    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY }
+    // ---- Subfusil
+    /** Silenciador: disparo apagado (se oye poco y sin fogonazo), -15 % de alcance. */
+    SUPPRESSOR("suppressor", Family.SMG),
+    /** Cargador de Tambor: 35 balas (vacía dos cargadores al recargar), recarga un 40 % más lenta. */
+    DRUM_MAG("drum_mag", Family.SMG),
+    /** Empuñadura Frontal: -40 % de retroceso y la ráfaga abre la mitad el grupo. */
+    FOREGRIP("foregrip", Family.SMG),
+
+    // ---- Francotirador
+    /** Freno de Boca: -50 % de retroceso. */
+    MUZZLE_BRAKE("muzzle_brake", Family.SNIPER),
+    /** Cerrojo Rápido: un 30 % más de cadencia. */
+    FAST_BOLT("fast_bolt", Family.SNIPER),
+    /** Cañón Perforante: la bala atraviesa hasta 2 enemigos más (-25 % de daño por cada uno). */
+    PIERCING_BARREL("piercing_barrel", Family.SNIPER),
+
+    // ---- Arco de Poleas
+    /** Poleas de Leva: tensado completo en 0,5 s (antes 0,7 s). */
+    CAM_PULLEYS("cam_pulleys", Family.BOW),
+    /** Visor de Pines: flechas mucho más precisas y algo de zoom al tensar. */
+    PIN_SIGHT("pin_sight", Family.BOW),
+    /** Estabilizador: +1,5 de daño base en los tiros con el arco tensado del todo. */
+    STABILIZER("stabilizer", Family.BOW),
+
+    // ---- Ametralladora ligera
+    /** Bípode: agachado, -65 % de dispersión y -70 % de retroceso. */
+    BIPOD("bipod", Family.LMG),
+    /** Cañón Pesado: +25 % de daño y la ráfaga abre la mitad el grupo. */
+    HEAVY_BARREL("heavy_barrel", Family.LMG),
+    /** Caja de Cinta Larga: 100 balas (vacía dos cajas al recargar), recarga un 30 % más lenta. */
+    BELT_BOX("belt_box", Family.LMG);
+
+    /** Tipo de arma al que pertenece cada módulo (los nuevos van al final; no se guardan). */
+    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW }
 
     private static final String TAG = "Modules";
 
@@ -66,6 +98,9 @@ public enum WeaponModule {
         }
         if (weapon.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem g) {
             return g.family();
+        }
+        if (weapon.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.CompoundBowItem) {
+            return Family.BOW;
         }
         return null;
     }

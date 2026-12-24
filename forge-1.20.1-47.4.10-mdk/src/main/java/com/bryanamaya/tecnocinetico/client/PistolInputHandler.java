@@ -93,7 +93,7 @@ public final class PistolInputHandler {
             if (gun.canFireNow(player, pistol) && !spinning) {
                 float mult = Skill.recoilMultiplier(PlayerSkills.getLevel(player, Skill.WEAPON_HANDLING))
                         * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player);
-                mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR);
+                mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * gun.recoilFactor(pistol, player);
                 if (gun instanceof com.bryanamaya.tecnocinetico.item.weapon.FlamethrowerItem) {
                     GunAnimState.onShot(player.level().getGameTime(), 0.0F, 0.0F);   // sin retroceso: solo marca que dispara
                 } else if (gun instanceof com.bryanamaya.tecnocinetico.item.weapon.MinigunItem) {

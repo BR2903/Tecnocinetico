@@ -1132,3 +1132,15 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 ## 2026-12-23 — Claude — Banco de Armas: panel de estadísticas
 - El usuario eligió para el banco: estadísticas y módulos para más armas, yendo **arma por arma**. Hecho el panel: daño (perdigones × daño), disparos/s, daño/s, alcance, cargador, recarga (c/u en las de cartucho a cartucho) y dispersión; al pasar el ratón por un módulo, los valores cambian a verde/rojo con lo que haría. Recuerda la regla de munición. Pendiente: módulos para subfusil, ametralladora, francotirador, arco y tier 3, de uno en uno.
+
+## 2026-12-23 — Claude — Banco de Armas: módulos para subfusil, francotirador, arco y ametralladora
+- 12 módulos nuevos (al final de `WeaponModule`, familias nuevas SNIPER, LMG y BOW; el francotirador y la ametralladora dejan HEAVY):
+  - Subfusil: Silenciador (volumen ×0,25, sin fogonazo, -15 % alcance), Cargador de Tambor (35 balas, recarga ×1,4), Empuñadura Frontal (retroceso ×0,6, la ráfaga abre la mitad).
+  - Francotirador: Freno de Boca (retroceso ×0,5), Cerrojo Rápido (cadencia ×1/0,7), Cañón Perforante (atraviesa 2 enemigos más, -25 % por cada uno).
+  - Arco de Poleas: Poleas de Leva (tensado 10 ticks), Visor de Pines (imprecisión 0,2 y zoom al tensar), Estabilizador (+1,5 de daño base a tensado completo).
+  - Ametralladora: Bípode (agachado: dispersión ×0,35, retroceso ×0,3), Cañón Pesado (+25 % daño, ráfaga abre la mitad), Caja de Cinta Larga (100 balas, recarga ×1,3).
+- `LongGunItem`: `capacity(stack)`, `recoilFactor`, `suppressed`, `pierceCount`, `ejectOverflow` (al quitar tambor/caja, lo que sobra sale en un cargador). Con más capacidad que un cargador, la recarga vacía varios (máx. 3).
+- `CompoundBowItem`: disparo propio (copia del de vainilla) para la imprecisión y el daño por módulo; `client/BowSightFov` acerca la vista al tensar.
+- Modelos: las tres armas entran en el bucle de 8 combinaciones de `weapons_gen.py` (piezas en `weapon_blueprints.py`); el arco genera 8×7 modelos en `compound_bow_gen.py`. Panel de estadísticas con filas del arco.
+- `render_model.py`: una cara solo se oculta si su centro y sus esquinas están dentro de otra pieza (antes un eje o anillo que cruzaba el centro borraba la cara entera en la vista previa).
+- GameTest `newWeaponModules`.
