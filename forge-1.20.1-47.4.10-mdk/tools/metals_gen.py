@@ -101,6 +101,40 @@ def ore_overlay(name):
     return img
 
 
+# Inercita: grumos grandes de metal azul acero (como las menas vanilla), dibujados a mano para que no se confundan
+# con los puntos pequeños del plomo
+INERCITA_BLOBS = [
+    {1: [3, 4], 2: [2, 3, 4, 5], 3: [2, 3, 4], 4: [3]},
+    {3: [11, 12], 4: [10, 11, 12, 13], 5: [11, 12, 13], 6: [12]},
+    {8: [4, 5], 9: [3, 4, 5, 6], 10: [4, 5, 6], 11: [5]},
+    {10: [11], 11: [10, 11, 12], 12: [9, 10, 11, 12, 13], 13: [10, 11, 12], 14: [11]},
+    {13: [2, 3], 14: [2, 3, 4]},
+    {7: [8, 9], 8: [8]},
+]
+
+
+def inercita_overlay():
+    SH, MID, LT, HI = (30, 34, 58), (64, 76, 116), (108, 126, 176), (182, 198, 240)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    allp = set()
+    for b in INERCITA_BLOBS:
+        pts = {(x, y) for y, xs in b.items() for x in xs}
+        allp |= pts
+        for (x, y) in pts:
+            c = MID
+            if (x - 1, y) not in pts or (x, y - 1) not in pts:
+                c = LT
+            if (x + 1, y) not in pts or (x, y + 1) not in pts:
+                c = SH if c == MID else MID
+            img.putpixel((x, y), c + (255,))
+        img.putpixel(min(pts, key=lambda p: (p[1], p[0])), HI + (255,))       # brillo arriba
+    for (x, y) in list(allp):                                                  # sombra fina abajo-derecha
+        for nx, ny in ((x + 1, y), (x, y + 1)):
+            if (nx, ny) not in allp and 0 <= nx < 16 and 0 <= ny < 16 and img.getpixel((nx, ny))[3] == 0:
+                img.putpixel((nx, ny), (18, 18, 26, 150))
+    return img
+
+
 def ingot_tex(name):
     """Lingote en pixel art (estilo vanilla): prisma con aristas de pendiente 1:2; cara superior (3 px),
     arista frontal brillante, cara frontal (2 px), extremo derecho y contorno oscuro."""
@@ -493,7 +527,13 @@ def main():
             tag_add(D / f"forge/tags/items/{kind}.json", [f"#forge:{kind}/{name}"])
     for name in OLD_INGOTS:
         vanilla_tinted(f"{name}_ingot", "iron_ingot")
-    for name in ("piroxite", "nullite"):                      # en bruto: el hierro en bruto vanilla teñido
+    # inercita: mena de pixel art sobre piedra/pizarra vanilla (antes era una imagen pintada de 128 px)
+    inercita_overlay().save(T / "block/inercita_ore_overlay.png")
+    ore_model("inercita_ore", "minecraft:block/stone", "tecnocinetico:block/inercita_ore_overlay")
+    ore_model("deepslate_inercita_ore", "minecraft:block/deepslate", "tecnocinetico:block/inercita_ore_overlay")
+    for old in ("block/inercita_ore", "block/deepslate_inercita_ore", "item/raw_inercita", "item/inercita_ingot"):
+        (T / f"{old}.png").unlink(missing_ok=True)
+    for name in ("piroxite", "nullite", "inercita"):          # en bruto: el hierro en bruto vanilla teñido
         vanilla_tinted(f"raw_{name}", "raw_iron")
     for name in DUSTS:
         dust(name).save(T / f"item/{name}_dust.png")

@@ -27,7 +27,7 @@ public final class MetalColors {
             Map.entry(ModItems.NULLITE_INGOT, 0xBDAAF2),
             // en bruto (colores compensados por el tono beige del hierro en bruto)
             Map.entry(ModItems.RAW_PIROXITE, 0xED8146),
-            Map.entry(ModItems.RAW_NULLITE, 0xB1A4FF));
+            Map.entry(ModItems.RAW_NULLITE, 0xB1A4FF), Map.entry(ModItems.RAW_INERCITA, 0x8496D8));
 
     public static void register(RegisterColorHandlersEvent.Item event) {
         COLORS.forEach((item, color) -> event.register((stack, layer) -> layer == 0 ? 0xFF000000 | color : -1, item.get()));

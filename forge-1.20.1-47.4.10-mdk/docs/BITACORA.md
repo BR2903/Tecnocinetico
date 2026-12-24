@@ -1158,3 +1158,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Modelos: las 6 armas entran en el bucle de 8 combinaciones de `weapons_gen.py`; la minigun genera 8 × (normal, giro 1, giro 2, caja fuera). GameTest `tier3WeaponModules`.
 - Nota: `capatazhuntwavesandreward` volvió a fallar una vez ("la primera oleada no salió: 2") y pasó al repetir; sigue algo inestable.
 - Los 33 módulos nuevos no tenían `display.gui` (se veían diminutos/mal en el inventario): ajustados con `python tools/gui_fit.py <assets> "y-135;x30" module_<id>` como los antiguos (weapons_gen conserva el gui ya ajustado; un módulo NUEVO hay que ajustarlo así una vez).
+
+## 2026-12-23 — Claude — Mena de inercita en pixel art + GameTest de la cacería estable
+- La mena de inercita (piedra y pizarra) y la Inercita en Bruto eran imágenes pintadas de 128 px (no parecían de Minecraft). Ahora: capa `block/inercita_ore_overlay.png` de 16 px (grumos azul acero dibujados a mano, `metals_gen.inercita_overlay`) sobre la piedra/pizarra vanilla, como plomo y estaño; la Inercita en Bruto es el hierro en bruto vanilla teñido (`MetalColors`, 0x8496D8), como el lingote. Las imágenes viejas quedan en `../texturas_originales_backup/*_128_pintado.png`.
+- `capatazHuntWavesAndReward` fallaba a veces: la prueba de la emboscada borraba por radio el Lote de la cacería (corren a la vez y cerca). `gameMobs` ahora solo cuenta el Lote que persigue al jugador de cada prueba.
+- Pendiente parecido: la mena de cinetrita sigue siendo una imagen pintada de 128 px.

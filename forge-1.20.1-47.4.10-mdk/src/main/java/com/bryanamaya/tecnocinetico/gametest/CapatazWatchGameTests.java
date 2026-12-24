@@ -85,9 +85,13 @@ public class CapatazWatchGameTests {
         return fp;
     }
 
-    private static java.util.List<net.minecraft.world.entity.Mob> gameMobs(GameTestHelper h, BlockPos around) {
+    /**
+     * Lote de un juego del Capataz que persigue a ESTE jugador: las pruebas corren a la vez y muy cerca, y contar o
+     * borrar por radio se llevaba los de la otra prueba (la cacería fallaba a veces con "la primera oleada no salió").
+     */
+    private static java.util.List<net.minecraft.world.entity.Mob> gameMobs(GameTestHelper h, BlockPos around, net.minecraft.world.entity.player.Player p) {
         return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(around).inflate(24, 32, 24),
-                m -> m.getPersistentData().getBoolean("TecnocineticoGame"));
+                m -> m.getPersistentData().getBoolean("TecnocineticoGame") && m.getTarget() == p);
     }
 
     @GameTest(template = "empty", timeoutTicks = 100)
@@ -97,12 +101,12 @@ public class CapatazWatchGameTests {
                 "La cacería no empezó");
         long now = h.getLevel().getGameTime();
         com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now);
-        var first = gameMobs(h, p.blockPosition());
+        var first = gameMobs(h, p.blockPosition(), p);
         h.assertTrue(first.size() >= 3 && first.stream().anyMatch(m -> m.getTarget() == p), "La primera oleada no salió: " + first.size());
         com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now + com.bryanamaya.tecnocinetico.lore.CapatazGames.HUNT_TICKS);
         h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazGames.game(p) == null, "La cacería no terminó a su hora");
-        h.assertTrue(gameMobs(h, p.blockPosition()).size() > first.size(), "No salieron las otras oleadas");
-        gameMobs(h, p.blockPosition()).forEach(net.minecraft.world.entity.Entity::discard);
+        h.assertTrue(gameMobs(h, p.blockPosition(), p).size() > first.size(), "No salieron las otras oleadas");
+        gameMobs(h, p.blockPosition(), p).forEach(net.minecraft.world.entity.Entity::discard);
         h.succeed();
     }
 
@@ -113,7 +117,7 @@ public class CapatazWatchGameTests {
         com.bryanamaya.tecnocinetico.lore.CapatazGames.startBait(p, crate);
         h.assertTrue(h.getLevel().getBlockState(crate).is(net.minecraft.world.level.block.Blocks.BARREL), "No hay caja del regalo");
         com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, h.getLevel().getGameTime());
-        var ambush = gameMobs(h, crate);
+        var ambush = gameMobs(h, crate, p);
         h.assertTrue(ambush.size() >= 5 && com.bryanamaya.tecnocinetico.lore.CapatazGames.game(p) == null,
                 "El regalo no tendió la emboscada: " + ambush.size());
         ambush.forEach(net.minecraft.world.entity.Entity::discard);
