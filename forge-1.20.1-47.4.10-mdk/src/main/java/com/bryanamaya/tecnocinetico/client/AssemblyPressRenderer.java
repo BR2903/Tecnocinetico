@@ -12,14 +12,14 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Prensa de Ensamblaje manual: los materiales cargados se ven tumbados sobre el yunque, en la franja libre de delante
- * (entre el borde del yunque y la columna), uno al lado del otro.
+ * Prensa de Ensamblaje manual: los materiales cargados se ven tumbados ARRIBA del bloque, donde se golpea con el
+ * martillo (la caja superior del modelo, y = 16), uno al lado del otro.
  */
 public class AssemblyPressRenderer implements BlockEntityRenderer<KineticAssemblyPressBlockEntity> {
 
-    /** Cara de arriba del yunque (5/16) y centro de la franja libre de delante (z 3..6 del modelo). */
-    private static final double TOP = 5.0 / 16.0, ROW_Z = 4.4 / 16.0;
-    private static final double[] SLOT_X = {5.0 / 16.0, 8.0 / 16.0, 11.0 / 16.0};
+    /** Cara de arriba de la caja superior (16/16; ocupa x 1..15, z 5..16 del modelo) y centro de esa cara. */
+    private static final double TOP = 1.0, ROW_Z = 10.5 / 16.0;
+    private static final double[] SLOT_X = {4.3 / 16.0, 8.0 / 16.0, 11.7 / 16.0};
 
     public AssemblyPressRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -49,7 +49,7 @@ public class AssemblyPressRenderer implements BlockEntityRenderer<KineticAssembl
             pose.translate(SLOT_X[i] - 0.5, TOP + 0.01 + i * 0.002, ROW_Z - 0.5);
             pose.mulPose(Axis.XP.rotationDegrees(90));
             pose.mulPose(Axis.ZP.rotationDegrees(i * 25 - 25));
-            pose.scale(0.26F, 0.26F, 0.26F);
+            pose.scale(0.36F, 0.36F, 0.36F);
             mc.getItemRenderer().renderStatic(s, ItemDisplayContext.FIXED, light, overlay, pose, buffers, level, (int) be.getBlockPos().asLong() + i);
             pose.popPose();
         }
