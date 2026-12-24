@@ -341,3 +341,5 @@ Modelo 3D con gunkit en el plano del arco de Minecraft (diagonal; copia su vista
 
 ## Prensa de Ensamblaje (`tools/assembly_press_gen.py`)
 Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un atlas 64x64, con el modelo de 5 piezas y UV limpios. `preview` compara los tres estilos (`build/press_styles.png`); `scrap` es el elegido por el usuario (2026-12-23), `alloy` y `forge` quedan como alternativas.
+
+- **Módulos de armas nuevos** (`weapons_gen.py`, `module_parts`): tras generarlos, ajusta su vista de inventario una vez con `python tools/gui_fit.py src/main/resources/assets/tecnocinetico "y-135;x30" module_<id>` (si no, se ven mal en el inventario). Vista previa de inventario: `render_model.py <assets> out.png module_<id>@gui`.

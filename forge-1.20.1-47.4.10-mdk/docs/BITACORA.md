@@ -1157,3 +1157,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `ejectOverflow` devuelve también granadas y cohetes (del tipo cargado) al quitar el módulo de capacidad; las células de impulso no se parten.
 - Modelos: las 6 armas entran en el bucle de 8 combinaciones de `weapons_gen.py`; la minigun genera 8 × (normal, giro 1, giro 2, caja fuera). GameTest `tier3WeaponModules`.
 - Nota: `capatazhuntwavesandreward` volvió a fallar una vez ("la primera oleada no salió: 2") y pasó al repetir; sigue algo inestable.
+- Los 33 módulos nuevos no tenían `display.gui` (se veían diminutos/mal en el inventario): ajustados con `python tools/gui_fit.py <assets> "y-135;x30" module_<id>` como los antiguos (weapons_gen conserva el gui ya ajustado; un módulo NUEVO hay que ajustarlo así una vez).
