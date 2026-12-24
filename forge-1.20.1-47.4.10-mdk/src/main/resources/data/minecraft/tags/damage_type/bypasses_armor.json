@@ -5,6 +5,9 @@
     "tecnocinetico:overheat",
     "tecnocinetico:ash_lungs",
     "tecnocinetico:kinetic_impact",
-    "tecnocinetico:data_corruption"
+    "tecnocinetico:data_corruption",
+    "tecnocinetico:acid",
+    "tecnocinetico:inertia_beam",
+    "tecnocinetico:emp"
   ]
 }

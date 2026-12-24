@@ -1163,3 +1163,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - La mena de inercita (piedra y pizarra) y la Inercita en Bruto eran imágenes pintadas de 128 px (no parecían de Minecraft). Ahora: capa `block/inercita_ore_overlay.png` de 16 px (grumos azul acero dibujados a mano, `metals_gen.inercita_overlay`) sobre la piedra/pizarra vanilla, como plomo y estaño; la Inercita en Bruto es el hierro en bruto vanilla teñido (`MetalColors`, 0x8496D8), como el lingote. Las imágenes viejas quedan en `../texturas_originales_backup/*_128_pintado.png`.
 - `capatazHuntWavesAndReward` fallaba a veces: la prueba de la emboscada borraba por radio el Lote de la cacería (corren a la vez y cerca). `gameMobs` ahora solo cuenta el Lote que persigue al jugador de cada prueba.
 - (Corrección: la mena de cinetrita ya era pixel art de 16 px; no hace falta cambiarla. Quedan sin usar `item/raw_piroxite.png`, `raw_nullite.png`, `piroxite_ingot.png` y `nullite_ingot.png` de 128 px: esos objetos usan el hierro vanilla teñido.)
+
+## 2026-12-23 — Claude — Sin "magia" en los mensajes de muerte
+- El ácido sulfúrico, el haz de las anclas (Araña de Asedio y Ancla) y el pulso EMP de la arena del End usaban el daño mágico de Minecraft ("murió por magia"). Ahora tienen tipos propios (`effect/HazardDamage`: `acid`, `inertia_beam`, `emp`) con sus mensajes ("se disolvió en ácido", "fue aplastado por el haz de inercia de…", "se frió con un pulso electromagnético"). Siguen ignorando la armadura (`minecraft:bypasses_armor`), así que el balance no cambia.
+- Guía: la Matriarca "suelta" crías (antes "invoca").
+- Revisión del usuario: no hay runas, glifos ni símbolos mágicos propios del mod en el Overworld.
+- GameTest de la cacería: la búsqueda del Lote tenía solo 32 bloques de altura; si salía sobre una estructura alta de otra prueba no se contaba. Ahora 256 (solo cuenta los que persiguen a su jugador).

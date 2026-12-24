@@ -80,7 +80,7 @@ public final class BossAnchor {
                     ParticleShapes.line(server, BEAM_CORE, emitter(), to, (int) (to.distanceTo(emitter()) * 4));
                     server.sendParticles(BEAM, to.x, to.y, to.z, 30, 0.4, 0.6, 0.4, 0.0);
                     p.addEffect(new MobEffectInstance(ModEffects.INERTIA_ANCHOR.get(), 60, 0), boss);
-                    p.hurt(boss.damageSources().indirectMagic(boss, boss), 3.0F);
+                    p.hurt(com.bryanamaya.tecnocinetico.effect.HazardDamage.of(boss.level(), com.bryanamaya.tecnocinetico.effect.HazardDamage.INERTIA_BEAM, boss), 3.0F);
                     server.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.ANCHOR_PULL.get(), boss.getSoundSource(), 1.6F, 0.9F);
                 }
                 reset();

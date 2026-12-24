@@ -146,7 +146,7 @@ public final class ModFluids {
             if (!level.isClientSide && entity instanceof LivingEntity living && living.tickCount % 10 == 0
                     && !com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.hasFullSet(living,
                     com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.Kind.HAZMAT)) {   // el traje completo protege del ácido
-                living.hurt(level.damageSources().magic(), 2.0F);
+                living.hurt(com.bryanamaya.tecnocinetico.effect.HazardDamage.of(level, com.bryanamaya.tecnocinetico.effect.HazardDamage.ACID, null), 2.0F);
             }
         }
     }

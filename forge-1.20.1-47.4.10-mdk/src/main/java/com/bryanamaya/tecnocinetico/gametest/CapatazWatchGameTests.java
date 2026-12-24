@@ -87,10 +87,11 @@ public class CapatazWatchGameTests {
 
     /**
      * Lote de un juego del Capataz que persigue a ESTE jugador: las pruebas corren a la vez y muy cerca, y contar o
-     * borrar por radio se llevaba los de la otra prueba (la cacería fallaba a veces con "la primera oleada no salió").
+     * borrar por radio se llevaba los de la otra prueba. Altura amplia: el Lote sale sobre el terreno, y las estructuras
+     * que generan otras pruebas cerca pueden dejarlo muy por encima del jugador.
      */
     private static java.util.List<net.minecraft.world.entity.Mob> gameMobs(GameTestHelper h, BlockPos around, net.minecraft.world.entity.player.Player p) {
-        return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(around).inflate(24, 32, 24),
+        return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(around).inflate(24, 256, 24),
                 m -> m.getPersistentData().getBoolean("TecnocineticoGame") && m.getTarget() == p);
     }
 

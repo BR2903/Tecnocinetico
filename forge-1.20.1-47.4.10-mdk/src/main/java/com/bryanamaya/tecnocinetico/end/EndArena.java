@@ -458,7 +458,7 @@ public final class EndArena {
             Vec3 push = p.position().subtract(at).multiply(1, 0, 1).normalize().scale(1.3);
             p.push(push.x, 0.45, push.z);
             p.hurtMarked = true;
-            p.hurt(end.damageSources().magic(), 4.0F);
+            p.hurt(com.bryanamaya.tecnocinetico.effect.HazardDamage.of(end, com.bryanamaya.tecnocinetico.effect.HazardDamage.EMP, null), 4.0F);
         }
     }
 

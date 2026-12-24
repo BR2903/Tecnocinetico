@@ -1163,7 +1163,7 @@
   "advancements.tecnocinetico.guide.matriarch.title": "Swarm Matriarch",
   "advancements.tecnocinetico.guide.matriarch.description": "Defeat the Matriarch and get the Adaptive Flight Core.",
   "guide.tecnocinetico.matriarch.where": "In the Swarm Laboratory, deep underground in the Deep Installation (in a normal world: the Deep Dark, under mountains): activate its Core Console.",
-  "guide.tecnocinetico.matriarch.use": "The hardest of the three: no weak spots and it summons broods. Bring your best gear.",
+  "guide.tecnocinetico.matriarch.use": "The hardest of the three: no weak spots and it releases broods. Bring your best gear.",
   "advancements.tecnocinetico.guide.fighter.title": "Core Fighter",
   "advancements.tecnocinetico.guide.fighter.description": "Assemble the Core Fighter.",
   "guide.tecnocinetico.fighter.where": "Industrial Assembler: the 3 boss parts + 24 plates + 32 titanium + 2 processors + servos, mechanisms and glass (2000 FE/t).",
@@ -1330,5 +1330,11 @@
   "item.tecnocinetico.module_big_ammo_box": "Large Ammo Box",
   "tooltip.tecnocinetico.module_big_ammo_box": "Minigun: 300 rounds (empties two boxes on reload)",
   "item.tecnocinetico.module_cooling_jacket": "Cooling Jacket",
-  "tooltip.tecnocinetico.module_cooling_jacket": "Minigun: bursts spread half as much"
+  "tooltip.tecnocinetico.module_cooling_jacket": "Minigun: bursts spread half as much",
+  "death.attack.tecnocinetico.acid": "%1$s dissolved in acid",
+  "death.attack.tecnocinetico.acid.player": "%1$s dissolved in acid while fleeing %2$s",
+  "death.attack.tecnocinetico.inertia_beam": "%1$s was crushed by %2$s's inertia beam",
+  "death.attack.tecnocinetico.inertia_beam.item": "%1$s was crushed by %2$s's inertia beam",
+  "death.attack.tecnocinetico.emp": "%1$s was fried by an electromagnetic pulse",
+  "death.attack.tecnocinetico.emp.player": "%1$s was fried by an electromagnetic pulse while fleeing %2$s"
 }

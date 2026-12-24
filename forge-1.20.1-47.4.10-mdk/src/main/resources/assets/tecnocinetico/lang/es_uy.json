@@ -1163,7 +1163,7 @@
   "advancements.tecnocinetico.guide.matriarch.title": "Matriarca del Enjambre",
   "advancements.tecnocinetico.guide.matriarch.description": "Derrota a la Matriarca y consigue el Núcleo de Vuelo Adaptativo.",
   "guide.tecnocinetico.matriarch.where": "En el Laboratorio del Enjambre, muy bajo tierra en la Instalación Profunda (en mundo normal: la Oscuridad Profunda, bajo las montañas): activa su Consola del Núcleo.",
-  "guide.tecnocinetico.matriarch.use": "La más dura de las tres: sin puntos débiles e invoca crías. Lleva el mejor equipo que tengas.",
+  "guide.tecnocinetico.matriarch.use": "La más dura de las tres: sin puntos débiles y suelta crías. Lleva el mejor equipo que tengas.",
   "advancements.tecnocinetico.guide.fighter.title": "Caza del Núcleo",
   "advancements.tecnocinetico.guide.fighter.description": "Ensambla el Caza del Núcleo.",
   "guide.tecnocinetico.fighter.where": "Ensamblador Industrial: las 3 piezas de los jefes + 24 placas + 32 titanio + 2 procesadores + servos, mecanismos y vidrio (2000 FE/t).",
@@ -1330,5 +1330,11 @@
   "item.tecnocinetico.module_big_ammo_box": "Caja de Munición Grande",
   "tooltip.tecnocinetico.module_big_ammo_box": "Minigun: 300 balas (vacía dos cajas al recargar)",
   "item.tecnocinetico.module_cooling_jacket": "Camisa de Refrigeración",
-  "tooltip.tecnocinetico.module_cooling_jacket": "Minigun: la ráfaga abre la mitad el grupo"
+  "tooltip.tecnocinetico.module_cooling_jacket": "Minigun: la ráfaga abre la mitad el grupo",
+  "death.attack.tecnocinetico.acid": "%1$s se disolvió en ácido",
+  "death.attack.tecnocinetico.acid.player": "%1$s se disolvió en ácido huyendo de %2$s",
+  "death.attack.tecnocinetico.inertia_beam": "%1$s fue aplastado por el haz de inercia de %2$s",
+  "death.attack.tecnocinetico.inertia_beam.item": "%1$s fue aplastado por el haz de inercia de %2$s",
+  "death.attack.tecnocinetico.emp": "%1$s se frió con un pulso electromagnético",
+  "death.attack.tecnocinetico.emp.player": "%1$s se frió con un pulso electromagnético huyendo de %2$s"
 }

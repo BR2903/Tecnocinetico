@@ -221,7 +221,7 @@ public class AnchorEntity extends Monster {
     private void anchor(LivingEntity t) {
         beamParticles(t, true);
         t.addEffect(new MobEffectInstance(ModEffects.INERTIA_ANCHOR.get(), 60, 0), this);
-        t.hurt(damageSources().indirectMagic(this, this), 3.0F);
+        t.hurt(com.bryanamaya.tecnocinetico.effect.HazardDamage.of(level(), com.bryanamaya.tecnocinetico.effect.HazardDamage.INERTIA_BEAM, this), 3.0F);
         level().playSound(null, t.getX(), t.getY(), t.getZ(), ModSounds.ANCHOR_PULL.get(), getSoundSource(), 1.6F, 1.0F);
         playSound(ModSounds.ANCHOR_PULL.get(), 1.0F, 0.8F);
     }
