@@ -61,6 +61,7 @@ public class WeaponBenchScreen extends AbstractContainerScreen<WeaponBenchMenu> 
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        renderStats(graphics);
 
         // Ayuda al pasar el ratón por una ranura vacía
         if (hoveredSlot != null && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
@@ -77,5 +78,73 @@ public class WeaponBenchScreen extends AbstractContainerScreen<WeaponBenchMenu> 
                         mouseX, mouseY);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ panel de estadísticas
+
+    private static final int PANEL_W = 124;
+
+    /**
+     * Panel a la derecha: estadísticas del arma con sus módulos. Al pasar el ratón por una ranura de módulo vacía,
+     * cada valor muestra cómo cambiaría con ese módulo (verde si mejora, rojo si empeora).
+     */
+    private void renderStats(GuiGraphics g) {
+        ItemStack weapon = menu.getSlot(WeaponBenchMenu.WEAPON_SLOT).getItem();
+        if (weapon.isEmpty()) {
+            return;
+        }
+        List<WeaponStats.Row> now = WeaponStats.of(weapon);
+        if (now.isEmpty()) {
+            return;
+        }
+        List<WeaponStats.Row> preview = null;
+        Component previewName = null;
+        if (hoveredSlot instanceof WeaponBenchMenu.ModuleSlot ms && !ms.hasItem() && ms.isActive()) {
+            ItemStack copy = weapon.copy();
+            WeaponModule.install(copy, ms.getModule());
+            preview = WeaponStats.of(copy);
+            previewName = ms.getModule().displayName();
+        }
+        int x = leftPos + imageWidth + 4, y = topPos;
+        if (x + PANEL_W > width) {                 // pantalla estrecha: el panel va a la izquierda
+            x = leftPos - PANEL_W - 4;
+        }
+        int lines = now.size() + 2 + (previewName != null ? 1 : 0) + (WeaponStats.usesBullets(weapon) ? 2 : 0);
+        int h = 8 + lines * 11;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        g.fill(x, y, x + PANEL_W, y + h, 0xE0202428);
+        g.fill(x, y, x + PANEL_W, y + 1, 0xFF6A6F78);
+        g.fill(x, y + h - 1, x + PANEL_W, y + h, 0xFF101214);
+        int ty = y + 5;
+        g.drawString(font, Component.translatable("gui.tecnocinetico.bench.stats.title").withStyle(ChatFormatting.GOLD), x + 5, ty, 0xFFFFFF, false);
+        ty += 13;
+        for (int i = 0; i < now.size(); i++) {
+            WeaponStats.Row r = now.get(i);
+            g.drawString(font, Component.translatable("gui.tecnocinetico.bench.stats." + r.key()), x + 5, ty, 0xB8BCC4, false);
+            Component val = r.text().equals("%explosion") ? Component.translatable("gui.tecnocinetico.bench.stats.explosion") : Component.literal(r.text());
+            int color = 0xFFFFFF;
+            if (preview != null && i < preview.size() && preview.get(i).key().equals(r.key())) {
+                WeaponStats.Row p = preview.get(i);
+                if (Math.abs(p.value() - r.value()) > 1e-4) {
+                    boolean better = (p.value() > r.value()) == r.higherIsBetter();
+                    color = better ? 0x6EE87A : 0xF06A5A;
+                    val = p.text().equals("%explosion") ? val : Component.literal(p.text());
+                }
+            }
+            g.drawString(font, val, x + PANEL_W - 5 - font.width(val), ty, color, false);
+            ty += 11;
+        }
+        if (previewName != null) {
+            ty += 2;
+            g.drawString(font, Component.translatable("gui.tecnocinetico.bench.stats.with", previewName).withStyle(ChatFormatting.AQUA), x + 5, ty, 0xFFFFFF, false);
+            ty += 11;
+        }
+        if (WeaponStats.usesBullets(weapon)) {
+            ty += 2;
+            g.drawString(font, Component.translatable("gui.tecnocinetico.bench.stats.ammo_flesh"), x + 5, ty, 0x9A9EA6, false);
+            g.drawString(font, Component.translatable("gui.tecnocinetico.bench.stats.ammo_machine"), x + 5, ty + 10, 0x9A9EA6, false);
+        }
+        g.pose().popPose();
     }
 }

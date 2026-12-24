@@ -1248,5 +1248,18 @@
   "guide.tecnocinetico.total": "PROGRESS %s%% · %s/%s",
   "guide.tecnocinetico.empty": "No guide data.",
   "guide.tecnocinetico.jei_where": "§lWhere:§r %s",
-  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s"
+  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s",
+  "gui.tecnocinetico.bench.stats.title": "Stats",
+  "gui.tecnocinetico.bench.stats.damage": "Damage",
+  "gui.tecnocinetico.bench.stats.rate": "Shots/s",
+  "gui.tecnocinetico.bench.stats.dps": "Damage/s",
+  "gui.tecnocinetico.bench.stats.range": "Range",
+  "gui.tecnocinetico.bench.stats.mag": "Magazine",
+  "gui.tecnocinetico.bench.stats.reload": "Reload",
+  "gui.tecnocinetico.bench.stats.reload_each": "Reload each",
+  "gui.tecnocinetico.bench.stats.spread": "Spread",
+  "gui.tecnocinetico.bench.stats.explosion": "Explosion",
+  "gui.tecnocinetico.bench.stats.with": "With %s",
+  "gui.tecnocinetico.bench.stats.ammo_flesh": "Standard: flesh",
+  "gui.tecnocinetico.bench.stats.ammo_machine": "Kinetic: machines"
 }

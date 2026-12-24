@@ -1248,5 +1248,18 @@
   "guide.tecnocinetico.total": "PROGRESO %s%% · %s/%s",
   "guide.tecnocinetico.empty": "Sin datos de la guía.",
   "guide.tecnocinetico.jei_where": "§lDónde:§r %s",
-  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s"
+  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s",
+  "gui.tecnocinetico.bench.stats.title": "Estadísticas",
+  "gui.tecnocinetico.bench.stats.damage": "Daño",
+  "gui.tecnocinetico.bench.stats.rate": "Disparos/s",
+  "gui.tecnocinetico.bench.stats.dps": "Daño/s",
+  "gui.tecnocinetico.bench.stats.range": "Alcance",
+  "gui.tecnocinetico.bench.stats.mag": "Cargador",
+  "gui.tecnocinetico.bench.stats.reload": "Recarga",
+  "gui.tecnocinetico.bench.stats.reload_each": "Recarga c/u",
+  "gui.tecnocinetico.bench.stats.spread": "Dispersión",
+  "gui.tecnocinetico.bench.stats.explosion": "Explosión",
+  "gui.tecnocinetico.bench.stats.with": "Con %s",
+  "gui.tecnocinetico.bench.stats.ammo_flesh": "Normales: carne",
+  "gui.tecnocinetico.bench.stats.ammo_machine": "Cinéticas: máquinas"
 }

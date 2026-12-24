@@ -1129,3 +1129,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Prensa de Ensamblaje manual: los materiales cargados se ven tumbados sobre el yunque (renderer nuevo + sincronización del inventario con los clientes; antes el cliente no los conocía).
 - Instalado **ItemPhysic Lite 1.6.13** + **CreativeCore 2.12.44** (Modrinth, LGPL, SHA-1 comprobado) en el modpack del escritorio y en la instancia de pruebas: los objetos tirados quedan tumbados en el suelo. Es **solo de cliente**: no va en `build.gradle` (tumba `runGameTestServer`) ni en un servidor dedicado.
 - Los materiales se ven ahora ARRIBA de la prensa (donde se golpea), no en el yunque de abajo (pedido del usuario).
+
+## 2026-12-23 — Claude — Banco de Armas: panel de estadísticas
+- El usuario eligió para el banco: estadísticas y módulos para más armas, yendo **arma por arma**. Hecho el panel: daño (perdigones × daño), disparos/s, daño/s, alcance, cargador, recarga (c/u en las de cartucho a cartucho) y dispersión; al pasar el ratón por un módulo, los valores cambian a verde/rojo con lo que haría. Recuerda la regla de munición. Pendiente: módulos para subfusil, ametralladora, francotirador, arco y tier 3, de uno en uno.
