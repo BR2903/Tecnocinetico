@@ -151,6 +151,27 @@ public class ModItems {
     public static final RegistryObject<Item> MODULE_BIPOD = module(WeaponModule.BIPOD);
     public static final RegistryObject<Item> MODULE_HEAVY_BARREL = module(WeaponModule.HEAVY_BARREL);
     public static final RegistryObject<Item> MODULE_BELT_BOX = module(WeaponModule.BELT_BOX);
+    public static final RegistryObject<Item> MODULE_HOLO_SIGHT = module(WeaponModule.HOLO_SIGHT);
+    public static final RegistryObject<Item> MODULE_COMPENSATOR = module(WeaponModule.COMPENSATOR);
+    public static final RegistryObject<Item> MODULE_DUAL_MAG = module(WeaponModule.DUAL_MAG);
+    public static final RegistryObject<Item> MODULE_QUICK_CAPACITORS = module(WeaponModule.QUICK_CAPACITORS);
+    public static final RegistryObject<Item> MODULE_OVERCHARGE_COIL = module(WeaponModule.OVERCHARGE_COIL);
+    public static final RegistryObject<Item> MODULE_REINFORCED_RAILS = module(WeaponModule.REINFORCED_RAILS);
+    public static final RegistryObject<Item> MODULE_LONG_TUBE = module(WeaponModule.LONG_TUBE);
+    public static final RegistryObject<Item> MODULE_BIG_DRUM = module(WeaponModule.BIG_DRUM);
+    public static final RegistryObject<Item> MODULE_QUICK_DRUM = module(WeaponModule.QUICK_DRUM);
+    public static final RegistryObject<Item> MODULE_WIDE_EMITTER = module(WeaponModule.WIDE_EMITTER);
+    public static final RegistryObject<Item> MODULE_FOCUS_LENS = module(WeaponModule.FOCUS_LENS);
+    public static final RegistryObject<Item> MODULE_CELL_REGULATOR = module(WeaponModule.CELL_REGULATOR);
+    public static final RegistryObject<Item> MODULE_CHAIN_COIL = module(WeaponModule.CHAIN_COIL);
+    public static final RegistryObject<Item> MODULE_IONIZER = module(WeaponModule.IONIZER);
+    public static final RegistryObject<Item> MODULE_DISCHARGE_CAPACITOR = module(WeaponModule.DISCHARGE_CAPACITOR);
+    public static final RegistryObject<Item> MODULE_TWIN_TUBE = module(WeaponModule.TWIN_TUBE);
+    public static final RegistryObject<Item> MODULE_ROCKET_LOADER = module(WeaponModule.ROCKET_LOADER);
+    public static final RegistryObject<Item> MODULE_TRACKING_COMPUTER = module(WeaponModule.TRACKING_COMPUTER);
+    public static final RegistryObject<Item> MODULE_SPIN_MOTOR = module(WeaponModule.SPIN_MOTOR);
+    public static final RegistryObject<Item> MODULE_BIG_AMMO_BOX = module(WeaponModule.BIG_AMMO_BOX);
+    public static final RegistryObject<Item> MODULE_COOLING_JACKET = module(WeaponModule.COOLING_JACKET);
     /** Bala Cinética: la munición normal de la pistola (va dentro de un cargador). */
     /** Bala Normal (plomo, latón, pólvora): calibre de pistola, subfusil y revólver. Paquete de 6. */
     public static final RegistryObject<Item> STANDARD_ROUND = ITEMS.register("standard_round",
@@ -194,6 +215,27 @@ public class ModItems {
             case BIPOD -> MODULE_BIPOD.get();
             case HEAVY_BARREL -> MODULE_HEAVY_BARREL.get();
             case BELT_BOX -> MODULE_BELT_BOX.get();
+            case HOLO_SIGHT -> MODULE_HOLO_SIGHT.get();
+            case COMPENSATOR -> MODULE_COMPENSATOR.get();
+            case DUAL_MAG -> MODULE_DUAL_MAG.get();
+            case QUICK_CAPACITORS -> MODULE_QUICK_CAPACITORS.get();
+            case OVERCHARGE_COIL -> MODULE_OVERCHARGE_COIL.get();
+            case REINFORCED_RAILS -> MODULE_REINFORCED_RAILS.get();
+            case LONG_TUBE -> MODULE_LONG_TUBE.get();
+            case BIG_DRUM -> MODULE_BIG_DRUM.get();
+            case QUICK_DRUM -> MODULE_QUICK_DRUM.get();
+            case WIDE_EMITTER -> MODULE_WIDE_EMITTER.get();
+            case FOCUS_LENS -> MODULE_FOCUS_LENS.get();
+            case CELL_REGULATOR -> MODULE_CELL_REGULATOR.get();
+            case CHAIN_COIL -> MODULE_CHAIN_COIL.get();
+            case IONIZER -> MODULE_IONIZER.get();
+            case DISCHARGE_CAPACITOR -> MODULE_DISCHARGE_CAPACITOR.get();
+            case TWIN_TUBE -> MODULE_TWIN_TUBE.get();
+            case ROCKET_LOADER -> MODULE_ROCKET_LOADER.get();
+            case TRACKING_COMPUTER -> MODULE_TRACKING_COMPUTER.get();
+            case SPIN_MOTOR -> MODULE_SPIN_MOTOR.get();
+            case BIG_AMMO_BOX -> MODULE_BIG_AMMO_BOX.get();
+            case COOLING_JACKET -> MODULE_COOLING_JACKET.get();
         };
     }
 
@@ -457,7 +499,7 @@ public class ModItems {
                     new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Fusil de asalto: automático, 30 balas de rifle, 8 de daño, 70 bloques, ~7 disparos/s (53/s). */
     public static final RegistryObject<Item> ASSAULT_RIFLE = ITEMS.register("assault_rifle",
-            () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.HEAVY, com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.AUTO, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.ASSAULT, com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.AUTO, new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     30, () -> RIFLE_ROUND.get(), 1, 8.0F, 70.0D, 2.8F, 0.7F, 3, 50, 1.8F, 1.2F, 0.7F, 1.05F),
                     new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Lanzagranadas: tambor de 4 Granadas Cinéticas (rebotan, estallan sin romper bloques). */

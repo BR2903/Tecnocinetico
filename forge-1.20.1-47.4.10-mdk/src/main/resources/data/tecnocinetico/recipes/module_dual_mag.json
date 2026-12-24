@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PMP"
+  ],
+  "key": {
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    },
+    "M": {
+      "item": "tecnocinetico:rifle_magazine"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_dual_mag",
+    "count": 1
+  }
+}

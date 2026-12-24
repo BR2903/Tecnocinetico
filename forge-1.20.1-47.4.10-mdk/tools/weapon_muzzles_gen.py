@@ -15,6 +15,10 @@ def main():
             zz=f'((m & 2) != 0 ? {cut} : {z}) - ((m & 1) != 0 ? {choke} : 0)'
         elif name in {"bolt_rifle","semi_rifle"}:
             zz=f'((m & 4) != 0 ? {muzzle_point(name,4)[2]} : {z})'
+        elif name in {"assault_rifle"}:
+            zz=f'((m & 2) != 0 ? {muzzle_point(name,2)[2]} : {z})'
+        elif name in {"grenade_launcher"}:
+            zz=f'((m & 1) != 0 ? {muzzle_point(name,1)[2]} : {z})'
         elif name=="kinetic_smg":
             zz=f'((m & 1) != 0 ? {muzzle_point(name,1)[2]} : {z})'
         else: zz=str(z)

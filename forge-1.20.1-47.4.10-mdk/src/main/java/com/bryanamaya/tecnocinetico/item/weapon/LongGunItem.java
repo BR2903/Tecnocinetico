@@ -119,8 +119,11 @@ public class LongGunItem extends Item {
     public float spread(ItemStack s, boolean aiming) {
         float base = aiming ? stats.aimSpreadDeg() : stats.spreadDeg();
         if (action == Action.AUTO && s.getTag() != null) {
-            float growth = has(s, WeaponModule.FOREGRIP) || has(s, WeaponModule.HEAVY_BARREL) ? 0.06F : 0.12F;
+            float growth = has(s, WeaponModule.FOREGRIP) || has(s, WeaponModule.HEAVY_BARREL) || has(s, WeaponModule.COOLING_JACKET) ? 0.06F : 0.12F;
             base *= 1.0F + growth * s.getTag().getFloat(TAG_HEAT);         // la ráfaga abre el grupo
+        }
+        if (aiming && has(s, WeaponModule.HOLO_SIGHT)) {
+            base *= 0.5F;
         }
         if (has(s, WeaponModule.CHOKE)) {
             base *= 0.6F;
@@ -133,17 +136,19 @@ public class LongGunItem extends Item {
 
     public float damage(ItemStack s) {
         return stats.damage() * (has(s, WeaponModule.SAWED_OFF) ? 1.25F : 1.0F) * (has(s, WeaponModule.HEAVY_BARREL) ? 1.25F : 1.0F)
+                * (has(s, WeaponModule.OVERCHARGE_COIL) ? 1.25F : 1.0F) * (has(s, WeaponModule.DISCHARGE_CAPACITOR) ? 1.3F : 1.0F)
                 + (has(s, WeaponModule.RIFLE_BARREL) ? 6.0F : 0.0F);
     }
 
     public double range(ItemStack s) {
-        return stats.range() * (has(s, WeaponModule.SAWED_OFF) ? 0.7D : 1.0D) * (has(s, WeaponModule.SUPPRESSOR) ? 0.85D : 1.0D)
+        return stats.range() * (has(s, WeaponModule.SAWED_OFF) ? 0.7D : 1.0D) * (has(s, WeaponModule.SUPPRESSOR) ? 0.85D : 1.0D) * (has(s, WeaponModule.FOCUS_LENS) ? 1.5D : 1.0D)
                 + (has(s, WeaponModule.RIFLE_BARREL) ? 20.0D : 0.0D);
     }
 
     public int loadTicks(ItemStack s) {
         float f = (has(s, WeaponModule.SPEED_LOADER) ? 0.6F : 1.0F) * (has(s, WeaponModule.DRUM_MAG) ? 1.4F : 1.0F)
-                * (has(s, WeaponModule.BELT_BOX) ? 1.3F : 1.0F);
+                * (has(s, WeaponModule.BELT_BOX) ? 1.3F : 1.0F) * (has(s, WeaponModule.DUAL_MAG) ? 1.3F : 1.0F)
+                * (has(s, WeaponModule.QUICK_DRUM) || has(s, WeaponModule.ROCKET_LOADER) ? 0.6F : 1.0F);
         return Math.max(4, Math.round(stats.loadTicks() * f));
     }
 
@@ -155,13 +160,18 @@ public class LongGunItem extends Item {
 
     /** Balas que caben (el Cargador de Tambor y la Caja de Cinta Larga lo suben). */
     public int capacity(ItemStack s) {
-        return has(s, WeaponModule.DRUM_MAG) ? 35 : has(s, WeaponModule.BELT_BOX) ? 100 : stats.capacity();
+        return has(s, WeaponModule.DRUM_MAG) ? 35 : has(s, WeaponModule.BELT_BOX) ? 100 : has(s, WeaponModule.DUAL_MAG) ? 50
+                : has(s, WeaponModule.BIG_DRUM) ? 6 : has(s, WeaponModule.TWIN_TUBE) ? 2 : has(s, WeaponModule.CELL_REGULATOR) ? 9
+                : has(s, WeaponModule.BIG_AMMO_BOX) ? 300 : stats.capacity();
     }
 
     /** Multiplicador del retroceso (lo aplica el cliente): empuñadura, freno de boca y bípode agachado. */
     public float recoilFactor(ItemStack s, Player player) {
         float f = 1.0F;
         if (has(s, WeaponModule.FOREGRIP)) {
+            f *= 0.6F;
+        }
+        if (has(s, WeaponModule.COMPENSATOR)) {
             f *= 0.6F;
         }
         if (has(s, WeaponModule.MUZZLE_BRAKE)) {
@@ -194,7 +204,14 @@ public class LongGunItem extends Item {
         }
         setAmmo(gun, capacity(gun));
         if (!GunMagazines.magazineFed(this)) {
-            return ItemStack.EMPTY;
+            // granadas y cohetes (1 por objeto): vuelven al inventario del mismo tipo que estaban cargados
+            Item ammo = stats.ammo().get();
+            if (com.bryanamaya.tecnocinetico.item.custom.AmmoPackItem.size(ammo) != 1 || this instanceof PulseCannonItem) {
+                return ItemStack.EMPTY;                                       // (las células de impulso no se parten)
+            }
+            Item kind = com.bryanamaya.tecnocinetico.item.custom.KineticRounds.isSeeker(gun) ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.seekerOf(ammo)
+                    : com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.kineticOf(ammo) : ammo;
+            return new ItemStack(kind != null ? kind : ammo, extra);
         }
         ItemStack mag = new ItemStack(GunMagazines.of(this).get(0));
         MagazineItem.setContents(mag, extra, 0);

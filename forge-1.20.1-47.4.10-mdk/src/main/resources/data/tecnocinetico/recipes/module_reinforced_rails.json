@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "N N",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    },
+    "N": {
+      "item": "tecnocinetico:inercita_ingot"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_reinforced_rails",
+    "count": 1
+  }
+}

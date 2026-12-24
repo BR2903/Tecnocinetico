@@ -23,7 +23,7 @@ public class RocketLauncherItem extends LongGunItem {
     public static final double SEEKER_RANGE = 96.0D, SEEKER_CONE = 20.0D;
 
     public RocketLauncherItem(Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.DRUM, stats, properties);
+        super(WeaponModule.Family.ROCKET, Action.DRUM, stats, properties);
     }
 
     @Override
@@ -38,7 +38,9 @@ public class RocketLauncherItem extends LongGunItem {
                 : KineticRounds.is(gun) ? GuidedRocketEntity.Kind.KINETIC : GuidedRocketEntity.Kind.NORMAL;
         GuidedRocketEntity r = new GuidedRocketEntity(level, player, kind);
         if (kind == GuidedRocketEntity.Kind.SEEKER) {
-            r.lockOn(KineticRounds.seekTarget(level, player, player.getEyePosition(), look, SEEKER_RANGE, SEEKER_CONE));
+            boolean tracking = WeaponModule.has(gun, WeaponModule.TRACKING_COMPUTER);              // Ordenador de Seguimiento
+            r.lockOn(KineticRounds.seekTarget(level, player, player.getEyePosition(), look,
+                    tracking ? 140.0D : SEEKER_RANGE, tracking ? SEEKER_CONE * 2 : SEEKER_CONE));
         }
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
         r.setPos(from.x, from.y, from.z);

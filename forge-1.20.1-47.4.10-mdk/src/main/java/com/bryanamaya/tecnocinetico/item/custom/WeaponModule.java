@@ -71,10 +71,54 @@ public enum WeaponModule {
     /** Cañón Pesado: +25 % de daño y la ráfaga abre la mitad el grupo. */
     HEAVY_BARREL("heavy_barrel", Family.LMG),
     /** Caja de Cinta Larga: 100 balas (vacía dos cajas al recargar), recarga un 30 % más lenta. */
-    BELT_BOX("belt_box", Family.LMG);
+    BELT_BOX("belt_box", Family.LMG),
+
+    // ---- Tier 3: fusil de asalto, rifle de riel, lanzagranadas, cañón de impulso, arco voltaico, lanzacohetes, minigun
+    /** Mira Holográfica: apuntando, la mitad de dispersión. */
+    HOLO_SIGHT("holo_sight", Family.ASSAULT),
+    /** Compensador: -40 % de retroceso. */
+    COMPENSATOR("compensator", Family.ASSAULT),
+    /** Cargadores Acoplados: 50 balas (vacía dos cargadores), recarga un 30 % más lenta. */
+    DUAL_MAG("dual_mag", Family.ASSAULT),
+    /** Condensadores Rápidos: carga completa en 1 s (antes 1,5 s). */
+    QUICK_CAPACITORS("quick_capacitors", Family.RAIL),
+    /** Bobinas de Sobrecarga: +25 % de daño. */
+    OVERCHARGE_COIL("overcharge_coil", Family.RAIL),
+    /** Raíles Reforzados: atraviesa 7 enemigos y 12 bloques blandos (antes 4 y 6). */
+    REINFORCED_RAILS("reinforced_rails", Family.RAIL),
+    /** Tubo Largo: la granada sale un 40 % más rápida (llega más lejos). */
+    LONG_TUBE("long_tube", Family.GRENADE),
+    /** Tambor de Seis: 6 granadas (antes 4). */
+    BIG_DRUM("big_drum", Family.GRENADE),
+    /** Palanca de Carga: carga las granadas un 40 % más rápido. */
+    QUICK_DRUM("quick_drum", Family.GRENADE),
+    /** Campana Ancha: cono de 50° (antes 35°). No se combina con la Lente de Enfoque. */
+    WIDE_EMITTER("wide_emitter", Family.PULSE),
+    /** Lente de Enfoque: 12 bloques de alcance y cono de 25°. No se combina con la Campana Ancha. */
+    FOCUS_LENS("focus_lens", Family.PULSE),
+    /** Regulador de Célula: 9 disparos por Célula de Impulso (antes 6). */
+    CELL_REGULATOR("cell_regulator", Family.PULSE),
+    /** Bobina de Cadena: el rayo salta a 7 objetivos (antes 4). */
+    CHAIN_COIL("chain_coil", Family.ARC),
+    /** Ionizador: el rayo salta hasta 10 bloques entre objetivos (antes 6). */
+    IONIZER("ionizer", Family.ARC),
+    /** Condensador de Descarga: +30 % de daño. */
+    DISCHARGE_CAPACITOR("discharge_capacitor", Family.ARC),
+    /** Tubo Doble: 2 cohetes cargados (antes 1). */
+    TWIN_TUBE("twin_tube", Family.ROCKET),
+    /** Bandeja de Carga: carga los cohetes un 40 % más rápido. */
+    ROCKET_LOADER("rocket_loader", Family.ROCKET),
+    /** Ordenador de Seguimiento: el Cohete Perseguidor fija desde 140 bloques y en un cono el doble de ancho. */
+    TRACKING_COMPUTER("tracking_computer", Family.ROCKET),
+    /** Motor de Arranque: los cañones giran a tope en 0,5 s (antes 1 s). */
+    SPIN_MOTOR("spin_motor", Family.MINIGUN),
+    /** Caja de Munición Grande: 300 balas (vacía dos cajas al recargar). */
+    BIG_AMMO_BOX("big_ammo_box", Family.MINIGUN),
+    /** Camisa de Refrigeración: la ráfaga abre la mitad el grupo. */
+    COOLING_JACKET("cooling_jacket", Family.MINIGUN);
 
     /** Tipo de arma al que pertenece cada módulo (los nuevos van al final; no se guardan). */
-    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW }
+    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW, ASSAULT, RAIL, GRENADE, PULSE, ARC, ROCKET, MINIGUN }
 
     private static final String TAG = "Modules";
 
@@ -111,7 +155,8 @@ public enum WeaponModule {
 
     /** Módulos incompatibles entre sí (no pueden instalarse a la vez). */
     public boolean conflictsWith(WeaponModule other) {
-        return (this == CHOKE && other == SAWED_OFF) || (this == SAWED_OFF && other == CHOKE);
+        return (this == CHOKE && other == SAWED_OFF) || (this == SAWED_OFF && other == CHOKE)
+                || (this == WIDE_EMITTER && other == FOCUS_LENS) || (this == FOCUS_LENS && other == WIDE_EMITTER);
     }
 
     /**

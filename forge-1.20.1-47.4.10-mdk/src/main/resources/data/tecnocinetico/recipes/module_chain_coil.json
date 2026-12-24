@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_chain_coil",
+    "count": 1
+  }
+}

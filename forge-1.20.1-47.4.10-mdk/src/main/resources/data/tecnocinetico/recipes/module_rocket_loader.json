@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "tecnocinetico:kinetic_servo"
+    },
+    "M": {
+      "item": "tecnocinetico:precision_mechanism"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_rocket_loader",
+    "count": 1
+  }
+}

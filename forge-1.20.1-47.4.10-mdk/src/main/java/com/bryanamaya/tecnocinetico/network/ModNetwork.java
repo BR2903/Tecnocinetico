@@ -289,7 +289,7 @@ public final class ModNetwork {
                     }
                     long held = p.level().getGameTime() - data.getLong(RAIL_START);
                     data.remove(RAIL_START);
-                    float allowed = (held + 3) / (float) com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.CHARGE_TICKS;
+                    float allowed = (held + 3) / (float) com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.chargeTicks(p.getMainHandItem());
                     float charge = Math.max(0.0F, Math.min(Math.min(1.0F, msg.charge()), allowed));
                     if (charge >= com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.MIN_CHARGE) {
                         g.tryFire(p, msg.aiming(), charge);

@@ -64,23 +64,23 @@ def smg(mag_out=False, mods=0):
 
 
 # ---------------------------------------------------------------- tier 3: rifle de riel
-def rail_rifle(mag_out=False):
-    return build_weapon("rail_rifle", reload=mag_out)
+def rail_rifle(mag_out=False, mods=0):
+    return build_weapon("rail_rifle", mods=mods, reload=mag_out)
 
 
 # ---------------------------------------------------------------- tier 3: fusil de asalto
-def assault_rifle(mag_out=False):
-    return build_weapon("assault_rifle", reload=mag_out)
+def assault_rifle(mag_out=False, mods=0):
+    return build_weapon("assault_rifle", mods=mods, reload=mag_out)
 
 
 # ---------------------------------------------------------------- tier 3: lanzagranadas
-def grenade_launcher(open_=False):
-    return build_weapon("grenade_launcher", reload=open_)
+def grenade_launcher(open_=False, mods=0):
+    return build_weapon("grenade_launcher", mods=mods, reload=open_)
 
 
 # ---------------------------------------------------------------- tier 3: cañón de impulso
-def pulse_cannon(cell_out=False):
-    return build_weapon("pulse_cannon", reload=cell_out)
+def pulse_cannon(cell_out=False, mods=0):
+    return build_weapon("pulse_cannon", mods=mods, reload=cell_out)
 
 
 def rail_slug():
@@ -179,16 +179,16 @@ def kinetic_blade():
     return build_weapon("kinetic_blade")
 
 
-def rocket_launcher(empty=False):
-    return build_weapon("rocket_launcher", reload=empty)
+def rocket_launcher(empty=False, mods=0):
+    return build_weapon("rocket_launcher", mods=mods, reload=empty)
 
 
-def arc_caster(cell_out=False):
-    return build_weapon("arc_caster", reload=cell_out)
+def arc_caster(cell_out=False, mods=0):
+    return build_weapon("arc_caster", mods=mods, reload=cell_out)
 
 
-def minigun(box_out=False, frame=0):
-    return build_weapon("minigun", reload=box_out, spin=frame)
+def minigun(box_out=False, frame=0, mods=0):
+    return build_weapon("minigun", mods=mods, reload=box_out, spin=frame)
 
 
 
@@ -292,7 +292,10 @@ if __name__ == "__main__":
     for base, fn, alt in (("pipe_shotgun", shotgun, "open"), ("bolt_rifle", rifle, "bolt"),
                           ("pump_shotgun", pump_shotgun, "pumped"), ("semi_rifle", semi_rifle, "mag_out"),
                           ("kinetic_smg", smg, "mag_out"), ("light_machine_gun", light_machine_gun, "mag_out"),
-                          ("kinetic_sniper", kinetic_sniper, "bolt")):
+                          ("kinetic_sniper", kinetic_sniper, "bolt"), ("rail_rifle", rail_rifle, "mag_out"),
+                          ("assault_rifle", assault_rifle, "mag_out"), ("grenade_launcher", grenade_launcher, "open"),
+                          ("pulse_cannon", pulse_cannon, "cell_out"), ("rocket_launcher", rocket_launcher, "empty"),
+                          ("arc_caster", arc_caster, "cell_out")):
         overrides = []
         for m in range(8):
             name = base if m == 0 else f"{base}_m{m}"
@@ -304,19 +307,22 @@ if __name__ == "__main__":
             overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
                               "model": f"tecnocinetico:item/{name}_{alt}"})
         model(base, fn(False, 0), GUN_DISPLAY, overrides)
-    for base, fn, alt in (("rail_rifle", rail_rifle, "mag_out"), ("assault_rifle", assault_rifle, "mag_out"),
-                          ("grenade_launcher", grenade_launcher, "open"), ("pulse_cannon", pulse_cannon, "cell_out")):
-        model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
-        model(base, fn(False), GUN_DISPLAY,
-              [{"predicate": {"tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{base}_{alt}"}])
     model("core_fighter", core_fighter_mini(), SMALL)
-    model("minigun_box_out", minigun(True), MINIGUN_DISPLAY)
-    model("minigun_s1", minigun(False, 1), MINIGUN_DISPLAY)
-    model("minigun_s2", minigun(False, 2), MINIGUN_DISPLAY)
-    model("minigun", minigun(False), MINIGUN_DISPLAY,
-          [{"predicate": {"tecnocinetico:spin": 0.5}, "model": "tecnocinetico:item/minigun_s1"},
-           {"predicate": {"tecnocinetico:spin": 1.0}, "model": "tecnocinetico:item/minigun_s2"},
-           {"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/minigun_box_out"}])
+    # minigun: 8 combinaciones de módulos x (normal, giro 1, giro 2, caja fuera)
+    mg_over = []
+    for m in range(8):
+        pre = "minigun" if m == 0 else f"minigun_m{m}"
+        if m:
+            model(pre, minigun(False, 0, m), MINIGUN_DISPLAY)
+            mg_over.append({"predicate": {"tecnocinetico:modules": m}, "model": f"tecnocinetico:item/{pre}"})
+        model(f"{pre}_s1", minigun(False, 1, m), MINIGUN_DISPLAY)
+        model(f"{pre}_s2", minigun(False, 2, m), MINIGUN_DISPLAY)
+        model(f"{pre}_box_out", minigun(True, 0, m), MINIGUN_DISPLAY)
+        pm = {"tecnocinetico:modules": m} if m else {}
+        mg_over += [{"predicate": {**pm, "tecnocinetico:spin": 0.5}, "model": f"tecnocinetico:item/{pre}_s1"},
+                    {"predicate": {**pm, "tecnocinetico:spin": 1.0}, "model": f"tecnocinetico:item/{pre}_s2"},
+                    {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
+    model("minigun", minigun(False, 0, 0), MINIGUN_DISPLAY, mg_over)
     for base, fn, alt in (("revolver", revolver, "open"), ("flamethrower", flamethrower, "tank_out"),
                           ("rocket_launcher", rocket_launcher, "empty"), ("arc_caster", arc_caster, "cell_out")):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
@@ -368,6 +374,45 @@ if __name__ == "__main__":
                   el([8.25, 3.6, 7.6], [8.85, 4.0, 8.4], "rubber")],
         "heavy_barrel": [el([7.4, 7.4, 1.0], [8.6, 8.6, 14.0], "graphite", front="black")]
                         + [el([7.25, 7.25, z], [8.75, 8.75, z + 0.6], "steel") for z in (2.0, 7.0, 12.0)],
+        "holo_sight": [el([7.3, 5.6, 6.9], [8.7, 6.0, 9.1], "graphite"), el([7.2, 6.0, 7.0], [7.45, 9.3, 7.3], "steel_dark"),
+                       el([8.55, 6.0, 7.0], [8.8, 9.3, 7.3], "steel_dark"), el([7.2, 9.3, 7.0], [8.8, 9.55, 7.3], "steel_dark"),
+                       el([7.45, 6.0, 7.15], [8.55, 9.3, 7.25], "glass")],
+        "compensator": [el([7.25, 7.25, 5.0], [8.75, 8.75, 11.0], "steel_dark", front="black")]
+                       + [el([7.5, 8.6, z], [8.5, 8.85, z + 0.4], "black") for z in (6.0, 7.5, 9.0)],
+        "dual_mag": [el([6.4, 4.5, 6.6], [7.7, 11.0, 9.4], "graphite"), el([8.3, 4.5, 6.6], [9.6, 11.0, 9.4], "graphite"),
+                     el([6.2, 7.4, 6.45], [9.8, 8.0, 9.55], "steel")],
+        "quick_capacitors": [el([6.0, 6.5, 5.0], [10.0, 9.5, 11.0], "graphite")]
+                            + [el([6.3, 9.5, z], [9.7, 9.9, z + 1.2], "copper") for z in (5.5, 7.4, 9.3)],
+        "overcharge_coil": [el([7.6, 7.6, 3.0], [8.4, 8.4, 13.0], "steel_dark")]
+                           + [el([6.8, 6.8, z], [9.2, 9.2, z + 0.6], "copper") for z in (4.0, 6.0, 8.0, 10.0)],
+        "reinforced_rails": [el([6.6, 7.0, 2.0], [7.2, 9.0, 14.0], "steel_hi"), el([8.8, 7.0, 2.0], [9.4, 9.0, 14.0], "steel_hi"),
+                             el([6.4, 6.6, 7.6], [9.6, 7.0, 8.4], "ceramic")],
+        "long_tube": [el([7.1, 7.1, 1.0], [8.9, 8.9, 14.0], "steel_dark", front="black"), el([6.9, 6.9, 1.0], [9.1, 9.1, 1.8], "steel")],
+        "big_drum": [el([6.3, 6.6, 5.5], [9.7, 9.4, 10.5], "olive"), el([6.6, 6.3, 5.6], [9.4, 9.7, 10.4], "olive"),
+                     el([6.2, 6.2, 7.75], [9.8, 9.8, 8.25], "brass")],
+        "quick_drum": [el([7.75, 7.75, 4.0], [8.25, 8.25, 11.0], "copper"), el([7.5, 7.0, 10.6], [8.5, 9.4, 11.6], "brass")],
+        "wide_emitter": [el([5.0, 5.0, 7.7], [11.0, 5.4, 8.3], "copper"), el([5.0, 10.6, 7.7], [11.0, 11.0, 8.3], "copper"),
+                         el([5.0, 5.4, 7.7], [5.4, 10.6, 8.3], "copper"), el([10.6, 5.4, 7.7], [11.0, 10.6, 8.3], "copper")],
+        "focus_lens": [el([6.8, 6.8, 7.85], [9.2, 9.2, 8.15], "glass"), el([6.6, 6.6, 7.6], [9.4, 6.8, 8.4], "steel"),
+                       el([6.6, 9.2, 7.6], [9.4, 9.4, 8.4], "steel")],
+        "cell_regulator": [el([6.8, 6.5, 6.6], [9.2, 9.5, 9.4], "steel"), el([7.1, 9.5, 7.1], [8.9, 9.9, 8.9], "copper")],
+        "chain_coil": [el([7.7, 7.7, 3.0], [8.3, 8.3, 13.0], "glass")]
+                      + [el([7.0, 7.0, z], [9.0, 9.0, z + 0.4], "brass" if i % 2 else "copper") for i, z in enumerate((4.0, 5.5, 7.0, 8.5, 10.0, 11.5))],
+        "ionizer": [el([7.75, 7.75, 3.0], [8.25, 8.25, 12.0], "copper"), el([7.65, 7.65, 2.5], [8.35, 8.35, 3.0], "ceramic"),
+                    el([7.6, 7.6, 12.0], [8.4, 8.4, 12.6], "steel")],
+        "discharge_capacitor": [el([7.0, 6.0, 6.0], [9.0, 9.5, 10.0], "graphite"), el([7.3, 9.5, 6.4], [8.7, 9.9, 7.6], "copper"),
+                                el([7.3, 9.5, 8.4], [8.7, 9.9, 9.6], "copper")],
+        "twin_tube": [el([6.9, 6.9, 2.0], [9.1, 9.1, 14.0], "olive", front="black"), el([6.7, 6.7, 2.0], [9.3, 9.3, 2.6], "steel"),
+                      el([6.7, 6.7, 13.4], [9.3, 9.3, 14.0], "steel")],
+        "rocket_loader": [el([6.5, 7.0, 4.5], [9.5, 7.5, 11.5], "steel"), el([9.5, 7.5, 9.0], [10.0, 9.0, 10.6], "brass")],
+        "tracking_computer": [el([6.8, 6.6, 6.6], [9.2, 9.4, 9.4], "steel_dark"), el([7.2, 7.0, 6.45], [8.8, 8.6, 6.6], "glass"),
+                              el([8.6, 9.4, 8.6], [8.9, 12.0, 8.9], "steel_hi")],
+        "spin_motor": [el([6.6, 6.6, 6.0], [9.4, 9.4, 10.0], "copper"), el([7.6, 7.6, 4.8], [8.4, 8.4, 6.0], "steel_hi"),
+                       el([6.5, 7.2, 7.0], [6.6, 8.8, 9.0], "steel_dark")],
+        "big_ammo_box": [el([5.8, 5.2, 4.8], [10.2, 10.8, 11.2], "olive"), el([5.7, 6.0, 5.4], [10.3, 6.4, 10.6], "steel")]
+                        + [el([7.5, 10.8, z], [8.5, 11.2, z + 0.45], "brass") for z in (5.6, 6.4)],
+        "cooling_jacket": [el([6.0, 6.0, 3.0], [10.0, 6.3, 13.0], "steel_dark"), el([6.0, 9.7, 3.0], [10.0, 10.0, 13.0], "steel_dark"),
+                           el([6.0, 6.3, 3.0], [6.3, 9.7, 13.0], "steel_dark"), el([9.7, 6.3, 3.0], [10.0, 9.7, 13.0], "steel_dark")],
         "belt_box": [el([6.6, 5.2, 5.0], [9.4, 10.8, 11.0], "olive"), el([6.45, 6.0, 5.6], [6.6, 10.0, 10.4], "graphite"),
                      el([7.4, 10.8, 7.0], [8.6, 11.2, 9.0], "steel")]
                     + [el([x, 10.8, 9.4], [x + 0.35, 11.15, 10.6], "brass") for x in (7.0, 8.6)],

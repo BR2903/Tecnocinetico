@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MS"
+  ],
+  "key": {
+    "M": {
+      "item": "tecnocinetico:precision_mechanism"
+    },
+    "S": {
+      "item": "tecnocinetico:kinetic_servo"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_quick_drum",
+    "count": 1
+  }
+}

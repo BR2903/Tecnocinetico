@@ -38,7 +38,12 @@ public class RailRifleItem extends LongGunItem {
     private static final int MAX_PIERCE = 4, MAX_SOFT_BLOCKS = 6;
 
     public RailRifleItem(Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.CHARGE, stats, properties);
+        super(WeaponModule.Family.RAIL, Action.CHARGE, stats, properties);
+    }
+
+    /** Ticks para la carga completa (Condensadores Rápidos: 20). */
+    public static int chargeTicks(ItemStack gun) {
+        return WeaponModule.has(gun, WeaponModule.QUICK_CAPACITORS) ? 20 : CHARGE_TICKS;
     }
 
     /** Bloque que la bala atraviesa (casi sin dureza). */
@@ -56,13 +61,15 @@ public class RailRifleItem extends LongGunItem {
         // recorrido: atraviesa bloques blandos hasta el primero duro
         Vec3 from = eye, end = eye.add(dir.scale(range));
         BlockHitResult stop = null;
-        for (int i = 0; i <= MAX_SOFT_BLOCKS; i++) {
+        boolean rails = WeaponModule.has(gun, WeaponModule.REINFORCED_RAILS);               // Raíles Reforzados
+        int maxSoft = rails ? 12 : MAX_SOFT_BLOCKS;
+        for (int i = 0; i <= maxSoft; i++) {
             BlockHitResult hit = level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             if (hit.getType() == HitResult.Type.MISS) {
                 break;
             }
             BlockState st = level.getBlockState(hit.getBlockPos());
-            if (i == MAX_SOFT_BLOCKS || !soft(st, level, hit.getBlockPos())) {
+            if (i == maxSoft || !soft(st, level, hit.getBlockPos())) {
                 stop = hit;
                 end = hit.getLocation();
                 break;
@@ -82,7 +89,7 @@ public class RailRifleItem extends LongGunItem {
         List<Entity> hits = level.getEntities(player, new AABB(eye, end).inflate(1.0D),
                         e -> e instanceof LivingEntity && e.isPickable() && !e.isSpectator()
                                 && e.getBoundingBox().inflate(0.3D).clip(eye, fEnd).isPresent())
-                .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(eye))).limit(MAX_PIERCE).toList();
+                .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(eye))).limit(rails ? 7 : MAX_PIERCE).toList();
         float dmg = damage(gun) * charge;
         for (Entity t : hits) {
             if (com.bryanamaya.tecnocinetico.rules.FriendlyFire.blocks(player, t)) {                // sin fuego amigo: lo atraviesa sin empujarlo

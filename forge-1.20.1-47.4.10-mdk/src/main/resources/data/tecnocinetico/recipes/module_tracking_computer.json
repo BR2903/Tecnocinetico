@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GPG",
+    "MCM"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    },
+    "M": {
+      "item": "tecnocinetico:precision_mechanism"
+    },
+    "C": {
+      "item": "tecnocinetico:core_processor"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_tracking_computer",
+    "count": 1
+  }
+}

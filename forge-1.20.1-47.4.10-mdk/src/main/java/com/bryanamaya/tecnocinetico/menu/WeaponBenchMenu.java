@@ -58,6 +58,27 @@ public class WeaponBenchMenu extends AbstractContainerMenu {
             {120, 72},  // BIPOD: bajo el cañón
             {150, 36},  // HEAVY_BARREL: en la boca
             {66, 76},   // BELT_BOX: debajo
+            {93, 17},  // HOLO_SIGHT
+            {150, 36},  // COMPENSATOR
+            {66, 76},  // DUAL_MAG
+            {120, 72},  // QUICK_CAPACITORS
+            {150, 36},  // OVERCHARGE_COIL
+            {93, 17},  // REINFORCED_RAILS
+            {150, 36},  // LONG_TUBE
+            {93, 17},  // BIG_DRUM
+            {120, 72},  // QUICK_DRUM
+            {150, 36},  // WIDE_EMITTER
+            {93, 17},  // FOCUS_LENS
+            {66, 76},  // CELL_REGULATOR
+            {93, 17},  // CHAIN_COIL
+            {150, 36},  // IONIZER
+            {120, 72},  // DISCHARGE_CAPACITOR
+            {93, 17},  // TWIN_TUBE
+            {120, 72},  // ROCKET_LOADER
+            {150, 36},  // TRACKING_COMPUTER
+            {150, 36},  // SPIN_MOTOR
+            {66, 76},  // BIG_AMMO_BOX
+            {93, 17},  // COOLING_JACKET
     };
     public static final int INVENTORY_Y = 108;
 

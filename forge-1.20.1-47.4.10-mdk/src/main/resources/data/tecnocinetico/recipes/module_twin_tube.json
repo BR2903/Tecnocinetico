@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "R R",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "tecnocinetico:inercita_plate"
+    },
+    "R": {
+      "item": "tecnocinetico:reinforced_barrel"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:module_twin_tube",
+    "count": 1
+  }
+}

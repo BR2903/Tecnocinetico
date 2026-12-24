@@ -1,5 +1,7 @@
 package com.bryanamaya.tecnocinetico.item.weapon;
 
+import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
+
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
 import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
 import com.bryanamaya.tecnocinetico.skill.Skill;
@@ -31,16 +33,18 @@ import java.util.List;
  */
 public class ArcCasterItem extends PulseCannonItem {
 
-    private static final double RANGE = 24.0D, JUMP = 6.0D;
+    private static final double JUMP = 6.0D;
     private static final int CHAIN = 4;
 
     public ArcCasterItem(Stats stats, Properties properties) {
-        super(stats, properties);
+        super(WeaponModule.Family.ARC, stats, properties);
     }
 
     @Override
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
-        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(RANGE));
+        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(range(gun)));
+        int chain = WeaponModule.has(gun, WeaponModule.CHAIN_COIL) ? 7 : CHAIN;               // Bobina de Cadena
+        double jump = WeaponModule.has(gun, WeaponModule.IONIZER) ? 10.0D : JUMP;             // Ionizador
         var block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
@@ -55,7 +59,7 @@ public class ArcCasterItem extends PulseCannonItem {
         List<Entity> struck = new ArrayList<>();
         Entity cur = hit.getEntity();
         float dmg = damage(gun);
-        for (int i = 0; i <= CHAIN && cur != null; i++) {
+        for (int i = 0; i <= chain && cur != null; i++) {
             Vec3 at = cur.getBoundingBox().getCenter();
             if (i == 0) WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, at, true);
             else bolt(level, from, at);
@@ -67,7 +71,7 @@ public class ArcCasterItem extends PulseCannonItem {
             dmg *= 0.8F;
             from = at;
             Vec3 fromF = from;
-            cur = level.getEntitiesOfClass(LivingEntity.class, cur.getBoundingBox().inflate(JUMP),
+            cur = level.getEntitiesOfClass(LivingEntity.class, cur.getBoundingBox().inflate(jump),
                             e -> e != player && e.isAlive() && !struck.contains(e) && !e.isSpectator()
                                     && chainTarget(player, e) && clearPath(level, fromF, e))
                     .stream().min(Comparator.comparingDouble(e -> e.getBoundingBox().getCenter().distanceToSqr(fromF))).orElse(null);

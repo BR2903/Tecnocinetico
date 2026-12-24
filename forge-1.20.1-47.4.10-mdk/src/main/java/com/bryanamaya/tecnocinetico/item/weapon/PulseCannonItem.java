@@ -27,10 +27,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public class PulseCannonItem extends LongGunItem {
 
-    private static final double RANGE = 8.0D, CONE_COS = Math.cos(Math.toRadians(35));
+    
 
     public PulseCannonItem(Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.SEMI, stats, properties);
+        this(WeaponModule.Family.PULSE, stats, properties);
+    }
+
+    protected PulseCannonItem(WeaponModule.Family family, Stats stats, Properties properties) {
+        super(family, Action.SEMI, stats, properties);
     }
 
     @Override
@@ -50,7 +54,7 @@ public class PulseCannonItem extends LongGunItem {
                     player.drop(empty, false);
                 }
             }
-            return stats().capacity() - getAmmo(gun);
+            return capacity(gun) - getAmmo(gun);
         }
         return 0;
     }
@@ -60,6 +64,10 @@ public class PulseCannonItem extends LongGunItem {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         int hits = 0;
+        // Campana Ancha: cono de 50°; Lente de Enfoque: 12 bloques y cono de 25°
+        final double RANGE = range(gun);
+        final double CONE_COS = Math.cos(Math.toRadians(WeaponModule.has(gun, WeaponModule.WIDE_EMITTER) ? 50
+                : WeaponModule.has(gun, WeaponModule.FOCUS_LENS) ? 25 : 35));
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
                 t -> t != player && t.isAlive() && !t.isSpectator() && !player.isPassengerOfSameVehicle(t) && !t.hasPassenger(player))) {
             Vec3 to = t.position().add(0, t.getBbHeight() * 0.5, 0).subtract(eye);

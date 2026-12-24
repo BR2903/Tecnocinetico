@@ -138,7 +138,7 @@ public final class PistolInputHandler {
             if (!holdingCharge(player) || mc.screen != null) {
                 railCharge = 0;
             } else if (attackHeld) {
-                railCharge = Math.min(1.0F, railCharge + 1.0F / com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.CHARGE_TICKS);
+                railCharge = Math.min(1.0F, railCharge + 1.0F / com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.chargeTicks(player.getMainHandItem()));
                 int bars = Math.round(railCharge * 10);
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("▮".repeat(bars) + "▯".repeat(10 - bars))
                         .withStyle(railCharge >= 1.0F ? net.minecraft.ChatFormatting.AQUA : railCharge

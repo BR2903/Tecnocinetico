@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public class GrenadeLauncherItem extends LongGunItem {
 
     public GrenadeLauncherItem(Stats stats, Properties properties) {
-        super(WeaponModule.Family.HEAVY, Action.DRUM, stats, properties);
+        super(WeaponModule.Family.GRENADE, Action.DRUM, stats, properties);
     }
 
     @Override
@@ -24,7 +24,8 @@ public class GrenadeLauncherItem extends LongGunItem {
         KineticGrenadeEntity g = new KineticGrenadeEntity(level, player, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun));
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
         g.setPos(from.x, from.y, from.z);
-        g.shootFromRotation(player, player.getXRot() - 4.0F, player.getYRot(), 0.0F, 1.35F, spread(gun, aiming));
+        g.shootFromRotation(player, player.getXRot() - 4.0F, player.getYRot(), 0.0F,
+                WeaponModule.has(gun, WeaponModule.LONG_TUBE) ? 1.9F : 1.35F, spread(gun, aiming));
         level.addFreshEntity(g);
         if (level instanceof ServerLevel server) {
             WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.POWDER_FLASH, from, true);   // arma de fuego: fogonazo de pólvora

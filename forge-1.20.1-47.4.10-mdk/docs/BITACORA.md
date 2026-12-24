@@ -1144,3 +1144,16 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Modelos: las tres armas entran en el bucle de 8 combinaciones de `weapons_gen.py` (piezas en `weapon_blueprints.py`); el arco genera 8×7 modelos en `compound_bow_gen.py`. Panel de estadísticas con filas del arco.
 - `render_model.py`: una cara solo se oculta si su centro y sus esquinas están dentro de otra pieza (antes un eje o anillo que cruzaba el centro borraba la cara entera en la vista previa).
 - GameTest `newWeaponModules`.
+
+## 2026-12-23 — Claude — Banco de Armas: módulos de tier 3
+- 21 módulos más (familias ASSAULT, RAIL, GRENADE, PULSE, ARC, ROCKET, MINIGUN; ya no queda ninguna arma de fuego en HEAVY salvo revólver y lanzallamas, sin módulos):
+  - Fusil de asalto: Mira Holográfica (apuntando, dispersión ×0,5), Compensador (retroceso ×0,6), Cargadores Acoplados (50 balas, recarga ×1,3).
+  - Rifle de Riel: Condensadores Rápidos (`RailRifleItem.chargeTicks` 20; cliente y servidor lo usan), Bobinas de Sobrecarga (+25 %), Raíles Reforzados (7 enemigos, 12 bloques blandos).
+  - Lanzagranadas: Tubo Largo (velocidad 1,9), Tambor de Seis (6), Palanca de Carga (carga ×0,6).
+  - Cañón de Impulso: Campana Ancha (cono 50°) / Lente de Enfoque (12 bloques, 25°) — incompatibles —, Regulador de Célula (9 disparos por célula).
+  - Arco Voltaico: Bobina de Cadena (7 saltos), Ionizador (salto 10 bloques), Condensador de Descarga (+30 %).
+  - Lanzacohetes: Tubo Doble (2 cohetes), Bandeja de Carga (carga ×0,6), Ordenador de Seguimiento (perseguidor a 140 bloques, cono ×2).
+  - Minigun: Motor de Arranque (giro en 0,5 s), Caja de Munición Grande (300), Camisa de Refrigeración (la ráfaga abre la mitad).
+- `ejectOverflow` devuelve también granadas y cohetes (del tipo cargado) al quitar el módulo de capacidad; las células de impulso no se parten.
+- Modelos: las 6 armas entran en el bucle de 8 combinaciones de `weapons_gen.py`; la minigun genera 8 × (normal, giro 1, giro 2, caja fuera). GameTest `tier3WeaponModules`.
+- Nota: `capatazhuntwavesandreward` volvió a fallar una vez ("la primera oleada no salió: 2") y pasó al repetir; sigue algo inestable.

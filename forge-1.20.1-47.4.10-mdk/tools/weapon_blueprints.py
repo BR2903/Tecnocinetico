@@ -204,7 +204,15 @@ def kinetic_smg(mods,reload,spin):
 
 def assault_rifle(mods,reload,spin):
     a=Assembly(); a.tube(8,13,-15,19,.4,"steel_dark")
-    a.tube(8,13,-15.7,1.3,.65,"steel")
+    if mods&2:                                           # Compensador con lumbreras arriba
+        a.box(7.25,12.25,-16,1.5,1.5,1.6,"steel_dark",front="black")
+        for z in (-15.7,-15.1): a.box(7.5,13.6,z,1,.25,.3,"black")
+    else: a.tube(8,13,-15.7,1.3,.65,"steel")
+    if mods&1:                                           # Mira holográfica sobre el riel
+        a.box(7.3,14.4,1.5,1.4,.4,2.2,"graphite")
+        for x in (7.2,8.55): a.box(x,14.8,1.6,.25,1.3,.3,"steel_dark")
+        a.box(7.2,16.1,1.6,1.6,.25,.3,"steel_dark")
+        a.box(7.45,14.8,1.75,1.1,1.3,.1,"glass")
     a.cage(-10.2,11.2,1.15,13,"graphite")
     a.shell(1,9.8,"inercita",2.25,11.2,2.8)
     a.box(7.5,10.2,2.8,1,1.1,3.3,"steel"); a.handle(False)
@@ -213,6 +221,9 @@ def assault_rifle(mods,reload,spin):
     if not reload:
         a.magazine(3.1,7.5,2.9)
         a.box(7.3,6,4.1,1.4,1.8,2.9,"graphite",{"axis":"x","angle":-22.5,"origin":[8,8,4]})
+        if mods&4:                                       # segundo cargador acoplado al lado
+            a.box(8.75,7.6,3.15,1.3,3.6,2.8,"graphite")
+            a.box(7.05,8.6,3.0,3.1,.5,3.1,"steel")
     a.rail(-10,19.5,14.2); a.sights(-9,8.2,14.65)
     a.box(8.95,12.3,3,.24,.6,2.7,"black")
     a.box(8.95,12.25,7,.6,.3,1.1,"steel_hi")
@@ -223,10 +234,10 @@ def rail_rifle(mods,reload,spin):
     a=Assembly(); a.shell(2,10.3,"inercita",2.4,11.1,3.2); a.handle(False)
     # Acelerador abierto en horquilla: carriles laterales y bus inferior.
     for x in (6.5,8.9):
-        a.box(x,12,-15.4,.6,2,17.7,"inercita")
+        a.box(x,12,-15.4,.6,2,17.7,"steel_hi" if mods&4 else "inercita")
         a.box(x+.15,12.4,-15.2,.3,1.2,17.4,"cyan")
     a.box(7.2,10.8,-12.5,1.6,.5,15,"steel")
-    for z in (-12,-7.2,-2.4):
+    for z in ((-14.8,) if mods&4 else ())+(-12,-7.2,-2.4):   # Raíles Reforzados: abrazadera extra delante
         a.box(6.35,10.7,z,3.3,.45,.65,"ceramic")
         a.box(6.35,10.8,z,.3,3.4,.65,"steel_dark")
         a.box(9.35,10.8,z,.3,3.4,.65,"steel_dark")
@@ -235,6 +246,13 @@ def rail_rifle(mods,reload,spin):
     for z in (-1,1.2,3.4):
         a.box(9.2,11.5,z,1,2.2,1.4,"copper")
         a.box(9.15,12.2,z-.1,1.1,.35,1.6,"ceramic")
+    if mods&1:                                           # Condensadores Rápidos: segundo banco al otro lado
+        a.box(5.6,11.3,-1.5,1.4,2.6,8,"graphite")
+        for z in (-1,1.2,3.4):
+            a.box(5.8,11.5,z,1,2.2,1.4,"copper")
+            a.box(5.75,12.2,z-.1,1.1,.35,1.6,"ceramic")
+    if mods&2:                                           # Bobinas de Sobrecarga alrededor de los raíles
+        for z in (-14.2,-10.4,-5.2): a.tube(8,13,z,.5,2.05,"copper")
     a.stock(12.3,20.5,True); a.box(7,12.2,16.5,2,1.5,3.6,"inercita")
     if not reload: a.magazine(13,8.5,3.4,"copper")
     a.scope(3,5.5,15.25)
@@ -243,7 +261,8 @@ def rail_rifle(mods,reload,spin):
 
 def grenade_launcher(mods,reload,spin):
     a=Assembly(); hinge={"axis":"x","angle":-22.5,"origin":[8,10.1,1]} if reload else None
-    a.tube(8,13.1,-10,10.2,.95,"steel_dark",hinge)
+    a.tube(8,13.1,-14 if mods&1 else -10,14.2 if mods&1 else 10.2,.95,"steel_dark",hinge)
+    if mods&1: a.tube(8,13.1,-14,.6,1.15,"steel",hinge)     # Tubo Largo con anillo de boca
     a.box(6.8,11.8,-5,2.4,.5,5.7,"inercita",hinge)
     a.box(7.35,9.6,-4.6,1.3,2.3,1.7,"rubber",hinge)
     # Tambor de seis recámaras, caras delanteras y eje central visibles al abrir.
@@ -252,6 +271,10 @@ def grenade_launcher(mods,reload,spin):
         a.cylinder(x,y,.8,5.2,.58,"olive")
     a.cylinder(8,11.65,.7,5.4,.4,"steel_hi")
     a.tube(8,11.65,1, .45,2.12,"steel"); a.tube(8,11.65,5.35,.45,2.12,"steel")
+    if mods&2: a.tube(8,11.65,2.9,.5,2.2,"brass")        # Tambor de Seis: banda de latón
+    if mods&4:                                           # Palanca de carga en el costado
+        a.box(9.9,10.6,1.2,.5,.5,4,"copper")
+        a.box(10.2,10.3,4.9,.7,1.1,.7,"brass")
     a.box(7.35,13.9,.4,1.3,.6,6,"inercita")
     a.shell(6.1,5,"steel",2.2,11.1,2.8); a.handle(False)
     a.stock(11.3,18.3,True)
@@ -267,6 +290,10 @@ def pulse_cannon(mods,reload,spin):
         a.tube(8,13,z,.65,r,"copper")
         a.box(8-r,12.86,z+.25,r*2,.28,.3,"inercita")
         a.box(7.86,13-r,z+.25,.28,r*2,.3,"inercita")
+    if mods&1: a.tube(8,13,-12.9,.5,3.0,"copper")          # Campana Ancha: aro exterior
+    if mods&2:                                           # Lente de Enfoque
+        a.box(6.9,11.9,-12.7,2.2,2.2,.3,"glass")
+        a.tube(8,13,-12.75,.4,1.25,"steel")
     for x in (6.7,9): a.box(x,12,-11.6,.3,2,13.4,"inercita")
     a.cylinder(8,13,-7.5,9,.65,"ceramic")
     a.box(7.5,12.5,-11.8,1,1,5,"cyan")
@@ -274,6 +301,9 @@ def pulse_cannon(mods,reload,spin):
     a.stock(11.5,17.6,False)
     for x in (6.4,8.9): a.cylinder(x,12.2,12,4.5,.5,"copper")
     if not reload: a.magazine(2.8,8.3,3.7,"cyan")
+    if mods&4:                                           # Regulador de Célula junto al alojamiento
+        a.box(9.0,9.6,2.6,.9,1.7,2.4,"steel")
+        a.box(9.3,9.9,2.9,.8,1.1,1.8,"copper")
     a.box(7.5,14.4,5,1,.8,3.2,"steel")
     return a.parts
 
@@ -379,6 +409,16 @@ def rocket_launcher(mods,reload,spin):
     a.box(6.1,13.2,3.4,.7,.6,2,"steel")
     a.box(7.5,14,2.5,1,1.5,.4,"steel"); a.box(7.5,14,7.5,1,1.5,.4,"steel")
     a.box(7.5,15.1,2.5,1,.5,5.4,"rubber")
+    if mods&1:                                           # Tubo Doble a la derecha
+        a.tube(10.85,12.8,-10,20,1.0,"olive")
+        for z in (-10.3,9.6): a.tube(10.85,12.8,z,.6,1.2,"steel")
+    if mods&2:                                           # Bandeja de carga en la parte trasera
+        a.box(7.2,11.0,14.6,1.6,.4,2.0,"steel")
+        a.box(9.2,11.4,15.0,.4,1.2,1.4,"brass")
+    if mods&4:                                           # Ordenador de seguimiento junto a la mira
+        a.box(5.0,13.9,2.4,.9,1.2,2.4,"steel_dark")
+        a.box(5.1,14.2,2.25,.7,.6,.15,"glass")
+        a.box(5.3,15.1,3.2,.25,1.2,.25,"steel_hi")
     if not reload:
         a.cylinder(8,12.8,-12.4,1.4,.85,"shell_red")
         a.cylinder(8,12.8,-13,.65,.5,"steel_hi")
@@ -392,6 +432,11 @@ def arc_caster(mods,reload,spin):
     a.cage(-7,9,1.3,13,"copper")
     a.cylinder(8,13,-6.8,8.6,.7,"glass")
     for z in (-6.5,-5.2,-3.9,-2.6,-1.3,0): a.tube(8,13,z,.25,.84,"copper")
+    if mods&1:                                           # Bobina de Cadena: espiras de latón intercaladas
+        for z in (-5.85,-4.55,-3.25,-1.95,-.65): a.tube(8,13,z,.25,.95,"brass")
+    if mods&2:                                           # Ionizador: tercer electrodo lateral
+        a.box(9.4,12.75,-12.0,.45,.5,5.2,"copper")
+        a.box(9.35,12.7,-12.4,.55,.6,.4,"ceramic")
     for yy in (11.4,14.3):
         a.box(7.5,yy,-12.3,1,.45,5.6,"copper")
         a.box(7.35,yy-.2,-8.4,1.3,.85,1.2,"ceramic")
@@ -402,6 +447,9 @@ def arc_caster(mods,reload,spin):
         a.box(7.6,14,z,.8,1.1,.7,"ceramic")
         a.box(7.45,15,z-.15,1.1,.25,1,"brass")
     a.box(7.85,15.2,3,.3,.2,4.8,"copper")
+    if mods&4:                                           # Condensador de Descarga encima
+        a.box(7.2,15.45,3.6,1.6,1.2,3,"graphite")
+        for z in (3.9,5.6): a.box(7.4,16.65,z,1.2,.3,.9,"copper")
     return a.parts
 
 
@@ -412,6 +460,10 @@ def minigun(mods,reload,spin):
         t=i*math.pi/3
         a.cylinder(8+math.cos(t)*1.3,5.1+math.sin(t)*1.3,-12.5,12,.38,"steel_dark",rotation)
     a.tube(8,5.1,-11.7,.6,1.9,"steel"); a.tube(8,5.1,-2.1,.7,1.9,"copper")
+    if mods&4: a.tube(8,5.1,-10.8,8.2,2.05,"steel_dark")   # Camisa de Refrigeración
+    if mods&1:                                           # Motor de Arranque al costado
+        a.box(5.3,4.0,-1.9,1.2,2.2,2.6,"copper")
+        a.box(5.15,4.5,-1.4,.2,1.2,1.6,"steel_hi")
     a.shell(-.4,9.8,"inercita",3.4,3,4.2)
     for x in (6.1,9.7):
         for z in (.5,2,3.5,5,6.5): a.box(x,3.4,z,.2,3.3,.4,"steel")
@@ -419,7 +471,11 @@ def minigun(mods,reload,spin):
     for z in (1.5,7): a.box(7.5,7,z,1,2.3,.7,"steel")
     a.box(7.35,9,1.2,1.3,.8,6.8,"rubber")
     a.box(7.8,8,5.4,.4,1.1,1,"shell_red")
-    if not reload:
+    if not reload and mods&2:                            # Caja de Munición Grande
+        a.box(5.6,-.6,1.2,4.8,3.7,6.4,"olive")
+        a.box(5.5,0.2,1.7,5,.4,5.4,"steel")
+        for z in (.1,.8): a.box(7.5,2.8,z,1,.4,.45,"brass")
+    elif not reload:
         a.box(6.1,.3,1.6,3.8,2.8,5.6,"olive")
         a.box(6,.9,2,4,.4,4.8,"steel")
         for z in (.1,.8,1.5): a.box(7.5,2.8,z,1,.4,.45,"brass")
@@ -502,6 +558,8 @@ def muzzle_point(name,mods=0):
         if mods&2: z=-4.8 if name=="pipe_shotgun" else -4.6
         if mods&1: z-=.6 if name=="pipe_shotgun" else .7
     if name=="kinetic_smg" and mods&1: z=-11.2
+    if name=="assault_rifle" and mods&2: z=-16
+    if name=="grenade_launcher" and mods&1: z=-14
     if name in {"bolt_rifle","semi_rifle"} and mods&4:
         z=-16 if name=="bolt_rifle" else -15.8
     return x,y,z

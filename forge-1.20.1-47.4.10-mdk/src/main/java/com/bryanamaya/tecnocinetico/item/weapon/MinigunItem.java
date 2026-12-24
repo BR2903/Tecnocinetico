@@ -18,7 +18,7 @@ public class MinigunItem extends HeavyGunItem {
     private static final String TAG_SPIN = "Spin", TAG_SPIN_T = "SpinTick";
 
     public MinigunItem(Stats stats, Properties properties) {
-        super(0.35, stats, properties);
+        super(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.MINIGUN, 0.35, stats, properties);
     }
 
     public static float spin(ItemStack s) {
@@ -32,10 +32,12 @@ public class MinigunItem extends HeavyGunItem {
         if (tag.getLong(TAG_SPIN_T) == now) {
             return tag.getFloat(TAG_SPIN) >= 1.0F;
         }
-        float spin = Math.min(1.0F, tag.getFloat(TAG_SPIN) + 0.05F);
+        float step = com.bryanamaya.tecnocinetico.item.custom.WeaponModule.has(gun,
+                com.bryanamaya.tecnocinetico.item.custom.WeaponModule.SPIN_MOTOR) ? 0.1F : 0.05F;       // Motor de Arranque
+        float spin = Math.min(1.0F, tag.getFloat(TAG_SPIN) + step);
         tag.putFloat(TAG_SPIN, spin);
         tag.putLong(TAG_SPIN_T, now);
-        if (spin <= 0.05F + 1e-4F) {                                           // los cañones arrancan (dura 1 s, como el giro)
+        if (spin <= step + 1e-4F) {                                           // los cañones arrancan (dura 1 s, como el giro)
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.MINIGUN_SPIN.get(),
                     SoundSource.PLAYERS, 0.9F, 1.0F);
         }

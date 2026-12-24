@@ -259,6 +259,57 @@ public class AmmoGameTests {
         helper.succeed();
     }
 
+    /** Módulos de tier 3: familia propia de cada arma, efecto en sus valores y conflicto de la campana con la lente. */
+    @GameTest(template = "empty")
+    public static void tier3WeaponModules(GameTestHelper helper) {
+        ItemStack ar = new ItemStack(ModItems.ASSAULT_RIFLE.get()), rail = new ItemStack(ModItems.RAIL_RIFLE.get());
+        ItemStack gl = new ItemStack(ModItems.GRENADE_LAUNCHER.get()), pc = new ItemStack(ModItems.PULSE_CANNON.get());
+        ItemStack arc = new ItemStack(ModItems.ARC_CASTER.get()), rl = new ItemStack(ModItems.ROCKET_LAUNCHER.get());
+        ItemStack mg = new ItemStack(ModItems.MINIGUN.get());
+        helper.assertTrue(WeaponModule.familyOf(ar) == WeaponModule.Family.ASSAULT && WeaponModule.familyOf(rail) == WeaponModule.Family.RAIL
+                && WeaponModule.familyOf(gl) == WeaponModule.Family.GRENADE && WeaponModule.familyOf(pc) == WeaponModule.Family.PULSE
+                && WeaponModule.familyOf(arc) == WeaponModule.Family.ARC && WeaponModule.familyOf(rl) == WeaponModule.Family.ROCKET
+                && WeaponModule.familyOf(mg) == WeaponModule.Family.MINIGUN, "Familias de tier 3 mal asignadas");
+        helper.assertTrue(WeaponModule.WIDE_EMITTER.conflictsWith(WeaponModule.FOCUS_LENS) && !WeaponModule.CELL_REGULATOR.appliesTo(arc),
+                "Conflictos o familias de módulos mal");
+        var g = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) ar.getItem();
+        float aim0 = g.spread(ar, true);
+        WeaponModule.install(ar, WeaponModule.HOLO_SIGHT);
+        WeaponModule.install(ar, WeaponModule.DUAL_MAG);
+        helper.assertTrue(g.spread(ar, true) < aim0 && g.capacity(ar) == 50, "Módulos del fusil de asalto sin efecto");
+        var rg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) rail.getItem();
+        float rd = rg.damage(rail);
+        WeaponModule.install(rail, WeaponModule.QUICK_CAPACITORS);
+        WeaponModule.install(rail, WeaponModule.OVERCHARGE_COIL);
+        helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.chargeTicks(rail) == 20 && rg.damage(rail) > rd,
+                "Módulos del rifle de riel sin efecto");
+        var gg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) gl.getItem();
+        int gload = gg.loadTicks(gl);
+        WeaponModule.install(gl, WeaponModule.BIG_DRUM);
+        WeaponModule.install(gl, WeaponModule.QUICK_DRUM);
+        helper.assertTrue(gg.capacity(gl) == 6 && gg.loadTicks(gl) < gload, "Módulos del lanzagranadas sin efecto");
+        // quitar el tambor de seis con 6 granadas: 2 vuelven
+        gl.getOrCreateTag().putInt("Ammo", 6);
+        WeaponModule.setMask(gl, WeaponModule.getMask(gl) & ~WeaponModule.BIG_DRUM.bit());
+        ItemStack back = gg.ejectOverflow(gl);
+        helper.assertTrue(back.is(ModItems.GRENADE.get()) && back.getCount() == 2, "Al quitar el tambor se pierden granadas: " + back);
+        var pg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) pc.getItem();
+        double pr = pg.range(pc);
+        WeaponModule.install(pc, WeaponModule.FOCUS_LENS);
+        WeaponModule.install(pc, WeaponModule.CELL_REGULATOR);
+        helper.assertTrue(pg.range(pc) > pr && pg.capacity(pc) == 9, "Módulos del cañón de impulso sin efecto");
+        var ag = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) arc.getItem();
+        float ad = ag.damage(arc);
+        WeaponModule.install(arc, WeaponModule.DISCHARGE_CAPACITOR);
+        helper.assertTrue(ag.damage(arc) > ad, "Módulos del arco voltaico sin efecto");
+        var lg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) rl.getItem();
+        WeaponModule.install(rl, WeaponModule.TWIN_TUBE);
+        var mgg = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) mg.getItem();
+        WeaponModule.install(mg, WeaponModule.BIG_AMMO_BOX);
+        helper.assertTrue(lg.capacity(rl) == 2 && mgg.capacity(mg) == 300, "Tubo doble o caja grande sin efecto");
+        helper.succeed();
+    }
+
     /**
      * Tier 2: las piezas "powered" solo salen de la prensa con energía; el rifle semiautomático recarga el cargador
      * entero de golpe; el subfusil gasta 1 bala por disparo y no dispara dos veces en el mismo tick; bonos de set.
