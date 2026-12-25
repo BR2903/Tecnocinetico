@@ -32,13 +32,15 @@ def box(x0, y0, z0, x1, y1, z1, mat, rot=None, front=None, side=None):
 
 def octo(cx, cy, z0, z1, r, mat, front=None):
     """Prisma octogonal a lo largo de Z (radio interior r): un cuadrado recto y otro girado 45° sobre su centro."""
+    # Las cuatro barras no comparten plano en los extremos (si no, sus caras delantera y trasera parpadean: z-fighting).
     s = r
-    a = box(cx - s, cy - s * math.tan(math.pi / 8), z0, cx + s, cy + s * math.tan(math.pi / 8), z1, mat, front=front)
-    b = box(cx - s * math.tan(math.pi / 8), cy - s, z0, cx + s * math.tan(math.pi / 8), cy + s, z1, mat, front=front)
     h = s * math.tan(math.pi / 8)
-    c = box(cx - s, cy - h, z0, cx + s, cy + h, z1, mat, front=front,
+    e = [0.0, 0.012, 0.024, 0.036]
+    a = box(cx - s, cy - h, z0, cx + s, cy + h, z1, mat, front=front)
+    b = box(cx - h, cy - s, z0 + e[1], cx + h, cy + s, z1 - e[1], mat, front=front)
+    c = box(cx - s, cy - h, z0 + e[2], cx + s, cy + h, z1 - e[2], mat, front=front,
             rot={"axis": "z", "angle": 45, "origin": [cx, cy, (z0 + z1) / 2]})
-    d = box(cx - h, cy - s, z0, cx + h, cy + s, z1, mat, front=front,
+    d = box(cx - h, cy - s, z0 + e[3], cx + h, cy + s, z1 - e[3], mat, front=front,
             rot={"axis": "z", "angle": 45, "origin": [cx, cy, (z0 + z1) / 2]})
     return [a, b, c, d]
 

@@ -23,7 +23,7 @@ HINGE = (7.15, 10.55)
 OPEN_DEG = 90
 GRIP = np.array([8, 8.4, 6.6])
 SIGHT = np.array([8, 14.0, 6.0])
-HIP = np.array([.40, -.40, -.66])
+HIP = np.array([.36, -.38, -.66])
 AIM_SIGHT = np.array([0, -.048, -.48])
 RELOAD = np.array([.12, -.30, -.52])
 SPRINT = np.array([.28, -.52, -.52])
@@ -163,8 +163,8 @@ def revolver(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=3, spi
     anchor = anchor + (RELOAD - anchor) * reload
     anchor = anchor + (SPRINT - anchor) * sprint
     pitch = 32 * reload - 38 * sprint
-    yaw = 17 * (1 - aim) + 14 * reload + 28 * sprint
-    roll = 4 * (1 - aim) + 28 * reload - 8 * sprint
+    yaw = 14 * reload + 28 * sprint
+    roll = 28 * reload - 8 * sprint
     if t is not None and 0 <= t < 14:
         kick = (t if t < 1 else math.exp(-(t - 1) * .5)) * 1.3
         pitch += 13 * kick; anchor = anchor + np.array([0, .015 * kick, .055 * kick])

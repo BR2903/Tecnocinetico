@@ -39,7 +39,7 @@ final class RevolverFp implements FirstPersonGuns.Animator {
     private static final Vector3f MUZZLE = new Vector3f(8, 12.6F, -5.0F);
 
     // poses (espacio local, bloques): posición del punto de agarre y giros en grados (cabeceo, guiñada, alabeo)
-    private static final Vector3f HIP = new Vector3f(.40F, -.40F, -.66F);
+    private static final Vector3f HIP = new Vector3f(.36F, -.38F, -.66F);
     private static final Vector3f AIM_SIGHT = new Vector3f(0F, -.048F, -.48F);
     private static final Vector3f RELOAD = new Vector3f(.12F, -.30F, -.52F);
     private static final Vector3f SPRINT = new Vector3f(.28F, -.52F, -.52F);
@@ -62,8 +62,8 @@ final class RevolverFp implements FirstPersonGuns.Animator {
         Vector3f aimAnchor = new Vector3f(AIM_SIGHT).add(new Vector3f(GRIP).sub(SIGHT).div(16));
         Vector3f anchor = new Vector3f(HIP).lerp(aimAnchor, aim).lerp(RELOAD, reload).lerp(SPRINT, sprint);
         float pitch = 32 * reload - 38 * sprint;
-        float yaw = Mth.lerp(aim, 17, 0) + 14 * reload + 28 * sprint;
-        float roll = Mth.lerp(aim, 4, 0) + 28 * reload - 8 * sprint;
+        float yaw = 14 * reload + 28 * sprint;
+        float roll = 28 * reload - 8 * sprint;
 
         // cierre de muñeca al terminar la recarga
         if (!s.loading() && s.loadEnd > s.loadStart) {
