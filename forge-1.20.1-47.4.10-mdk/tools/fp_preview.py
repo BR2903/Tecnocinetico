@@ -1,0 +1,215 @@
+"""Vista previa de la primera persona de las armas animadas por piezas (sin abrir el juego).
+
+Repite las cuentas de `client/fp/RevolverFp.java` (mismas poses, pivotes y brazos) y dibuja la escena con la
+perspectiva del juego (FOV 70, 16:9): piezas del arma con el color medio de su textura y los brazos del jugador como
+cajas (piel y manga). Sirve para ver poses y recorridos; los detalles finos solo se ven en el juego.
+
+Uso: python tools/fp_preview.py   ->  build/fp_preview.png (una viñeta por estado de la animación)
+Si cambias poses o pivotes en Java, cámbialos también aquí (constantes de arriba).
+"""
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "src/main/resources/assets/tecnocinetico"
+
+# ---- constantes de RevolverFp.java
+CYL = (8, 11.8, 3.8)
+HINGE = (7.15, 10.55)
+OPEN_DEG = 90
+GRIP = np.array([8, 8.4, 6.6])
+SIGHT = np.array([8, 14.0, 6.0])
+HIP = np.array([.40, -.40, -.66])
+AIM_SIGHT = np.array([0, -.048, -.48])
+RELOAD = np.array([.12, -.30, -.52])
+SPRINT = np.array([.28, -.52, -.52])
+R_SHOULDER = np.array([.42, -.78, .12])
+L_SHOULDER = np.array([-.34, -.82, .02])
+
+W, H = 640, 360
+FOV = 70
+
+
+def smooth(x):
+    x = min(1, max(0, x))
+    return x * x * (3 - 2 * x)
+
+
+def T(x, y, z):
+    m = np.eye(4); m[:3, 3] = (x, y, z); return m
+
+
+def R(axis, deg):
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a)
+    m = np.eye(4)
+    if axis == "x": m[1:3, 1:3] = [[c, -s], [s, c]]
+    if axis == "y": m[0, 0], m[0, 2], m[2, 0], m[2, 2] = c, s, -s, c
+    if axis == "z": m[0:2, 0:2] = [[c, -s], [s, c]]
+    return m
+
+
+def cen(p):   # píxeles del modelo -> centrado en bloques
+    return np.array([p[0] / 16 - .5, p[1] / 16 - .5, p[2] / 16 - .5])
+
+
+def rot_about(px, axis, deg):
+    c = cen(px)
+    return T(*c) @ R(axis, deg) @ T(*(-c))
+
+
+def xf(m, p):
+    v = m @ np.array([p[0], p[1], p[2], 1.0]); return v[:3]
+
+
+_tex = {}
+
+
+def load(name):
+    j = json.loads((ASSETS / "models/item" / f"{name}.json").read_text(encoding="utf-8"))
+    tex = j["textures"]["0"].split(":")[1]
+    if tex not in _tex:
+        _tex[tex] = Image.open(ASSETS / "textures" / f"{tex}.png").convert("RGBA")
+    return j, _tex[tex]
+
+
+def face_color(img, uv):
+    s = img.width / 16
+    box = (int(uv[0] * s), int(uv[1] * s), max(int(uv[2] * s), int(uv[0] * s) + 1), max(int(uv[3] * s), int(uv[1] * s) + 1))
+    a = np.array(img.crop(box)).reshape(-1, 4)
+    a = a[a[:, 3] > 0]
+    return tuple(int(v) for v in a[:, :3].mean(0)) if len(a) else (255, 0, 255)
+
+
+FACES = {"north": [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], "south": [(0, 0, 1), (0, 1, 1), (1, 1, 1), (1, 0, 1)],
+         "west": [(0, 0, 0), (0, 1, 0), (0, 1, 1), (0, 0, 1)], "east": [(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)],
+         "down": [(0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 0, 0)], "up": [(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)]}
+
+
+def box_quads(fr, to, color_of, elem_m=np.eye(4)):
+    out = []
+    for f, cs in FACES.items():
+        pts = [np.array([fr[i] if c[i] == 0 else to[i] for i in range(3)]) for c in cs]
+        out.append((f, pts, color_of(f)))
+    return out
+
+
+def model_quads(name, M):
+    j, img = load(name)
+    quads = []
+    for e in j["elements"]:
+        em = np.eye(4)
+        if "rotation" in e:
+            r = e["rotation"]; o = np.array(r["origin"]) / 16
+            em = T(*o) @ R(r["axis"], r["angle"]) @ T(*(-o))
+        for f, pts, col in box_quads(np.array(e["from"]) / 16, np.array(e["to"]) / 16,
+                                     lambda f: face_color(img, e["faces"][f]["uv"])):
+            quads.append([xf(M @ T(-.5, -.5, -.5) @ em, p) for p in pts] + [col])
+    return quads
+
+
+def arm_quads(right, hand, shoulder, palm):
+    y = hand - shoulder; y = y / np.linalg.norm(y)
+    x = palm * (1 if right else -1); x = x - y * x.dot(y); x = x / np.linalg.norm(x)
+    z = np.cross(x, y)
+    Q = np.eye(4); Q[:3, 0], Q[:3, 1], Q[:3, 2] = x, y, z
+    hx, hy = (-6 if right else 6), 11.5
+    M = T(*hand) @ Q @ T(-hx / 16, -hy / 16, 0)
+    fr, to = (np.array([-8, 0, -2]) if right else np.array([4, 0, -2])) / 16, (np.array([-4, 12, 2]) if right else np.array([8, 12, 2])) / 16
+    quads = []
+    for f, pts, _ in box_quads(fr, to, lambda f: None):
+        hand_end = all(p[1] * 16 > 8.5 for p in pts) or f == "up"
+        col = (196, 150, 112) if hand_end else (58, 150, 160)        # piel / manga
+        quads.append([xf(M, p) for p in pts] + [col])
+    # mano: franja de piel en el último tercio
+    for f, pts, _ in box_quads(fr + np.array([0, 8.5 / 16, 0]) - 0.001, to + 0.001, lambda f: None):
+        quads.append([xf(M, p) for p in pts] + [(196, 150, 112)])
+    return quads
+
+
+def project(p):
+    f = 1 / math.tan(math.radians(FOV / 2))
+    z = -p[2]
+    if z < 0.02: return None
+    return (W / 2 + p[0] * f / z * H / 2, H / 2 - p[1] * f / z * H / 2)
+
+
+def draw(quads, title):
+    im = Image.new("RGB", (W, H), (120, 150, 190)); d = ImageDraw.Draw(im)
+    d.rectangle([0, H * .55, W, H], fill=(84, 110, 62))
+    items = []
+    for q in quads:
+        pts, col = q[:4], q[4]
+        n = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+        c = sum(pts) / 4
+        pr = [project(p) for p in pts]
+        if None in pr: continue
+        light = .55 + .45 * abs(n[1] / (np.linalg.norm(n) + 1e-9)) if np.linalg.norm(n) > 0 else 1
+        items.append((np.linalg.norm(c), pr, tuple(int(v * light) for v in col)))
+    for _, pr, col in sorted(items, key=lambda i: -i[0]):
+        d.polygon(pr, fill=col)
+    d.line([(W / 2 - 6, H / 2), (W / 2 + 6, H / 2)], fill="white"); d.line([(W / 2, H / 2 - 6), (W / 2, H / 2 + 6)], fill="white")
+    d.text((6, 6), title, fill="white")
+    return im
+
+
+def revolver(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=3, spin=0., target=0.):
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    aim_anchor = AIM_SIGHT + (GRIP - SIGHT) / 16
+    anchor = HIP + (aim_anchor - HIP) * aim
+    anchor = anchor + (RELOAD - anchor) * reload
+    anchor = anchor + (SPRINT - anchor) * sprint
+    pitch = 32 * reload - 38 * sprint
+    yaw = 17 * (1 - aim) + 14 * reload + 28 * sprint
+    roll = 4 * (1 - aim) + 28 * reload - 8 * sprint
+    if t is not None and 0 <= t < 14:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .5)) * 1.3
+        pitch += 13 * kick; anchor = anchor + np.array([0, .015 * kick, .055 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GRIP)))
+    hammer = 32 * (1 - smooth(t / 1.5)) if t is not None and t < 1.5 else 0
+    trigger = -20 * (1 if t < 1 else 1 - smooth((t - 1) / 4)) if t is not None and t < 5 else 0
+    crane = rot_about((HINGE[0], HINGE[1], CYL[2]), "z", OPEN_DEG * open_)
+    cyl = crane @ rot_about(CYL, "z", spin)
+    q = []
+    q += model_quads("fp/revolver_frame", root)
+    q += model_quads("fp/revolver_hammer", root @ rot_about((8, 12.05, 6.0), "x", hammer))
+    q += model_quads("fp/revolver_trigger", root @ rot_about((8, 10.3, 3.9), "x", trigger))
+    q += model_quads("fp/revolver_crane", root @ crane)
+    q += model_quads("fp/revolver_cylinder", root @ cyl)
+    if open_ > .02:
+        for k in range(ammo):
+            q += model_quads("fp/revolver_round", root @ crane @ rot_about(CYL, "z", 150 + 60 * k + spin - target - 90))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    right = gp(*GRIP)
+    left = gp(7.4, 7.9, 5.9) + (gp(4.6, 11.2, 3.6) - gp(7.4, 7.9, 5.9)) * reload
+    lpalm = gd(1, 0, 0)
+    if p is not None and open_ > .5:
+        seat = xf(crane, cen((8, 12.6, CYL[2]))) ; seat = (seat + .5) * 16
+        behind = seat + np.array([0, 0, 3.6]); pouch = np.array([3.2, 4.6, 9.5])
+        if p < .45: rnd = pouch + (behind - pouch) * smooth(p / .45)
+        elif p < .75: rnd = behind + (seat - behind) * smooth((p - .45) / .3)
+        else: rnd = seat + (pouch - seat) * smooth((p - .75) / .25)
+        if p >= .75: q += model_quads("fp/revolver_round", root @ crane)
+        else:
+            c = np.array([8, 12.6, 3.8]); q += model_quads("fp/revolver_round", root @ T(*((rnd - c) / 16)))
+        left = gp(rnd[0], rnd[1] - .7, rnd[2] + 2.4); lpalm = gd(.4, 1, .3)
+    q += arm_quads(True, right, R_SHOULDER, gd(-1, 0, 0))
+    q += arm_quads(False, left, L_SHOULDER, lpalm)
+    return q
+
+
+if __name__ == "__main__":
+    shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
+             ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
+             ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
+             ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
+    cols = 3
+    sheet = Image.new("RGB", (W * cols, H * ((len(shots) + cols - 1) // cols)))
+    for i, (name, q) in enumerate(shots):
+        sheet.paste(draw(q, name), ((i % cols) * W, (i // cols) * H))
+    out = ROOT / "build/fp_preview.png"
+    sheet.save(out); print("ok", out)

@@ -1,0 +1,155 @@
+package com.bryanamaya.tecnocinetico.client.fp;
+
+import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.item.ModItems;
+import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * Primera persona de las armas animadas por piezas (estilo armas realistas): se cancela el dibujo normal de la mano y
+ * se dibujan los dos brazos del jugador y el arma pieza a pieza ({@link FpDraw}), con la animación de cada arma.
+ * Solo presentación: el servidor sigue decidiendo disparos y recargas; aquí solo se leen la munición y la recarga del
+ * NBT del objeto. Con la mano principal izquierda se usa el dibujo anterior (el modelo entero).
+ */
+@Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID, value = Dist.CLIENT)
+public final class FirstPersonGuns {
+
+    /** Animación de un arma. */
+    public interface Animator {
+        void render(FpDraw d, State s, float now, float partialTick, float equip);
+
+        List<ResourceLocation> models();
+    }
+
+    private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.of(ModItems.REVOLVER::get, new RevolverFp());
+
+    private FirstPersonGuns() {}
+
+    /** Modelos de las piezas, para registrarlos como modelos adicionales. */
+    public static List<ResourceLocation> models() {
+        return ANIMATORS.values().stream().flatMap(a -> a.models().stream()).toList();
+    }
+
+    static Animator animator(ItemStack stack) {
+        for (var e : ANIMATORS.entrySet()) {
+            if (stack.is(e.getKey().get())) {
+                return e.getValue();
+            }
+        }
+        return null;
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || mc.level == null || player.getMainArm() != HumanoidArm.RIGHT) {
+            return;
+        }
+        ItemStack main = player.getMainHandItem();
+        Animator anim = animator(main);
+        if (anim == null) {
+            return;
+        }
+        event.setCanceled(true);                                   // tampoco se dibuja lo de la otra mano: la usa el arma
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        float pt = event.getPartialTick();
+        float now = mc.level.getGameTime() + pt;
+        State s = STATE.update(main, now);
+        FpDraw d = new FpDraw(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), main, player);
+        anim.render(d, s, now, pt, event.getEquipProgress());
+    }
+
+    // ------------------------------------------------------------------ estado de la animación (solo el jugador local)
+
+    private static final State STATE = new State();
+
+    /** Al salir del mundo. */
+    public static void reset() {
+        STATE.item = null;
+    }
+
+    /**
+     * Lo que la animación necesita recordar entre fotogramas: cuándo empezó y terminó la recarga, el giro del tambor
+     * (sube 60° con cada bala que sale o entra) y la mezcla de la pose de sprint.
+     */
+    public static final class State {
+        Item item;
+        boolean loading;
+        public float loadStart = -1000, loadEnd = -1000;
+        public int ammo;
+        public float spinTarget, spin, sprint;
+        float last;
+
+        State update(ItemStack stack, float now) {
+            int ammoNow = LongGunItem.getAmmo(stack);
+            boolean loadingNow = LongGunItem.isLoading(stack);
+            if (item != stack.getItem() || now < last - 40) {     // otra arma (o el reloj del mundo saltó): sin restos
+                item = stack.getItem();
+                loading = loadingNow;
+                loadStart = loadEnd = -1000;
+                ammo = ammoNow;
+                spinTarget = spin = 0;
+                sprint = 0;
+                last = now;
+            }
+            if (loadingNow && !loading) {
+                loadStart = now;
+            } else if (!loadingNow && loading) {
+                loadEnd = now;
+            }
+            loading = loadingNow;
+            if (ammoNow != ammo) {                                 // salió o entró una bala: el tambor gira una recámara
+                spinTarget += 60F * Math.min(6, Math.abs(ammoNow - ammo));
+                ammo = ammoNow;
+            }
+            float dt = Mth.clamp(now - last, 0, 5);
+            last = now;
+            spin += (spinTarget - spin) * (1 - (float) Math.exp(-dt * 0.9F));
+            if (Math.abs(spinTarget - spin) < 0.05F) {
+                spin = spinTarget;
+            }
+            if (spinTarget > 3600) {                               // que no crezca sin fin (múltiplo de 360)
+                spinTarget -= 3600;
+                spin -= 3600;
+            }
+            var p = Minecraft.getInstance().player;
+            boolean sprinting = p != null && p.isSprinting() && !loading;
+            sprint += ((sprinting ? 1 : 0) - sprint) * (1 - (float) Math.exp(-dt * 0.35F));
+            return this;
+        }
+
+        /** Apertura del arma para recargar (0 cerrada, 1 abierta): abre al empezar y cierra al terminar. */
+        public float open(float now, float openTicks, float closeTicks) {
+            if (loading) {
+                return smooth((now - loadStart) / openTicks);
+            }
+            return loadEnd > loadStart ? 1 - smooth((now - loadEnd) / closeTicks) : 0;
+        }
+
+        public boolean loading() {
+            return loading;
+        }
+    }
+
+    public static float smooth(float x) {
+        x = Mth.clamp(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+}

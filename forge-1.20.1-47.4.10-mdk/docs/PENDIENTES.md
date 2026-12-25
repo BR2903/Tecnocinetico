@@ -62,6 +62,7 @@
 - Probar en el juego: encasquillado de armas, Arco Voltaico, Kit de Estructura en zona protegida, reactor con otro multibloque pegado.
 
 ## Pruebas frágiles
+- `endNetworkSitesGenerate` falló una vez ("Granja de Servidores incompleta", 2026-12-25) y pasó al repetir.
 - ~~Arreglado 2026-11-14 (plataforma propia en `air()`)~~ `GuardianGameTests.watcherAttacks` (y probablemente otras que usan el heightmap) dependen del terreno del mundo de prueba `run/world`, que no está en git y tiene semilla al azar: en una copia nueva del repo puede fallar. Fijar `level-seed` para el servidor de pruebas o montar el suelo en la propia prueba.
 
 ## ~~Bloqueo de compilación reportado por Bryan (2026-11-11, para Claude)~~ — RESUELTO (2026-11-12)

@@ -21,7 +21,7 @@ public final class WeaponMuzzles {
             case "rail_rifle" -> new Vec3(8, 13, -15.4);
             case "grenade_launcher" -> new Vec3(8, 13.1, ((m & 1) != 0 ? -14 : -10));
             case "pulse_cannon" -> new Vec3(8, 13, -12.2);
-            case "revolver" -> new Vec3(8, 12.64, -2.768);
+            case "revolver" -> new Vec3(8, 12.6, -5.0);
             case "flamethrower" -> new Vec3(8, 13, -14);
             case "light_machine_gun" -> new Vec3(8, 13, -15.4);
             case "kinetic_sniper" -> new Vec3(8, 13, -16);

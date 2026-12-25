@@ -39,6 +39,7 @@ public final class ClientWeaponEffects {
         clear();
         // estado de cliente que no debe pasar de un mundo/servidor a otro
         com.bryanamaya.tecnocinetico.item.custom.GunAnimState.reset();
+        com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.reset();
         DashClient.reset();
         com.bryanamaya.tecnocinetico.nether.ClientHazardData.reset();
         com.bryanamaya.tecnocinetico.skill.ClientSkillData.reset();
@@ -67,6 +68,13 @@ public final class ClientWeaponEffects {
         Vec3 raw = WeaponMuzzles.modelPoint(stack);
         Vector3f hand = HandMuzzleGeometry.tip(pose.last().pose(), model.getTransforms().getTransform(
                 left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND), left, raw);
+        captureView(stack, hand);
+    }
+
+    /** Igual que {@link #capture}, con la boca del cañón ya en el espacio de la vista (armas animadas por piezas). */
+    public static void captureView(ItemStack stack, Vector3f hand) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || inverseWorldProjection == null || stack != mc.player.getMainHandItem()) return;
         HandMuzzleEffects.render(stack, hand, inverseWorldProjection);
         Vector3f view = MuzzleProjection.toWorldView(hand, RenderSystem.getProjectionMatrix(), inverseWorldProjection);
         RenderSystem.getInverseViewRotationMatrix().transform(view);

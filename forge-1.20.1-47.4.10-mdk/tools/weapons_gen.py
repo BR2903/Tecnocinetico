@@ -28,7 +28,7 @@ from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
 GROUPS = ["pipe_shotgun", "bolt_rifle", "pump_shotgun", "semi_rifle", "rail_rifle", "assault_rifle", "grenade_launcher",
-          "pulse_cannon", "revolver", "flamethrower", "light_machine_gun", "kinetic_sniper", "rocket_launcher", "arc_caster",
+          "pulse_cannon", "flamethrower", "light_machine_gun", "kinetic_sniper", "rocket_launcher", "arc_caster",
           "minigun", "kinetic_smg"]
 
 
@@ -323,7 +323,8 @@ if __name__ == "__main__":
                     {"predicate": {**pm, "tecnocinetico:spin": 1.0}, "model": f"tecnocinetico:item/{pre}_s2"},
                     {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
     model("minigun", minigun(False, 0, 0), MINIGUN_DISPLAY, mg_over)
-    for base, fn, alt in (("revolver", revolver, "open"), ("flamethrower", flamethrower, "tank_out"),
+    # el revólver lo genera fp_guns_gen.py (por piezas, con animación en primera persona)
+    for base, fn, alt in (("flamethrower", flamethrower, "tank_out"),
                           ("rocket_launcher", rocket_launcher, "empty"), ("arc_caster", arc_caster, "cell_out")):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
         model(base, fn(False), GUN_DISPLAY,

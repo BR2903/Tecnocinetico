@@ -143,6 +143,9 @@ def main():
     OUT = Path(sys.argv[2])
     NAMES = sys.argv[3:]
     views = [(90, 0), (35, 20), (-90, 0)]
+    import os
+    if os.environ.get("RENDER_VIEWS"):                      # p. ej. RENDER_VIEWS="180,15;0,15" (desde atrás / delante)
+        views = [tuple(float(v) for v in pair.split(",")) for pair in os.environ["RENDER_VIEWS"].split(";")]
     rows = []
     for name in NAMES:
         if name.endswith("@gui"):

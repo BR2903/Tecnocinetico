@@ -474,5 +474,6 @@ def flush():
                 data["display"]["gui"] = old["display"]["gui"]
             if overrides:
                 data["overrides"] = overrides
+            path.parent.mkdir(parents=True, exist_ok=True)               # piezas de primera persona en item/fp/
             path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     _MODELS.clear()

@@ -1,0 +1,140 @@
+package com.bryanamaya.tecnocinetico.client.fp;
+
+import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Dibujo de un arma por piezas y de los brazos del jugador en primera persona.
+ *
+ * <p>Espacios: "local" es el de la cámara tras el balanceo de la vista (x derecha, y arriba, -z delante; en bloques).
+ * "Arma" es el del modelo JSON en píxeles (0..16, cañón hacia -Z). {@link #root} lleva del espacio del arma al local.
+ */
+public final class FpDraw {
+
+    final PoseStack pose;
+    final MultiBufferSource buffers;
+    final int light;
+    final ItemStack stack;
+    final AbstractClientPlayer player;
+    /** Del espacio del arma (ya en bloques y centrado: p/16 - 0.5) al local. */
+    public final Matrix4f root = new Matrix4f();
+
+    FpDraw(PoseStack pose, MultiBufferSource buffers, int light, ItemStack stack, AbstractClientPlayer player) {
+        this.pose = pose;
+        this.buffers = buffers;
+        this.light = light;
+        this.stack = stack;
+        this.player = player;
+    }
+
+    public static ResourceLocation part(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "item/fp/" + name);
+    }
+
+    /** Punto del arma (en píxeles del modelo) en el espacio local. */
+    public Vector3f gunPoint(float x, float y, float z) {
+        return root.transformPosition(new Vector3f(x / 16F - .5F, y / 16F - .5F, z / 16F - .5F));
+    }
+
+    /** Dirección del arma en el espacio local (normalizada). */
+    public Vector3f gunDir(float x, float y, float z) {
+        return root.transformDirection(new Vector3f(x, y, z)).normalize();
+    }
+
+    /** Transformación de una pieza: giro alrededor de un pivote (píxeles) y desplazamiento (píxeles). */
+    public static final class Part {
+        final Matrix4f m = new Matrix4f();
+
+        public Part rotate(float px, float py, float pz, Quaternionf q) {
+            Matrix4f r = new Matrix4f().translate(px / 16F - .5F, py / 16F - .5F, pz / 16F - .5F).rotate(q)
+                    .translate(-(px / 16F - .5F), -(py / 16F - .5F), -(pz / 16F - .5F));
+            m.mul(r);
+            return this;
+        }
+
+        public Part rotX(float px, float py, float pz, float deg) {
+            return rotate(px, py, pz, Axis.XP.rotationDegrees(deg));
+        }
+
+        public Part rotZ(float px, float py, float pz, float deg) {
+            return rotate(px, py, pz, Axis.ZP.rotationDegrees(deg));
+        }
+
+        public Part move(float dx, float dy, float dz) {
+            m.translate(dx / 16F, dy / 16F, dz / 16F);
+            return this;
+        }
+
+        public Part then(Part other) {
+            m.mul(other.m);
+            return this;
+        }
+
+        public Part copy() {
+            Part p = new Part();
+            p.m.set(m);
+            return p;
+        }
+
+        /** Punto del modelo (píxeles) tras esta transformación, otra vez en píxeles. */
+        public Vector3f apply(float x, float y, float z) {
+            Vector3f v = m.transformPosition(new Vector3f(x / 16F - .5F, y / 16F - .5F, z / 16F - .5F));
+            return v.set((v.x + .5F) * 16F, (v.y + .5F) * 16F, (v.z + .5F) * 16F);
+        }
+    }
+
+    /** Dibuja una pieza del arma (modelo adicional {@code item/fp/<name>}) con su transformación. */
+    public void render(ResourceLocation model, Part part) {
+        var mc = Minecraft.getInstance();
+        var baked = mc.getModelManager().getModel(model);
+        pose.pushPose();
+        pose.mulPoseMatrix(root);                          // render() resta 0.5: los vértices quedan en root·(p/16 - 0.5)
+        if (part != null) {
+            pose.mulPoseMatrix(part.m);
+        }
+        mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, baked);
+        pose.popPose();
+    }
+
+    /**
+     * Brazo del jugador (con su piel y su manga) cuya mano queda en {@code hand} (local), que viene desde
+     * {@code shoulder} y con la palma mirando a {@code palm}.
+     */
+    public void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm) {
+        var mc = Minecraft.getInstance();
+        if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
+            return;
+        }
+        Vector3f y = new Vector3f(hand).sub(shoulder).normalize();            // del hombro a la mano = +Y del brazo
+        Vector3f x = new Vector3f(palm).mul(right ? 1 : -1);                  // palma: +X del brazo derecho, -X del izquierdo
+        x.sub(new Vector3f(y).mul(x.dot(y))).normalize();
+        Vector3f z = new Vector3f(x).cross(y);
+        Quaternionf q = new Quaternionf().setFromNormalized(new Matrix3f(x, y, z));
+        boolean slim = "slim".equals(player.getModelName());
+        // punto de agarre en el modelo del brazo (en 1/16): pivote del hombro + centro de la mano
+        float hx = right ? (slim ? -5.5F : -6F) : (slim ? 5.5F : 6F), hy = (slim ? 2.5F : 2F) + 9.5F;
+        pose.pushPose();
+        pose.translate(hand.x, hand.y, hand.z);
+        pose.mulPose(q);
+        pose.translate(-hx / 16F, -hy / 16F, 0);
+        if (right) {
+            renderer.renderRightHand(pose, buffers, light, player);
+        } else {
+            renderer.renderLeftHand(pose, buffers, light, player);
+        }
+        pose.popPose();
+    }
+}

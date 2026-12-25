@@ -343,3 +343,6 @@ Modelo 3D con gunkit en el plano del arco de Minecraft (diagonal; copia su vista
 Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un atlas 64x64, con el modelo de 5 piezas y UV limpios. `preview` compara los tres estilos (`build/press_styles.png`); `scrap` es el elegido por el usuario (2026-12-23), `alloy` y `forge` quedan como alternativas.
 
 - **Módulos de armas nuevos** (`weapons_gen.py`, `module_parts`): tras generarlos, ajusta su vista de inventario una vez con `python tools/gui_fit.py src/main/resources/assets/tecnocinetico "y-135;x30" module_<id>` (si no, se ven mal en el inventario). Vista previa de inventario: `render_model.py <assets> out.png module_<id>@gui`.
+
+## Armas animadas por piezas (`tools/fp_guns_gen.py`, `tools/fp_preview.py`)
+`fp_guns_gen.py` construye cada arma por piezas (`models/item/fp/<arma>_<pieza>.json`, textura `item/gun/<arma>.png` con gunkit) y su modelo de objeto como suma de piezas (más la variante de recarga). Los pivotes (dict `REV`) deben coincidir con la clase de animación (`client/fp/RevolverFp`). `fp_preview.py` dibuja la primera persona (poses de cadera, apuntar, disparo, sprint y recarga) en `build/fp_preview.png` repitiendo las cuentas de Java: si cambias poses en Java, cámbialas allí. Después: `check_models.py` y `gui_fit.py <assets> "y-90;z25" revolver revolver_open`.

@@ -263,6 +263,7 @@ public class Tecnocinetico {
             event.register(com.bryanamaya.tecnocinetico.client.FissionReactorRenderer.ROD_SPENT);
             event.register(com.bryanamaya.tecnocinetico.client.ReactionChamberRenderer.BEAM);
             event.register(com.bryanamaya.tecnocinetico.client.AutoPressRenderer.HEAD);
+            com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.models().forEach(event::register);   // piezas de las armas animadas
         }
 
         @SubscribeEvent
