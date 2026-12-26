@@ -28,7 +28,7 @@ from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
 GROUPS = [ "rail_rifle", "assault_rifle", "grenade_launcher",
-          "pulse_cannon", "flamethrower", "light_machine_gun", "kinetic_sniper", "rocket_launcher", "arc_caster",
+          "pulse_cannon", "flamethrower", "light_machine_gun", "kinetic_sniper", "arc_caster",
           "minigun"]
 
 
@@ -295,7 +295,7 @@ if __name__ == "__main__":
                           ("light_machine_gun", light_machine_gun, "mag_out"),
                           ("kinetic_sniper", kinetic_sniper, "bolt"), ("rail_rifle", rail_rifle, "mag_out"),
                           ("assault_rifle", assault_rifle, "mag_out"), ("grenade_launcher", grenade_launcher, "open"),
-                          ("pulse_cannon", pulse_cannon, "cell_out"), ("rocket_launcher", rocket_launcher, "empty"),
+                          ("pulse_cannon", pulse_cannon, "cell_out"),
                           ("arc_caster", arc_caster, "cell_out")):
         overrides = []
         for m in range(8):
@@ -324,9 +324,9 @@ if __name__ == "__main__":
                     {"predicate": {**pm, "tecnocinetico:spin": 1.0}, "model": f"tecnocinetico:item/{pre}_s2"},
                     {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
     model("minigun", minigun(False, 0, 0), MINIGUN_DISPLAY, mg_over)
-    # el revólver lo genera fp_guns_gen.py (por piezas, con animación en primera persona)
+    # el revólver y el lanzacohetes los genera fp_guns_gen.py (por piezas, con animación en primera persona)
     for base, fn, alt in (("flamethrower", flamethrower, "tank_out"),
-                          ("rocket_launcher", rocket_launcher, "empty"), ("arc_caster", arc_caster, "cell_out")):
+                          ("arc_caster", arc_caster, "cell_out")):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
         model(base, fn(False), GUN_DISPLAY,
               [{"predicate": {"tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{base}_{alt}"}])

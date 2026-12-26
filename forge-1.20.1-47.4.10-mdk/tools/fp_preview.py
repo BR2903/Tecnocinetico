@@ -359,12 +359,48 @@ def smg(aim=0., reload=0., sprint=0., cock=0., t=None, mag=(0, 0, 0), hand=None,
     return q
 
 
+def rocket(aim=0., reload=0., sprint=0., t=None, p=None, mods=0, ammo=1):
+    GR = np.array([8, 10.0, 7.0]); SI = np.array([8, 14.55, 7.4])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.30, -.36]); aa = np.array([0, 0, -.26]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.66, -.40, -.78]) - anchor) * reload
+    anchor = anchor + (np.array([.24, -.46, -.30]) - anchor) * sprint
+    pitch = 8 * reload - 22 * sprint; yaw = 64 * reload + 38 * sprint; roll = 4 * reload - 12 * sprint
+    if t is not None and t < 20:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .3)) * 1.3
+        pitch += 7 * kick; anchor = anchor + np.array([0, .025 * kick, .05 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/rocket_launcher_frame", root)
+    if mods & 1: q += model_quads("fp/rocket_launcher_twin", root)
+    if mods & 2: q += model_quads("fp/rocket_launcher_tray", root)
+    if mods & 4: q += model_quads("fp/rocket_launcher_tracker", root)
+    if ammo >= 1 and p is None: q += model_quads("fp/rocket_launcher_rocket", root)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 9.8, -.2); lpalm = gd(1, 0, 0)
+    if p is not None:
+        pouch = np.array([0, -2.9, 28.05]) if mods & 2 else np.array([-6.0, -8.0, 9.0])
+        front = np.array([0, 0, -6.5]); seat = np.zeros(3)
+        if p < .45: off = pouch + (front - pouch) * smooth(p / .45)
+        else: off = front + (seat - front) * smooth((p - .45) / .37)
+        q += model_quads("fp/rocket_launcher_rocket", root @ T(*(off / 16)))
+        c = np.array([8, 12.8, -10.9]) + off; left = gp(c[0] - .3, c[1] - 1.2, c[2] + 2.6); lpalm = gd(.7, .7, 0)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]) + (np.array([.12, -1.25, -.55]) - np.array([-.22, -1.10, -.30])) * reload, lpalm)
+    return q
+
+
 if __name__ == "__main__":
     shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
              ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
              ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
              ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "rocket":
+        shots = [("cadera", rocket()), ("apuntando", rocket(aim=1)), ("modulos", rocket(mods=7)),
+                 ("disparo t=1", rocket(t=1, ammo=0)), ("corriendo", rocket(sprint=1)), ("recarga p=.2", rocket(reload=1, p=.2)),
+                 ("recarga p=.5", rocket(reload=1, p=.5)), ("recarga p=.75", rocket(reload=1, p=.75)), ("recarga bandeja p=.25", rocket(reload=1, p=.25, mods=2))]
     if len(sys.argv) > 1 and sys.argv[1] == "smg":
         MG = np.array([8, 8.2, 1.4])
         shots = [("cadera", smg()), ("apuntando", smg(aim=1)), ("empunadura+silenc.+tambor", smg(mods=7)),

@@ -797,6 +797,120 @@ def kinetic_smg():
           group="kinetic_smg")
 
 
+# ============================================================================ lanzacohetes
+# Lanzacohetes clásico de ojiva cónica (tier 3): tubo de acero con protector de madera, tobera acampanada, empuñadura
+# de pistola y delantera, alza y mira óptica a la izquierda. La ojiva cargada asoma por la boca (punta en -13.5; la boca
+# de efectos sigue en (8, 12.8, -13)). Módulos: 1 tubo doble (a la derecha, x RL["twin_x"]), 2 bandeja de carga (ojiva
+# de repuesto en la culata), 4 ordenador de seguimiento.
+RL = {
+    "bore": (8.0, 12.8), "tube": (-9.0, 14.0), "twin_x": 10.15,
+    "rocket_z": (-13.5, -8.2),            # punta de la ojiva .. final del cuello (dentro del tubo)
+    "spare": (8.0, 9.9, 17.2),            # ojiva de repuesto en la bandeja: centro (y, z del punto medio), misma orientación
+}
+
+
+def rl_frame():
+    bx, by = RL["bore"]
+    z0, z1 = RL["tube"]
+    p = octo(bx, by, z0, z1, 0.9, "steel_dark", front="black")
+    p += octo(bx, by, z0 - .01, z0 + .6, 1.0, "steel")                           # brocal
+    p += octo(bx, by, -1.6, 5.2, 1.08, "wood")                                   # protector térmico de madera
+    for z in (-1.8, 5.0):
+        p += octo(bx, by, z, z + .4, 1.14, "steel")                              # abrazaderas
+    p += octo(bx, by, 14.0, 15.4, 1.2, "steel_dark")                             # tobera
+    p += octo(bx, by, 15.4, 16.6, 1.45, "steel_dark", front="black")
+    p.append(box(7.1, 11.2, 16.6, 8.9, 14.4, 16.65, "black"))                    # boca de la tobera
+    # empuñadura de pistola con gatillo y guardamonte
+    g = {"axis": "x", "angle": -22.5, "origin": [8, 11.6, 6.4]}
+    p.append(box(7.6, 11.3, 5.4, 8.4, 11.95, 7.6, "steel_dark"))                 # bloque del disparador
+    p.append(box(7.25, 8.0, 6.2, 8.75, 11.4, 7.7, "wood", rot=g))
+    p.append(box(7.75, 9.8, 4.2, 8.25, 10.1, 6.1, "steel_dark"))                 # guardamonte
+    p.append(box(7.75, 9.8, 4.0, 8.25, 11.4, 4.3, "steel_dark"))
+    p.append(box(7.84, 10.3, 4.9, 8.16, 11.4, 5.25, "steel_hi"))                  # gatillo
+    # empuñadura delantera
+    p.append(box(7.6, 11.3, -1.0, 8.4, 11.75, 0.6, "steel_dark"))
+    p.append(box(7.3, 8.4, -0.9, 8.7, 11.3, 0.5, "wood"))
+    # alza y punto de mira plegables sobre el tubo (se apunta a y 14.6)
+    p.append(box(7.55, 13.7, -6.6, 8.45, 14.0, -5.8, "steel_dark"))
+    p.append(box(7.93, 14.0, -6.4, 8.07, 14.62, -6.0, "steel_dark"))
+    p.append(box(7.55, 13.7, 7.0, 8.45, 14.0, 7.8, "steel_dark"))
+    p.append(box(7.55, 14.0, 7.2, 7.85, 14.9, 7.6, "steel_dark"))
+    p.append(box(8.15, 14.0, 7.2, 8.45, 14.9, 7.6, "steel_dark"))
+    # mira óptica a la izquierda
+    p.append(box(6.6, 12.6, 1.8, 7.12, 13.6, 4.4, "steel_dark"))                 # soporte
+    p.append(box(5.7, 13.0, 0.6, 6.6, 14.3, 5.6, "graphite"))
+    p.append(box(5.75, 13.15, 0.55, 6.55, 14.15, 0.6, "glass"))
+    p.append(box(5.6, 12.9, 5.6, 6.7, 14.4, 6.4, "rubber"))                      # ocular
+    p.append(box(7.6, 11.45, 9.0, 8.4, 11.9, 12.0, "steel"))                     # anilla de la correa
+    return p
+
+
+def rl_rocket(x=None):
+    """Ojiva cargada: punta cónica (tres tramos), cuerpo y cuello que entra en el tubo."""
+    bx, by = RL["bore"]
+    bx = x if x is not None else bx
+    t, n = RL["rocket_z"]
+    p = octo(bx, by, t, t + .5, 0.3, "steel_hi")
+    p += octo(bx, by, t + .5, t + 1.3, 0.62, "olive")
+    p += octo(bx, by, t + 1.3, t + 3.6, 1.02, "olive")
+    p += octo(bx, by, t + 2.1, t + 2.4, 1.06, "shell_red")                       # franja
+    p += octo(bx, by, t + 3.6, t + 4.0, 0.7, "steel")
+    p += octo(bx, by, t + 4.0, n, 0.5, "steel_dark")                            # cuello (entra en el tubo)
+    return p
+
+
+def rl_twin():
+    x, (_, by) = RL["twin_x"], RL["bore"]
+    p = octo(x, by, -8.0, 10.0, 0.7, "steel_dark", front="black")
+    p += octo(x, by, -8.01, -7.5, 0.8, "steel")
+    for z in (-3.0, 6.0):                                                        # abrazaderas al tubo principal
+        p.append(box(8.6, 12.4, z, 9.5, 13.2, z + .5, "steel"))
+    return p
+
+
+def rl_tray():
+    p = [box(7.4, 11.1, 15.0, 8.6, 11.35, 19.6, "steel"),                        # brazo de la bandeja
+         box(7.1, 9.0, 15.4, 7.3, 10.9, 19.2, "steel_dark"), box(8.7, 9.0, 15.4, 8.9, 10.9, 19.2, "steel_dark")]
+    # ojiva de repuesto (sin cuello), tumbada bajo la tobera
+    sx, sy, sz = RL["spare"]
+    for e in rl_rocket():
+        e2 = dict(e)
+        dz = sz - (-11.0)
+        e2["from"] = [e["from"][0], e["from"][1] - (12.8 - sy), round(e["from"][2] + dz, 4)]
+        e2["to"] = [e["to"][0], e["to"][1] - (12.8 - sy), round(e["to"][2] + dz, 4)]
+        if "rotation" in e:
+            r = dict(e["rotation"]); r["origin"] = [r["origin"][0], r["origin"][1] - (12.8 - sy), r["origin"][2] + dz]
+            e2["rotation"] = r
+        p.append(e2)
+    return p
+
+
+def rl_tracker():
+    return [box(4.6, 12.8, 1.2, 5.7, 14.0, 3.8, "steel_dark"), box(4.55, 13.05, 1.4, 4.6, 13.8, 3.6, "glass"),
+            box(5.0, 14.0, 2.9, 5.2, 15.3, 3.1, "steel_hi"), box(4.95, 15.3, 2.85, 5.25, 15.45, 3.15, "shell_red")]
+
+
+def rocket_launcher():
+    parts = {"frame": rl_frame(), "rocket": rl_rocket(), "twin": rl_twin(), "twin_rocket": rl_rocket(RL["twin_x"]),
+             "tray": rl_tray(), "tracker": rl_tracker()}
+    for name, els in parts.items():
+        model(f"fp/rocket_launcher_{name}", els, NONE_DISPLAY, group="rocket_launcher")
+    overrides = []
+    for m in range(8):
+        name = "rocket_launcher" if m == 0 else f"rocket_launcher_m{m}"
+        fixed = parts["frame"] + (parts["twin"] if m & 1 else []) + (parts["tray"] if m & 2 else []) \
+            + (parts["tracker"] if m & 4 else [])
+        model(f"{name}_empty", fixed, GUN_DISPLAY, group="rocket_launcher")
+        loaded = fixed + parts["rocket"] + (parts["twin_rocket"] if m & 1 else [])
+        if m:
+            model(name, loaded, GUN_DISPLAY, group="rocket_launcher")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_empty"})
+    model("rocket_launcher", parts["frame"] + parts["rocket"], GUN_DISPLAY, overrides, group="rocket_launcher")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -804,8 +918,9 @@ if __name__ == "__main__":
     pump_shotgun()
     semi_rifle()
     kinetic_smg()
+    rocket_launcher()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

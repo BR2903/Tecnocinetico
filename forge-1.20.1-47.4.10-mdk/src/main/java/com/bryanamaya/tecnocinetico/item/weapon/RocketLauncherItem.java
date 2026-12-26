@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lanzacohetes (tier 3): un cohete cada vez. Cohete normal: mientras tengas el lanzacohetes en la mano sigue el punto
- * al que apuntas (guía láser). Cinético: igual, con estallido cinético (empuja y sobrecarga máquinas). Perseguidor
+ * Lanzacohetes (tier 3): un cohete cada vez. Cohete normal: en línea recta. Cinético: igual, con estallido cinético
+ * (empuja y sobrecarga máquinas). Perseguidor
  * (Mayús+R para cargarlo): fija al enemigo más alineado con la mira al disparar y lo sigue solo. Explosión grande que
  * no rompe bloques.
  */

@@ -919,7 +919,7 @@
   "tooltip.tecnocinetico.seeker_rifle_round": "Van en el Peine (Mayús+R con el peine en la mano). En el Francotirador corrigen el tiro hacia el enemigo más cercano a la mira; en otros rifles vuelan rectas",
   "item.tecnocinetico.kinetic_fuel_canister": "Depósito de Combustible Cinético",
   "tooltip.tecnocinetico.kinetic_fuel_canister": "Lanzallamas: llama con polvo de cinetrita, +30 % de daño (+80 % a máquinas)",
-  "tooltip.tecnocinetico.kinetic_rocket": "Lanzacohetes: guía láser como el Cohete, y al estallar empuja y sobrecarga las máquinas de la IA del radio",
+  "tooltip.tecnocinetico.kinetic_rocket": "Lanzacohetes: va recto como el Cohete, y al estallar empuja y sobrecarga las máquinas de la IA del radio",
   "map.tecnocinetico.structure.capataz_corral": "Corral del Capataz",
   "map.tecnocinetico.structure.bandit_camp": "Fortín de Saqueadores",
   "capataz.tecnocinetico.freed": "Corre, ratita, corre al Bastión. Me gusta cuando creen que escaparon.",

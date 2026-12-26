@@ -919,7 +919,7 @@
   "tooltip.tecnocinetico.seeker_rifle_round": "Go in the Stripper Clip (Shift+R with the clip in hand). In the Sniper they steer the shot toward the enemy closest to your sights; in other rifles they fly straight",
   "item.tecnocinetico.kinetic_fuel_canister": "Kinetic Fuel Canister",
   "tooltip.tecnocinetico.kinetic_fuel_canister": "Flamethrower: flame laced with cinetrite dust, +30% damage (+80% to machines)",
-  "tooltip.tecnocinetico.kinetic_rocket": "Rocket Launcher: laser-guided like the Rocket, and its blast pushes and overloads AI machines in range",
+  "tooltip.tecnocinetico.kinetic_rocket": "Rocket Launcher: flies straight like the Rocket, and its blast pushes and overloads AI machines in range",
   "map.tecnocinetico.structure.capataz_corral": "Foreman's Pen",
   "map.tecnocinetico.structure.bandit_camp": "Raider Fort",
   "capataz.tecnocinetico.freed": "Run, little rat, run to the Bastion. I love it when they think they escaped.",

@@ -18,9 +18,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Cohete del Lanzacohetes: acelera hasta 2,2 bloques/tick y estalla al tocar algo (potencia 4, no rompe bloques) o a
- * los 8 s. Normal y Cinético: mientras su dueño lleve el lanzacohetes en la mano, giran hacia el punto que mira (guía
- * láser, 128 bloques); el cinético suma un estallido cinético. Perseguidor: sigue al objetivo fijado al disparar (sin
- * objetivo, va recto).
+ * los 8 s. Normal y Cinético: van en línea recta (el usuario quitó la guía láser el 2026-12-25: el cohete seguía al
+ * cursor); el cinético suma un estallido cinético. Perseguidor: sigue al objetivo fijado al disparar (sin objetivo, va recto).
  */
 public class GuidedRocketEntity extends ThrowableItemProjectile {
 
@@ -95,12 +94,6 @@ public class GuidedRocketEntity extends ThrowableItemProjectile {
                     && ((ServerLevel) level()).getEntity(targetId) instanceof LivingEntity t && t.isAlive()) {
                 dir = dir.lerp(t.getBoundingBox().getCenter().subtract(position()).normalize(), 0.25).normalize();   // persigue
             }
-        } else if (!level().isClientSide && getOwner() instanceof Player p && p.isAlive()
-                && p.getMainHandItem().getItem() instanceof RocketLauncherItem && tickCount > 2) {
-            Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(128));
-            HitResult aim = level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-            Vec3 target = aim.getType() == HitResult.Type.MISS ? end : aim.getLocation();
-            dir = dir.lerp(target.subtract(position()).normalize(), 0.2).normalize();      // guía láser
         }
         setDeltaMovement(dir.scale(sp));
         super.tick();
