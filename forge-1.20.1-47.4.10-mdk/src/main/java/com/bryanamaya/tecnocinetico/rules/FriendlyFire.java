@@ -29,6 +29,7 @@ public final class FriendlyFire {
         ENABLED = b.comment("Fuego amigo: true = los jugadores pueden herirse entre si; false = no (por defecto).",
                         "Friendly fire: true = players can hurt each other; false = they can't (default).")
                 .define("friendlyFire", false);
+        WeaponTerrain.define(b);                                  // daño al terreno de las armas, mismo archivo
         SPEC = b.build();
     }
 

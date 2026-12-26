@@ -62,6 +62,9 @@ public class FlamethrowerItem extends LongGunItem {
             t.hurt(WeaponDamage.energy(level, player), dmg);
             t.setSecondsOnFire(6);
         }
+        if (level instanceof ServerLevel server && player.tickCount % 4 == 0) {
+            com.bryanamaya.tecnocinetico.rules.WeaponTerrain.ignite(server, player, eye, look, RANGE);   // quema el terreno
+        }
         if (level instanceof ServerLevel server) {
             // chorro: gotas ardiendo con la velocidad de la boquilla (count 0 = velocidad exacta), algo de dispersión
             Vec3 muzzle = WeaponEffects.muzzle(player, gun, aiming);

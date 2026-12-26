@@ -124,7 +124,7 @@ public class GuidedRocketEntity extends ThrowableItemProjectile {
         if (isRemoved()) {
             return;
         }
-        level().explode(this, getX(), getY(), getZ(), 4.0F, Level.ExplosionInteraction.NONE);
+        level().explode(this, getX(), getY(), getZ(), 4.0F, com.bryanamaya.tecnocinetico.rules.WeaponTerrain.explosion(this));
         if (kind == Kind.KINETIC && level() instanceof ServerLevel server) {
             server.sendParticles(com.bryanamaya.tecnocinetico.particle.ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 50, 0.8, 0.8, 0.8, 0.5);
             KineticGrenadeEntity.kineticBurst(server, position(), 5.0, 12.0F, getOwner());

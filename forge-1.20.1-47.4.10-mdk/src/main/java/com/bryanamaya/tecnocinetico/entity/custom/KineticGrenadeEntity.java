@@ -129,7 +129,7 @@ public class KineticGrenadeEntity extends ThrowableItemProjectile {
         if (isRemoved()) {
             return;
         }
-        level().explode(this, getX(), getY(0.0625), getZ(), 3.0F, Level.ExplosionInteraction.NONE);
+        level().explode(this, getX(), getY(0.0625), getZ(), 3.0F, com.bryanamaya.tecnocinetico.rules.WeaponTerrain.explosion(this));
         if (level() instanceof ServerLevel server) {
             if (kinetic) {
                 server.sendParticles(ModParticles.KINETIC_SPARK.get(), getX(), getY(), getZ(), 40, 0.6, 0.6, 0.6, 0.4);

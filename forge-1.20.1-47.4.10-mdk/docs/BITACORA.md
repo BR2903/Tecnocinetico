@@ -1220,3 +1220,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Fusil de asalto moderno clásico (`fp_guns_gen.assault_rifle`, datos en `AR`): cajón de dos piezas (superior de acero, inferior sintético), raíl superior, guardamanos ventilado, palanca de carga en T, ventana de expulsión con tapa, asistente de cierre, retén del cerrojo, punto de mira triangular y alza plegable hueca a la misma altura, cargador curvo, culata telescópica con carrillera. Módulos en el modelo: mira holográfica (ventana con punto rojo), compensador con lumbreras, cargadores acoplados. 16 variantes; `weapons_gen.py` ya no lo genera. Bocas iguales.
 - `AssaultRifleFp` (a partir de `SmgFp`): ráfaga con temblor y una vaina por disparo; recarga de cargador (o de la pareja acoplada); si estaba vacía, la izquierda golpea el retén del cerrojo y el arma da un tirón. Al apuntar con la holográfica se mira por su ventana.
 - `fp_preview.py assault`. Nota: la vista previa dibuja también lo que queda detrás de la cámara (la culata al apuntar); el juego lo recorta.
+
+## 2026-12-25 — Claude — Las armas dañan el terreno (configurable)
+- Pedido del usuario: el lanzacohetes, las granadas y el lanzallamas afectan al terreno. Nuevo `rules/WeaponTerrain` con tres opciones en `tecnocinetico-server.toml` (las construye `FriendlyFire`, mismo archivo), todas `true` por defecto:
+  - `explosivesBreakBlocks`: cohetes (`GuidedRocketEntity`) y granadas (`KineticGrenadeEntity`, a mano y del lanzagranadas) lanzados POR JUGADORES explotan con `ExplosionInteraction.MOB` (respeta `mobGriefing`; solo parte de los bloques suelta objeto). Las del Jefe Bandido y demás enemigos siguen sin romper bloques.
+  - `flamethrowerIgnites`: cada 4 ticks de chorro, fuego normal donde da (hasta 7 bloques; no en el agua). Se propaga según `doFireTick`.
+  - `protectMachines`: las explosiones de jugadores no rompen bloques con block entity (máquinas de Create y del mod, cofres, hornos) y el lanzallamas no prende sobre ellos.
+- Rendimiento: el cálculo de la explosión ya se hacía; romper bloques añade lo mismo que un TNT y con pocos objetos sueltos. El fuego cuesta lo que el fuego normal.
+- LEEME del modpack: explicado en la sección de servidor.
