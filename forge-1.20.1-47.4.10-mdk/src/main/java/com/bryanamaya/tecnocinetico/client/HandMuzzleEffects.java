@@ -27,7 +27,17 @@ public final class HandMuzzleEffects {
     private static final RenderType RING = RenderType.entityTranslucentEmissive(ResourceLocation.fromNamespaceAndPath(
             Tecnocinetico.MOD_ID, "textures/particle/kinetic_ring.png"), false);
     private static final float BURST_TICKS = 7, TRACER_TICKS = 6;
-    private record Shot(WeaponEffectPacket packet, double received) {}
+    /** {@code start}: boca del cañón en el mundo al dibujar el disparo por primera vez (la estela queda fija ahí). */
+    private static final class Shot {
+        final WeaponEffectPacket packet;
+        final double received;
+        net.minecraft.world.phys.Vec3 start;
+
+        Shot(WeaponEffectPacket packet, double received) {
+            this.packet = packet;
+            this.received = received;
+        }
+    }
     private static final ArrayList<Shot> shots = new ArrayList<>();
 
     private HandMuzzleEffects() {}
@@ -77,15 +87,26 @@ public final class HandMuzzleEffects {
             float t = age/TRACER_TICKS;
             float fade = .95F*(1-t*t);
             float radius = .09F+(.02F-.09F)*t;
-            var relative = shot.packet.end().subtract(camera);
-            Vector3f target = worldToView.transform(new Vector3f((float)relative.x, (float)relative.y, (float)relative.z));
-            target = MuzzleProjection.toHandView(target, worldProjection, inverseHandProjection);
-            if (target.z < -.05F) {
+            // La estela va de la boca en el momento del disparo al impacto, las dos fijas en el mundo: si se calculara
+            // desde la boca de cada fotograma, al girar la cámara se estiraría como un chicle.
+            if (shot.start == null) {
+                Vector3f view = MuzzleProjection.toWorldView(new Vector3f(muzzle), RenderSystem.getProjectionMatrix(), inverseWorldProjection);
+                RenderSystem.getInverseViewRotationMatrix().transform(view);
+                shot.start = camera.add(view.x, view.y, view.z);
+            }
+            Vector3f from = toHand(shot.start.subtract(camera), worldToView, worldProjection, inverseHandProjection);
+            Vector3f target = toHand(shot.packet.end().subtract(camera), worldToView, worldProjection, inverseHandProjection);
+            if (target.z < -.05F && from.z < -.05F) {
                 var tracer = mc.renderBuffers().bufferSource().getBuffer(GLOW);
-                if (powder) trail(tracer, muzzle, target, radius*.6F, fade, 1, .86F, .52F);
-                else trail(tracer, muzzle, target, radius*(shot.packet.kind()==WeaponEffectPacket.ARC ? 1.3F : 1), fade, .30F, .88F, 1);
+                if (powder) trail(tracer, from, target, radius*.6F, fade, 1, .86F, .52F);
+                else trail(tracer, from, target, radius*(shot.packet.kind()==WeaponEffectPacket.ARC ? 1.3F : 1), fade, .30F, .88F, 1);
             }
         }
+    }
+
+    private static Vector3f toHand(net.minecraft.world.phys.Vec3 relative, Matrix3f worldToView, Matrix4f worldProjection, Matrix4f inverseHandProjection) {
+        Vector3f v = worldToView.transform(new Vector3f((float) relative.x, (float) relative.y, (float) relative.z));
+        return MuzzleProjection.toHandView(v, worldProjection, inverseHandProjection);
     }
 
     private static void billboard(VertexConsumer out, Vector3f p, float radius, float r, float g, float b, float alpha) {
