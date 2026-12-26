@@ -48,7 +48,8 @@ public final class FirstPersonGuns {
             Map.entry(ModItems.LIGHT_MACHINE_GUN::get, new LmgFp()),
             Map.entry(ModItems.FLAMETHROWER::get, new FlamethrowerFp()),
             Map.entry(ModItems.GRENADE_LAUNCHER::get, new GrenadeLauncherFp()),
-            Map.entry(ModItems.MINIGUN::get, new MinigunFp()));
+            Map.entry(ModItems.MINIGUN::get, new MinigunFp()),
+            Map.entry(ModItems.RAIL_RIFLE::get, new RailRifleFp()));
 
     private FirstPersonGuns() {}
 

@@ -425,6 +425,30 @@ def mg(aim=0., reload=0., sprint=0., box=(0, 0, 0), hand=None, mods=0, ang=0., r
     return q
 
 
+def rr(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, lit=0):
+    GR = np.array([8, 9.2, 7.4]); EY = np.array([8, 15.3, 9.8]); FO = np.array([8, 10.4, -5.0])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.42, -.66]); aa = np.array([0, 0, -.26]) + (GR - EY) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.10, -.30, -.72]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
+    pitch = 10 * reload - 26 * sprint; yaw = 22 * reload + 40 * sprint + 6 * (1 - aim) * (1 - reload) * (1 - sprint); roll = -30 * reload - 12 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/rail_rifle_frame", root) + model_quads("fp/rail_rifle_rails_reinforced" if mods & 4 else "fp/rail_rifle_rails", root)
+    if mods & 1: q += model_quads("fp/rail_rifle_bank2", root)
+    if mods & 2: q += model_quads("fp/rail_rifle_coils", root)
+    for i in range(lit): q += model_quads("fp/rail_rifle_seg", root @ T(0, 0, -2.6 * i / 16))
+    if mag is not None: q += model_quads("fp/rail_rifle_mag", root @ T(*(np.array(mag) / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(FO[0], FO[1] - .4, FO[2]); lpalm = gd(0, 1, 0)
+    if hand is not None:
+        left = gp(hand[0], hand[1] - .4, hand[2] + .5); lpalm = gd(0, 1, .25)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]), lpalm)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -625,6 +649,12 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "rr":
+        MG_ = np.array([8, 8.4, 4.9])
+        shots = [("cadera", rr()), ("carga 50%", rr(lit=3)), ("carga llena", rr(lit=6)),
+                 ("modulos", rr(mods=7, lit=4)), ("saca", rr(reload=1, mag=(0, -3.4, .4), hand=MG_ + [0, -3.4, .4])),
+                 ("trae otro", rr(reload=1, mag=(-2, -4.5, 4), hand=MG_ + [-2, -4.5, 4])), ("mete", rr(reload=1, hand=MG_)),
+                 ("apuntando (antes del visor)", rr(aim=.85)), ("corriendo", rr(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "gl":
         shots = [("cadera", gl()), ("apuntando", gl(aim=1)), ("modulos", gl(mods=7)),
                  ("abierto", gl(reload=1, open_=1, ammo=2)), ("detras", gl(reload=1, open_=1, ammo=2, rnd=6.5, hand=True)),

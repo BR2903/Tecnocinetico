@@ -39,6 +39,12 @@ public class RailRifleItem extends LongGunItem {
         super(WeaponModule.Family.RAIL, Action.CHARGE, stats, properties);
     }
 
+    /** Mira telescópica integrada: al apuntar se mira por el visor (como el francotirador). */
+    @Override
+    protected boolean integratedScope() {
+        return true;
+    }
+
     /** Ticks para la carga completa (Condensadores Rápidos: 20). */
     public static int chargeTicks(ItemStack gun) {
         return WeaponModule.has(gun, WeaponModule.QUICK_CAPACITORS) ? 20 : CHARGE_TICKS;

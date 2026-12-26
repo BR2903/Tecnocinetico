@@ -1642,6 +1642,113 @@ def minigun():
     model("minigun", mg_frame() + mg_barrels(0) + mg_box(False), GUN_DISPLAY, over, group="minigun")
 
 
+# ============================================================================ rifle de riel
+# Rifle de Riel (tier 3): acelerador de dos raíles paralelos (a izquierda y derecha del eje (8, 13)) con franjas de
+# cinetrita en la cara interior, abrazaderas aislantes de cerámica, bus inferior, cajón de inercita, banco de
+# condensadores a la derecha, mira telescópica integrada, cargador de balas bajo el cajón y culata con carrillera.
+# Al cargar se encienden segmentos de cinetrita a lo largo de los raíles (pieza "seg", movida por Java).
+# Módulos: 1 = condensadores rápidos (segundo banco a la izquierda), 2 = bobinas de sobrecarga, 4 = raíles reforzados.
+RR = {"front": -15.4, "seg_z": (-3.6, -1.6), "seg_step": 2.6, "segs": 6, "eye": (8.0, 15.3, 9.8)}
+
+
+def rr_frame():
+    p = []
+    p.append(box(6.9, 10.2, -1.0, 9.1, 13.8, 8.2, "inercita"))                        # cajón
+    p.append(box(6.85, 12.4, 0.0, 6.9, 13.2, 6.0, "graphite"))
+    p.append(box(7.2, 11.0, -12.5, 8.8, 11.5, -1.0, "steel"))                          # bus inferior
+    p.append(box(7.4, 10.4, -8.0, 8.6, 11.0, -2.0, "rubber"))                          # guardamanos bajo el bus
+    # banco de condensadores (derecha)
+    p.append(box(9.1, 10.6, -0.8, 10.5, 13.4, 6.4, "graphite"))
+    for z in (-0.4, 1.8, 4.0):
+        p.append(box(9.3, 10.8, z, 10.3, 13.0, z + 1.6, "copper"))
+        p.append(box(9.25, 13.0, z - .1, 10.35, 13.35, z + 1.7, "ceramic"))
+    # mira telescópica integrada
+    for z in (3.6, 7.0):
+        p.append(box(7.6, 13.8, z, 8.4, 14.8, z + .5, "steel"))
+    p += octo(8.0, 15.3, 2.0, 9.0, 0.55, "graphite")
+    p += octo(8.0, 15.3, 0.9, 2.0, 0.85, "steel", front="glass")
+    p += octo(8.0, 15.3, 9.0, 9.8, 0.68, "rubber")
+    p.append(box(7.7, 15.75, 5.2, 8.3, 16.25, 5.8, "steel_hi"))                        # torreta
+    # pistolete, guardamonte, gatillo
+    p.append(box(7.25, 6.8, 6.6, 8.75, 10.2, 8.0, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.2, 7.2]}))
+    p.append(box(7.75, 9.5, 4.6, 8.25, 9.75, 6.8, "steel_dark"))
+    p.append(box(7.75, 9.5, 4.4, 8.25, 10.2, 4.65, "steel_dark"))
+    p.append(box(7.86, 9.8, 5.5, 8.14, 10.2, 5.8, "steel_hi"))
+    # culata con carrillera
+    p.append(box(7.1, 9.6, 8.2, 8.9, 13.4, 17.0, "inercita"))
+    p.append(box(7.2, 13.4, 9.6, 8.8, 14.2, 14.0, "graphite"))
+    p.append(box(7.04, 10.4, 10.6, 7.1, 12.6, 15.6, "black"))
+    p.append(box(8.9, 10.4, 10.6, 8.96, 12.6, 15.6, "black"))
+    p.append(box(7.0, 9.3, 17.0, 9.0, 13.6, 18.0, "rubber"))
+    return p
+
+
+def rr_rails(reinforced):
+    f = RR["front"]
+    mat = "steel_hi" if reinforced else "inercita"
+    p = [box(6.4, 11.9, f, 7.0, 14.1, -1.0, mat), box(9.0, 11.9, f, 9.6, 14.1, -1.0, mat)]
+    p.append(box(7.0, 12.5, f + .2, 7.06, 13.5, -1.2, "glass"))                        # cinetrita (apagada)
+    p.append(box(8.94, 12.5, f + .2, 9.0, 13.5, -1.2, "glass"))
+    p.append(box(6.55, 14.1, f + .2, 6.85, 14.14, -1.2, "glass"))                      # franja de arriba
+    p.append(box(9.15, 14.1, f + .2, 9.45, 14.14, -1.2, "glass"))
+    for z in ((-14.8,) if reinforced else ()) + (-12.0, -7.2, -2.4):
+        p.append(box(6.35, 14.1, z, 9.65, 14.5, z + .65, "ceramic"))                   # abrazadera aislante
+        p.append(box(6.35, 11.5, z, 9.65, 11.9, z + .65, "ceramic"))
+    p.append(box(6.3, 11.8, f - .3, 9.7, 14.2, f, "steel_dark"))                       # placa de boca (con hueco)
+    p.append(box(7.4, 12.4, f - .32, 8.6, 13.6, f - .3, "black"))
+    return p
+
+
+def rr_coils():
+    p = []
+    for z in (-14.2, -10.4, -5.2):
+        p.append(box(6.1, 14.1, z, 9.9, 14.6, z + .5, "copper"))
+        p.append(box(6.1, 11.4, z, 9.9, 11.9, z + .5, "copper"))
+        p.append(box(6.1, 11.9, z, 6.4, 14.1, z + .5, "copper"))
+        p.append(box(9.6, 11.9, z, 9.9, 14.1, z + .5, "copper"))
+    return p
+
+
+def rr_bank2():
+    p = [box(5.5, 10.6, -0.8, 6.9, 13.4, 6.4, "graphite")]
+    for z in (-0.4, 1.8, 4.0):
+        p.append(box(5.7, 10.8, z, 6.7, 13.0, z + 1.6, "copper"))
+        p.append(box(5.65, 13.0, z - .1, 6.75, 13.35, z + 1.7, "ceramic"))
+    return p
+
+
+def rr_mag():
+    p = [box(7.35, 7.4, 3.4, 8.65, 10.2, 6.4, "graphite"), box(7.25, 7.1, 3.3, 8.75, 7.5, 6.5, "steel"),
+         box(7.3, 7.8, 3.6, 7.36, 9.8, 6.2, "copper")]
+    return p
+
+
+def rr_seg():
+    z0, z1 = RR["seg_z"]
+    return [box(7.06, 12.6, z0, 7.16, 13.4, z1, "cyan"), box(8.84, 12.6, z0, 8.94, 13.4, z1, "cyan"),
+            box(7.6, 12.85, z0, 8.4, 13.15, z1, "cyan"),                                 # chispa central
+            box(6.55, 14.14, z0, 6.85, 14.2, z1, "cyan"), box(9.15, 14.14, z0, 9.45, 14.2, z1, "cyan")]
+
+
+def rail_rifle():
+    parts = {"frame": rr_frame(), "rails": rr_rails(False), "rails_reinforced": rr_rails(True), "coils": rr_coils(),
+             "bank2": rr_bank2(), "mag": rr_mag(), "seg": rr_seg()}
+    for name, els in parts.items():
+        model(f"fp/rail_rifle_{name}", els, NONE_DISPLAY, group="rail_rifle")
+    overrides = []
+    for m in range(8):
+        name = "rail_rifle" if m == 0 else f"rail_rifle_m{m}"
+        fixed = rr_frame() + rr_rails(bool(m & 4)) + (rr_bank2() if m & 1 else []) + (rr_coils() if m & 2 else [])
+        model(f"{name}_mag_out", fixed, GUN_DISPLAY, group="rail_rifle")
+        if m:
+            model(name, fixed + rr_mag(), GUN_DISPLAY, group="rail_rifle")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_mag_out"})
+    model("rail_rifle", rr_frame() + rr_rails(False) + rr_mag(), GUN_DISPLAY, overrides, group="rail_rifle")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1656,8 +1763,9 @@ if __name__ == "__main__":
     flamethrower()
     grenade_launcher()
     minigun()
+    rail_rifle()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent
