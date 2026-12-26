@@ -564,13 +564,131 @@ def pump_shotgun():
     model("pump_shotgun", parts["frame"] + parts["barrel_long"] + parts["pump"], GUN_DISPLAY, overrides, group="pump_shotgun")
 
 
+# ============================================================================ rifle semiautomático
+# Fusil de combate clásico (tier 2) con culata de madera y cargador recto de 10. La palanca de carga (derecha) salta
+# atrás con cada disparo (SR["handle_travel"]). Módulos: 1 mira telescópica, 2 cerrojo pulido (palanca de latón),
+# 4 cañón de inercita con freno de boca (boca -15.8 en vez de -14.6).
+SR = {
+    "bore": (8.0, 13.0), "front": -14.6, "front_heavy": -15.8,
+    "handle": (8.75, 12.7, 4.6), "handle_travel": 2.6,
+    "mag": (8.0, 10.0, 4.0),              # centro del cargador (arriba entra en el cajón a y 11.2)
+}
+
+
+def sr_frame():
+    p = []
+    p.append(box(7.35, 11.2, 0.6, 8.65, 13.7, 8.8, "inercita"))                  # cajón
+    p.append(box(7.5, 13.7, 1.2, 8.5, 13.9, 6.6, "steel_dark"))                  # tapa
+    p.append(box(8.65, 12.3, 2.6, 8.7, 13.4, 6.4, "black"))                      # ventana de expulsión
+    p.append(box(8.65, 12.55, 6.4, 8.78, 12.85, 8.2, "steel_dark"))               # guía de la palanca
+    # alza de diópter hueca (se apunta por el agujero: y 14.3)
+    p.append(box(7.45, 13.9, 7.3, 7.85, 14.8, 8.2, "steel_dark"))
+    p.append(box(8.15, 13.9, 7.3, 8.55, 14.8, 8.2, "steel_dark"))
+    p.append(box(7.85, 14.55, 7.3, 8.15, 14.8, 8.2, "steel_dark"))
+    p.append(box(7.85, 13.9, 7.3, 8.15, 14.05, 8.2, "steel_dark"))
+    p.append(box(7.4, 10.9, 2.6, 8.6, 11.2, 5.4, "steel_dark"))                   # brocal del cargador
+    p.append(box(7.75, 9.5, 6.9, 8.25, 9.8, 9.7, "steel_dark"))                   # guardamonte
+    p.append(box(7.75, 9.5, 6.7, 8.25, 11.2, 7.0, "steel_dark"))
+    p.append(box(7.75, 9.5, 9.5, 8.25, 11.2, 9.8, "steel_dark"))
+    p.append(box(7.84, 9.85, 7.9, 8.16, 11.2, 8.25, "steel_hi"))                  # gatillo
+    p.append(box(7.3, 11.25, 2.2, 7.36, 11.8, 2.9, "steel_hi"))                   # retén del cargador (izq.)
+    # madera: guardamanos y culata
+    p.append(box(7.15, 11.2, -9.0, 8.85, 12.75, 0.6, "wood"))
+    p.append(box(7.45, 12.75, -7.6, 8.55, 13.55, 0.2, "wood_dark"))               # cubierta superior
+    p.append(box(7.2, 11.2, -9.6, 8.8, 13.0, -9.0, "steel_dark"))                # abrazadera delantera
+    p.append(box(7.25, 10.6, 8.8, 8.75, 12.9, 13.0, "wood"))                     # garganta
+    p.append(box(7.15, 10.2, 8.8, 8.85, 11.2, 10.2, "wood"))
+    p.append(box(7.1, 9.6, 13.0, 8.9, 12.75, 17.0, "wood"))
+    p.append(box(7.0, 8.7, 17.0, 9.0, 12.6, 22.2, "wood"))
+    p.append(box(6.95, 8.5, 22.2, 9.05, 12.7, 22.7, "steel_dark"))                # cantonera
+    p.append(box(7.6, 9.0, 18.2, 8.4, 9.25, 19.0, "steel"))
+    p.append(box(7.6, 10.95, -7.2, 8.4, 11.2, -6.4, "steel"))
+    return p
+
+
+def sr_barrel(heavy):
+    bx, by = SR["bore"]
+    front = SR["front"]
+    p = octo(bx, by, front, 0.6, 0.44 if not heavy else 0.5, "inercita" if heavy else "steel_dark", front="black")
+    p += octo(bx, 13.95, -9.6, -1.0, 0.22, "steel")                              # tubo de gas
+    p.append(box(7.6, 13.0, -10.4, 8.4, 14.3, -9.6, "steel_dark"))              # bloque de gas
+    p.append(box(7.6, 13.4, front + .3, 8.4, 13.95, front + .8, "steel_dark"))   # base del punto de mira
+    p.append(box(7.93, 13.95, front + .4, 8.07, 14.32, front + .7, "steel_dark"))  # punto de mira (a la altura del alza)
+    p.append(box(7.6, 13.95, front + .35, 7.72, 14.55, front + .75, "steel_dark"))  # orejas
+    p.append(box(8.28, 13.95, front + .35, 8.4, 14.55, front + .75, "steel_dark"))
+    if heavy:                                                                     # freno de boca
+        f = SR["front_heavy"]
+        p += octo(bx, by, f, front + .6, 0.62, "steel_hi", front="black")
+        for z in (f + .25, f + .75):
+            p.append(box(7.3, 12.9, z, 8.7, 13.1, z + .25, "black"))
+    else:                                                                         # apagallamas
+        p += octo(bx, by, front - .01, front + .7, 0.5, "steel", front="black")
+    return p
+
+
+def sr_handle(polished):
+    x, y, z = SR["handle"]
+    mat = "brass" if polished else "steel_hi"
+    return [box(8.65, y - .12, z - .4, 8.95, y + .12, z + 2.2, mat),             # varilla
+            box(8.95, y - .3, z - .4, 9.45, y + .3, z + .3, mat)]                # tirador
+
+
+def sr_mag():
+    x, y, z = SR["mag"]
+    return [box(7.45, 8.0, 2.7, 8.55, 11.2, 5.3, "steel"),
+            box(7.38, 7.75, 2.6, 8.62, 8.05, 5.4, "steel_dark"),                  # base
+            box(7.6, 11.2, 2.9, 8.4, 11.45, 5.0, "brass"),                       # balas de arriba
+            box(7.4, 9.0, 3.2, 7.45, 10.6, 4.8, "steel_dark"),                   # nervios
+            box(8.55, 9.0, 3.2, 8.6, 10.6, 4.8, "steel_dark")]
+
+
+def sr_case():
+    """Vaina vacía en la ventana de expulsión."""
+    return [box(7.78, 12.78, 3.6, 8.22, 13.22, 5.6, "brass")]
+
+
+def sr_scope():
+    p = []
+    p += octo(8.0, 15.3, 0.4, 6.4, 0.5, "steel_dark")
+    p += octo(8.0, 15.3, -1.2, 0.4, 0.72, "steel_dark", front="glass")
+    p += octo(8.0, 15.3, 6.4, 7.6, 0.66, "steel_dark")
+    p.append(box(7.7, 15.7, 2.8, 8.3, 16.05, 3.6, "steel"))
+    p.append(box(8.35, 15.0, 2.8, 8.7, 15.6, 3.6, "steel"))
+    for z in (1.3, 5.0):                                                         # anillas y base en el lado izq.
+        p.append(box(7.35, 14.65, z, 8.65, 15.9, z + .6, "steel"))
+    p.append(box(7.55, 13.9, 0.9, 8.45, 14.65, 6.0, "steel_dark"))
+    return p
+
+
+def semi_rifle():
+    parts = {"frame": sr_frame(), "barrel": sr_barrel(False), "barrel_heavy": sr_barrel(True),
+             "handle": sr_handle(False), "handle_polished": sr_handle(True), "mag": sr_mag(), "scope": sr_scope(),
+             "case": sr_case()}
+    for name, els in parts.items():
+        model(f"fp/semi_rifle_{name}", els, NONE_DISPLAY, group="semi_rifle")
+    overrides = []
+    for m in range(8):
+        name = "semi_rifle" if m == 0 else f"semi_rifle_m{m}"
+        fixed = parts["frame"] + sr_barrel(bool(m & 4)) + sr_handle(bool(m & 2)) + (parts["scope"] if m & 1 else [])
+        model(f"{name}_mag_out", fixed, GUN_DISPLAY, group="semi_rifle")
+        if m:
+            model(name, fixed + parts["mag"], GUN_DISPLAY, group="semi_rifle")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_mag_out"})
+    model("semi_rifle", parts["frame"] + parts["barrel"] + parts["handle"] + parts["mag"], GUN_DISPLAY, overrides,
+          group="semi_rifle")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
     bolt_rifle()
     pump_shotgun()
+    semi_rifle()
     gunkit.flush()
-    print("ok: revólver, escopeta de caño, rifle de cerrojo y escopeta de corredera por piezas")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

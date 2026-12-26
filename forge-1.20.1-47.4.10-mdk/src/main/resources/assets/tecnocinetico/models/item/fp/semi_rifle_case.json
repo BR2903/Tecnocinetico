@@ -1,0 +1,82 @@
+{
+  "credit": "Tecnocinetico - gunkit.py",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "tecnocinetico:item/gun/semi_rifle",
+    "particle": "tecnocinetico:item/gun/semi_rifle"
+  },
+  "elements": [
+    {
+      "from": [
+        7.78,
+        12.78,
+        3.6
+      ],
+      "to": [
+        8.22,
+        13.22,
+        5.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            14.0,
+            2.0,
+            14.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            14.0,
+            2.125,
+            14.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            13.75,
+            4.25,
+            13.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            13.75,
+            5.0,
+            13.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            8.25,
+            2.125,
+            9.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.125,
+            8.25,
+            2.25,
+            9.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {}
+}

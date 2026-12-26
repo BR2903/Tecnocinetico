@@ -38,7 +38,8 @@ public final class FirstPersonGuns {
     private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.of(ModItems.REVOLVER::get, new RevolverFp(),
             ModItems.PIPE_SHOTGUN::get, new ShotgunFp(),
             ModItems.BOLT_RIFLE::get, new BoltRifleFp(),
-            ModItems.PUMP_SHOTGUN::get, new PumpShotgunFp());
+            ModItems.PUMP_SHOTGUN::get, new PumpShotgunFp(),
+            ModItems.SEMI_RIFLE::get, new SemiRifleFp());
 
     private FirstPersonGuns() {}
 

@@ -307,12 +307,44 @@ def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3)
     return q
 
 
+def semi(aim=0., reload=0., sprint=0., handle=0., t=None, mag=(0, 0, 0), hand=None, over=False, mods=0):
+    GR = np.array([8, 10.9, 11.0]); SI = np.array([8, 15.3, 7.6]) if mods & 1 else np.array([8, 14.3, 7.75])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.36, -.34]); aa = (np.array([0, 0, -.20]) if mods & 1 else np.array([0, 0, -.26])) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.10, -.30, -.52]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
+    pitch = 12 * reload - 24 * sprint; yaw = 24 * reload + 42 * sprint; roll = -32 * reload - 14 * sprint
+    if t is not None and t < 14:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .5)) * 1.3
+        pitch += 7 * kick; anchor = anchor + np.array([0, .012 * kick, .06 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/semi_rifle_frame", root) + model_quads("fp/semi_rifle_barrel_heavy" if mods & 4 else "fp/semi_rifle_barrel", root)
+    if mods & 1: q += model_quads("fp/semi_rifle_scope", root)
+    q += model_quads("fp/semi_rifle_handle_polished" if mods & 2 else "fp/semi_rifle_handle", root @ T(0, 0, 2.6 * handle / 16))
+    if mag is not None: q += model_quads("fp/semi_rifle_mag", root @ T(*(np.array(mag) / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 11.2, -4.0); lpalm = gd(0, 1, 0)
+    if hand is not None:
+        left = gp(hand[0], hand[1] - .4, hand[2] + .5); lpalm = gd(.4, -1, 0) if over else gd(0, 1, .25)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]), lpalm)
+    return q
+
+
 if __name__ == "__main__":
     shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
              ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
              ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
              ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "semi":
+        MG = np.array([8, 8.6, 4.0])
+        shots = [("cadera", semi()), ("apuntando", semi(aim=1)), ("apuntando con mira", semi(aim=.85, mods=1)),
+                 ("disparo t=.6", semi(t=.6, handle=1)), ("corriendo", semi(sprint=1)), ("recarga: saca", semi(reload=1, mag=(0, -3.6, .6), hand=MG + [0, -3.6, .6])),
+                 ("recarga: cinturon", semi(reload=1, mag=(-3.5, -6, 6), hand=MG + [-3.5, -6, 6])), ("recarga: mete", semi(reload=1, mag=(0, -1, .2), hand=MG + [0, -1, .2])),
+                 ("recarga: palanca", semi(reload=1, handle=1, hand=np.array([9.6, 13.3, 7.55]), over=True, mods=6))]
     if len(sys.argv) > 1 and sys.argv[1] == "pump":
         shots = [("cadera", pump()), ("apuntando", pump(aim=1)), ("disparo t=1", pump(t=1)),
                  ("corredera atras", pump(pumpv=1)), ("corriendo", pump(sprint=1)), ("recortada+portac.", pump(mods=7)),
