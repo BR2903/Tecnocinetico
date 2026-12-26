@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.gametest;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.gear.ExoClass;
 import com.bryanamaya.tecnocinetico.gear.ExoEvents;
 import com.bryanamaya.tecnocinetico.gear.ExoFrameItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
@@ -79,7 +80,7 @@ public class ExoGameTests {
         h.assertTrue(ExoEvents.servosHelp(p, stone), "Los servos deberían ayudar a picar piedra con un pico");
         h.assertFalse(ExoEvents.servosHelp(p, Blocks.OAK_LOG.defaultBlockState()), "Un pico no tala: sin ayuda");
         int before = g.energy();
-        h.assertTrue(g.drain(ExoEvents.SERVO_FE) && g.energy() == before - ExoEvents.SERVO_FE, "La batería del marco no se gasta");
+        h.assertTrue(g.drain(ExoEvents.SERVO_FE) && g.energy() == before - 9, "La batería del marco no se gasta (el Ingeniero Mk I ahorra un 10 %)");
         ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 5);
         h.assertFalse(ExoEvents.servosHelp(p, stone), "Sin batería los servos no ayudan");
         // se carga como cualquier batería FE (el Cargador lo usa)
@@ -90,6 +91,29 @@ public class ExoGameTests {
         g.items().setStackInSlot(TacticalGear.FRAME, ItemStack.EMPTY);
         g.items().setStackInSlot(TacticalGear.ARMS, ItemStack.EMPTY);
         g.setEnabled(TacticalGear.ARMS, true);
+        h.succeed();
+    }
+
+    /** Clases del exoesqueleto: bonos según el marco, solo con batería; la armadura se queda sin batería. */
+    @GameTest(template = "empty")
+    public static void classBonuses(GameTestHelper h) {
+        var p = h.makeMockPlayer();
+        TacticalGear g = TacticalGear.of(p).orElseThrow();
+        h.assertTrue(ExoClass.reloadFactor(p) == 1.0F, "Sin marco no hay bonos");
+        g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
+        h.assertTrue(ExoClass.reloadFactor(p) < 1.0F && ExoClass.recoilFactor(p) < 1.0F && ExoClass.heavyFactor(p) < 1.0F,
+                "El Tirador debería recargar antes y tener menos retroceso");
+        h.assertTrue(ExoClass.MELEE.tier(p) == 0 && ExoClass.ENGINEER.tier(p) == 0, "El Tirador no da bonos de otras clases");
+        double armor0 = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK1.get()).full());
+        ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 0);
+        h.assertTrue(ExoClass.MELEE.tier(p) == 0 && ExoClass.MELEE.wornTier(p) == 1, "Sin batería no hay bonos, pero el marco sigue puesto");
+        com.bryanamaya.tecnocinetico.gear.ExoClassEvents.apply(p);
+        double armor = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        h.assertTrue(armor >= armor0 + 2, "El Combatiente debería dar 2 de armadura aunque no tenga batería (" + armor0 + " -> " + armor + ")");
+        g.items().setStackInSlot(TacticalGear.FRAME, ItemStack.EMPTY);
+        com.bryanamaya.tecnocinetico.gear.ExoClassEvents.apply(p);
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor0, "Al quitar el marco se va la armadura");
         h.succeed();
     }
 }

@@ -1,0 +1,148 @@
+package com.bryanamaya.tecnocinetico.gear;
+
+import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.UUID;
+
+/**
+ * Bonos de clase del exoesqueleto ({@link ExoClass}): atributos (armadura, velocidad, empuje, vida, alcance) puestos
+ * en el tick del jugador en el servidor, daño cuerpo a cuerpo y de flechas, arco que tensa antes y picado más rápido.
+ * Los de las armas de fuego (recarga, retroceso, dispersión, freno) los aplican las propias armas.
+ */
+@Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
+public final class ExoClassEvents {
+
+    private static final UUID ARMOR = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b01");
+    private static final UUID TOUGHNESS = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b02");
+    private static final UUID HEALTH = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b03");
+    private static final UUID SPEED = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b04");
+    private static final UUID KNOCKBACK = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b05");
+    private static final UUID REACH = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b06");
+
+    private ExoClassEvents() {}
+
+    // ------------------------------------------------------------------ atributos
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        Player p = event.player;
+        if (event.phase != TickEvent.Phase.END || p.level().isClientSide || p.tickCount % 10 != 0) {
+            return;
+        }
+        apply(p);
+    }
+
+    /** Pone los atributos de la clase del marco (servidor) y gasta el mantenimiento. */
+    public static void apply(Player p) {
+        ExoClass worn = ExoFrameItem.classOf(ExoClass.frame(p));
+        int wornTier = worn == null ? 0 : worn.wornTier(p);
+        int shooter = ExoClass.SHOOTER.tier(p), melee = ExoClass.MELEE.tier(p), engineer = ExoClass.ENGINEER.tier(p);
+
+        set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(wornTier), AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.ARMOR_TOUGHNESS, TOUGHNESS, "Exoesqueleto", worn == null ? 0 : worn.toughness(wornTier), AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(wornTier), AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter], AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoClass.KNOCKBACK[melee], AttributeModifier.Operation.ADDITION);
+        set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer], AttributeModifier.Operation.ADDITION);
+        if (p.getHealth() > p.getMaxHealth()) {
+            p.setHealth(p.getMaxHealth());                                         // se quitó el marco con vida extra
+        }
+        if (p.tickCount % 20 == 0 && shooter + melee + engineer > 0) {
+            ExoClass.use(p, ExoClass.IDLE_FE);                                     // mantener el exoesqueleto en marcha
+        }
+    }
+
+    /** Pone, cambia o quita un modificador transitorio (0 = quitarlo). */
+    private static void set(Player p, Attribute attr, UUID id, String name, double amount, AttributeModifier.Operation op) {
+        AttributeInstance inst = p.getAttribute(attr);
+        if (inst == null) {
+            return;
+        }
+        AttributeModifier cur = inst.getModifier(id);
+        if (cur != null && cur.getAmount() == amount) {
+            return;
+        }
+        if (cur != null) {
+            inst.removeModifier(id);
+        }
+        if (amount != 0) {
+            inst.addTransientModifier(new AttributeModifier(id, name, amount, op));
+        }
+    }
+
+    // ------------------------------------------------------------------ Combatiente: golpes, flechas y arco
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        DamageSource src = event.getSource();
+        if (!(src.getEntity() instanceof Player p) || event.getEntity() == p) {
+            return;
+        }
+        boolean melee = src.is(DamageTypes.PLAYER_ATTACK) && src.getDirectEntity() == p;
+        boolean arrow = src.getDirectEntity() instanceof AbstractArrow;
+        int t = ExoClass.MELEE.tier(p);
+        if (t > 0 && (melee || arrow)) {
+            event.setAmount(event.getAmount() * (1 + ExoClass.MELEE_DMG[t]));
+            ExoClass.use(p, ExoClass.USE_FE);
+        }
+    }
+
+    /** El arco y la ballesta tensan antes: de cada 10 ticks, el Combatiente gana uno por tier (en los dos lados igual). */
+    @SubscribeEvent
+    public static void onUseTick(LivingEntityUseItemEvent.Tick event) {
+        if (!(event.getEntity() instanceof Player p) || !(event.getItem().getItem() instanceof BowItem || event.getItem().getItem() instanceof CrossbowItem)) {
+            return;
+        }
+        int t = ExoClass.MELEE.tier(p);
+        if (t > 0 && event.getDuration() > 1 && event.getDuration() % 10 < t) {
+            event.setDuration(event.getDuration() - 1);
+        }
+    }
+
+    // ------------------------------------------------------------------ Ingeniero: picar más rápido
+
+    /** ¿El Ingeniero pica este bloque más rápido? Herramienta de picar/talar/cavar adecuada para el bloque. */
+    private static boolean engineerHelps(Player p, BlockState state) {
+        ItemStack tool = p.getMainHandItem();
+        return tool.getItem() instanceof DiggerItem && (tool.isCorrectToolForDrops(state) || tool.getDestroySpeed(state) > 1.0F)
+                && (state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL));
+    }
+
+    @SubscribeEvent
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        int t = ExoClass.ENGINEER.tier(event.getEntity());
+        if (t > 0 && engineerHelps(event.getEntity(), event.getState())) {
+            event.setNewSpeed(event.getNewSpeed() * (1 + ExoClass.MINING[t]));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBreak(BlockEvent.BreakEvent event) {
+        Player p = event.getPlayer();
+        if (ExoClass.ENGINEER.tier(p) > 0 && engineerHelps(p, event.getState())) {
+            ExoClass.use(p, ExoClass.USE_FE);
+        }
+    }
+}

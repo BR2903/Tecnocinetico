@@ -41,7 +41,8 @@ public class HeavyGunItem extends LongGunItem {
         if (speed == null) {
             return;
         }
-        double want = p.getMainHandItem().getItem() instanceof HeavyGunItem g ? -g.speedPenalty : 0;
+        double want = p.getMainHandItem().getItem() instanceof HeavyGunItem g
+                ? -g.speedPenalty * com.bryanamaya.tecnocinetico.gear.ExoClass.heavyFactor(p) : 0;   // el Tirador frena menos
         AttributeModifier cur = speed.getModifier(SLOW);
         if (cur != null && cur.getAmount() != want) {
             speed.removeModifier(SLOW);

@@ -28,11 +28,24 @@ public class ExoFrameItem extends Item {
     private static final String TAG = "Energy";
     private final int tier;
     private final int capacity;
+    private final ExoClass exoClass;
 
-    public ExoFrameItem(int tier, int capacity, Properties properties) {
+    public ExoFrameItem(int tier, int capacity, ExoClass exoClass, Properties properties) {
         super(properties.stacksTo(1));
         this.tier = tier;
         this.capacity = capacity;
+        this.exoClass = exoClass;
+    }
+
+    /** Clase del marco: decide los bonos ({@link ExoClass}). */
+    public ExoClass exoClass() {
+        return exoClass;
+    }
+
+    /** Clase del marco de esta pila, o null si no es un marco. */
+    @Nullable
+    public static ExoClass classOf(ItemStack s) {
+        return s.getItem() instanceof ExoFrameItem f ? f.exoClass : null;
     }
 
     public int tier() {
@@ -85,10 +98,36 @@ public class ExoFrameItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_frame", tier).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_class." + exoClass.id()).withStyle(ChatFormatting.GOLD));
+        int t = tier;
+        switch (exoClass) {
+            case SHOOTER -> {
+                tooltip.add(bonus("shooter_1", pct(ExoClass.RELOAD[t]), pct(ExoClass.RECOIL[t]), pct(ExoClass.SPREAD[t])));
+                tooltip.add(bonus("shooter_2", pct(ExoClass.HEAVY[t]), pct(ExoClass.SPEED[t])));
+            }
+            case MELEE -> {
+                tooltip.add(bonus("melee_1", pct(ExoClass.MELEE_DMG[t])));
+                tooltip.add(bonus("melee_2", pct(ExoClass.KNOCKBACK[t]), t * 10));
+            }
+            case ENGINEER -> {
+                tooltip.add(bonus("engineer_1", pct(ExoClass.MINING[t]), ExoClass.REACH[t]));
+                tooltip.add(bonus("engineer_2", pct(ExoClass.SAVING[t])));
+            }
+        }
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_armor", exoClass.armor(t), exoClass.toughness(t), exoClass.health(t) / 2)
+                .withStyle(ChatFormatting.BLUE));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_energy", energy(stack), capacity).withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_pockets",
                 TacticalGear.ammoPockets(tier), TacticalGear.foodPockets(tier)).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_frame_help").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static int pct(float f) {
+        return Math.round(f * 100);
+    }
+
+    private static Component bonus(String key, Object... args) {
+        return Component.translatable("tooltip.tecnocinetico.exo_bonus." + key, args).withStyle(ChatFormatting.GREEN);
     }
 
     @Override

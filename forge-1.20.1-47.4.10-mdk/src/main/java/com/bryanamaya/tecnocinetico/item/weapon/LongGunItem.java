@@ -69,6 +69,8 @@ public class LongGunItem extends Item {
         }
     }
 
+    /** Duración de este paso de recarga (con el bono del exoesqueleto), para la animación. */
+    private static final String TAG_TOTAL = "LoadTotal";
     private static final String TAG_AMMO = "Ammo", TAG_LOADING = "Loading", TAG_TIMER = "LoadTimer", TAG_HEAT = "Heat",
             TAG_LAST = "LastShot", TAG_CYCLE = "CycleSoundAt";
 
@@ -252,7 +254,15 @@ public class LongGunItem extends Item {
             return 0.0F;
         }
         float left = s.getTag().getInt(TAG_TIMER) - partialTick;
-        return Mth.clamp(1.0F - left / g.loadTicks(s), 0.0F, 1.0F);
+        int total = s.getTag().contains(TAG_TOTAL) ? Math.max(1, s.getTag().getInt(TAG_TOTAL)) : g.loadTicks(s);
+        return Mth.clamp(1.0F - left / total, 0.0F, 1.0F);
+    }
+
+    /** Pone el temporizador de recarga con el bono del Tirador y guarda la duración para la animación. */
+    private static void setTimer(CompoundTag tag, Player player, int ticks) {
+        int t = Math.max(2, Math.round(ticks * com.bryanamaya.tecnocinetico.gear.ExoClass.reloadFactor(player)));
+        tag.putInt(TAG_TIMER, t);
+        tag.putInt(TAG_TOTAL, t);
     }
 
     /** Ticks de recarga: cartucho a cartucho, o el cargador entero (más lento) en SEMI/AUTO. */
@@ -383,7 +393,8 @@ public class LongGunItem extends Item {
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        float spread = spread(gun, aiming) * (has(gun, WeaponModule.BIPOD) && player.isCrouching() ? 0.35F : 1.0F);
+        float spread = spread(gun, aiming) * (has(gun, WeaponModule.BIPOD) && player.isCrouching() ? 0.35F : 1.0F)
+                * com.bryanamaya.tecnocinetico.gear.ExoClass.spreadFactor(player);
         for (int i = 0; i < stats.pellets(); i++) {
             Vec3 dir = spread(look, spread, player.getRandom());
             firePellet(level, player, gun, eye, dir, aiming, i == 0);
@@ -493,7 +504,8 @@ public class LongGunItem extends Item {
         CompoundTag tag = gun.getOrCreateTag();
         tag.remove(TAG_CYCLE);
         tag.putBoolean(TAG_LOADING, true);
-        tag.putInt(TAG_TIMER, reloadStep(gun));
+        setTimer(tag, player, reloadStep(gun));
+        com.bryanamaya.tecnocinetico.gear.ExoClass.use(player, com.bryanamaya.tecnocinetico.gear.ExoClass.USE_FE);
         float pitch = switch (action) {                                       // abrir la escopeta / el cerrojo / sacar el cargador
             case BREAK -> 0.75F;
             case PUMP -> 0.9F;
@@ -566,7 +578,7 @@ public class LongGunItem extends Item {
         if (getAmmo(gun) >= capacity(gun) || (!player.getAbilities().instabuild && count(player) == 0)) {
             stopLoading(player, gun);
         } else {
-            tag.putInt(TAG_TIMER, loadTicks(gun));
+            setTimer(tag, player, loadTicks(gun));
         }
     }
 

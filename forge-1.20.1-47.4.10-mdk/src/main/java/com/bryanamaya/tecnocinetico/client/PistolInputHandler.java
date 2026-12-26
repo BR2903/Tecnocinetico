@@ -90,7 +90,8 @@ public final class PistolInputHandler {
                     && com.bryanamaya.tecnocinetico.item.weapon.MinigunItem.spin(pistol) < 1.0F;   // aún no dispara
             if (gun.canFireNow(player, pistol) && !spinning) {
                 float mult = 1.0F
-                        * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player);
+                        * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
+                        * com.bryanamaya.tecnocinetico.gear.ExoClass.recoilFactor(player);
                 mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * gun.recoilFactor(pistol, player);
                 if (gun instanceof com.bryanamaya.tecnocinetico.item.weapon.FlamethrowerItem) {
                     GunAnimState.onShot(player.level().getGameTime(), 0.0F, 0.0F);   // sin retroceso: solo marca que dispara
@@ -113,7 +114,8 @@ public final class PistolInputHandler {
         if (KineticPistolItem.canFireNow(player, pistol)) {
             // Predicción en el cliente: retroceso inmediato, sin esperar al servidor
             float mult = 1.0F
-                        * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player);
+                        * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
+                        * com.bryanamaya.tecnocinetico.gear.ExoClass.recoilFactor(player);
             mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR);
             player.setXRot(player.getXRot() - KineticPistolItem.pitchKick() * mult);
             player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * KineticPistolItem.yawKick() * mult);

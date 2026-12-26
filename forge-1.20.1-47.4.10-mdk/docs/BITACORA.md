@@ -1282,3 +1282,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-26 — Claude — Pestaña creativa "Mejoras de armas"
 - Pedido del usuario: los módulos de armas estaban mezclados con las armas. Nueva pestaña `WEAPON_MODULES_TAB` ("Tecnocinético: Mejoras de armas" / "Weapon Upgrades"), justo después de la de armas, con los 44 módulos en el orden de las armas a las que van; la pestaña de armas queda solo con armas (y la armadura va ahora después de las mejoras). Textos en es/en + `sync_lang`.
 - GameTests: 136 pasan (en una primera pasada fallaron `endnetworksitesgenerate` y `anchorgroundsflyer`, ajenos al cambio; la segunda pasó entera: son intermitentes).
+
+## 2026-12-26 — Claude — Exoesqueleto por clases (parte A: Mk I)
+- Decisión del usuario: varios exoesqueletos con habilidades distintas. Tres clases (Tirador, Combatiente —cuerpo a cuerpo y arco— e Ingeniero), un marco por clase y tier, cambio libre en la pantalla J, bonos moderados que crecen por tier y que necesitan batería (gastan poco). El Marco Mk I antiguo pasa a ser el de Ingeniero (mismo id, `exo_frame_mk1`).
+- Nuevos `ExoClass` y `ExoClassEvents`; `ExoFrameItem` lleva la clase y la muestra con sus bonos en el tooltip. Marcos nuevos `exo_frame_shooter_mk1` (receta con Mecanismo de Disparo) y `exo_frame_melee_mk1` (con bloques de hierro). Iconos en `exo_items_gen.py` (Tirador: oliva con estabilizadores; Combatiente: hombreras grandes con borde naranja).
+- Ganchos: recarga de armas largas y pistola (guarda `LoadTotal` para que la animación no salte), dispersión, retroceso (cliente), freno de armas pesadas, ahorro de batería del Ingeniero en `TacticalGear.drain`.
+- GameTest nuevo `classBonuses`; `servosAndBattery` ajustado al ahorro del Ingeniero. 137 pasan.

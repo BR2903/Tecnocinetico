@@ -145,6 +145,9 @@ public class TacticalGear {
     public boolean drain(int fe) {
         ItemStack frame = get(FRAME);
         int e = ExoFrameItem.energy(frame);
+        if (frame.getItem() instanceof ExoFrameItem f && f.exoClass() == ExoClass.ENGINEER && fe > 1) {
+            fe = Math.max(1, Math.round(fe * (1 - ExoClass.SAVING[f.tier()])));          // Ingeniero: gasta menos
+        }
         if (frame.isEmpty() || e < fe) {
             return false;
         }

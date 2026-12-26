@@ -471,7 +471,8 @@ public class KineticPistolItem extends Item {
                     ModSounds.PISTOL_DRY_FIRE.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             return;
         }
-        int ticks = getReloadTicks(pistol);
+        int ticks = Math.max(4, Math.round(getReloadTicks(pistol) * com.bryanamaya.tecnocinetico.gear.ExoClass.reloadFactor(player)));
+        com.bryanamaya.tecnocinetico.gear.ExoClass.use(player, com.bryanamaya.tecnocinetico.gear.ExoClass.USE_FE);
         CompoundTag tag = pistol.getOrCreateTag();
         tag.put(TAG_PENDING, pending);
         tag.putInt(TAG_RELOAD_LEFT, ticks);

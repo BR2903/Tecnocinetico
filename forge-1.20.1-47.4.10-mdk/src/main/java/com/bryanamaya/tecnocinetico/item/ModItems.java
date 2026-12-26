@@ -299,7 +299,11 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.SENTRY_TURRET, 0x26282E, 0xD6A828, new Item.Properties()));
     // Exoesqueleto: marco (batería común FE, abre bolsillos y puertos) y módulos de mejora
     public static final RegistryObject<Item> EXO_FRAME_MK1 = ITEMS.register("exo_frame_mk1",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, new Item.Properties()));   // Ingeniero (id antiguo)
+    public static final RegistryObject<Item> EXO_FRAME_SHOOTER_MK1 = ITEMS.register("exo_frame_shooter_mk1",
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.SHOOTER, new Item.Properties()));
+    public static final RegistryObject<Item> EXO_FRAME_MELEE_MK1 = ITEMS.register("exo_frame_melee_mk1",
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.MELEE, new Item.Properties()));
     public static final RegistryObject<Item> POWER_SERVOS = ITEMS.register("power_servos",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.ARMS,
                     "tooltip.tecnocinetico.power_servos", new Item.Properties()));
