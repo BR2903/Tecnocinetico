@@ -76,7 +76,7 @@ public final class FirstPersonGuns {
             return;
         }
         event.setCanceled(true);                                   // tampoco se dibuja lo de la otra mano: la usa el arma
-        if (event.getHand() != InteractionHand.MAIN_HAND) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || com.bryanamaya.tecnocinetico.client.PistolInputHandler.scoped()) {
             return;
         }
         float pt = event.getPartialTick();

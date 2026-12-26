@@ -199,29 +199,73 @@ public final class PistolInputHandler {
         }
     }
 
-    private static final net.minecraft.resources.ResourceLocation SCOPE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/spyglass_scope.png");
+    private static final net.minecraft.resources.ResourceLocation SCOPE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, "textures/gui/sniper_scope.png");
 
     /** ¿Apuntando del todo con un rifle con Mira Telescópica? */
-    static boolean scoped() {
+    public static boolean scoped() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && GunAnimState.aim > 0.9F && mc.options.getCameraType().isFirstPerson()
                 && com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.hasScope(mc.player.getMainHandItem())
                 && mc.player.getMainHandItem().getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
     }
 
-    /** Visor a pantalla completa (la textura del catalejo vanilla) con los bordes en negro. */
+    /**
+     * Visor a pantalla completa: la óptica (textura {@code gui/sniper_scope.png}, de tools/scope_gen.py: negro fuera,
+     * sombra del tubo, reflejo) y encima la retícula dibujada a resolución real de la ventana para que las líneas sean
+     * finas: cruz fina con postes gruesos por fuera, puntos de telémetro en cada brazo, escala de caída bajo el centro y
+     * un punto central ámbar iluminado. Con el retroceso, el visor entero se desplaza un poco.
+     */
     private static void drawScope(net.minecraft.client.gui.GuiGraphics g, int w, int h) {
-        int size = Math.min(w, h);
-        int x = (w - size) / 2, y = (h - size) / 2;
-        // la textura es negra con un círculo TRANSPARENTE: sin mezcla de transparencia todo sale negro
+        Minecraft mc = Minecraft.getInstance();
+        double gs = mc.getWindow().getGuiScale();
+        int W = mc.getWindow().getWidth(), H = mc.getWindow().getHeight();
+        long tick = mc.level == null ? 0 : mc.level.getGameTime();
+        float since = GunAnimState.ticksSinceShot(tick, mc.getFrameTime());
+        float kick = since >= 0 && since < 6 ? (float) Math.exp(-since * .8F) : 0;
+        int size = Math.min(W, H) * 19 / 20;
+        int cx = W / 2, cy = H / 2 - Math.round(kick * size * .05F);
+        int x = cx - size / 2, y = cy - size / 2;
+        int u = Math.max(1, size / 400);                                   // grosor de línea fina (píxeles reales)
+        g.pose().pushPose();
+        g.pose().scale((float) (1 / gs), (float) (1 / gs), 1);
+        // óptica
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-        g.blit(SCOPE, x, y, -90, 0.0F, 0.0F, size, size, size, size);
+        // retícula (antes que la sombra del tubo, que la tapa en el borde)
+        int ink = 0xF0080808, r = size / 2;
+        int gap = size / 60;
+        g.fill(cx - r, cy - u / 2, cx - gap, cy - u / 2 + u, ink);                 // cruz fina
+        g.fill(cx + gap, cy - u / 2, cx + r, cy - u / 2 + u, ink);
+        g.fill(cx - u / 2, cy - r, cx - u / 2 + u, cy - gap, ink);
+        g.fill(cx - u / 2, cy + gap, cx - u / 2 + u, cy + r, ink);
+        int post = r * 11 / 20, pt = Math.max(3, u * 4);                         // postes gruesos por fuera
+        g.fill(cx - r, cy - pt / 2, cx - post, cy - pt / 2 + pt, ink);
+        g.fill(cx + post, cy - pt / 2, cx + r, cy - pt / 2 + pt, ink);
+        g.fill(cx - pt / 2, cy + post, cx - pt / 2 + pt, cy + r, ink);
+        g.fill(cx - pt / 2, cy - r, cx - pt / 2 + pt, cy - post, ink);
+        int step = post / 5, dot = Math.max(2, u * 3);                            // puntos de telémetro
+        for (int k = 1; k < 5; k++) {
+            int o = k * step;
+            g.fill(cx - o - dot / 2, cy - dot / 2, cx - o - dot / 2 + dot, cy - dot / 2 + dot, ink);
+            g.fill(cx + o - dot / 2, cy - dot / 2, cx + o - dot / 2 + dot, cy - dot / 2 + dot, ink);
+            g.fill(cx - dot / 2, cy - o - dot / 2, cx - dot / 2 + dot, cy - o - dot / 2 + dot, ink);
+            g.fill(cx - dot / 2, cy + o - dot / 2, cx - dot / 2 + dot, cy + o - dot / 2 + dot, ink);
+        }
+        for (int k = 1; k <= 4; k++) {                                           // escala de caída (marcas cortas)
+            int yy = cy + k * step / 2 + step / 4, half = step * (5 - k) / 10;
+            g.fill(cx - half, yy, cx - u, yy + u, ink);
+            g.fill(cx + u, yy, cx + half, yy + u, ink);
+        }
+        int c = Math.max(3, size / 220);                                            // punto central iluminado (ámbar)
+        g.fill(cx - c, cy - c, cx + c, cy + c, 0xFF1A0E00);
+        g.fill(cx - c + Math.max(1, u / 2), cy - c + Math.max(1, u / 2), cx + c - Math.max(1, u / 2), cy + c - Math.max(1, u / 2), 0xFFFFB020);
+        g.blit(SCOPE, x, y, 0, 0.0F, 0.0F, size, size, size, size);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
-        g.fill(0, 0, w, y, -90, 0xFF000000);
-        g.fill(0, y + size, w, h, -90, 0xFF000000);
-        g.fill(0, y, x, y + size, -90, 0xFF000000);
-        g.fill(x + size, y, w, y + size, -90, 0xFF000000);
+        g.fill(0, 0, W, y, 0xFF000000);
+        g.fill(0, y + size, W, H, 0xFF000000);
+        g.fill(0, y, x, y + size, 0xFF000000);
+        g.fill(x + size, y, W, y + size, 0xFF000000);
+        g.pose().popPose();
     }
 
     /** Mirando por la mira telescópica no se dibuja el arma. */
