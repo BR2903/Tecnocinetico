@@ -173,7 +173,7 @@ public final class PistolInputHandler {
                 && !com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.isLoading(player.getMainHandItem());
         GunAnimState.prevAim = GunAnimState.aim;
         float target = aiming ? 1.0F : 0.0F;
-        GunAnimState.aim = Mth.approach(GunAnimState.aim, target, AIM_SPEED);
+        GunAnimState.aim = Mth.approach(GunAnimState.aim, target, AIM_SPEED * (player == null ? 1.0F : ExoModuleClient.aimSpeedFactor(player)));
     }
 
     /** Zoom al apuntar. */

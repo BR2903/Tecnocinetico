@@ -40,8 +40,7 @@ public final class ExoEvents {
         if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !state.is(BlockTags.MINEABLE_WITH_AXE) && !state.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
             return false;
         }
-        return TacticalGear.of(p).map(g -> g.active(p, TacticalGear.ARMS).is(ModItems.POWER_SERVOS.get())
-                && g.energy() >= SERVO_FE).orElse(false);
+        return TacticalGear.of(p).map(g -> g.hasModule(p, ModItems.POWER_SERVOS.get()) && g.energy() >= SERVO_FE).orElse(false);
     }
 
     @SubscribeEvent

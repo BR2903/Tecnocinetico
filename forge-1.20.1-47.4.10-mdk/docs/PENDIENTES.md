@@ -106,6 +106,8 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Parte 1: quitar habilidades; Marco Mk I (batería común 20 000 FE), cinturón básico sin marco, pantalla J; Servos de Fuerza.
 - [ ] Parte 2: los gadgets actuales gastan la batería del marco (adiós a baterías/combustibles sueltos; decidir qué pasa con jetpack, refrigerador y filtro, y con las recargas que ya tienen los jugadores).
 - [x] Clases, parte A (2026-12-26): marcos Mk I de Tirador, Combatiente, Explorador e Ingeniero (el Mk I antiguo) con sus bonos.
-- [ ] Clases, parte B: Mk II y Mk III de las cuatro clases y módulos propios de cada clase (ver DISENO).
+- [x] Clases, parte B (2026-12-26): Mk II y Mk III de las cuatro clases, puertos de clase, 15 módulos y el Bioescáner (ver DISENO). Falta probar el equilibrio en juego.
+- [ ] ¿Cargar el marco puesto con clic derecho en el Cargador? (propuesto, sin respuesta)
+- [ ] Recargador Automático para la pistola cinética (ahora solo armas largas).
 - [ ] Clases, parte C: exoesqueleto visible en el jugador, distinto por clase.
 - [ ] Parte 3: Marcos Mk II y Mk III (bolsillos 12+7 / 16+9, más batería, puertos nuevos) y módulos de tier 2-3: brazos estabilizadores (retroceso/recarga), piernas amortiguadas, placas de blindaje. Exoesqueleto visible en el jugador (modelo 3D).

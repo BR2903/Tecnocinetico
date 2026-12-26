@@ -265,6 +265,32 @@ public class LongGunItem extends Item {
         tag.putInt(TAG_TOTAL, t);
     }
 
+    /**
+     * Recargador Automático (módulo del Tirador): mete munición en un arma que NO está en la mano, como si terminara un
+     * paso de recarga. Devuelve true si cargó algo. Solo servidor.
+     */
+    public boolean autoLoad(Player player, ItemStack gun) {
+        if (isLoading(gun) || getAmmo(gun) >= capacity(gun) || player.getAbilities().instabuild) {
+            return false;
+        }
+        if (action.boxReload()) {
+            if (!canReloadNow(gun) || count(player) == 0) {
+                return false;
+            }
+            int add = boxRefill(player, gun);
+            if (add <= 0) {
+                return false;
+            }
+            setAmmo(gun, getAmmo(gun) + add);
+            return true;
+        }
+        if (count(player) > 0 && take(player)) {
+            setAmmo(gun, getAmmo(gun) + 1);
+            return true;
+        }
+        return false;
+    }
+
     /** Ticks de recarga: cartucho a cartucho, o el cargador entero (más lento) en SEMI/AUTO. */
     private int reloadStep(ItemStack s) {
         return loadTicks(s);

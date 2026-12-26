@@ -1289,3 +1289,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Ganchos: recarga de armas largas y pistola (guarda `LoadTotal` para que la animación no salte), dispersión, retroceso (cliente), freno de armas pesadas, ahorro de batería del Ingeniero en `TacticalGear.drain`.
 - GameTest nuevo `classBonuses`; `servosAndBattery` ajustado al ahorro del Ingeniero. 137 pasan.
 - 4.ª clase a petición del usuario: **Explorador** (`exo_frame_explorer_mk1`, receta con plumas y brújula; icono caqui con gafas y muelles en las rodillas): menos daño de caída y de fuego/lava (`LivingHurtEvent`), salto más alto (`LivingJumpEvent`), velocidad y nado (`ForgeMod.SWIM_SPEED`).
+
+## 2026-12-26 — Claude — Exoesqueleto por clases (parte B): Mk II/III, puertos y módulos de clase, Bioescáner
+- Marcos Mk II y Mk III de las cuatro clases (40k / 80k FE, recetas a partir del anterior). Puertos de clase en la pantalla J (fila de la muñeca derecha, borde ámbar): el antiguo puerto de brazos es el 1.º; el 2.º y el 3.º abren con Mk II/III. Solo módulos de la clase del marco y sin repetir; al cambiar de marco, los de otra clase vuelven al inventario. Los Servos de Fuerza pasan a ser de Ingeniero. El interruptor de la muñeca derecha sube encima de su ranura; los puertos de clase no tienen.
+- 15 módulos (`ExoModuleEvents`, `ExoModuleClient`): Tirador (Brazos Estabilizadores, Computadora de Tiro, Recargador Automático, Recarga en Carrera), Combatiente (Placas de Blindaje, Embestida, Puños Hidráulicos, Adrenalina), Explorador (Garras de Escalada, Escáner de Terreno, Amortiguadores, Campo de Sigilo), Ingeniero (Brazo Magnético, Dinamo Cinética, Soldador de Campo). Teclas nuevas V (habilidad) y B (sigilo). Regla nueva: recargando no se puede correr (salvo con Recarga en Carrera).
+- Gadget nuevo **Bioescáner** (muñeca): barras de vida sobre enemigos a 20 bloques y vida del objetivo junto a la mira.
+- Iconos: `exo_modules_gen.py`; pantalla: `exo_class_gui_gen.py`. Corrección: el regalo de marco de la migración solo para equipos de antes del exoesqueleto (< 33 huecos).
+- GameTest nuevo `classPorts`; `servosAndBattery` sin el interruptor del puerto. 138 pasan.

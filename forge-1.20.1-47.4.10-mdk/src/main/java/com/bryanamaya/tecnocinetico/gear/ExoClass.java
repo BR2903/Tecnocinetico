@@ -107,7 +107,8 @@ public enum ExoClass {
 
     /** Multiplicador del retroceso (Tirador). Lo usa el cliente. */
     public static float recoilFactor(Player p) {
-        return 1.0F - RECOIL[SHOOTER.tier(p)];
+        return (1.0F - RECOIL[SHOOTER.tier(p)])
+                * (TacticalGear.hasModule(p, com.bryanamaya.tecnocinetico.item.ModItems.STABILIZER_ARMS) ? 0.7F : 1.0F);   // Brazos Estabilizadores
     }
 
     /** Multiplicador de la dispersión (Tirador). */

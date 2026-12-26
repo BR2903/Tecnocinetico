@@ -42,11 +42,19 @@ public class TacticalGear {
     public static final int AMMO_START = 0, AMMO_COUNT = 16;
     public static final int FOOD_START = 16, FOOD_COUNT = 9;
     public static final int FACE = 25, BACK = 26, FEET = 27, BELT = 28, WRIST = 29, WRIST_RIGHT = 30, FRAME = 31, ARMS = 32;
+    /**
+     * Puertos de clase: ARMS (el antiguo puerto de brazos) abre con el Mk I, CLASS_2 con el Mk II y CLASS_3 con el Mk III.
+     * Solo admiten módulos de la clase del marco puesto ({@link ExoModuleItem#exoClass()}), sin repetir.
+     */
+    public static final int CLASS_2 = 33, CLASS_3 = 34;
+    public static final int[] CLASS_PORTS = {ARMS, CLASS_2, CLASS_3};
     /** Ranuras de munición del formato anterior (v1): 6. */
     private static final int OLD_AMMO = 6;
     /** Última ranura de gadget (los gadgets van de FACE a LAST_GADGET). */
     public static final int LAST_GADGET = ARMS;
-    public static final int SIZE = 33;
+    public static final int SIZE = 35;
+    /** Tamaño con el exoesqueleto antes de los puertos de clase (33): quien venía de ahí ya tuvo su marco de regalo. */
+    private static final int PRE_CLASS_SIZE = 33;
     /** Tamaño antes del exoesqueleto. */
     private static final int PRE_EXO_SIZE = 31;
     /** Bolsillos abiertos por tier del marco (0 = sin marco). */
@@ -58,7 +66,11 @@ public class TacticalGear {
     /** Nombre de cada ranura de gadget (textos "tooltip.tecnocinetico.gadget_slot.<nombre>"). */
     public static String slotName(int slot) {
         return slot == FACE ? "face" : slot == BACK ? "back" : slot == FEET ? "feet" : slot == BELT ? "belt"
-                : slot == WRIST ? "wrist" : slot == WRIST_RIGHT ? "wrist_right" : slot == FRAME ? "frame" : "arms";
+                : slot == WRIST ? "wrist" : slot == WRIST_RIGHT ? "wrist_right" : slot == FRAME ? "frame" : "class";
+    }
+
+    public static boolean isClassPort(int slot) {
+        return slot == ARMS || slot == CLASS_2 || slot == CLASS_3;
     }
 
     public static final Capability<TacticalGear> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
@@ -66,7 +78,7 @@ public class TacticalGear {
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return accepts(slot, stack) && unlocked(this, slot);
+            return accepts(slot, stack) && unlocked(this, slot) && fits(this, slot, stack);
         }
 
         @Override
@@ -77,6 +89,15 @@ public class TacticalGear {
     /** Encendido de cada puerto (de FACE a ARMS; el del marco no se usa). Apagado no funciona ni gasta. */
     private final boolean[] enabled = {true, true, true, true, true, true, true, true};
     private boolean dirty = true;
+    /** Estado de las habilidades de los módulos de clase (no se guarda; cada jugador tiene el suyo). */
+    public long ramCooldownUntil, scanCooldownUntil, adrenalineReadyAt;
+    public int ramTicks;
+    public final java.util.Set<Integer> ramHit = new java.util.HashSet<>();
+    public boolean stealth;
+    /** Recargador Automático: ticks acumulados por hueco de la barra rápida. */
+    public final int[] autoLoad = new int[9];
+    /** Dinamo Cinética: distancia andada aún sin convertir en energía, y última posición. */
+    public double dynamoDist, lastX, lastZ;
     /** Lo que otros ven puesto (gadget y nivel de cara, espalda y pies) la última vez que se envió; no se guarda. */
     private int wornSignature = Integer.MIN_VALUE;
 
@@ -90,7 +111,10 @@ public class TacticalGear {
 
     /** Encendido y con el puerto abierto (lo que no es puerto: siempre). */
     public boolean enabled(int slot) {
-        return slot < FACE || slot > LAST_GADGET || enabled[slot - FACE] && unlocked(items, slot);
+        if (slot > LAST_GADGET) {
+            return slot < SIZE && (!isClassPort(slot) || unlocked(items, slot));
+        }
+        return slot < FACE || enabled[slot - FACE] && unlocked(items, slot);
     }
 
     /** Interruptor del puerto (aunque esté cerrado). */
@@ -129,6 +153,12 @@ public class TacticalGear {
         if (slot < FACE) {
             return slot - FOOD_START < foodPockets(tier);
         }
+        if (slot == CLASS_2) {
+            return tier >= 2;
+        }
+        if (slot == CLASS_3) {
+            return tier >= 3;
+        }
         return tier >= 1;                                                            // puertos: desde el Mk I
     }
 
@@ -154,6 +184,20 @@ public class TacticalGear {
         ExoFrameItem.setEnergy(frame, e - fe);
         dirty = true;
         return true;
+    }
+
+    /** Carga la batería del marco (Dinamo Cinética); devuelve lo que entró. */
+    public int charge(int fe) {
+        ItemStack frame = get(FRAME);
+        if (!(frame.getItem() instanceof ExoFrameItem f) || fe <= 0) {
+            return 0;
+        }
+        int e = ExoFrameItem.energy(frame), in = Math.min(fe, f.capacity() - e);
+        if (in > 0) {
+            ExoFrameItem.setEnergy(frame, e + in);
+            dirty = true;
+        }
+        return in;
     }
 
     public void setEnabled(int slot, boolean on) {
@@ -245,11 +289,47 @@ public class TacticalGear {
         if (slot == FRAME) {
             return s.getItem() instanceof ExoFrameItem;
         }
-        if (s.getItem() instanceof ExoModuleItem m) {
-            return m.port() == slot;
+        if (s.getItem() instanceof ExoModuleItem) {
+            return isClassPort(slot);
         }
         // los gadgets de muñeca van en cualquiera de las dos
         return s.getItem() instanceof GadgetItem g && (g.slot() == slot || g.slot() == WRIST && slot == WRIST_RIGHT);
+    }
+
+    /**
+     * Además de {@link #accepts}: un módulo de clase solo entra si es de la clase del marco puesto en {@code h} y no está
+     * ya en otro puerto de clase.
+     */
+    public static boolean fits(net.minecraftforge.items.IItemHandler h, int slot, ItemStack s) {
+        if (!(s.getItem() instanceof ExoModuleItem m)) {
+            return true;
+        }
+        if (h.getSlots() <= CLASS_3 || ExoFrameItem.classOf(h.getStackInSlot(FRAME)) != m.exoClass()) {
+            return false;
+        }
+        for (int port : CLASS_PORTS) {
+            if (port != slot && h.getStackInSlot(port).is(s.getItem())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** ¿Lleva este módulo de clase funcionando? (puerto abierto, marco de su clase con batería y sin EMP). */
+    public boolean hasModule(Player p, net.minecraft.world.item.Item module) {
+        if (!(module instanceof ExoModuleItem m) || m.exoClass().tier(p) <= 0) {
+            return false;
+        }
+        for (int port : CLASS_PORTS) {
+            if (unlocked(port) && get(port).is(module)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasModule(Player p, java.util.function.Supplier<? extends net.minecraft.world.item.Item> module) {
+        return of(p).map(g -> g.hasModule(p, module.get())).orElse(false);
     }
 
     // ------------------------------------------------------------------ acceso
@@ -341,7 +421,7 @@ public class TacticalGear {
             java.util.Arrays.fill(enabled, true);
             enabled[0] = !tag.contains("VisorOn") || tag.getBoolean("VisorOn");
         }
-        if (savedSize < SIZE && items.getStackInSlot(FRAME).isEmpty() && usedBeyondBelt()) {
+        if (savedSize < PRE_CLASS_SIZE && items.getStackInSlot(FRAME).isEmpty() && usedBeyondBelt()) {
             // llegó el exoesqueleto: quien ya usaba gadgets o más bolsillos recibe un marco Mk I cargado
             items.setStackInSlot(FRAME, ((ExoFrameItem) com.bryanamaya.tecnocinetico.item.ModItems.EXO_FRAME_MK1.get()).full());
         }

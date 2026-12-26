@@ -45,6 +45,12 @@ public final class ModNetwork {
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(6, JetpackPacket.class, (m, b) -> b.writeBoolean(m.on()), b -> new JetpackPacket(b.readBoolean()),
                 JetpackPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(28, ExoAbilityPacket.class, (m, b) -> b.writeVarInt(m.which()), b -> new ExoAbilityPacket(b.readVarInt()),
+                ExoAbilityPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(29, ScanResultPacket.class, ScanResultPacket::encode, ScanResultPacket::decode,
+                ScanResultPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(30, StealthStatePacket.class, (m, b) -> b.writeBoolean(m.on()), b -> new StealthStatePacket(b.readBoolean()),
+                StealthStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(7, SyncGearPacket.class, (m, b) -> b.writeNbt(m.tag()), b -> new SyncGearPacket(b.readNbt()),
                 SyncGearPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(8, WornGadgetsPacket.class, WornGadgetsPacket::encode, WornGadgetsPacket::decode,
@@ -451,6 +457,50 @@ public final class ModNetwork {
     }
 
     /** Copia del Equipo Táctico para el cliente (jetpack, pestaña). */
+    /** Cliente -> servidor: tecla de habilidad del exoesqueleto (0 = habilidad de clase, 1 = sigilo). */
+    public record ExoAbilityPacket(int which) {
+        public static void handle(ExoAbilityPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p != null && p.isAlive()) {
+                    if (msg.which() == 1) {
+                        com.bryanamaya.tecnocinetico.gear.ExoModuleEvents.toggleStealth(p);
+                    } else {
+                        com.bryanamaya.tecnocinetico.gear.ExoModuleEvents.ability(p);
+                    }
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: menas y contenedores encontrados por el Escáner de Terreno. */
+    public record ScanResultPacket(java.util.List<net.minecraft.core.BlockPos> ores, java.util.List<net.minecraft.core.BlockPos> boxes) {
+        public static void encode(ScanResultPacket m, FriendlyByteBuf b) {
+            b.writeCollection(m.ores, FriendlyByteBuf::writeBlockPos);
+            b.writeCollection(m.boxes, FriendlyByteBuf::writeBlockPos);
+        }
+
+        public static ScanResultPacket decode(FriendlyByteBuf b) {
+            return new ScanResultPacket(b.readList(FriendlyByteBuf::readBlockPos), b.readList(FriendlyByteBuf::readBlockPos));
+        }
+
+        public static void handle(ScanResultPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.bryanamaya.tecnocinetico.client.ExoModuleClient.onScan(msg.ores, msg.boxes)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: el Campo de Sigilo del propio jugador se encendió o apagó (indicador en pantalla). */
+    public record StealthStatePacket(boolean on) {
+        public static void handle(StealthStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.bryanamaya.tecnocinetico.client.ExoModuleClient.setStealth(msg.on)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     public record SyncGearPacket(net.minecraft.nbt.CompoundTag tag) {
         public static void handle(SyncGearPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(

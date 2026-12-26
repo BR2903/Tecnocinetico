@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BMB",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "tecnocinetico:firing_mechanism"
+    },
+    "B": {
+      "item": "minecraft:hopper"
+    },
+    "M": {
+      "item": "tecnocinetico:piezo_transducer"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:exo_auto_loader",
+    "count": 1
+  }
+}

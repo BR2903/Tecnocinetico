@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "NFN",
+    " N "
+  ],
+  "key": {
+    "C": {
+      "item": "tecnocinetico:core_processor"
+    },
+    "N": {
+      "item": "tecnocinetico:nullite_ingot"
+    },
+    "F": {
+      "item": "tecnocinetico:exo_frame_melee_mk2"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:exo_frame_melee_mk3",
+    "count": 1
+  }
+}

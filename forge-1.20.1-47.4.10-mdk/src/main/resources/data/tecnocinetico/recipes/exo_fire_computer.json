@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BMB",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "tecnocinetico:precision_mechanism"
+    },
+    "B": {
+      "item": "minecraft:spyglass"
+    },
+    "M": {
+      "item": "tecnocinetico:piezo_transducer"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:exo_fire_computer",
+    "count": 1
+  }
+}

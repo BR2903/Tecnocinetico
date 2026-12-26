@@ -34,7 +34,9 @@ public class TacticalMenu extends AbstractContainerMenu {
         POS[TacticalGear.WRIST] = new int[]{8, 106};
         POS[TacticalGear.WRIST_RIGHT] = new int[]{98, 106};                                     // bajo la munición
         POS[TacticalGear.FRAME] = new int[]{31, 104};                                           // en la ventana del personaje
-        POS[TacticalGear.ARMS] = new int[]{134, 106};
+        POS[TacticalGear.ARMS] = new int[]{116, 106};                                          // puertos de clase (Mk I, II, III)
+        POS[TacticalGear.CLASS_2] = new int[]{134, 106};
+        POS[TacticalGear.CLASS_3] = new int[]{152, 106};
     }
 
     private final IItemHandler gear;
@@ -58,7 +60,8 @@ public class TacticalMenu extends AbstractContainerMenu {
             addSlot(new SavingSlot(gear, i, POS[i][0], POS[i][1]) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return TacticalGear.accepts(slot, stack) && TacticalGear.unlocked(gear, slot);   // huecos cerrados: solo sacar
+                    return TacticalGear.accepts(slot, stack) && TacticalGear.unlocked(gear, slot)   // huecos cerrados: solo sacar
+                            && TacticalGear.fits(gear, slot, stack);                         // módulos: de la clase del marco
                 }
 
                 @Override

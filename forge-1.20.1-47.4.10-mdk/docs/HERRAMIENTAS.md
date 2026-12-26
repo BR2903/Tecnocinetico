@@ -351,3 +351,6 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 ## exo_gui_gen.py / exo_items_gen.py (Exoesqueleto)
 - `python tools/exo_gui_gen.py [preview.png]` retoca `textures/gui/tactical_gear.png` (la que ya existe): hueco del marco (31,104), puerto de brazos (134,106) y hueco de la barra de batería (x 88-91, y 20-114). Coincidir con `TacticalMenu.POS` y `TacticalScreen`. Ojo: `tactical_gui_gen.py` está desfasado (la textura la retocaron después varios scripts); no lo ejecutes sin rehacer esos retoques.
 - `python tools/exo_items_gen.py [preview.png]` dibuja los iconos planos de 32 px (marco Mk I, Servos de Fuerza) y sus modelos `item/generated`.
+
+- `tools/exo_modules_gen.py [preview.png]` — iconos planos de los 15 módulos de clase (placa con franja del color de la clase y símbolo), del Bioescáner y de los marcos Mk II/III (a partir de los de `exo_items_gen.py`; ejecutar desde `tools/` o con `tools` en el path).
+- `tools/exo_class_gui_gen.py [preview.png]` — dibuja los 3 puertos de clase (borde ámbar, marcas I/II/III) en `gui/tactical_gear.png`; después de `exo_gui_gen.py`.

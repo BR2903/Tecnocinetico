@@ -11,27 +11,29 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Módulo de mejora del exoesqueleto: va en un puerto ({@link TacticalGear}) y gasta la batería del marco.
- * Tier 1: Servos de Fuerza (puerto de brazos) → {@link ExoEvents}.
+ * Módulo de clase del exoesqueleto: va en un puerto de clase ({@link TacticalGear#CLASS_PORTS}; 1 con el Mk I, 2 con
+ * el Mk II, 3 con el Mk III) y solo funciona con un marco de su clase y con batería. Sus efectos están en
+ * {@link ExoEvents} y {@link ExoModuleEvents}.
  */
 public class ExoModuleItem extends Item {
 
-    private final int port;
+    private final ExoClass exoClass;
     private final String effectKey;
 
-    public ExoModuleItem(int port, String effectKey, Properties properties) {
+    public ExoModuleItem(ExoClass exoClass, String effectKey, Properties properties) {
         super(properties.stacksTo(1));
-        this.port = port;
+        this.exoClass = exoClass;
         this.effectKey = effectKey;
     }
 
-    public int port() {
-        return port;
+    public ExoClass exoClass() {
+        return exoClass;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_class." + exoClass.id()).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable(effectKey).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.gadget_slot." + TacticalGear.slotName(port)).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.gadget_slot.class").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

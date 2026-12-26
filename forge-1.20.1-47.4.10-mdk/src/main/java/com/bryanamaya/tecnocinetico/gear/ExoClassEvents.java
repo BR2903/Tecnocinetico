@@ -68,7 +68,8 @@ public final class ExoClassEvents {
         set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter] + ExoClass.RUN[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", ExoClass.SWIM[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoClass.KNOCKBACK[melee], AttributeModifier.Operation.ADDITION);
-        set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer], AttributeModifier.Operation.ADDITION);
+        set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer]
+                + (TacticalGear.hasModule(p, com.bryanamaya.tecnocinetico.item.ModItems.MAGNETIC_ARM) ? 1.5 : 0), AttributeModifier.Operation.ADDITION);
         if (p.getHealth() > p.getMaxHealth()) {
             p.setHealth(p.getMaxHealth());                                         // se quitó el marco con vida extra
         }

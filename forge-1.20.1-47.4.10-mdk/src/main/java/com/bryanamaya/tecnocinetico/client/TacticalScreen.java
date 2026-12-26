@@ -33,10 +33,12 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         super.init();
         GearTabs.add(this, this::addRenderableWidget, false);
         int[][] pos = {{TacticalGear.FACE, 8, 18}, {TacticalGear.BACK, 8, 40}, {TacticalGear.FEET, 8, 62}, {TacticalGear.BELT, 8, 84},
-                {TacticalGear.WRIST, 8, 106}, {TacticalGear.WRIST_RIGHT, 98, 106}, {TacticalGear.ARMS, 134, 106}};
+                {TacticalGear.WRIST, 8, 106}};
         for (int[] s : pos) {
             addRenderableWidget(new GadgetToggle(leftPos + s[1] + 19, topPos + s[2] + 2, s[0]));
         }
+        addRenderableWidget(new GadgetToggle(leftPos + 101, topPos + 92, TacticalGear.WRIST_RIGHT));   // encima de su ranura
+        // los puertos de clase no tienen interruptor: sus módulos se usan solos o con su tecla
     }
 
     @Override
