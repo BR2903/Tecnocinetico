@@ -1192,3 +1192,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `fp_preview.py rifle` para su vista previa (el brazo izquierdo se pinta morado para distinguirlos).
 - Corrección (usuario): el cerrojo parpadeaba (su cara de arriba coincidía con la del cajón, 13.62 px): radio del cerrojo .32 → .3.
 - Corrección (usuario): en armas de retroceso fuerte o moderado la estela parecía salir de arriba. El paquete del disparo llega del servidor cuando el arma ya saltó; `HandMuzzleEffects` guarda ahora la boca del cañón del último fotograma sin retroceso (`restMuzzle`, menos de 0.1 o más de 14 ticks desde el disparo local) y la estela sale de ahí. El fogonazo sigue en la boca real.
+
+## 2026-12-25 — Claude — Armas estilo realista, tier 2 (1/3): Escopeta de Corredera
+- Antes era un bullpup compacto; ahora es una escopeta de corredera clásica (`fp_guns_gen.pump_shotgun`, pivotes en `PS`): cajón de inercita (tier 2) con ventana de expulsión, boca de carga abajo y seguro; cañón con banda ventilada y punto de mira de bola; depósito tubular; corredera estriada; culata sintética con cantonera de goma. Módulos en el modelo: choke (boca de cobre), recortada (cañón y depósito cortos) y cargador rápido (portacartuchos con 4 cartuchos en el lado izquierdo del cajón). 16 variantes (8 combinaciones × corredera atrás); `weapons_gen.py` ya no la genera. Bocas iguales.
+- `PumpShotgunFp`: la mano izquierda va siempre en la corredera. Tras cada disparo la lleva atrás (vaina despedida a la derecha) y adelante. Recarga cartucho a cartucho: el arma se ladea para enseñar la boca de carga; la izquierda trae cada cartucho del cinturón o del portacartuchos y lo empuja dentro del depósito; si estaba vacía, al terminar acciona la corredera.
+- `fp_preview.py pump`.

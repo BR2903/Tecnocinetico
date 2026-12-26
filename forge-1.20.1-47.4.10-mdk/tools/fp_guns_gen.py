@@ -440,12 +440,137 @@ def bolt_rifle():
     model("bolt_rifle", parts["frame"] + parts["barrel"] + parts["bolt"], GUN_DISPLAY, overrides, group="bolt_rifle")
 
 
+# ============================================================================ escopeta de corredera
+# Escopeta de corredera clásica (tier 2): cajón de inercita, cañón con banda ventilada, depósito tubular, corredera
+# estriada que va hacia atrás (PS["pump_travel"]) y culata sintética. Módulos: 1 choke, 2 recortada, 4 cargador rápido
+# (portacartuchos en el lado izquierdo del cajón). Bocas: -12.8 / recortada -4.6 / -0.7 con choke.
+PS = {
+    "bore": (8.0, 13.0), "front": -12.8, "front_sawed": -4.6, "choke": 0.7,
+    "mag_y": 11.75, "pump_z": (-4.2, -0.6), "pump_travel": 2.5,
+    "port_z": (3.4, 6.2),                 # ventana de expulsión (derecha)
+    "load_z": (3.0, 7.0),                 # boca de carga (abajo)
+    "shell_len": 2.4, "shell_r": 0.4,
+}
+
+
+def ps_frame():
+    p = []
+    p.append(box(7.3, 11.2, 2.0, 8.7, 13.8, 9.0, "inercita"))                    # cajón
+    p.append(box(7.42, 13.8, 2.6, 8.58, 13.95, 8.6, "steel_dark"))               # lomo
+    p.append(box(7.6, 13.95, 7.6, 8.4, 14.15, 8.2, "steel_dark"))                # alza de muesca
+    z0, z1 = PS["port_z"]
+    p.append(box(8.7, 12.4, z0, 8.74, 13.5, z1, "black"))                       # ventana de expulsión
+    l0, l1 = PS["load_z"]
+    p.append(box(7.5, 11.16, l0, 8.5, 11.2, l1, "black"))                       # boca de carga
+    p.append(box(7.6, 10.95, l0 + .3, 8.4, 11.2, l0 + .6, "steel_hi"))            # elevador
+    p.append(box(8.72, 12.0, 3.0, 8.82, 12.3, 3.8, "steel_hi"))                  # botón de desbloqueo
+    p.append(box(7.75, 9.6, 7.2, 8.25, 9.9, 10.0, "steel_dark"))                 # guardamonte
+    p.append(box(7.75, 9.6, 7.0, 8.25, 11.2, 7.3, "steel_dark"))
+    p.append(box(7.75, 9.6, 9.8, 8.25, 11.2, 10.1, "steel_dark"))
+    p.append(box(7.84, 9.95, 8.3, 8.16, 11.2, 8.65, "steel_hi"))                  # gatillo
+    p.append(box(7.7, 11.6, 8.9, 8.3, 11.9, 9.3, "steel_hi"))                    # seguro
+    # culata sintética con empuñadura recta
+    p.append(box(7.3, 10.6, 9.0, 8.7, 13.4, 10.0, "graphite"))
+    p.append(box(7.3, 10.3, 10.0, 8.7, 12.8, 13.2, "graphite"))                  # garganta
+    p.append(box(7.15, 9.4, 13.2, 8.85, 12.75, 17.0, "graphite"))
+    p.append(box(7.05, 8.5, 17.0, 8.95, 12.65, 21.6, "graphite"))
+    for z in (10.8, 11.6, 12.4):                                                 # picado de la garganta
+        p.append(box(7.26, 10.5, z, 8.74, 12.2, z + .4, "rubber"))
+    p.append(box(6.95, 8.4, 21.6, 9.05, 12.75, 22.4, "rubber"))                  # cantonera de goma
+    p.append(box(7.6, 8.9, 19.0, 8.4, 9.15, 19.8, "steel"))                      # anilla de la correa
+    return p
+
+
+def ps_barrel(sawed):
+    bx, by = PS["bore"]
+    front = PS["front_sawed"] if sawed else PS["front"]
+    mag_front = front + .4
+    p = octo(bx, by, front, 2.0, 0.5, "steel_dark", front="black")
+    p += octo(bx, PS["mag_y"], mag_front, 2.0, 0.42, "steel")                   # depósito tubular
+    p.append(box(7.55, PS["mag_y"] - .44, mag_front - .4, 8.45, PS["mag_y"] + .44, mag_front, "steel_dark"))  # tapón
+    p.append(box(7.6, 11.95, mag_front + .1, 8.4, 12.8, mag_front + .6, "steel_dark"))   # abrazadera
+    # banda ventilada
+    p.append(box(7.75, 13.62, front + .3, 8.25, 13.78, 2.0, "steel_dark"))
+    for k in range(int((2.0 - front - .6) // 1.2)):
+        z = front + .5 + k * 1.2
+        p.append(box(7.82, 13.48, z, 8.18, 13.62, z + .35, "steel_dark"))
+    p.append(box(7.88, 13.78, front + .3, 8.12, 14.02, front + .6, "brass"))      # punto de mira de bola
+    if sawed:                                                                    # corte a sierra
+        p.append(box(7.6, 12.6, front, 8.4, 12.66, front + .05, "steel_hi"))
+    return p
+
+
+def ps_pump():
+    z0, z1 = PS["pump_z"]
+    y = PS["mag_y"]
+    p = [box(7.25, y - .75, z0, 8.75, y + .62, z1, "graphite")]
+    for k in range(5):                                                           # estrías
+        z = z0 + .35 + k * .65
+        p.append(box(7.21, y - .6, z, 8.79, y + .45, z + .3, "rubber"))
+    p.append(box(7.55, y + .4, z1, 8.45, y + .7, z1 + 1.2, "steel"))              # barras de acción
+    return p
+
+
+def ps_choke(sawed):
+    bx, by = PS["bore"]
+    front = PS["front_sawed"] if sawed else PS["front"]
+    return octo(bx, by, front - PS["choke"], front, 0.62, "copper", front="black")
+
+
+def ps_loader():
+    p = [box(6.98, 11.4, 2.6, 7.3, 13.2, 7.8, "rubber")]                         # placa del portacartuchos
+    for k in range(4):
+        z = 2.95 + k * 1.2
+        p.append(box(6.55, 11.3, z, 7.0, 13.7, z + .85, "shell_red"))
+        p.append(box(6.55, 11.0, z, 7.0, 11.3, z + .85, "brass"))
+    return p
+
+
+def ps_shell():
+    """Cartucho a lo largo de Z, culote de latón detrás (en la ventana de expulsión, centrado en el ánima)."""
+    bx, by = PS["bore"]
+    r, z0 = PS["shell_r"], PS["port_z"][0] + .3
+    return [box(bx - r, by - r, z0, bx + r, by + r, z0 + 1.8, "shell_red"),
+            box(bx - r - .04, by - r - .04, z0 + 1.8, bx + r + .04, by + r + .04, z0 + 2.4, "brass")]
+
+
+def pump_shotgun():
+    parts = {"frame": ps_frame(), "barrel_long": ps_barrel(False), "barrel_short": ps_barrel(True), "pump": ps_pump(),
+             "choke": ps_choke(False), "loader": ps_loader(), "shell": ps_shell()}
+    for name, els in parts.items():
+        model(f"fp/pump_shotgun_{name}", els, NONE_DISPLAY, group="pump_shotgun")
+
+    def back(els, dz):
+        out = []
+        for e in els:
+            e2 = dict(e)
+            e2["from"] = [e["from"][0], e["from"][1], round(e["from"][2] + dz, 4)]
+            e2["to"] = [e["to"][0], e["to"][1], round(e["to"][2] + dz, 4)]
+            out.append(e2)
+        return out
+
+    overrides = []
+    for m in range(8):
+        name = "pump_shotgun" if m == 0 else f"pump_shotgun_m{m}"
+        sawed = bool(m & 2)
+        fixed = parts["frame"] + ps_barrel(sawed) + (ps_choke(sawed) if m & 1 else []) + (parts["loader"] if m & 4 else [])
+        model(f"{name}_pumped", fixed + back(parts["pump"], PS["pump_travel"]), GUN_DISPLAY, group="pump_shotgun")
+        if m:
+            model(name, fixed + parts["pump"], GUN_DISPLAY, group="pump_shotgun")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_pumped"})
+    model("pump_shotgun", parts["frame"] + parts["barrel_long"] + parts["pump"], GUN_DISPLAY, overrides, group="pump_shotgun")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
     bolt_rifle()
+    pump_shotgun()
     gunkit.flush()
-    print("ok: revólver, escopeta de caño y rifle de cerrojo por piezas")
+    print("ok: revólver, escopeta de caño, rifle de cerrojo y escopeta de corredera por piezas")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

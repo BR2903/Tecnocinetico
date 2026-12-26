@@ -273,12 +273,50 @@ def rifle(aim=0., reload=0., sprint=0., lift=0., back=0., hob=0., t=None, p=None
     return q
 
 
+def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
+    GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.36, -.34]); aa = np.array([0, -.006, -.44]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.12, -.40, -.46]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
+    pitch = 14 * reload - 24 * sprint - 3 * pumpv * (1 - aim); yaw = 16 * reload + 42 * sprint
+    roll = -38 * reload - 14 * sprint + 4 * pumpv
+    if t is not None and t < 16:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .42)) * 1.3
+        pitch += 11 * kick; anchor = anchor + np.array([0, .02 * kick, .09 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/pump_shotgun_frame", root) + model_quads("fp/pump_shotgun_barrel_short" if mods & 2 else "fp/pump_shotgun_barrel_long", root)
+    if mods & 4: q += model_quads("fp/pump_shotgun_loader", root)
+    q += model_quads("fp/pump_shotgun_pump", root @ T(0, 0, 2.5 * pumpv / 16))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 11.0, -2.4 + 2.5 * pumpv); lpalm = gd(0, 1, 0)
+    if p is not None:
+        SC = np.array([8, 13, 4.9])
+        pouch = np.array([-1.22, -.5, -1.55 + 1.2 * (ammo % 4)]) if mods & 4 else np.array([-5.0, -7.0, 4.0])
+        below = np.array([0, -2.7, .3]); inport = np.array([0, -1.25, .3]); intube = np.array([0, -1.25, -2.4])
+        if p < .4: off = pouch + (below - pouch) * smooth(p / .4)
+        elif p < .58: off = below + (inport - below) * smooth((p - .4) / .18)
+        elif p < .8: off = inport + (intube - inport) * smooth((p - .58) / .22)
+        else: off = intube + (pouch - intube) * smooth((p - .8) / .2)
+        if p < .8: q += model_quads("fp/pump_shotgun_shell", root @ T(*(off / 16)))
+        c = SC + off; left = gp(c[0], c[1] - 1.0, c[2] + 1.6); lpalm = gd(0, 1, .3)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]), lpalm)
+    return q
+
+
 if __name__ == "__main__":
     shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
              ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
              ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
              ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "pump":
+        shots = [("cadera", pump()), ("apuntando", pump(aim=1)), ("disparo t=1", pump(t=1)),
+                 ("corredera atras", pump(pumpv=1)), ("corriendo", pump(sprint=1)), ("recortada+portac.", pump(mods=7)),
+                 ("recarga p=.2", pump(reload=1, p=.2)), ("recarga p=.5", pump(reload=1, p=.5)), ("recarga p=.7 portac.", pump(reload=1, p=.7, mods=4))]
     if len(sys.argv) > 1 and sys.argv[1] == "rifle":
         shots = [("cadera", rifle()), ("apuntando", rifle(aim=1)), ("apuntando con mira", rifle(aim=.85, mods=1)),
                  ("disparo t=1", rifle(t=1)), ("cerrojo arriba", rifle(lift=1, hob=1)), ("cerrojo atras", rifle(lift=1, back=1, hob=1)),
