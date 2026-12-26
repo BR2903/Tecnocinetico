@@ -1363,7 +1363,7 @@
   "item.tecnocinetico.exo_fire_computer": "Fire Control Computer",
   "tooltip.tecnocinetico.exo_stabilizer_arms": "30 % less recoil and faster aiming.",
   "item.tecnocinetico.exo_stabilizer_arms": "Stabilizer Arms",
-  "tooltip.tecnocinetico.bio_scanner": "Shows the health of nearby enemies and of the one you aim at. Goes on a wrist.",
+  "tooltip.tecnocinetico.bio_scanner": "Shows the health of any nearby creature and of the one you aim at. Goes on a wrist.",
   "item.tecnocinetico.bio_scanner": "Bioscanner",
   "message.tecnocinetico.exo_scan": "Scanner: %s ores and %s containers",
   "message.tecnocinetico.exo_adrenaline": "Adrenaline!",

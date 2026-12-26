@@ -1363,7 +1363,7 @@
   "item.tecnocinetico.exo_fire_computer": "Computadora de Tiro",
   "tooltip.tecnocinetico.exo_stabilizer_arms": "Un 30 % menos de retroceso y apuntas más rápido.",
   "item.tecnocinetico.exo_stabilizer_arms": "Brazos Estabilizadores",
-  "tooltip.tecnocinetico.bio_scanner": "Muestra la vida de los enemigos cercanos y la del que apuntas. Va en una muñeca.",
+  "tooltip.tecnocinetico.bio_scanner": "Muestra la vida de cualquier criatura cercana y la de la que apuntas. Va en una muñeca.",
   "item.tecnocinetico.bio_scanner": "Bioescáner",
   "message.tecnocinetico.exo_scan": "Escáner: %s menas y %s contenedores",
   "message.tecnocinetico.exo_adrenaline": "¡Adrenalina!",

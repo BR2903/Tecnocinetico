@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
@@ -183,13 +182,13 @@ public final class ExoModuleClient {
         buf.endBatch(ExoRenderTypes.XRAY_LINES);
     }
 
-    /** Bioescáner: barra de vida sobre los enemigos cercanos (y sobre lo que esté herido). */
+    /** Bioescáner: barra de vida sobre cualquier criatura cercana (no jugadores ni soportes de armadura). */
     @SubscribeEvent
     public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
         var mc = Minecraft.getInstance();
         LivingEntity e = event.getEntity();
         if (mc.player == null || e == mc.player || e instanceof Player || e instanceof ArmorStand || !e.isAlive() || e.isInvisible()
-                || e.distanceToSqr(mc.player) > BAR_RANGE * BAR_RANGE || !(e instanceof Enemy || e.getHealth() < e.getMaxHealth())
+                || e.distanceToSqr(mc.player) > BAR_RANGE * BAR_RANGE
                 || !bioScanner(mc.player)) {
             return;
         }

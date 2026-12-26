@@ -1296,3 +1296,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Gadget nuevo **Bioescáner** (muñeca): barras de vida sobre enemigos a 20 bloques y vida del objetivo junto a la mira.
 - Iconos: `exo_modules_gen.py`; pantalla: `exo_class_gui_gen.py`. Corrección: el regalo de marco de la migración solo para equipos de antes del exoesqueleto (< 33 huecos).
 - GameTest nuevo `classPorts`; `servosAndBattery` sin el interruptor del puerto. 138 pasan.
+- Bioescáner (usuario): muestra la vida de cualquier criatura, no solo de los enemigos.
