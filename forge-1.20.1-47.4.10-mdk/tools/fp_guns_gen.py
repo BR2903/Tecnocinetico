@@ -376,7 +376,8 @@ def br_barrel(heavy):
 def br_bolt(polished):
     ax, ay = BR["bolt_axis"]
     mat = "brass" if polished else "steel_hi"
-    p = octo(ax, ay, 5.2, 10.6, 0.32, mat)                                      # cuerpo del cerrojo
+    # radio .3: con .32 su cara de arriba coincidía con la del cajón (13.62) y parpadeaba
+    p = octo(ax, ay, 5.2, 10.6, 0.3, mat)                                       # cuerpo del cerrojo
     p.append(box(ax - .42, ay - .42, 10.6, ax + .42, ay + .42, 11.6, "steel_dark"))   # pieza de montar
     p.append(box(ax - .14, ay + .32, 10.9, ax + .14, ay + .55, 11.5, "steel_dark"))
     # palanca hacia abajo a la derecha (cerrado) y bola

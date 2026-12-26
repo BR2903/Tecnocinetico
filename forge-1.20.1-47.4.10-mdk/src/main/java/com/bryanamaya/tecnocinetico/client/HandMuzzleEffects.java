@@ -40,8 +40,12 @@ public final class HandMuzzleEffects {
     }
     private static final ArrayList<Shot> shots = new ArrayList<>();
 
+    /** Boca del cañón (espacio de las manos) del último fotograma sin retroceso: de ahí sale la estela. */
+    private static Vector3f restMuzzle;
+    private static Item restItem;
+
     private HandMuzzleEffects() {}
-    public static void clear() { shots.clear(); }
+    public static void clear() { shots.clear(); restMuzzle = null; restItem = null; }
 
     /** Solo cambia la presentación local de las armas reportadas. Otros jugadores usan los efectos del mundo. */
     public static boolean queue(WeaponEffectPacket packet) {
@@ -59,7 +63,15 @@ public final class HandMuzzleEffects {
     /** La posición recibida ya incluye la pose y el display que también van a dibujar el arma. */
     public static void render(ItemStack stack, Vector3f muzzle, Matrix4f inverseWorldProjection) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || shots.isEmpty()) return;
+        if (mc.level == null) return;
+        // El disparo llega del servidor cuando el arma ya saltó por el retroceso: si la estela saliera de la boca de
+        // ese momento, en las armas de mucho retroceso parecería salir de arriba. Se guarda la boca en reposo.
+        float sinceShot = com.bryanamaya.tecnocinetico.item.custom.GunAnimState.ticksSinceShot(mc.level.getGameTime(), mc.getFrameTime());
+        if (restItem != stack.getItem() || sinceShot < .1F || sinceShot > 14) {
+            restMuzzle = new Vector3f(muzzle);
+            restItem = stack.getItem();
+        }
+        if (shots.isEmpty()) return;
         double now = mc.level.getGameTime() + mc.getFrameTime();
         shots.removeIf(s -> now-s.received >= (s.packet.flash() ? BURST_TICKS : TRACER_TICKS)
                 || now<s.received-1 || Item.byId(s.packet.item()) != stack.getItem());
@@ -90,7 +102,7 @@ public final class HandMuzzleEffects {
             // La estela va de la boca en el momento del disparo al impacto, las dos fijas en el mundo: si se calculara
             // desde la boca de cada fotograma, al girar la cámara se estiraría como un chicle.
             if (shot.start == null) {
-                Vector3f view = MuzzleProjection.toWorldView(new Vector3f(muzzle), RenderSystem.getProjectionMatrix(), inverseWorldProjection);
+                Vector3f view = MuzzleProjection.toWorldView(new Vector3f(restMuzzle), RenderSystem.getProjectionMatrix(), inverseWorldProjection);
                 RenderSystem.getInverseViewRotationMatrix().transform(view);
                 shot.start = camera.add(view.x, view.y, view.z);
             }
