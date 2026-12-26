@@ -1397,6 +1397,137 @@ def flamethrower():
           [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/flamethrower_tank_out"}], group="flamethrower")
 
 
+# ============================================================================ lanzagranadas
+# Lanzagranadas de tambor (tier 3), estilo clásico: cañón grueso con aletas, puente superior, tambor que gira una recámara
+# por disparo. Para cargar, el tambor sale hacia la izquierda sobre un brazo con bisagra (abajo a la izquierda, eje Z)
+# y las granadas entran por detrás. Módulos: 1 = tubo largo, 2 = tambor de seis (si no, de cuatro),
+# 4 = palanca de carga (muelle con llave en el costado derecho).
+GL = {
+    "bore_y": 12.9, "front": -10.0, "front_long": -14.0,
+    "hinge": (6.2, 9.4),                    # bisagra del brazo del tambor (eje Z)
+    "drum4": {"axis_y": 11.65, "pitch": 1.25, "cham": 0.62, "r": 2.05, "n": 4},
+    "drum6": {"axis_y": 11.35, "pitch": 1.55, "cham": 0.55, "r": 2.35, "n": 6},
+    "drum_z": (0.6, 5.6),
+}
+
+
+def gl_frame(spring):
+    p = []
+    p.append(box(5.9, 8.8, 5.6, 10.1, 14.2, 6.3, "steel_dark"))                       # escudo trasero del tambor
+    p.append(box(7.0, 9.6, 6.3, 9.0, 13.8, 9.0, "olive"))                             # cajón
+    p.append(box(7.3, 13.8, -3.0, 8.7, 14.3, 9.0, "steel_dark"))                      # puente superior
+    p.append(box(7.55, 14.3, 7.4, 8.45, 15.0, 8.0, "steel_dark"))                     # alza
+    p.append(box(7.55, 15.0, 7.4, 7.8, 15.3, 8.0, "steel_dark"))
+    p.append(box(8.2, 15.0, 7.4, 8.45, 15.3, 8.0, "steel_dark"))
+    p.append(box(7.9, 14.3, -2.6, 8.1, 15.3, -2.2, "steel_dark"))                     # punto de mira
+    p.append(box(7.6, 14.3, -2.7, 8.4, 14.6, -2.1, "steel_dark"))
+    p.append(box(5.9, 8.8, -0.2, 10.1, 9.6, 0.6, "steel_dark"))                       # travesaño delantero (bajo)
+    p.append(box(8.6, 9.6, -0.2, 10.1, 14.2, 0.6, "steel_dark"))                      # montante derecho
+    p.append(box(5.9, 9.6, 5.6, 6.6, 10.4, 6.3, "steel_hi"))                          # retén del brazo
+    # pistolete, guardamonte, gatillo
+    p.append(box(7.25, 6.4, 8.0, 8.75, 9.6, 9.4, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 9.6, 8.6]}))
+    p.append(box(7.75, 8.9, 6.4, 8.25, 9.15, 8.4, "steel_dark"))
+    p.append(box(7.75, 8.9, 6.3, 8.25, 9.6, 6.55, "steel_dark"))
+    p.append(box(7.86, 9.1, 7.2, 8.14, 9.6, 7.5, "steel_hi"))
+    # empuñadura delantera bajo el cañón
+    p.append(box(7.4, 11.5, -6.4, 8.6, 11.9, -3.2, "steel_dark"))
+    p.append(box(7.35, 8.8, -5.6, 8.65, 11.5, -4.3, "rubber"))
+    for y in (9.4, 10.1, 10.8):
+        p.append(box(7.3, y, -5.65, 8.7, y + .15, -4.25, "graphite"))
+    # culata plegable (tubo y cantonera)
+    p.append(box(7.55, 12.4, 9.0, 8.45, 13.2, 17.0, "steel"))
+    p.append(box(7.55, 9.9, 9.0, 8.45, 10.5, 12.0, "steel"))
+    p.append(box(7.6, 10.5, 11.4, 8.4, 12.4, 12.0, "steel"))
+    p.append(box(7.0, 9.6, 17.0, 9.0, 13.6, 18.0, "rubber"))
+    if spring:                                                                        # palanca de carga: muelle con llave
+        p += octo(10.65, 11.6, 1.2, 4.8, 0.55, "copper")
+        for z in (1.6, 2.4, 3.2, 4.0):
+            p.append(box(11.15, 11.45, z, 11.25, 11.75, z + .3, "brass"))
+        p.append(box(10.4, 11.3, 4.8, 11.2, 11.9, 5.6, "brass"))
+    return p
+
+
+def gl_barrel(long):
+    by = GL["bore_y"]
+    f = GL["front_long"] if long else GL["front"]
+    p = octo(8.0, by, f + .6, 0.6, 1.0, "steel_dark", front="black")
+    p += octo(8.0, by, f, f + .6, 1.15, "steel" if long else "steel_dark", front="black")
+    for z in range(int(f) + 2, -1, 2):                                                # aletas
+        p.append(box(6.95, by - .15, z, 7.05, by + .15, z + 1.0, "black"))
+        p.append(box(8.95, by - .15, z, 9.05, by + .15, z + 1.0, "black"))
+    return p
+
+
+def gl_drum(six):
+    d = GL["drum6" if six else "drum4"]
+    ay, r, n, pc, ch = d["axis_y"], d["r"], d["n"], d["pitch"], d["cham"]
+    z0, z1 = GL["drum_z"]
+    p = octo(8.0, ay, z0, z1, r, "steel_dark")
+    for k in range(n):
+        a = math.pi / 2 + 2 * math.pi * k / n
+        cx, cy = 8 + pc * math.cos(a), ay + pc * math.sin(a)
+        p += octo(cx, cy, z0 - .03, z0, ch, "black")                                  # bocas delante
+        p += octo(cx, cy, z1, z1 + .03, ch, "black")                                  # y detrás
+    p += octo(8.0, ay, z0 - .2, z1 + .2, 0.35, "steel_hi")                             # eje
+    if six:
+        p += octo(8.0, ay, 2.9, 3.3, r + .08, "brass")                                  # banda de latón
+    return p
+
+
+def gl_crane(six):
+    """Brazo del tambor: de la bisagra (abajo a la izquierda) al eje, delante del tambor."""
+    ay = GL["drum6" if six else "drum4"]["axis_y"]
+    hx, hy = GL["hinge"]
+    p = octo(hx, hy, -0.2, 5.6, 0.3, "steel_hi")                                       # pasador de la bisagra
+    p.append(box(hx - .3, hy, -0.15, 8.3, ay + .3, 0.35, "steel_dark",
+                 rot={"axis": "z", "angle": 0, "origin": [hx, hy, 0]}))
+    return p
+
+
+def gl_round():
+    by = GL["bore_y"]
+    z0, z1 = GL["drum_z"]
+    p = octo(8.0, by, z0 - .5, z0 + .1, 0.48, "olive")                                # ojiva asomando delante
+    p += octo(8.0, by, z0 + .1, z1, 0.5, "brass")                                     # vaina
+    p += octo(8.0, by, z1, z1 + .25, 0.56, "brass")                                   # culote
+    p += octo(8.0, by, z1 + .25, z1 + .28, 0.15, "steel_hi")                          # pistón
+    return p
+
+
+def grenade_launcher():
+    parts = {"frame": gl_frame(False), "frame_spring": gl_frame(True), "barrel": gl_barrel(False),
+             "barrel_long": gl_barrel(True), "drum4": gl_drum(False), "drum6": gl_drum(True),
+             "crane4": gl_crane(False), "crane6": gl_crane(True), "round": gl_round()}
+    for name, els in parts.items():
+        model(f"fp/grenade_launcher_{name}", els, NONE_DISPLAY, group="grenade_launcher")
+
+    def swung(els, dx, dy):                                                          # tambor fuera (icono de recarga)
+        out = []
+        for e in els:
+            e = dict(e)
+            e["from"] = [e["from"][0] + dx, e["from"][1] + dy, e["from"][2]]
+            e["to"] = [e["to"][0] + dx, e["to"][1] + dy, e["to"][2]]
+            if "rotation" in e:
+                r = dict(e["rotation"]); o = r["origin"]; r["origin"] = [o[0] + dx, o[1] + dy, o[2]]; e["rotation"] = r
+            out.append(e)
+        return out
+
+    overrides = []
+    for m in range(8):
+        name = "grenade_launcher" if m == 0 else f"grenade_launcher_m{m}"
+        six = bool(m & 2)
+        fixed = gl_frame(bool(m & 4)) + gl_barrel(bool(m & 1))
+        drum = gl_drum(six) + gl_crane(six)
+        model(f"{name}_open", fixed + swung(drum, -3.6, -0.6), GUN_DISPLAY, group="grenade_launcher")
+        if m:
+            model(name, fixed + drum, GUN_DISPLAY, group="grenade_launcher")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_open"})
+    model("grenade_launcher", gl_frame(False) + gl_barrel(False) + gl_drum(False) + gl_crane(False), GUN_DISPLAY, overrides,
+          group="grenade_launcher")
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1409,8 +1540,9 @@ if __name__ == "__main__":
     kinetic_sniper()
     light_machine_gun()
     flamethrower()
+    grenade_launcher()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

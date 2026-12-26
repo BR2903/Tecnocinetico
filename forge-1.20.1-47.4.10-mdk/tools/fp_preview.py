@@ -365,6 +365,39 @@ def flame(aim=0., reload=0., sprint=0., tank=(0, 0, 0), twist=0., hand=None, fue
     return q
 
 
+def gl(aim=0., reload=0., sprint=0., open_=0., ammo=0, mods=0, rnd=None, hand=False, rc=None):
+    GR = np.array([8, 9.0, 8.6]); SI = np.array([8, 15.15, 7.7]); FO = np.array([8, 10.2, -4.95])
+    rc = rc or dict(a=(.10, -.34, -.70), p=30, y=14, r=30)
+    six = mods & 2; n = 6 if six else 4; step = 360 / n; ay = 11.35 if six else 11.65
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.40, -.56]); aa = np.array([0, 0, -.36]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array(rc["a"]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.46, -.34]) - anchor) * sprint
+    pitch = rc["p"] * reload - 24 * sprint; yaw = rc["y"] * reload + 40 * sprint; roll = rc["r"] * reload - 12 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    cr = rot_about((6.2, 9.4, 3.1), "z", 100 * open_)
+    q = model_quads("fp/grenade_launcher_frame_spring" if mods & 4 else "fp/grenade_launcher_frame", root)
+    q += model_quads("fp/grenade_launcher_barrel_long" if mods & 1 else "fp/grenade_launcher_barrel", root)
+    q += model_quads("fp/grenade_launcher_crane6" if six else "fp/grenade_launcher_crane4", root @ cr)
+    q += model_quads("fp/grenade_launcher_drum6" if six else "fp/grenade_launcher_drum4", root @ cr)
+    if open_ > .02:
+        for k in range(min(n, ammo)):
+            q += model_quads("fp/grenade_launcher_round", root @ cr @ rot_about((8, ay, 3.1), "z", -step * (k + 1)))
+    seat = (xf(cr, cen((8, 12.9, 0))) + .5) * 16
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    if rnd is not None:
+        r_ = seat + np.array([0, 0, rnd])
+        q += model_quads("fp/grenade_launcher_round", root @ T(*((r_ - np.array([8, 12.9, 0])) / 16)))
+    left = gp(FO[0] - .3, FO[1], FO[2]); lpalm = gd(1, 0, 0)
+    if hand and rnd is not None:
+        left = gp(r_[0] - .2, r_[1] - .7, r_[2] + 6.2); lpalm = gd(.4, 1, .3)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]) + (np.array([-.40, -1.0, .10]) - np.array([-.22, -1.10, -.30])) * reload, lpalm)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -553,6 +586,11 @@ if __name__ == "__main__":
             for pp in (.3, .6):
                 shots.append((str(cfg["y"]) + "/" + str(cfg["r"]) + " p=" + str(pp), sniper(reload=1, lift=1, back=1, p=pp)))
             shots.append(("cerrojo", sniper(reload=1, lift=1, back=1)))
+    if len(sys.argv) > 1 and sys.argv[1] == "gl":
+        shots = [("cadera", gl()), ("apuntando", gl(aim=1)), ("modulos", gl(mods=7)),
+                 ("abierto", gl(reload=1, open_=1, ammo=2)), ("detras", gl(reload=1, open_=1, ammo=2, rnd=6.5, hand=True)),
+                 ("metiendo", gl(reload=1, open_=1, ammo=2, rnd=2.5, hand=True)), ("metida", gl(reload=1, open_=1, ammo=2, rnd=0, hand=True)),
+                 ("seis, abierto", gl(reload=1, open_=1, ammo=5, mods=2)), ("corriendo", gl(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "flame":
         TG = np.array([4.8, 12.4, 2.5])
         shots = [("cadera", flame()), ("apuntando", flame(aim=1)), ("corriendo", flame(sprint=1)),

@@ -171,6 +171,7 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 
 ## Sonidos de las armas
 - Correcciones de disparo/mecanismos: `python tools/import_sounds.py src/main/resources/assets/tecnocinetico/sounds --feedback-only` regenera solo escopetas, rifles de cerrojo, francotirador, cerrojo y corredera. Evita regenerar la pistola y otros sonidos. Los estampidos se recortan antes del mecanismo grabado; el último disparo Mosin está en 12,24 s, no en 11,69 s. La corredera tiene su propio `guns/pump.ogg` corto (CC0, ver créditos). Textos nuevos de subtítulos: sincronizar con `sync_lang.py`.
+- `python tools/import_sounds.py src/main/resources/assets/tecnocinetico/sounds --grenade-only` regenera solo `guns/grenade_launch.ogg` (escopeta grabada bajada de tono + resonancia de tubo + percutor; ya no sale de `sound_gen.py`).
 - `python tools/import_sounds.py src/main/resources/assets/tecnocinetico/sounds`: además de la pistola, `import_guns()` saca de las grabaciones reales (`tools/sound_sources/`: CZ-52, Mosin, SKS, escopeta) los disparos de `sounds/guns/` (revólver más grave, escopeta, rifle y su cerrojo, francotirador con más golpe, semiautomático, subfusil/fusil de asalto/minigun recortados para el fuego automático).
 - `sound_gen.generate_weapons()`: riel, impulso, arco, lanzagranadas, lanzacohetes, giro de la minigun y tajo de onda (sintetizados).
 - El sonido de cada arma lo elige `LongGunItem.fireSound()` por id del objeto.

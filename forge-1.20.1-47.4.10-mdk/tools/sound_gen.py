@@ -826,7 +826,7 @@ def generate_weapons():
         save(f"rail{i + 1}", rail_fire(i), "guns", drive=1.4)
         save(f"pulse{i + 1}", pulse_fire(i), "guns", drive=1.6)
         save(f"arc{i + 1}", arc_fire(i), "guns", drive=1.3)
-    save("grenade_launch", grenade_launch(), "guns", drive=1.5)
+    # grenade_launch lo genera ahora import_sounds.py (a partir de una grabación real)
     save("rocket_launch", rocket_launch(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)
     save("blade_wave", blade_wave(), "guns")

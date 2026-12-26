@@ -166,9 +166,47 @@ def import_guns():
         save_gun(f"auto{i}", short(shot_at(sks, t, 0.6), 0.42, fade=0.12))
     for i, t in enumerate(sks_t[1:3], start=1):
         save_gun(f"minigun{i}", short(pitch(shot_at(sks, t, 0.3), 1.18), 0.16, fade=0.06), peak=0.85)
+    save_gun("grenade_launch", grenade_launch(), peak=0.97)
+
+
+def grenade_launch():
+    """Lanzagranadas: el 'tump' hueco de un tubo de 40 mm. Base: el estampido de escopeta grabado, bajado de tono
+    (más grave y largo) y con menos agudos; encima, la resonancia del tubo (ruido por un filtro peine a ~170 Hz que baja)
+    y el chasquido metálico del percutor. Normalizado fuerte para que se oiga a la par de las demás armas."""
+    shotty = load("shotgun_gunshot.wav")
+    base = pitch(shot_at(shotty, 0.16, 0.18, fade=0.07), 0.62)
+    base = signal.sosfilt(signal.butter(4, 2200, btype="low", fs=SR, output="sos"), base)
+    n = int(0.75 * SR)
+    y = np.zeros(n)
+    y[:min(n, len(base))] += base[:n] * 0.9
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(5301)
+    # resonancia del tubo: ruido filtrado por un peine cuyo retardo sube (el tono baja de 175 a 140 Hz)
+    src = signal.sosfilt(signal.butter(2, [90, 1800], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    tube = np.zeros(n)
+    for i in range(n):
+        d = SR / (175 - 35 * min(1.0, t[i] / 0.25))
+        j = i - int(d)
+        tube[i] = src[i] * np.exp(-t[i] / 0.012) + (0.86 * tube[j] if j >= 0 else 0)
+    tube *= np.exp(-t / 0.18)
+    y += tube / (np.max(np.abs(tube)) + 1e-9) * 0.55
+    # golpe grave saturado (el empujón de la carga)
+    thud = signal.sosfilt(signal.butter(4, 150, btype="low", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.05)
+    y += np.tanh(thud / (np.max(np.abs(thud)) + 1e-9) * 3) * 0.6
+    # chasquido del percutor
+    k = int(0.006 * SR)
+    click = signal.sosfilt(signal.butter(2, [2500, 6000], btype="band", fs=SR, output="sos"), rng.standard_normal(k)) * np.exp(-np.arange(k) / (SR * 0.0012))
+    y[:k] += click / (np.max(np.abs(click)) + 1e-9) * 0.35
+    y = np.tanh(y * 1.6)
+    f = int(0.12 * SR)
+    y[-f:] *= np.linspace(1, 0, f) ** 2
+    return y
 
 
 if __name__ == "__main__":
+    if "--grenade-only" in sys.argv:
+        save_gun("grenade_launch", grenade_launch(), peak=0.97)
+        sys.exit()
     if "--feedback-only" not in sys.argv:
         main()
     import_guns()

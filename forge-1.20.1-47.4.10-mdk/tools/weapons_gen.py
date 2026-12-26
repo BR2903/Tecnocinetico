@@ -27,7 +27,7 @@ from gunkit import el  # noqa: E402 (cada arma se pinta en su propia textura ite
 from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
-GROUPS = [ "rail_rifle", "grenade_launcher",
+GROUPS = [ "rail_rifle",
           "pulse_cannon", "arc_caster",
           "minigun"]
 
@@ -293,7 +293,6 @@ if __name__ == "__main__":
     # el rifle de cerrojo, la escopeta de corredera, el rifle semiautomático, el subfusil, el fusil de asalto, el francotirador y la ametralladora ligera los genera fp_guns_gen.py (por piezas, con animación en primera persona)
     for base, fn, alt in (
                           ("rail_rifle", rail_rifle, "mag_out"),
-                          ("grenade_launcher", grenade_launcher, "open"),
                           ("pulse_cannon", pulse_cannon, "cell_out"),
                           ("arc_caster", arc_caster, "cell_out")):
         overrides = []
