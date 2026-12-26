@@ -316,11 +316,135 @@ def pipe_shotgun():
     model("pipe_shotgun", m0, GUN_DISPLAY, overrides, group="pipe_shotgun")
 
 
+# ============================================================================ rifle de cerrojo
+# Rifle militar clásico de cerrojo con culata entera de madera. El cerrojo gira sobre su eje (palanca abajo a la
+# derecha = cerrado) y se desliza hacia atrás. Módulos: 1 = mira telescópica, 2 = cerrojo pulido (latón),
+# 4 = cañón de inercita con freno de boca (boca en -16 en vez de -15.5).
+BR = {
+    "bore": (8.0, 13.0),
+    "front": -15.5, "front_heavy": -16.0,
+    "bolt_axis": (8.0, 13.3),       # eje del cerrojo (giro en Z) y recorrido hacia +Z
+    "bolt_open_deg": 62, "bolt_travel": 3.4,
+}
+
+
+def br_frame():
+    p = []
+    bx, by = BR["bore"]
+    p += octo(bx, by, 2.4, 9.2, 0.62, "steel")                                    # cajón de mecanismos
+    p.append(box(8.5, 12.75, 5.3, 8.66, 13.55, 8.3, "black"))                     # ventana de expulsión (derecha)
+    p.append(box(7.65, 13.55, 0.2, 8.35, 13.85, 1.8, "steel_dark"))               # alza
+    p.append(box(7.65, 13.85, 1.3, 7.9, 14.3, 1.8, "steel_dark"))
+    p.append(box(8.1, 13.85, 1.3, 8.35, 14.3, 1.8, "steel_dark"))
+    # culata entera de madera
+    p.append(box(7.1, 11.4, -9.4, 8.9, 12.75, 2.4, "wood"))                      # guardamanos inferior
+    p.append(box(7.42, 13.3, -6.2, 8.58, 13.7, 1.6, "wood_dark"))                 # guardamanos superior
+    p.append(box(7.2, 11.55, -9.9, 8.8, 13.0, -9.4, "steel_dark"))               # tapa de boca de la culata
+    for z in (-8.6, -4.4):                                                       # abrazaderas
+        p.append(box(7.04, 11.32, z, 8.96, 13.78, z + .45, "steel_dark"))
+    p.append(box(7.1, 11.0, 2.4, 8.9, 12.75, 10.2, "wood"))                      # caja bajo el mecanismo
+    p.append(box(7.6, 10.55, 4.0, 8.4, 11.0, 7.6, "steel_dark"))                 # chapa del depósito
+    p.append(box(7.75, 9.5, 7.6, 8.25, 9.8, 10.2, "steel_dark"))                 # guardamonte
+    p.append(box(7.75, 9.5, 7.4, 8.25, 11.0, 7.7, "steel_dark"))
+    p.append(box(7.75, 9.5, 10.0, 8.25, 11.0, 10.3, "steel_dark"))
+    p.append(box(7.84, 9.9, 8.5, 8.16, 11.0, 8.85, "steel_hi"))                   # gatillo
+    p.append(box(7.25, 10.4, 10.2, 8.75, 12.7, 13.2, "wood"))                    # garganta
+    p.append(box(7.1, 9.6, 13.2, 8.9, 12.65, 17.0, "wood"))                      # culata
+    p.append(box(7.0, 8.7, 17.0, 9.0, 12.55, 22.6, "wood"))
+    p.append(box(7.04, 8.4, 18.0, 8.96, 8.7, 22.6, "wood_dark"))
+    p.append(box(6.95, 8.35, 22.6, 9.05, 12.6, 23.0, "steel_dark"))               # cantonera
+    p.append(box(7.6, 9.0, 18.4, 8.4, 9.25, 19.2, "steel"))                       # anilla de la correa
+    p.append(box(7.6, 11.15, -7.0, 8.4, 11.4, -6.2, "steel"))
+    return p
+
+
+def br_barrel(heavy):
+    bx, by = BR["bore"]
+    front = BR["front_heavy"] if heavy else BR["front"]
+    mat = "inercita" if heavy else "steel_dark"
+    p = octo(bx, by, BR["front"], 2.4, 0.44 if not heavy else 0.5, mat, front="black")
+    p.append(box(7.88, 13.4, -15.1, 8.12, 14.3, -14.6, "steel_dark"))             # punto de mira
+    p.append(box(7.6, 13.35, -15.2, 7.72, 14.35, -14.5, "steel_dark"))            # túnel del punto
+    p.append(box(8.28, 13.35, -15.2, 8.4, 14.35, -14.5, "steel_dark"))
+    if heavy:                                                                    # freno de boca
+        p += octo(bx, by, front, BR["front"] + .9, 0.62, "steel_hi", front="black")
+        for z in (front + .25, front + .75):
+            p.append(box(7.3, 12.9, z, 8.7, 13.1, z + .25, "black"))
+    return p
+
+
+def br_bolt(polished):
+    ax, ay = BR["bolt_axis"]
+    mat = "brass" if polished else "steel_hi"
+    p = octo(ax, ay, 5.2, 10.6, 0.32, mat)                                      # cuerpo del cerrojo
+    p.append(box(ax - .42, ay - .42, 10.6, ax + .42, ay + .42, 11.6, "steel_dark"))   # pieza de montar
+    p.append(box(ax - .14, ay + .32, 10.9, ax + .14, ay + .55, 11.5, "steel_dark"))
+    # palanca hacia abajo a la derecha (cerrado) y bola
+    p.append(box(ax, ay - .14, 9.55, ax + 1.75, ay + .14, 9.95, mat,
+                 rot={"axis": "z", "angle": -45, "origin": [ax, ay, 9.75]}))
+    k = 1.75 * math.cos(math.radians(45))
+    p.append(box(ax + k - .3, ay - k - .3, 9.45, ax + k + .3, ay - k + .3, 10.05, mat))
+    return p
+
+
+def br_scope():
+    p = []
+    p += octo(8.0, 15.0, 1.2, 7.6, 0.5, "steel_dark")
+    p += octo(8.0, 15.0, -0.4, 1.2, 0.72, "steel_dark", front="glass")           # objetivo
+    p += octo(8.0, 15.0, 7.6, 9.0, 0.66, "steel_dark")                           # ocular
+    p.append(box(7.7, 15.4, 3.8, 8.3, 15.75, 4.6, "steel"))                       # torreta
+    p.append(box(8.35, 14.7, 3.8, 8.7, 15.3, 4.6, "steel"))
+    for z in (2.2, 6.2):                                                         # anillas y bases
+        p.append(box(7.35, 14.35, z, 8.65, 15.6, z + .6, "steel"))
+        p.append(box(7.6, 13.55, z, 8.4, 14.35, z + .6, "steel_dark"))
+    return p
+
+
+def br_round():
+    bx, by = BR["bore"]
+    return [box(bx - .24, by - .24, 4.2, bx + .24, by + .24, 6.9, "brass"),
+            box(bx - .17, by - .17, 3.4, bx + .17, by + .17, 4.2, "copper")]
+
+
+def bolt_rifle():
+    parts = {"frame": br_frame(), "barrel": br_barrel(False), "barrel_heavy": br_barrel(True),
+             "bolt": br_bolt(False), "bolt_polished": br_bolt(True), "scope": br_scope(), "round": br_round()}
+    for name, els in parts.items():
+        model(f"fp/bolt_rifle_{name}", els, NONE_DISPLAY, group="bolt_rifle")
+
+    def back(els):
+        out = []
+        for e in els:
+            e2 = dict(e)
+            e2["from"] = [e["from"][0], e["from"][1], round(e["from"][2] + BR["bolt_travel"], 4)]
+            e2["to"] = [e["to"][0], e["to"][1], round(e["to"][2] + BR["bolt_travel"], 4)]
+            if "rotation" in e:
+                r = dict(e["rotation"]); r["origin"] = [r["origin"][0], r["origin"][1], r["origin"][2] + BR["bolt_travel"]]
+                e2["rotation"] = r
+            out.append(e2)
+        return out
+
+    overrides = []
+    for m in range(8):
+        name = "bolt_rifle" if m == 0 else f"bolt_rifle_m{m}"
+        fixed = parts["frame"] + br_barrel(bool(m & 4)) + (parts["scope"] if m & 1 else [])
+        bolt = br_bolt(bool(m & 2))
+        model(f"{name}_bolt", fixed + back(bolt), GUN_DISPLAY, group="bolt_rifle")
+        if m:
+            model(name, fixed + bolt, GUN_DISPLAY, group="bolt_rifle")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_bolt"})
+    model("bolt_rifle", parts["frame"] + parts["barrel"] + parts["bolt"], GUN_DISPLAY, overrides, group="bolt_rifle")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
+    bolt_rifle()
     gunkit.flush()
-    print("ok: revólver y escopeta de caño por piezas")
+    print("ok: revólver, escopeta de caño y rifle de cerrojo por piezas")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

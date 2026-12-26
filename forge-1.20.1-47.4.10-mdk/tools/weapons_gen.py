@@ -27,7 +27,7 @@ from gunkit import el  # noqa: E402 (cada arma se pinta en su propia textura ite
 from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
-GROUPS = ["bolt_rifle", "pump_shotgun", "semi_rifle", "rail_rifle", "assault_rifle", "grenade_launcher",
+GROUPS = [ "pump_shotgun", "semi_rifle", "rail_rifle", "assault_rifle", "grenade_launcher",
           "pulse_cannon", "flamethrower", "light_machine_gun", "kinetic_sniper", "rocket_launcher", "arc_caster",
           "minigun", "kinetic_smg"]
 
@@ -290,7 +290,8 @@ if __name__ == "__main__":
     # 8 combinaciones de módulos x (normal, recargando). Minecraft usa el ÚLTIMO override que encaja (>=):
     # se ordenan por máscara y luego por recarga.
     # la escopeta de caño la genera fp_guns_gen.py (por piezas, con animación en primera persona)
-    for base, fn, alt in (("bolt_rifle", rifle, "bolt"),
+    # el rifle de cerrojo lo genera fp_guns_gen.py (por piezas, con animación en primera persona)
+    for base, fn, alt in (
                           ("pump_shotgun", pump_shotgun, "pumped"), ("semi_rifle", semi_rifle, "mag_out"),
                           ("kinetic_smg", smg, "mag_out"), ("light_machine_gun", light_machine_gun, "mag_out"),
                           ("kinetic_sniper", kinetic_sniper, "bolt"), ("rail_rifle", rail_rifle, "mag_out"),

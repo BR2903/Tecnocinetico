@@ -122,7 +122,7 @@ def arm_quads(right, hand, shoulder, palm):
     quads = []
     for f, pts, _ in box_quads(fr, to, lambda f: None):
         hand_end = all(p[1] * 16 > 8.5 for p in pts) or f == "up"
-        col = (196, 150, 112) if hand_end else (58, 150, 160)        # piel / manga
+        col = (196, 150, 112) if hand_end else ((58, 150, 160) if right else (150, 70, 150))   # piel / manga (izq. morada)
         quads.append([xf(M, p) for p in pts] + [col])
     # mano: franja de piel en el último tercio
     for f, pts, _ in box_quads(fr + np.array([0, 8.5 / 16, 0]) - 0.001, to + 0.001, lambda f: None):
@@ -239,12 +239,50 @@ def shotgun(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=0, mods
     return q
 
 
+def rifle(aim=0., reload=0., sprint=0., lift=0., back=0., hob=0., t=None, p=None, mods=0, ammo=3):
+    GR = np.array([8, 10.9, 11.4]); SI = np.array([8, 15.0, 9.0]) if mods & 1 else np.array([8, 14.25, 1.5])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.36, -.34]); aa = (np.array([0, 0, -.30]) if mods & 1 else np.array([0, -.012, -.24])) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.14, -.46, -.52]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
+    pitch = 12 * reload - 24 * sprint + 2 * hob * (1 - reload); yaw = 38 * reload + 42 * sprint
+    roll = 34 * reload - 14 * sprint + 8 * hob * (1 - reload)
+    if t is not None and t < 16:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .45)) * 1.3
+        pitch += 9 * kick; anchor = anchor + np.array([0, .015 * kick, .08 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    bolt = T(0, 0, 3.4 * back / 16) @ rot_about((8, 13.3, 9.75), "z", 62 * lift)
+    q = model_quads("fp/bolt_rifle_frame", root) + model_quads("fp/bolt_rifle_barrel_heavy" if mods & 4 else "fp/bolt_rifle_barrel", root)
+    if mods & 1: q += model_quads("fp/bolt_rifle_scope", root)
+    q += model_quads("fp/bolt_rifle_bolt_polished" if mods & 2 else "fp/bolt_rifle_bolt", root @ bolt)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    knob = (xf(bolt, cen((9.24, 12.06, 9.75))) + .5) * 16
+    right = gp(*GR) + (gp(knob[0] + .2, knob[1] - .3, knob[2] + .3) - gp(*GR)) * hob
+    rpalm = gd(-1, 0, 0) * (1 - hob) + gd(-.3, .2, -1) * hob
+    if p is not None:
+        RC = np.array([8, 13, 5.2]); pouch = np.array([12.5, 6.5, 10.5]); above = RC + np.array([.2, 3.2, 0]); seat = RC + np.array([0, -.35, 0])
+        if p < .42: r = pouch + (above - pouch) * smooth(p / .42)
+        elif p < .72: r = above + (seat - above) * smooth((p - .42) / .3)
+        else: r = seat + (pouch - seat) * smooth((p - .72) / .28)
+        if p < .72: q += model_quads("fp/bolt_rifle_round", root @ T(*((r - RC) / 16)))
+        right = gp(r[0] + .6, r[1] + .5, r[2] + 1.6); rpalm = gd(-.3, -1, .2)
+    q += arm_quads(True, right, np.array([.52, -1.10, .0]) + (np.array([.95, -1.05, -.25]) - np.array([.52, -1.10, .0])) * max(reload, .7 * hob), rpalm / np.linalg.norm(rpalm))
+    q += arm_quads(False, gp(8, 11.15, -3.0) + (gp(8, 10.9, 1.0) - gp(8, 11.15, -3.0)) * reload, np.array([-.22, -1.10, -.30]), gd(0, 1, 0))
+    return q
+
+
 if __name__ == "__main__":
     shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
              ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
              ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
              ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
     import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "rifle":
+        shots = [("cadera", rifle()), ("apuntando", rifle(aim=1)), ("apuntando con mira", rifle(aim=.85, mods=1)),
+                 ("disparo t=1", rifle(t=1)), ("cerrojo arriba", rifle(lift=1, hob=1)), ("cerrojo atras", rifle(lift=1, back=1, hob=1)),
+                 ("corriendo", rifle(sprint=1)), ("recarga p=.3", rifle(reload=1, lift=1, back=1, p=.3)), ("recarga p=.6", rifle(reload=1, lift=1, back=1, p=.6, mods=7))]
     if len(sys.argv) > 1 and sys.argv[1] == "shotgun":
         shots = [("cadera", shotgun()), ("apuntando", shotgun(aim=1)), ("disparo t=1", shotgun(t=1)),
                  ("corriendo", shotgun(sprint=1)), ("abriendo", shotgun(reload=.6, open_=.5)), ("trae cartucho p=.3", shotgun(reload=1, open_=1, p=.3)),
