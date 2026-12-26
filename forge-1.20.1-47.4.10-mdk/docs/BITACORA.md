@@ -1228,3 +1228,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
   - `protectMachines`: las explosiones de jugadores no rompen bloques con block entity (máquinas de Create y del mod, cofres, hornos) y el lanzallamas no prende sobre ellos.
 - Rendimiento: el cálculo de la explosión ya se hacía; romper bloques añade lo mismo que un TNT y con pocos objetos sueltos. El fuego cuesta lo que el fuego normal.
 - LEEME del modpack: explicado en la sección de servidor.
+- Ajuste (usuario: "la explosión es demasiada"): nueva opción `explosionBlockRadius` (1.0 por defecto, 0.5–6). En `ExplosionEvent.Detonate`, las explosiones de proyectiles de jugadores solo rompen los bloques cuyo centro está a esa distancia del punto de la explosión (el bloque del impacto y alguno pegado); el daño y el empujón a criaturas no cambian. Menos bloques = más ligero.

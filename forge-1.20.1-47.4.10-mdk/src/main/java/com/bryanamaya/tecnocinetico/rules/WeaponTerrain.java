@@ -24,6 +24,8 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>{@code explosivesBreakBlocks}: cohetes y granadas LANZADOS POR JUGADORES rompen bloques como la explosión de una
  *       criatura (respeta la regla mobGriefing; solo parte de los bloques suelta objeto). Los de enemigos no.</li>
  *   <li>{@code flamethrowerIgnites}: el lanzallamas prende fuego normal donde da el chorro (se propaga según doFireTick).</li>
+ *   <li>{@code explosionBlockRadius}: radio en el que esas explosiones rompen bloques (1 por defecto: el bloque del
+ *       impacto y alguno pegado); el daño a criaturas no cambia.</li>
  *   <li>{@code protectMachines}: las explosiones no rompen bloques con datos propios (máquinas de Create y del mod,
  *       cofres, hornos…) ni se prende fuego sobre ellos.</li>
  * </ul>
@@ -32,6 +34,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class WeaponTerrain {
 
     static ForgeConfigSpec.BooleanValue BREAK_BLOCKS, IGNITE, PROTECT_MACHINES;
+    static ForgeConfigSpec.DoubleValue BLOCK_RADIUS;
 
     private WeaponTerrain() {}
 
@@ -40,6 +43,9 @@ public final class WeaponTerrain {
         BREAK_BLOCKS = b.comment("Cohetes y granadas de jugadores rompen bloques (respeta mobGriefing).",
                         "Player rockets and grenades break blocks (respects mobGriefing).")
                 .define("explosivesBreakBlocks", true);
+        BLOCK_RADIUS = b.comment("Radio (bloques) en el que esas explosiones rompen bloques; el daño a criaturas no cambia. 1 = el bloque del impacto y alguno pegado.",
+                        "Radius (blocks) in which those explosions break blocks; damage to creatures is unchanged. 1 = the hit block and a few next to it.")
+                .defineInRange("explosionBlockRadius", 1.0, 0.5, 6.0);
         IGNITE = b.comment("El lanzallamas prende fuego al terreno (se propaga segun doFireTick).",
                         "The flamethrower sets the ground on fire (spreads according to doFireTick).")
                 .define("flamethrowerIgnites", true);
@@ -64,9 +70,22 @@ public final class WeaponTerrain {
 
     @SubscribeEvent
     public static void onDetonate(ExplosionEvent.Detonate event) {
-        if (get(PROTECT_MACHINES, true)) {
-            event.getAffectedBlocks().removeIf(pos -> event.getLevel().getBlockEntity(pos) != null
-                    && event.getExplosion().getExploder() instanceof Projectile p && p.getOwner() instanceof Player);
+        if (!(event.getExplosion().getExploder() instanceof Projectile p && p.getOwner() instanceof Player)) {
+            return;
+        }
+        // solo los bloques cerca del impacto (el daño y el empujón a criaturas siguen con la potencia completa)
+        Vec3 c = event.getExplosion().getPosition();
+        double r = radius();
+        boolean protect = get(PROTECT_MACHINES, true);
+        event.getAffectedBlocks().removeIf(pos -> pos.getCenter().distanceToSqr(c) > r * r
+                || protect && event.getLevel().getBlockEntity(pos) != null);
+    }
+
+    private static double radius() {
+        try {
+            return BLOCK_RADIUS != null ? BLOCK_RADIUS.get() : 1.0;
+        } catch (IllegalStateException notLoaded) {
+            return 1.0;
         }
     }
 
