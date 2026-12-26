@@ -1034,6 +1034,152 @@ def assault_rifle():
     model("assault_rifle", parts["frame"] + parts["barrel"] + parts["mag"], GUN_DISPLAY, overrides, group="assault_rifle")
 
 
+# ============================================================================ francotirador
+# Rifle de precisión táctico (tier 2): chasis de aluminio verde oliva, cañón flotante, cargador de caja, culata
+# esquelética con carrillera y monópode, bípode plegado y mira telescópica grande integrada (la que da el zoom).
+# Módulos: 1 = freno de boca (boca en -16 en vez de -15), 2 = cerrojo rápido (pomo grande pulido),
+# 4 = cañón perforante (inercita estriado). La recarga es bala a bala por la ventana, con el cerrojo atrás.
+SN = {
+    "bore": (8.0, 13.0), "front": -15.0, "front_brake": -16.0,
+    "bolt_axis": (8.0, 13.3), "bolt_open_deg": 60, "bolt_travel": 3.6,
+    "handle_z": 9.8, "handle_len": 1.9,
+    "scope_axis": (8.0, 15.4), "eye_z": 10.9,
+}
+
+
+def sn_frame():
+    p = []
+    bx, by = SN["bore"]
+    p += octo(bx, by, 1.6, 8.6, 0.72, "steel")                                    # cajón
+    p.append(box(8.6, 12.8, 5.0, 8.78, 13.6, 7.6, "black"))                        # ventana de expulsión (derecha)
+    p.append(box(7.55, 13.72, 1.0, 8.45, 13.95, 8.8, "steel_dark"))               # raíl superior
+    for z in (1.6, 2.6, 3.6, 4.6, 5.6, 6.6, 7.6):
+        p.append(box(7.5, 13.8, z, 8.5, 13.93, z + .35, "steel_dark"))
+    # chasis: guardamanos en U alrededor del cañón flotante
+    p.append(box(7.05, 11.1, -9.5, 8.95, 12.45, 1.8, "olive"))
+    p.append(box(7.05, 12.45, -9.5, 7.3, 13.3, 1.8, "olive"))
+    p.append(box(8.7, 12.45, -9.5, 8.95, 13.3, 1.8, "olive"))
+    for z in (-8.2, -6.6, -5.0, -3.4):                                              # ventilación
+        p.append(box(6.98, 11.9, z, 7.06, 12.9, z + .9, "black"))
+        p.append(box(8.94, 11.9, z, 9.02, 12.9, z + .9, "black"))
+    p.append(box(7.6, 10.85, -9.0, 8.4, 11.1, -1.0, "steel_dark"))               # raíl inferior
+    # bípode plegado
+    p.append(box(7.2, 10.4, -9.4, 8.8, 10.86, -8.4, "steel_dark"))
+    for x in (7.25, 8.45):
+        p.append(box(x, 10.5, -8.4, x + .3, 10.8, -2.6, "steel_dark"))
+        p.append(box(x - .05, 10.45, -2.6, x + .35, 10.85, -2.15, "rubber"))
+    # bajo el cajón, cargador de caja y guardamonte
+    p.append(box(7.1, 10.6, 1.8, 8.9, 12.4, 9.0, "olive"))
+    p.append(box(7.35, 8.9, 3.4, 8.65, 10.6, 5.8, "black"))
+    p.append(box(7.3, 8.7, 3.3, 8.7, 8.9, 5.9, "steel_dark"))
+    p.append(box(7.75, 10.2, 5.8, 8.25, 10.6, 6.2, "steel_dark"))                 # retén del cargador
+    p.append(box(7.75, 9.6, 6.3, 8.25, 9.85, 8.6, "steel_dark"))                  # guardamonte
+    p.append(box(7.75, 9.6, 6.3, 8.25, 10.6, 6.55, "steel_dark"))
+    p.append(box(7.86, 9.9, 7.1, 8.14, 10.6, 7.4, "steel_hi"))                    # gatillo
+    p.append(box(7.25, 7.2, 8.4, 8.75, 10.6, 9.9, "rubber",
+                 rot={"axis": "x", "angle": -22.5, "origin": [8, 10.6, 9.0]}))   # empuñadura
+    # culata esquelética
+    p.append(box(7.3, 10.0, 9.9, 8.7, 11.6, 11.2, "olive"))
+    p.append(box(7.2, 11.6, 9.0, 8.8, 12.6, 21.6, "olive"))
+    p.append(box(7.25, 12.6, 13.0, 8.75, 13.5, 19.0, "graphite"))                 # carrillera
+    p.append(box(7.25, 8.6, 15.0, 8.75, 9.6, 21.6, "olive"))
+    p.append(box(7.3, 9.6, 15.0, 8.7, 11.6, 16.2, "olive"))
+    p.append(box(7.8, 7.6, 19.6, 8.2, 8.6, 20.0, "steel_dark"))                   # monópode
+    p.append(box(7.6, 7.35, 19.4, 8.4, 7.6, 20.2, "rubber"))
+    p.append(box(7.0, 8.3, 21.6, 9.0, 13.0, 22.6, "rubber"))                      # cantonera
+    # mira telescópica
+    sx, sy = SN["scope_axis"]
+    for z in (1.8, 6.0):
+        p.append(box(7.5, 13.95, z, 8.5, 14.75, z + .6, "steel_dark"))
+        p.append(box(7.3, 14.75, z, 8.7, 16.1, z + .6, "steel_dark"))
+    p += octo(sx, sy, -0.2, 8.4, 0.5, "graphite")
+    p += octo(sx, sy, -0.9, -0.2, 0.68, "graphite")
+    p += octo(sx, sy, -2.8, -0.9, 0.85, "graphite", front="glass")
+    p += octo(sx, sy, 8.4, 10.4, 0.72, "graphite")
+    p += octo(sx, sy, 10.4, 10.86, 0.76, "rubber")
+    p.append(box(7.5, 14.9, 10.86, 8.5, 15.9, 10.92, "glass"))
+    p.append(box(7.6, 15.9, 3.6, 8.4, 16.5, 4.4, "steel"))                        # torretas
+    p.append(box(8.5, 15.0, 3.6, 9.1, 15.8, 4.4, "steel"))
+    p.append(box(6.9, 15.0, 3.6, 7.5, 15.8, 4.4, "steel"))
+    return p
+
+
+def sn_barrel(brake, piercing):
+    bx, by = SN["bore"]
+    p = []
+    if piercing:                                                                 # inercita estriado, más grueso
+        p += octo(bx, by, SN["front"], 1.6, 0.52, "inercita", front="black")
+        for z0 in (-13.4, -6.6):
+            p.append(box(7.9, 13.47, z0, 8.1, 13.56, z0 + 5.6, "black"))
+            p.append(box(7.43, 12.9, z0, 7.5, 13.1, z0 + 5.6, "black"))
+            p.append(box(8.5, 12.9, z0, 8.57, 13.1, z0 + 5.6, "black"))
+    else:
+        p += octo(bx, by, SN["front"], 1.6, 0.46, "steel_dark", front="black")
+    if brake:
+        f = SN["front_brake"]
+        p.append(box(7.2, 12.3, f, 8.8, 13.7, SN["front"] + 0.6, "steel_hi", front="black"))
+        for z in (f + .3, f + .9):
+            p.append(box(7.14, 12.75, z, 8.86, 13.25, z + .3, "black"))
+    else:
+        p += octo(bx, by, SN["front"] - 0.02, SN["front"] + 0.6, 0.54, "steel", front="black")   # protector de rosca
+    return p
+
+
+def sn_bolt(fast):
+    ax, ay = SN["bolt_axis"]
+    hz, L = SN["handle_z"], SN["handle_len"]
+    p = octo(ax, ay, 4.6, 10.4, 0.3, "steel_hi")
+    p.append(box(7.6, 12.9, 10.4, 8.4, 13.7, 11.4, "steel_dark"))                 # tapa trasera
+    p.append(box(ax, ay - .13, hz - .2, ax + L, ay + .13, hz + .2, "steel_hi" if fast else "steel_dark",
+                 rot={"axis": "z", "angle": -45, "origin": [ax, ay, hz]}))
+    k = L * math.cos(math.radians(45))
+    r = .46 if fast else .34
+    p.append(box(ax + k - r, ay - k - r, hz - r, ax + k + r, ay - k + r, hz + r, "steel_hi" if fast else "black"))
+    return p
+
+
+def sn_round():
+    bx, by = SN["bore"]
+    return [box(bx - .26, by - .26, 4.8, bx + .26, by + .26, 7.6, "brass"),
+            box(bx - .18, by - .18, 4.0, bx + .18, by + .18, 4.8, "copper")]
+
+
+def kinetic_sniper():
+    parts = {"frame": sn_frame(), "barrel": sn_barrel(False, False), "bolt": sn_bolt(False), "round": sn_round()}
+    for b in (False, True):
+        for pc in (False, True):
+            parts[f"barrel{'_brake' if b else ''}{'_piercing' if pc else ''}"] = sn_barrel(b, pc)
+    parts["bolt_fast"] = sn_bolt(True)
+    for name, els in parts.items():
+        model(f"fp/kinetic_sniper_{name}", els, NONE_DISPLAY, group="kinetic_sniper")
+
+    def back(els):
+        out = []
+        for e in els:
+            e2 = dict(e)
+            e2["from"] = [e["from"][0], e["from"][1], round(e["from"][2] + SN["bolt_travel"], 4)]
+            e2["to"] = [e["to"][0], e["to"][1], round(e["to"][2] + SN["bolt_travel"], 4)]
+            if "rotation" in e:
+                r = dict(e["rotation"]); r["origin"] = [r["origin"][0], r["origin"][1], r["origin"][2] + SN["bolt_travel"]]
+                e2["rotation"] = r
+            out.append(e2)
+        return out
+
+    overrides = []
+    for m in range(8):
+        name = "kinetic_sniper" if m == 0 else f"kinetic_sniper_m{m}"
+        fixed = parts["frame"] + sn_barrel(bool(m & 1), bool(m & 4))
+        bolt = sn_bolt(bool(m & 2))
+        model(f"{name}_bolt", fixed + back(bolt), GUN_DISPLAY, group="kinetic_sniper")
+        if m:
+            model(name, fixed + bolt, GUN_DISPLAY, group="kinetic_sniper")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_bolt"})
+    model("kinetic_sniper", parts["frame"] + parts["barrel"] + parts["bolt"], GUN_DISPLAY, overrides, group="kinetic_sniper")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1043,8 +1189,9 @@ if __name__ == "__main__":
     kinetic_smg()
     rocket_launcher()
     assault_rifle()
+    kinetic_sniper()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

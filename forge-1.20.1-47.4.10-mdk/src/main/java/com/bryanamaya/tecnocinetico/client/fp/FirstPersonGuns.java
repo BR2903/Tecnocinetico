@@ -35,14 +35,16 @@ public final class FirstPersonGuns {
         List<ResourceLocation> models();
     }
 
-    private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.of(ModItems.REVOLVER::get, new RevolverFp(),
-            ModItems.PIPE_SHOTGUN::get, new ShotgunFp(),
-            ModItems.BOLT_RIFLE::get, new BoltRifleFp(),
-            ModItems.PUMP_SHOTGUN::get, new PumpShotgunFp(),
-            ModItems.SEMI_RIFLE::get, new SemiRifleFp(),
-            ModItems.KINETIC_SMG::get, new SmgFp(),
-            ModItems.ROCKET_LAUNCHER::get, new RocketLauncherFp(),
-            ModItems.ASSAULT_RIFLE::get, new AssaultRifleFp());
+    private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.ofEntries(   // ofEntries: Map.of admite como mucho 10
+            Map.entry(ModItems.REVOLVER::get, new RevolverFp()),
+            Map.entry(ModItems.PIPE_SHOTGUN::get, new ShotgunFp()),
+            Map.entry(ModItems.BOLT_RIFLE::get, new BoltRifleFp()),
+            Map.entry(ModItems.PUMP_SHOTGUN::get, new PumpShotgunFp()),
+            Map.entry(ModItems.SEMI_RIFLE::get, new SemiRifleFp()),
+            Map.entry(ModItems.KINETIC_SMG::get, new SmgFp()),
+            Map.entry(ModItems.ROCKET_LAUNCHER::get, new RocketLauncherFp()),
+            Map.entry(ModItems.ASSAULT_RIFLE::get, new AssaultRifleFp()),
+            Map.entry(ModItems.KINETIC_SNIPER::get, new SniperFp()));
 
     private FirstPersonGuns() {}
 

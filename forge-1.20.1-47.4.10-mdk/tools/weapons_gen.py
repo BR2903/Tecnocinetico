@@ -28,7 +28,7 @@ from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
 GROUPS = [ "rail_rifle", "grenade_launcher",
-          "pulse_cannon", "flamethrower", "light_machine_gun", "kinetic_sniper", "arc_caster",
+          "pulse_cannon", "flamethrower", "light_machine_gun", "arc_caster",
           "minigun"]
 
 
@@ -290,10 +290,10 @@ if __name__ == "__main__":
     # 8 combinaciones de módulos x (normal, recargando). Minecraft usa el ÚLTIMO override que encaja (>=):
     # se ordenan por máscara y luego por recarga.
     # la escopeta de caño la genera fp_guns_gen.py (por piezas, con animación en primera persona)
-    # el rifle de cerrojo, la escopeta de corredera, el rifle semiautomático, el subfusil y el fusil de asalto los genera fp_guns_gen.py (por piezas, con animación en primera persona)
+    # el rifle de cerrojo, la escopeta de corredera, el rifle semiautomático, el subfusil, el fusil de asalto y el francotirador los genera fp_guns_gen.py (por piezas, con animación en primera persona)
     for base, fn, alt in (
                           ("light_machine_gun", light_machine_gun, "mag_out"),
-                          ("kinetic_sniper", kinetic_sniper, "bolt"), ("rail_rifle", rail_rifle, "mag_out"),
+                          ("rail_rifle", rail_rifle, "mag_out"),
                           ("grenade_launcher", grenade_launcher, "open"),
                           ("pulse_cannon", pulse_cannon, "cell_out"),
                           ("arc_caster", arc_caster, "cell_out")):

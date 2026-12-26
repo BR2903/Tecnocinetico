@@ -1237,3 +1237,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `TacticalGear` 31→33 ranuras (marco y brazos), huecos abiertos por tier (sin marco 4+3 y sin puertos; Mk I 8+5 y todos los puertos), batería común, regalo de un Mk I a equipos anteriores con algo fuera del cinturón básico. Pantalla J: hueco del marco en la ventana del personaje, barra de batería, candados en los huecos cerrados, interruptor de brazos.
 - "Equipo Táctico" pasa a llamarse "Exoesqueleto" en los textos; la armadura vieja "Exo" pasa a "Armadura de Choque" (mismos ids).
 - GameTests: `ExoGameTests` (huecos por tier, migración con regalo, servos y batería); las pruebas de gadgets ponen un marco con `ExoGameTests.framed`. 136 pasan.
+
+## 2026-12-25 — Claude — Armas estilo realista, tier 2: Francotirador
+- Rifle de precisión táctico (`fp_guns_gen.kinetic_sniper`, datos en `SN`): chasis de aluminio verde oliva con guardamanos ventilado en U (cañón flotante), raíles, bípode plegado, cargador de caja, empuñadura vertical, culata esquelética con carrillera, monópode y cantonera, y mira telescópica grande integrada (objetivo, torretas, ocular). Módulos en el modelo: freno de boca con lumbreras (boca en -16 en vez de -15), cerrojo rápido (pomo grande pulido) y cañón perforante (inercita estriado). 16 variantes; `weapons_gen.py` ya no lo genera.
+- `SniperFp` (a partir de `BoltRifleFp`): ciclo de cerrojo tras cada disparo con vaina; recarga bala a bala por la ventana con el arma girada a la derecha (yaw -65), porque la mira tapa el cerrojo por arriba. Al apuntar se mira por el ocular hasta que sale el visor.
+- `FirstPersonGuns.ANIMATORS` pasa a `Map.ofEntries` (`Map.of` admite como mucho 10 pares).
+- `fp_preview.py sniper` (y `snr` para probar poses de recarga).
