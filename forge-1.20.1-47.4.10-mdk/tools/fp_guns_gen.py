@@ -911,6 +911,129 @@ def rocket_launcher():
     model("rocket_launcher", parts["frame"] + parts["rocket"], GUN_DISPLAY, overrides, group="rocket_launcher")
 
 
+# ============================================================================ fusil de asalto
+# Fusil de asalto moderno clásico (tier 3): cajón de dos piezas, raíl superior, guardamanos ventilado, palanca de carga
+# en T, punto de mira triangular y alza plegable (línea de mira y 14.95), culata telescópica. Módulos: 1 mira
+# holográfica, 2 compensador (boca -16 en vez de -15.7), 4 cargadores acoplados (segundo a la derecha).
+AR = {
+    "bore": (8.0, 13.0), "front": -15.0,
+    "mag_tilt": {"axis": "x", "angle": 22.5, "origin": [8, 8.8, 1.6]},
+    "grip": {"axis": "x", "angle": -22.5, "origin": [8, 10.6, 7.0]},
+}
+
+
+def ar_frame():
+    p = []
+    p.append(box(7.3, 12.2, -1.0, 8.7, 14.0, 7.5, "steel"))                      # cajón superior
+    p.append(box(7.35, 10.6, 0.2, 8.65, 12.2, 6.8, "graphite"))                  # cajón inferior
+    p.append(box(7.4, 10.0, 0.4, 8.6, 10.6, 2.8, "graphite"))                   # brocal
+    p.append(box(8.7, 12.6, 1.5, 8.74, 13.5, 4.0, "black"))                      # ventana de expulsión
+    p.append(box(8.74, 12.5, 1.4, 8.8, 12.6, 4.1, "steel"))                      # bisagra de la tapa
+    p.append(box(8.7, 13.0, 4.8, 9.1, 13.6, 5.6, "steel"))                       # asistente de cierre
+    p.append(box(7.2, 11.3, 3.2, 7.35, 12.0, 4.2, "steel_hi"))                   # retén del cerrojo (izq.)
+    p.append(box(8.65, 11.3, 2.9, 8.75, 11.7, 3.4, "steel_hi"))                  # retén del cargador
+    p.append(box(7.2, 11.4, 5.4, 7.35, 11.9, 6.0, "steel"))                      # selector
+    # raíl superior
+    p.append(box(7.55, 14.0, -9.5, 8.45, 14.3, 7.5, "steel_dark"))
+    for k in range(13):
+        z = -9.2 + k * 1.3
+        p.append(box(7.5, 14.12, z, 8.5, 14.3, z + .5, "graphite"))
+    # palanca de carga en T
+    p.append(box(7.75, 13.5, 7.5, 8.25, 13.9, 8.2, "steel_dark"))
+    p.append(box(7.1, 13.45, 8.0, 8.9, 13.95, 8.4, "steel_dark"))
+    # guardamanos ventilado
+    p += octo(8.0, 13.0, -9.6, -1.0, 1.0, "graphite")
+    for z in (-8.6, -6.6, -4.6, -2.6):
+        p.append(box(6.98, 12.6, z, 9.02, 13.4, z + 1.0, "black"))
+    # alza plegable (hueca; se apunta a y 14.95)
+    p.append(box(7.45, 14.3, 6.3, 7.85, 15.4, 6.9, "steel_dark"))
+    p.append(box(8.15, 14.3, 6.3, 8.55, 15.4, 6.9, "steel_dark"))
+    p.append(box(7.85, 15.2, 6.3, 8.15, 15.4, 6.9, "steel_dark"))
+    p.append(box(7.85, 14.3, 6.3, 8.15, 14.7, 6.9, "steel_dark"))
+    # guardamonte, gatillo, empuñadura
+    p.append(box(7.75, 9.9, 4.2, 8.25, 10.2, 6.4, "graphite"))
+    p.append(box(7.75, 9.9, 4.0, 8.25, 10.6, 4.3, "graphite"))
+    p.append(box(7.84, 10.1, 4.9, 8.16, 10.6, 5.25, "steel_hi"))
+    g = AR["grip"]
+    p.append(box(7.3, 7.6, 6.4, 8.7, 10.6, 7.9, "graphite", rot=g))
+    p.append(box(7.26, 8.2, 6.3, 8.74, 10.2, 6.6, "rubber", rot=g))
+    # tubo del amortiguador y culata telescópica
+    p += octo(8.0, 12.9, 7.5, 15.5, 0.5, "steel_dark")
+    p.append(box(7.25, 10.3, 12.4, 8.75, 13.7, 17.2, "graphite"))
+    p.append(box(7.35, 10.6, 11.4, 8.65, 11.0, 12.4, "graphite"))
+    p.append(box(7.15, 10.1, 17.2, 8.85, 13.8, 17.7, "rubber"))
+    p.append(box(7.6, 13.7, 13.4, 8.4, 14.0, 16.4, "graphite"))                  # carrillera
+    return p
+
+
+def ar_barrel(comp):
+    bx, by = AR["bore"]
+    front = AR["front"]
+    p = octo(bx, by, front, -9.6, 0.36, "steel_dark", front="black")
+    # punto de mira triangular (punta a y 14.95)
+    p.append(box(7.55, 12.6, -11.6, 8.45, 13.7, -11.0, "steel_dark"))
+    p.append(box(7.65, 13.7, -11.5, 8.35, 14.4, -11.1, "steel_dark"))
+    p.append(box(7.55, 14.4, -11.55, 7.7, 15.3, -11.05, "steel_dark"))          # orejas
+    p.append(box(8.3, 14.4, -11.55, 8.45, 15.3, -11.05, "steel_dark"))
+    p.append(box(7.93, 14.4, -11.4, 8.07, 14.95, -11.2, "steel_hi"))             # poste
+    p.append(box(7.75, 11.6, -11.4, 8.25, 12.6, -11.2, "steel_dark"))           # anilla
+    if comp:                                                                      # compensador con lumbreras arriba
+        p.append(box(7.25, 12.25, -16.0, 8.75, 13.75, front, "steel_dark", front="black"))
+        for z in (-15.7, -15.1):
+            p.append(box(7.5, 13.75, z, 8.5, 13.8, z + .3, "black"))
+    else:                                                                         # apagallamas
+        p += octo(bx, by, -15.7, front, 0.46, "steel", front="black")
+        for z in (-15.5, -15.2):
+            p.append(box(7.5, 12.5, z, 8.5, 12.55, z + .2, "black"))
+    return p
+
+
+def ar_mag(dx=0.0):
+    t = dict(AR["mag_tilt"]); t["origin"] = [8 + dx, 8.8, 1.6]
+    return [box(7.45 + dx, 8.8, 0.6, 8.55 + dx, 10.6, 2.6, "graphite"),
+            box(7.45 + dx, 6.2, 0.6, 8.55 + dx, 8.8, 2.6, "graphite", rot=t),
+            box(7.38 + dx, 5.9, 0.5, 8.62 + dx, 6.2, 2.7, "rubber", rot=t),
+            box(7.62 + dx, 10.6, 0.8, 8.38 + dx, 10.8, 2.3, "brass")]
+
+
+def ar_dual():
+    p = ar_mag() + ar_mag(1.25)
+    p.append(box(7.35, 7.9, 0.4, 9.4, 8.5, 2.8, "steel"))                       # abrazadera
+    return p
+
+
+def ar_holo():
+    return [box(7.3, 14.3, 0.4, 8.7, 14.8, 3.2, "graphite"),                     # base
+            box(7.2, 14.8, 0.6, 7.45, 16.4, 1.0, "steel_dark"), box(8.55, 14.8, 0.6, 8.8, 16.4, 1.0, "steel_dark"),
+            box(7.2, 16.4, 0.6, 8.8, 16.65, 1.0, "steel_dark"),
+            box(7.45, 14.8, 0.75, 8.55, 16.4, 0.8, "glass"),                     # ventana
+            box(7.95, 15.55, 0.7, 8.05, 15.65, 0.75, "shell_red"),               # punto rojo
+            box(8.7, 14.8, 1.8, 9.0, 15.3, 2.8, "steel")]                        # mando
+
+
+def ar_case():
+    return [box(7.82, 12.82, 2.0, 8.18, 13.18, 3.4, "brass")]
+
+
+def assault_rifle():
+    parts = {"frame": ar_frame(), "barrel": ar_barrel(False), "barrel_comp": ar_barrel(True), "mag": ar_mag(),
+             "dual": ar_dual(), "holo": ar_holo(), "case": ar_case()}
+    for name, els in parts.items():
+        model(f"fp/assault_rifle_{name}", els, NONE_DISPLAY, group="assault_rifle")
+    overrides = []
+    for m in range(8):
+        name = "assault_rifle" if m == 0 else f"assault_rifle_m{m}"
+        fixed = parts["frame"] + ar_barrel(bool(m & 2)) + (parts["holo"] if m & 1 else [])
+        model(f"{name}_mag_out", fixed, GUN_DISPLAY, group="assault_rifle")
+        if m:
+            model(name, fixed + (parts["dual"] if m & 4 else parts["mag"]), GUN_DISPLAY, group="assault_rifle")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_mag_out"})
+    model("assault_rifle", parts["frame"] + parts["barrel"] + parts["mag"], GUN_DISPLAY, overrides, group="assault_rifle")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -919,8 +1042,9 @@ if __name__ == "__main__":
     semi_rifle()
     kinetic_smg()
     rocket_launcher()
+    assault_rifle()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

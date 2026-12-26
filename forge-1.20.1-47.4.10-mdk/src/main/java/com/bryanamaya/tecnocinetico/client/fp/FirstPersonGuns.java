@@ -41,7 +41,8 @@ public final class FirstPersonGuns {
             ModItems.PUMP_SHOTGUN::get, new PumpShotgunFp(),
             ModItems.SEMI_RIFLE::get, new SemiRifleFp(),
             ModItems.KINETIC_SMG::get, new SmgFp(),
-            ModItems.ROCKET_LAUNCHER::get, new RocketLauncherFp());
+            ModItems.ROCKET_LAUNCHER::get, new RocketLauncherFp(),
+            ModItems.ASSAULT_RIFLE::get, new AssaultRifleFp());
 
     private FirstPersonGuns() {}
 
