@@ -259,6 +259,10 @@ public final class PistolInputHandler {
         int c = Math.max(3, size / 220);                                            // punto central iluminado (ámbar)
         g.fill(cx - c, cy - c, cx + c, cy + c, 0xFF1A0E00);
         g.fill(cx - c + Math.max(1, u / 2), cy - c + Math.max(1, u / 2), cx + c - Math.max(1, u / 2), cy + c - Math.max(1, u / 2), 0xFFFFB020);
+        g.flush();
+        // fill() desactiva la mezcla al vaciar su lote: sin volver a activarla la textura sale opaca (todo oscuro)
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         g.blit(SCOPE, x, y, 0, 0.0F, 0.0F, size, size, size, size);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         g.fill(0, 0, W, y, 0xFF000000);
