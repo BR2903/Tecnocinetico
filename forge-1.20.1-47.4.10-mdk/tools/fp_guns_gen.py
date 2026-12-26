@@ -1749,6 +1749,145 @@ def rail_rifle():
     model("rail_rifle", rr_frame() + rr_rails(False) + rr_mag(), GUN_DISPLAY, overrides, group="rail_rifle")
 
 
+# ============================================================================ cañón de impulso
+# Cañón de Impulso (tier 3): emisor de campana (tres anillos de cobre con radios de inercita alrededor de un canal de
+# cerámica con núcleo de cinetrita), cuerpo de inercita con rejillas, célula de impulso tumbada en una bahía del COSTADO
+# IZQUIERDO sujeta por una abrazadera con bisagra, empuñadura delantera vertical, pistolete, asa con alza y culata.
+# Piezas: frame, clamp (abrazadera, gira alrededor de Z), cell / cell_spent (célula llena / gastada), core (núcleo que
+# brilla), ring0..2 (destellos de los anillos al disparar) y los módulos: wide (campana ancha), lens (lente de enfoque),
+# regulator (regulador de célula).
+PC = {"axis": (8.0, 13.0), "rings": ((-12.4, 2.6), (-10.2, 2.15), (-8.0, 1.7)), "cell": (5.85, 12.3), "cell_z": (-0.6, 4.2),
+      "clamp_pivot": (6.55, 14.15)}
+
+
+def oct_ring(cx, cy, z0, z1, r, t, mat):
+    """Anillo octogonal: 4 barras rectas y las mismas giradas 45° (radio exterior r, grosor t)."""
+    h = r * math.tan(math.pi / 8)
+    bars = [box(cx - h, cy + r - t, z0, cx + h, cy + r, z1, mat), box(cx - h, cy - r, z0, cx + h, cy - r + t, z1, mat),
+            box(cx - r, cy - h, z0, cx - r + t, cy + h, z1, mat), box(cx + r - t, cy - h, z0, cx + r, cy + h, z1, mat)]
+    e = 0.01
+    rot = {"axis": "z", "angle": 45, "origin": [cx, cy, (z0 + z1) / 2]}
+    bars += [box(cx - h, cy + r - t, z0 + e, cx + h, cy + r, z1 - e, mat, rot=rot),
+             box(cx - h, cy - r, z0 + e, cx + h, cy - r + t, z1 - e, mat, rot=rot),
+             box(cx - r, cy - h, z0 + 2 * e, cx - r + t, cy + h, z1 - 2 * e, mat, rot=rot),
+             box(cx + r - t, cy - h, z0 + 2 * e, cx + r, cy + h, z1 - 2 * e, mat, rot=rot)]
+    return bars
+
+
+def pc_frame():
+    cx, cy = PC["axis"]
+    p = []
+    for z, r in PC["rings"]:                                                           # anillos del emisor
+        p += oct_ring(cx, cy, z, z + .6, r, .45, "copper")
+    r0 = PC["rings"][0][1]
+    for (x0, y0, x1, y1) in ((cx - .2, cy + 1.25, cx + .2, cy + r0 - .4), (cx - .2, cy - r0 + .4, cx + .2, cy - 1.25),
+                             (cx - r0 + .4, cy - .2, cx - 1.25, cy + .2), (cx + 1.25, cy - .2, cx + r0 - .4, cy + .2)):
+        p.append(box(x0, y0, -12.6, x1, y1, -7.2, "inercita"))                          # radios que unen los anillos
+    p += octo(cx, cy, -12.0, -5.8, 0.85, "ceramic")                                    # canal de enfoque
+    p.append(box(cx - .4, cy - .4, -12.05, cx + .4, cy + .4, -12.0, "glass"))           # núcleo visto por la boca
+    p.append(box(6.6, 10.6, -6.0, 9.4, 14.6, 6.4, "inercita"))                          # cuerpo
+    for z in (-5.0, -3.4, -1.8):
+        p.append(box(6.8, 14.6, z, 9.2, 15.0, z + .7, "steel"))                         # rejillas arriba
+    p.append(box(9.4, 11.0, -5.0, 9.5, 14.0, 5.4, "graphite"))                         # panel derecho
+    for z in (-3.5, 0.0, 3.5):
+        p.append(box(9.5, 11.6, z, 9.62, 13.4, z + .5, "black"))
+    # bahía de la célula (costado izquierdo): cuna, topes y contactos de cobre
+    p.append(box(5.0, 10.9, -1.0, 6.6, 11.25, 4.6, "steel_dark"))
+    p.append(box(4.95, 11.25, -1.0, 5.25, 12.3, 4.6, "steel_dark"))
+    p.append(box(5.0, 11.25, -1.3, 6.6, 13.7, -1.0, "steel"))
+    p.append(box(5.0, 11.25, 4.6, 6.6, 13.7, 4.9, "steel"))
+    p.append(box(5.5, 11.9, -1.0, 6.2, 12.7, -0.75, "copper"))
+    p.append(box(6.55, 13.95, -1.0, 6.65, 14.35, 4.6, "steel_hi"))                     # bisagra de la abrazadera
+    # asa con alza y punto
+    p.append(box(7.6, 15.0, -4.4, 8.4, 15.5, 4.4, "steel_dark"))
+    p.append(box(7.6, 14.6, 3.8, 8.4, 15.0, 4.4, "steel_dark"))
+    p.append(box(7.55, 15.5, 3.4, 8.45, 16.3, 4.0, "steel_dark"))
+    p.append(box(7.55, 16.3, 3.4, 7.8, 16.6, 4.0, "steel_dark"))
+    p.append(box(8.2, 16.3, 3.4, 8.45, 16.6, 4.0, "steel_dark"))
+    p.append(box(7.9, 15.5, -4.2, 8.1, 16.6, -3.8, "steel_dark"))
+    # empuñadura delantera vertical
+    p.append(box(7.3, 7.4, -4.6, 8.7, 10.6, -3.2, "rubber"))
+    p.append(box(7.2, 10.3, -4.8, 8.8, 10.6, -3.0, "steel_dark"))
+    # pistolete, guardamonte, gatillo
+    p.append(box(7.25, 7.0, 6.8, 8.75, 10.6, 8.2, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.6, 7.4]}))
+    p.append(box(7.75, 9.9, 4.8, 8.25, 10.15, 7.0, "steel_dark"))
+    p.append(box(7.75, 9.9, 4.6, 8.25, 10.6, 4.85, "steel_dark"))
+    p.append(box(7.86, 10.2, 5.7, 8.14, 10.6, 6.0, "steel_hi"))
+    # disipadores de cobre detrás del cuerpo y culata
+    for x0 in (6.8, 8.5):
+        p += octo(x0 + .35, 12.6, 6.4, 9.0, 0.38, "copper")
+    p.append(box(7.2, 10.8, 6.4, 8.8, 12.0, 16.0, "graphite"))
+    p.append(box(7.2, 12.0, 9.0, 8.8, 13.6, 14.0, "graphite"))
+    p.append(box(7.05, 10.4, 16.0, 8.95, 14.0, 17.0, "rubber"))
+    return p
+
+
+def pc_clamp():
+    return [box(5.0, 13.95, -0.6, 6.6, 14.35, 4.2, "steel"), box(4.85, 12.9, 0.6, 5.15, 14.35, 3.0, "steel"),
+            box(4.8, 13.4, 1.2, 4.9, 13.9, 2.4, "steel_hi")]
+
+
+def pc_cell(spent):
+    cx, cy = PC["cell"]
+    z0, z1 = PC["cell_z"]
+    p = octo(cx, cy, z0 + .4, z1 - .4, 0.8, "glass" if spent else "cyan")
+    p += octo(cx, cy, z0, z0 + .4, 0.85, "steel")
+    p += octo(cx, cy, z1 - .4, z1, 0.85, "steel")
+    p.append(box(cx - .25, cy - .25, z0 - .2, cx + .25, cy + .25, z0, "copper"))
+    return p
+
+
+def pc_core():
+    cx, cy = PC["axis"]
+    return [box(cx - .35, cy - .35, -11.9, cx + .35, cy + .35, -6.0, "cyan"), box(cx - .45, cy - .45, -12.02, cx + .45, cy + .45, -11.98, "cyan")]
+
+
+def pc_ring(i):
+    cx, cy = PC["axis"]
+    z, r = PC["rings"][i]
+    return oct_ring(cx, cy, z - .05, z + .65, r - .42, .2, "cyan")
+
+
+def pc_wide():
+    cx, cy = PC["axis"]
+    p = oct_ring(cx, cy, -13.2, -12.6, 3.25, .45, "copper")
+    for (x0, y0, x1, y1) in ((cx - .3, cy + 2.4, cx + .3, cy + 3.0), (cx - .3, cy - 3.0, cx + .3, cy - 2.4),
+                             (cx - 3.0, cy - .3, cx - 2.4, cy + .3), (cx + 2.4, cy - .3, cx + 3.0, cy + .3)):
+        p.append(box(x0, y0, -13.0, x1, y1, -12.4, "inercita"))
+    return p
+
+
+def pc_lens():
+    cx, cy = PC["axis"]
+    return octo(cx, cy, -13.0, -12.75, 1.3, "glass", front="glass") + oct_ring(cx, cy, -13.1, -12.6, 1.55, .3, "steel")
+
+
+def pc_regulator():
+    return [box(5.0, 9.6, 0.4, 6.6, 10.9, 3.4, "steel"), box(5.2, 9.8, 0.7, 6.4, 10.7, 3.1, "copper"),
+            box(4.9, 10.0, 1.5, 5.0, 10.5, 2.3, "ceramic")]
+
+
+def pulse_cannon():
+    parts = {"frame": pc_frame(), "clamp": pc_clamp(), "cell": pc_cell(False), "cell_spent": pc_cell(True), "core": pc_core(),
+             "ring0": pc_ring(0), "ring1": pc_ring(1), "ring2": pc_ring(2), "wide": pc_wide(), "lens": pc_lens(),
+             "regulator": pc_regulator()}
+    for name, els in parts.items():
+        model(f"fp/pulse_cannon_{name}", els, NONE_DISPLAY, group="pulse_cannon")
+    overrides = []
+    for m in range(8):
+        name = "pulse_cannon" if m == 0 else f"pulse_cannon_m{m}"
+        fixed = pc_frame() + pc_clamp() + (pc_wide() if m & 1 else []) + (pc_lens() if m & 2 else []) \
+            + (pc_regulator() if m & 4 else [])
+        model(f"{name}_cell_out", fixed, GUN_DISPLAY, group="pulse_cannon")
+        if m:
+            model(name, fixed + pc_cell(False), GUN_DISPLAY, group="pulse_cannon")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_cell_out"})
+    model("pulse_cannon", pc_frame() + pc_clamp() + pc_cell(False), GUN_DISPLAY, overrides, group="pulse_cannon")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1764,8 +1903,9 @@ if __name__ == "__main__":
     grenade_launcher()
     minigun()
     rail_rifle()
+    pulse_cannon()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

@@ -1297,3 +1297,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Iconos: `exo_modules_gen.py`; pantalla: `exo_class_gui_gen.py`. Corrección: el regalo de marco de la migración solo para equipos de antes del exoesqueleto (< 33 huecos).
 - GameTest nuevo `classPorts`; `servosAndBattery` sin el interruptor del puerto. 138 pasan.
 - Bioescáner (usuario): muestra la vida de cualquier criatura, no solo de los enemigos.
+
+## 2026-12-26 — Claude — Armas de ciencia ficción: Cañón de Impulso
+- Por piezas (`fp_guns_gen.pulse_cannon`, datos en `PC`; helper nuevo `oct_ring` para anillos octogonales): emisor de campana con tres anillos de cobre y radios de inercita alrededor de un canal de cerámica con núcleo de cinetrita, cuerpo de inercita con rejillas, célula de impulso tumbada en una bahía del costado izquierdo con abrazadera de bisagra, empuñadura delantera vertical, pistolete, asa con alza, disipadores y culata. Módulos visibles: Campana Ancha (aro exterior con aletas), Lente de Enfoque (lente en la boca) y Regulador de Célula (bajo la bahía). 16 variantes; `weapons_gen.py` ya no lo genera.
+- `PulseCannonFp`: núcleo encendido mientras la célula tiene carga (gastada: célula oscura y núcleo apagado); al disparar, golpe muy fuerte y los anillos destellan de atrás hacia delante. Recarga: abre la abrazadera, saca la célula gastada y la suelta, trae una nueva (cian), la mete, cierra y el emisor hace una pasada de carga. Camino de la mano continuo.
+- `fp_preview.py pc`.
