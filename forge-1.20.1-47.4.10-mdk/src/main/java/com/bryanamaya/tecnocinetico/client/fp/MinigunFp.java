@@ -64,10 +64,10 @@ final class MinigunFp implements FirstPersonGuns.Animator {
         boolean motor = (mods & 1) != 0, bigBox = (mods & 2) != 0, jacket = (mods & 4) != 0;
         float aim = smooth(GunAnimState.aim(pt));
         float reload = s.loading() ? smooth((now - s.loadStart) / 8) : s.loadEnd > s.loadStart ? 1 - smooth((now - s.loadEnd) / 10) : 0;
-        float sprint = smooth(s.sprint) * (1 - aim) * (1 - reload);
+        float spin = MinigunItem.spin(d.stack);
+        float sprint = smooth(s.sprint) * (1 - aim) * (1 - reload) * (1 - spin);   // girando o disparando: no se baja
         aim *= 1 - reload;
         float p = s.loading() ? LongGunItem.loadProgress(d.stack, pt) : 0;
-        float spin = MinigunItem.spin(d.stack);
 
         // giro de los cañones: hasta 50° por tick a plena velocidad
         float dt = lastNow < 0 ? 0 : Mth.clamp(now - lastNow, 0, 5);

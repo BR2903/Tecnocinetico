@@ -98,6 +98,7 @@ public final class PistolInputHandler {
                     // minigun: no salta hacia arriba; tiembla en todas direcciones (la vibración la dibuja LongGunClientExtensions)
                     player.setXRot(player.getXRot() + (player.getRandom().nextFloat() - 0.5F) * 0.5F * mult);
                     player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * 0.5F * mult);
+                    GunAnimState.onShot(player.level().getGameTime(), 0.0F, 0.0F);   // marca el disparo (pose de tiro, vainas)
                 } else {
                     player.setXRot(player.getXRot() - gun.stats().pitchKick() * mult);
                     player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * gun.stats().yawKick() * mult);
