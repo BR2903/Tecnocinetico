@@ -1,0 +1,82 @@
+{
+  "credit": "Tecnocinetico - gunkit.py",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "tecnocinetico:item/gun/kinetic_smg",
+    "particle": "tecnocinetico:item/gun/kinetic_smg"
+  },
+  "elements": [
+    {
+      "from": [
+        7.82,
+        12.82,
+        1.2
+      ],
+      "to": [
+        8.18,
+        13.18,
+        2.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            10.5,
+            13.125,
+            10.625
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.125,
+            10.5,
+            13.25,
+            10.625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            10.375,
+            13.0,
+            10.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            10.375,
+            13.5,
+            10.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            7.875,
+            11.625,
+            8.375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.625,
+            7.875,
+            11.75,
+            8.375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {}
+}

@@ -681,14 +681,131 @@ def semi_rifle():
           group="semi_rifle")
 
 
+# ============================================================================ subfusil
+# Subfusil clásico (tier 2) de cajón de inercita, tubo de palanca de carga sobre el cañón (palanca a la izquierda),
+# cargador curvo y culata retráctil. Módulos: 1 silenciador (boca -11.2 en vez de -6.2), 2 cargador de tambor,
+# 4 empuñadura frontal.
+SM = {
+    "bore": (8.0, 13.0), "front": -6.2, "front_supp": -11.2,
+    "cock": (7.05, 13.95, -3.6),          # tirador de la palanca (lado izquierdo); recorre "cock_travel" hacia +Z
+    "cock_travel": 2.4,
+    "grip": {"axis": "x", "angle": -22.5, "origin": [8, 11.0, 5.4]},
+    "mag_tilt": {"axis": "x", "angle": 22.5, "origin": [8, 9.0, 1.8]},
+}
+
+
+def sm_frame():
+    p = []
+    p.append(box(7.3, 11.5, -1.0, 8.7, 13.6, 8.4, "inercita"))                  # cajón
+    p += octo(8.0, 13.95, -5.4, 8.0, 0.36, "steel_dark")                         # tubo de la palanca
+    p.append(box(8.7, 12.4, 0.6, 8.74, 13.3, 2.8, "black"))                      # ventana de expulsión
+    p.append(box(7.26, 12.0, -0.6, 7.3, 12.5, 7.8, "steel_dark"))                # canal de la palanca (izq.)
+    p.append(box(7.4, 10.9, 0.8, 8.6, 11.5, 2.8, "steel_dark"))                  # brocal del cargador
+    p.append(box(7.55, 10.95, 2.9, 7.9, 11.4, 3.3, "steel_hi"))                   # retén
+    # alza de tambor (hueca, se apunta a y 14.75)
+    p.append(box(7.35, 14.3, 7.0, 7.8, 15.2, 7.9, "steel_dark"))
+    p.append(box(8.2, 14.3, 7.0, 8.65, 15.2, 7.9, "steel_dark"))
+    p.append(box(7.8, 15.0, 7.0, 8.2, 15.2, 7.9, "steel_dark"))
+    p.append(box(7.8, 14.3, 7.0, 8.2, 14.55, 7.9, "steel_dark"))
+    # guardamonte, gatillo, empuñadura de pistola
+    p.append(box(7.75, 9.9, 3.2, 8.25, 10.2, 5.2, "steel_dark"))
+    p.append(box(7.75, 9.9, 3.0, 8.25, 11.5, 3.3, "steel_dark"))
+    p.append(box(7.84, 10.3, 3.9, 8.16, 11.5, 4.25, "steel_hi"))
+    g = SM["grip"]
+    p.append(box(7.25, 7.6, 4.9, 8.75, 11.5, 6.6, "graphite", rot=g))
+    for y in (8.4, 9.3, 10.2):
+        p.append(box(7.21, y, 4.86, 8.79, y + .35, 5.5, "rubber", rot=g))      # dedos
+    p.append(box(7.35, 7.3, 5.0, 8.65, 7.6, 6.6, "rubber", rot=g))
+    # culata retráctil: dos barras y cantonera
+    for x0 in (7.0, 8.65):
+        p.append(box(x0, 12.3, 8.4, x0 + .35, 12.75, 15.6, "steel_hi"))
+    p.append(box(6.8, 10.4, 15.6, 9.2, 13.9, 16.3, "rubber"))
+    p.append(box(7.1, 12.6, 8.4, 8.9, 13.3, 9.0, "steel_dark"))
+    return p
+
+
+def sm_barrel(supp):
+    bx, by = SM["bore"]
+    front = SM["front"]
+    p = octo(bx, by, front, -1.0, 0.38, "steel_dark", front="black")
+    p.append(box(7.2, 11.3, -5.2, 8.8, 13.55, -0.8, "graphite"))                # guardamanos
+    for z in (-4.6, -3.6, -2.6, -1.6):
+        p.append(box(7.16, 11.6, z, 8.84, 13.2, z + .4, "rubber"))
+    p.append(box(7.6, 13.6, -6.0, 8.4, 14.3, -5.4, "steel_dark"))               # capucha del punto de mira
+    p.append(box(7.4, 14.3, -6.0, 7.6, 15.2, -5.4, "steel_dark"))
+    p.append(box(8.4, 14.3, -6.0, 8.6, 15.2, -5.4, "steel_dark"))
+    p.append(box(7.4, 15.2, -6.0, 8.6, 15.4, -5.4, "steel_dark"))
+    p.append(box(7.93, 14.3, -5.85, 8.07, 14.78, -5.55, "steel_hi"))             # punto de mira (a la altura del alza)
+    if supp:                                                                     # silenciador
+        p += octo(bx, by, SM["front_supp"], front + .5, 0.75, "graphite", front="black")
+        p.append(box(7.2, 12.2, front + .5, 8.8, 13.8, front + 1.0, "steel"))
+    else:                                                                        # tetones de la boca
+        p += octo(bx, by, front - .01, front + .6, 0.48, "steel")
+    return p
+
+
+def sm_cock():
+    x, y, z = SM["cock"]
+    return [box(x - .55, y - .2, z - .25, x + .25, y + .2, z + .25, "steel"),      # tirador
+            box(x - .75, y - .3, z - .35, x - .5, y + .3, z + .35, "steel_dark")]
+
+
+def sm_mag():
+    t = SM["mag_tilt"]
+    return [box(7.45, 9.0, 1.0, 8.55, 11.5, 2.6, "steel"),
+            box(7.45, 6.0, 1.0, 8.55, 9.0, 2.6, "steel", rot=t),
+            box(7.38, 5.7, 0.9, 8.62, 6.0, 2.7, "steel_dark", rot=t),
+            box(7.62, 11.5, 1.2, 8.38, 11.7, 2.3, "brass")]
+
+
+def sm_drum():
+    p = [box(7.45, 9.3, 0.9, 8.55, 11.5, 2.7, "steel")]                         # cuello
+    p.append(box(7.0, 6.0, 0.2, 9.0, 9.3, 3.4, "graphite"))                     # tambor (dos cajas = octógono)
+    p.append(box(7.0, 6.6, -0.4, 9.0, 8.7, 4.0, "graphite"))
+    p.append(box(6.85, 7.15, 1.35, 9.15, 8.15, 2.25, "steel_dark"))              # tapa / llave de cuerda
+    p.append(box(7.62, 11.5, 1.2, 8.38, 11.7, 2.3, "brass"))
+    return p
+
+
+def sm_foregrip():
+    return [box(7.4, 11.0, -4.4, 8.6, 11.3, -2.6, "steel_dark"),
+            box(7.45, 8.0, -4.2, 8.55, 11.0, -2.8, "rubber"),
+            box(7.4, 7.7, -4.3, 8.6, 8.0, -2.7, "graphite")]
+
+
+def sm_case():
+    return [box(7.82, 12.82, 1.2, 8.18, 13.18, 2.4, "brass")]
+
+
+def kinetic_smg():
+    parts = {"frame": sm_frame(), "barrel": sm_barrel(False), "barrel_supp": sm_barrel(True), "cock": sm_cock(),
+             "mag": sm_mag(), "drum": sm_drum(), "foregrip": sm_foregrip(), "case": sm_case()}
+    for name, els in parts.items():
+        model(f"fp/kinetic_smg_{name}", els, NONE_DISPLAY, group="kinetic_smg")
+    overrides = []
+    for m in range(8):
+        name = "kinetic_smg" if m == 0 else f"kinetic_smg_m{m}"
+        fixed = parts["frame"] + sm_barrel(bool(m & 1)) + parts["cock"] + (parts["foregrip"] if m & 4 else [])
+        model(f"{name}_mag_out", fixed, GUN_DISPLAY, group="kinetic_smg")
+        if m:
+            model(name, fixed + (parts["drum"] if m & 2 else parts["mag"]), GUN_DISPLAY, group="kinetic_smg")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_mag_out"})
+    model("kinetic_smg", parts["frame"] + parts["barrel"] + parts["cock"] + parts["mag"], GUN_DISPLAY, overrides,
+          group="kinetic_smg")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
     bolt_rifle()
     pump_shotgun()
     semi_rifle()
+    kinetic_smg()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent
