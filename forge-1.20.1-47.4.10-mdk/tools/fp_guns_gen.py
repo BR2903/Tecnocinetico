@@ -1180,6 +1180,122 @@ def kinetic_sniper():
     model("kinetic_sniper", parts["frame"] + parts["barrel"] + parts["bolt"], GUN_DISPLAY, overrides, group="kinetic_sniper")
 
 
+# ============================================================================ ametralladora ligera
+# Ametralladora de cinta clásica (tier 2): cajón de chapa, tapa del alimentador con bisagra atrás, caja de munición
+# colgada a la izquierda con la cinta subiendo a la bandeja, guardamanos, empuñadura y culata fija. Las vainas caen por
+# debajo. Módulos: 1 = bípode plegado, 2 = cañón pesado, 4 = caja de cinta larga. Boca en -15.4.
+LM = {
+    "bore": (8.0, 13.0), "front": -15.4,
+    "cover_pivot": (8.0, 13.95, 5.0),       # bisagra de la tapa (eje X)
+    "case": (8.0, 10.9, 2.6),               # vaina al salir por abajo
+}
+
+
+def lm_frame():
+    p = []
+    p.append(box(7.0, 11.0, -1.0, 9.0, 13.6, 8.0, "steel_dark"))                   # cajón
+    p.append(box(7.15, 13.6, 5.0, 8.85, 13.95, 8.0, "steel_dark"))                 # tapa trasera fija
+    p.append(box(7.6, 13.95, 6.2, 8.4, 14.5, 6.9, "steel_dark"))                   # alza (hueca)
+    p.append(box(7.6, 14.5, 6.2, 7.82, 14.75, 6.9, "steel_dark"))
+    p.append(box(8.18, 14.5, 6.2, 8.4, 14.75, 6.9, "steel_dark"))
+    p.append(box(6.9, 12.4, 0.4, 7.02, 13.3, 2.6, "black"))                        # boca de alimentación (izq.)
+    p.append(box(8.98, 12.2, 3.0, 9.1, 12.8, 4.6, "steel"))                        # palanca de carga (der.)
+    p.append(box(9.1, 12.25, 3.0, 9.6, 12.75, 3.4, "steel"))
+    p.append(box(7.4, 10.9, 1.8, 8.6, 11.02, 3.6, "black"))                        # salida de vainas (abajo)
+    for z in (0.4, 3.0, 5.6):                                                     # remaches de la chapa
+        p.append(box(6.96, 11.4, z, 7.02, 11.6, z + .2, "steel"))
+        p.append(box(8.98, 11.4, z, 9.04, 11.6, z + .2, "steel"))
+    # guardamanos y tubo de gases
+    p.append(box(7.05, 11.15, -7.6, 8.95, 12.55, -1.0, "olive"))
+    for z in (-6.8, -5.4, -4.0, -2.6):
+        p.append(box(6.98, 11.7, z, 7.07, 12.2, z + .8, "black"))
+        p.append(box(8.93, 11.7, z, 9.02, 12.2, z + .8, "black"))
+    p += octo(8.0, 12.15, -11.0, -7.6, 0.26, "steel_dark")
+    p.append(box(7.55, 11.75, -11.6, 8.45, 13.45, -11.0, "steel_dark"))            # bloque de gases
+    # empuñadura, guardamonte y gatillo
+    p.append(box(7.25, 7.6, 6.4, 8.75, 10.9, 7.8, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.9, 7.0]}))
+    p.append(box(7.75, 10.2, 4.6, 8.25, 10.45, 6.8, "steel_dark"))
+    p.append(box(7.75, 10.2, 4.4, 8.25, 11.0, 4.65, "steel_dark"))
+    p.append(box(7.86, 10.5, 5.4, 8.14, 11.0, 5.7, "steel_hi"))
+    # culata fija
+    p.append(box(7.15, 10.6, 8.0, 8.85, 13.0, 12.0, "olive"))
+    p.append(box(7.1, 9.8, 12.0, 8.9, 13.0, 19.4, "olive"))
+    p.append(box(7.25, 9.2, 15.0, 8.75, 9.8, 19.4, "olive"))
+    p.append(box(7.04, 11.2, 13.4, 7.12, 12.2, 17.6, "black"))                     # rebajes laterales
+    p.append(box(8.88, 11.2, 13.4, 8.96, 12.2, 17.6, "black"))
+    p.append(box(7.0, 9.1, 19.4, 9.0, 13.2, 20.4, "rubber"))
+    return p
+
+
+def lm_barrel(heavy):
+    bx, by = LM["bore"]
+    f = LM["front"]
+    p = octo(bx, by, f + 1.4, -1.0, 0.55 if heavy else 0.42, "graphite" if heavy else "steel_dark", front="black")
+    p += octo(bx, by, f, f + 1.4, 0.55 if not heavy else 0.66, "steel", front="black")      # apagallamas
+    for z in (f + .3, f + .8):
+        p.append(box(7.42 if not heavy else 7.3, 12.9, z, 8.58 if not heavy else 8.7, 13.1, z + .3, "black"))
+    p.append(box(7.9, 13.3, -13.8, 8.1, 14.75, -13.5, "steel_dark"))                 # punto de mira
+    p.append(box(7.6, 13.3, -13.9, 8.4, 13.6, -13.4, "steel_dark"))
+    if heavy:                                                                       # asa para cambiar el cañón
+        p.append(box(8.55, 13.0, -6.0, 8.8, 13.3, -5.4, "steel_dark"))
+        p.append(box(8.6, 13.3, -6.2, 9.4, 13.6, -2.6, "rubber"))
+    return p
+
+
+def lm_cover():
+    p = [box(6.9, 13.6, -0.6, 9.1, 14.3, 5.0, "steel")]
+    p.append(box(7.0, 14.3, 3.9, 9.0, 14.5, 4.9, "steel_dark"))                     # pestillo
+    p.append(box(7.4, 14.3, 0.2, 8.6, 14.38, 3.4, "steel_dark"))                    # nervio
+    return p
+
+
+def lm_box(long):
+    x0, x1 = (4.8, 7.6) if long else (5.2, 7.6)
+    y0 = 7.0 if long else 8.0
+    z0, z1 = (-0.5, 3.8) if long else (0.0, 3.2)
+    p = [box(x0, y0, z0, x1, 11.0, z1, "olive"), box(x0 - .1, 10.6, z0 - .1, x1 + .1, 11.15, z1 + .1, "graphite"),
+         box(x0 - .06, y0 + .6, z0 + .5, x0, 10.2, z1 - .5, "graphite")]
+    # cinta: cuatro balas subiendo a la boca de alimentación
+    for i, (x, y) in enumerate(((6.35, 11.35), (6.5, 11.85), (6.68, 12.35), (6.86, 12.85))):
+        p.append(box(x - .15, y - .15, 0.9, x + .15, y + .15, 2.3, "brass"))
+        p.append(box(x - .1, y - .1, 0.4, x + .1, y + .1, 0.9, "copper"))
+        p.append(box(x - .18, y - .18, 2.3, x + .18, y + .18, 2.5, "steel_dark"))     # eslabón
+    return p
+
+
+def lm_bipod():
+    p = [box(7.4, 11.3, -11.0, 8.6, 11.75, -10.2, "steel_dark")]
+    for x in (7.0, 8.7):
+        p.append(box(x, 11.4, -10.2, x + .3, 11.7, -4.4, "steel"))
+        p.append(box(x - .05, 11.35, -4.4, x + .35, 11.75, -4.0, "rubber"))
+    return p
+
+
+def lm_case():
+    cx, cy, cz = LM["case"]
+    return [box(cx - .16, cy - .16, cz - .7, cx + .16, cy + .16, cz + .7, "brass")]
+
+
+def light_machine_gun():
+    parts = {"frame": lm_frame(), "barrel": lm_barrel(False), "barrel_heavy": lm_barrel(True), "cover": lm_cover(),
+             "box": lm_box(False), "box_long": lm_box(True), "bipod": lm_bipod(), "case": lm_case()}
+    for name, els in parts.items():
+        model(f"fp/light_machine_gun_{name}", els, NONE_DISPLAY, group="light_machine_gun")
+    overrides = []
+    for m in range(8):
+        name = "light_machine_gun" if m == 0 else f"light_machine_gun_m{m}"
+        fixed = parts["frame"] + parts["cover"] + lm_barrel(bool(m & 2)) + (parts["bipod"] if m & 1 else [])
+        model(f"{name}_mag_out", fixed, GUN_DISPLAY, group="light_machine_gun")
+        if m:
+            model(name, fixed + lm_box(bool(m & 4)), GUN_DISPLAY, group="light_machine_gun")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_mag_out"})
+    model("light_machine_gun", parts["frame"] + parts["cover"] + parts["barrel"] + parts["box"], GUN_DISPLAY, overrides,
+          group="light_machine_gun")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1190,8 +1306,9 @@ if __name__ == "__main__":
     rocket_launcher()
     assault_rifle()
     kinetic_sniper()
+    light_machine_gun()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

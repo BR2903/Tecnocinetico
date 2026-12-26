@@ -1243,3 +1243,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `SniperFp` (a partir de `BoltRifleFp`): ciclo de cerrojo tras cada disparo con vaina; recarga bala a bala por la ventana con el arma girada a la derecha (yaw -65), porque la mira tapa el cerrojo por arriba. Al apuntar se mira por el ocular hasta que sale el visor.
 - `FirstPersonGuns.ANIMATORS` pasa a `Map.ofEntries` (`Map.of` admite como mucho 10 pares).
 - `fp_preview.py sniper` (y `snr` para probar poses de recarga).
+
+## 2026-12-26 — Claude — Armas estilo realista, tier 2: Ametralladora Ligera
+- Ametralladora de cinta clásica (`fp_guns_gen.light_machine_gun`, datos en `LM`): cajón de chapa con remaches, tapa del alimentador con bisagra atrás y pestillo, boca de alimentación a la izquierda, palanca de carga a la derecha, salida de vainas abajo, guardamanos y culata verde oliva, tubo y bloque de gases, apagallamas, caja de munición colgada a la izquierda con la cinta (balas y eslabones) subiendo a la bandeja. Módulos en el modelo: bípode plegado, cañón pesado (más grueso, con asa) y caja de cinta larga. 16 variantes; `weapons_gen.py` ya no la genera.
+- `LmgFp`: ráfaga con temblor y una vaina cayendo por debajo por disparo (últimos 8). Recarga: el arma se cruza delante (yaw 70, roll 25) para enseñar la tapa y la caja; la izquierda abre la tapa, suelta la caja vacía, trae otra del cinturón, pone la cinta en la bandeja y cierra la tapa de un golpe. El hombro izquierdo se abre al recargar para no tapar.
+- `fp_preview.py lmg` (y `lmr` para probar poses de recarga).

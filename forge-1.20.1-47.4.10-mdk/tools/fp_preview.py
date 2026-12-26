@@ -310,6 +310,38 @@ def sniper(aim=0., reload=0., sprint=0., lift=0., back=0., hob=0., t=None, p=Non
     return q
 
 
+def lmg(aim=0., reload=0., sprint=0., t=None, cover=0., box=(0, 0, 0), hand=None, top=True, mods=0, rc=None):
+    GR = np.array([8, 9.4, 7.3]); SI = np.array([8, 14.62, 6.6])
+    rc = rc or dict(a=(-.02, -.32, -.85), p=0, y=70, r=25)
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.32, -.40, -.50]); aa = np.array([0, 0, -.32]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array(rc["a"]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.46, -.30]) - anchor) * sprint
+    pitch = rc["p"] * reload - 24 * sprint; yaw = rc["y"] * reload + 40 * sprint; roll = rc["r"] * reload - 12 * sprint
+    if t is not None and t < 8:
+        kick = (t * 2 if t < .5 else math.exp(-(t - .5) * .9))
+        pitch += 2.4 * kick; anchor = anchor + np.array([0, .006 * kick, .04 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/light_machine_gun_frame", root) + model_quads("fp/light_machine_gun_barrel_heavy" if mods & 2 else "fp/light_machine_gun_barrel", root)
+    if mods & 1: q += model_quads("fp/light_machine_gun_bipod", root)
+    q += model_quads("fp/light_machine_gun_cover", root @ rot_about((8, 13.95, 5.0), "x", 70 * cover))
+    if box is not None: q += model_quads("fp/light_machine_gun_box_long" if mods & 4 else "fp/light_machine_gun_box", root @ T(*(np.array(box) / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 11.15, -4.0); lpalm = gd(0, 1, 0)
+    if hand is not None:
+        left = gp(hand[0] - .3, hand[1] + .4, hand[2]) if top else gp(hand[0] - .6, hand[1] - .4, hand[2]); lpalm = gd(.3, -1, 0) if top else gd(1, .3, 0)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]) + (np.array([-.60, -1.20, -.45]) - np.array([-.22, -1.10, -.30])) * reload, lpalm)
+    return q
+
+
+def lmg_edge(c):
+    v = xf(rot_about((8, 13.95, 5.0), "x", 70 * c), cen((8, 14.3, .4)))
+    return (v + .5) * 16
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -498,6 +530,22 @@ if __name__ == "__main__":
             for pp in (.3, .6):
                 shots.append((str(cfg["y"]) + "/" + str(cfg["r"]) + " p=" + str(pp), sniper(reload=1, lift=1, back=1, p=pp)))
             shots.append(("cerrojo", sniper(reload=1, lift=1, back=1)))
+    if len(sys.argv) > 1 and sys.argv[1] == "lmg":
+        BG = np.array([6.4, 9.0, 1.6])
+        shots = [("cadera", lmg()), ("apuntando", lmg(aim=1)), ("rafaga t=.5", lmg(t=.5)),
+                 ("modulos", lmg(mods=7)), ("abre la tapa", lmg(reload=1, cover=.6, hand=lmg_edge(.6))),
+                 ("coge la caja", lmg(reload=1, cover=1, hand=BG, top=False)),
+                 ("trae otra", lmg(reload=1, cover=1, box=(-2, -4.5, 4), hand=BG + [-2, -4.5, 4], top=False)),
+                 ("cinta en bandeja", lmg(reload=1, cover=1, hand=np.array([7.4, 13.8, 1.6]))),
+                 ("corriendo", lmg(sprint=1))]
+    if len(sys.argv) > 1 and sys.argv[1] == "lmr":
+        BG = np.array([6.4, 9.0, 1.6]); shots = []
+        for rc in (dict(a=(.05, -.34, -.80), p=0, y=70, r=-25), dict(a=(.05, -.34, -.80), p=0, y=70, r=25),
+                   dict(a=(.10, -.30, -.85), p=-10, y=60, r=10)):
+            lab = str(rc["y"]) + "/" + str(rc["r"])
+            shots += [(lab + " tapa", lmg(reload=1, cover=.6, hand=lmg_edge(.6), rc=rc)),
+                      (lab + " caja", lmg(reload=1, cover=1, box=(-2, -4.5, 4), hand=BG + [-2, -4.5, 4], top=False, rc=rc)),
+                      (lab + " bandeja", lmg(reload=1, cover=1, hand=np.array([7.4, 13.8, 1.6]), rc=rc))]
     if len(sys.argv) > 1 and sys.argv[1] == "sniper":
         shots = [("cadera", sniper()), ("apuntando (antes del visor)", sniper(aim=.85)), ("disparo t=1", sniper(t=1)),
                  ("cerrojo arriba", sniper(lift=1, hob=1)), ("cerrojo atras", sniper(lift=1, back=1, hob=1)), ("corriendo", sniper(sprint=1)),
