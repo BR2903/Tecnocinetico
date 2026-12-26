@@ -45,6 +45,19 @@ def octo(cx, cy, z0, z1, r, mat, front=None):
     return [a, b, c, d]
 
 
+def move(elements, dx, dy, dz):
+    """Desplaza piezas (y los orígenes de sus giros)."""
+    out = []
+    for e in elements:
+        e = dict(e)
+        e["from"] = [round(e["from"][0] + dx, 4), round(e["from"][1] + dy, 4), round(e["from"][2] + dz, 4)]
+        e["to"] = [round(e["to"][0] + dx, 4), round(e["to"][1] + dy, 4), round(e["to"][2] + dz, 4)]
+        if "rotation" in e:
+            r = dict(e["rotation"]); o = r["origin"]; r["origin"] = [o[0] + dx, o[1] + dy, o[2] + dz]; e["rotation"] = r
+        out.append(e)
+    return out
+
+
 def rot_z(elements, pivot, deg):
     """Gira piezas alrededor de un eje paralelo a Z (solo múltiplos de 90° para que las cajas sigan rectas)."""
     k = round(deg / 90) % 4
@@ -2002,6 +2015,116 @@ def arc_caster():
     model("arc_caster", ac_frame() + ac_cell(False), GUN_DISPLAY, overrides, group="arc_caster")
 
 
+# ============================================================================ pistola cinética
+# Pistola semiautomática de armazón de polímero (la primera arma del mod). Misma geometría base que la de
+# pistol_gen.py (que ahora solo hace los iconos de los módulos). Corredera que retrocede al disparar y se queda
+# abierta con el cargador vacío; cargador que cae por el eje de la empuñadura.
+# Piezas: frame (armazón, empuñadura, cañón), slide (corredera con miras), mag, mag_ext, round (bala de arriba) y
+# módulos: optic (+ optic_dot luminoso), comp_inercita (Cañón de Inercita), magwell (Acelerador de Recarga),
+# seeker (+ seeker_lens).
+KP = {"grip_rot": {"angle": -22.5, "axis": "x", "origin": [8, 11, 11]}, "slide_travel": 2.4}
+
+
+def kp_frame(inercita=False):
+    g = KP["grip_rot"]
+    p = [box(7.45, 12.7, 1.35, 8.55, 13.8, 12.0, "steel"),                                  # cañón
+         box(7.05, 11.0, 2.6, 8.95, 12.0, 12.6, "rubber"),                                  # armazón
+         box(7.2, 11.05, 2.7, 8.8, 11.15, 5.6, "graphite"),                                 # riel bajo el armazón
+         box(7.25, 11.1, 12.6, 8.75, 11.8, 13.6, "rubber"),                                 # cola de castor
+         box(6.9, 11.65, 6.6, 7.05, 12.0, 8.6, "steel"),                                    # retén de corredera
+         box(7.6, 9.6, 5.9, 8.4, 11.0, 6.35, "rubber"), box(7.6, 9.45, 5.9, 8.4, 9.85, 9.6, "rubber"),   # guardamonte
+         box(7.85, 10.4, 8.0, 8.15, 11.0, 8.35, "steel_hi"), box(7.85, 9.95, 7.8, 8.15, 10.45, 8.15, "steel_hi"),  # gatillo
+         box(7.0, 5.6, 9.1, 9.0, 11.0, 12.6, "rubber", rot=g),                              # empuñadura
+         box(6.88, 6.4, 9.45, 7.0, 10.3, 12.25, "graphite", rot=g),                         # cachas texturizadas
+         box(9.0, 6.4, 9.45, 9.12, 10.3, 12.25, "graphite", rot=g),
+         box(7.05, 6.2, 12.6, 8.95, 10.6, 12.75, "graphite", rot=g)]                        # dorso
+    if not inercita:
+        p.append(box(7.15, 12.2, 0.4, 8.85, 14.3, 1.6, "steel_dark", front="black"))       # compensador
+        p.append(box(7.75, 12.95, 0.35, 8.25, 13.55, 0.4, "black"))
+    return p
+
+
+def kp_slide():
+    return [box(7.0, 12.0, 2.25, 9.0, 14.5, 13.0, "steel_dark"),
+            box(7.15, 12.2, 1.6, 8.85, 14.3, 2.25, "steel", front="black"),
+            box(7.3, 12.3, 13.0, 8.7, 14.2, 13.15, "steel"),
+            box(8.95, 12.9, 4.0, 9.02, 13.9, 6.6, "black"),                                  # ventana de expulsión (dcha.)
+            *[box(6.96, 12.3, z, 7.0, 14.2, z + .2, "black") for z in (10.6, 11.1, 11.6, 12.1)],   # estrías
+            *[box(9.0, 12.3, z, 9.04, 14.2, z + .2, "black") for z in (10.6, 11.1, 11.6, 12.1)],
+            box(7.05, 14.5, 12.1, 7.6, 15.0, 12.8, "steel_dark"), box(8.4, 14.5, 12.1, 8.95, 15.0, 12.8, "steel_dark"),
+            box(7.4, 14.6, 12.08, 7.55, 14.75, 12.1, "brass"), box(8.45, 14.6, 12.08, 8.6, 14.75, 12.1, "brass"),
+            box(7.75, 14.5, 2.6, 8.25, 14.95, 3.2, "steel_dark"), box(7.92, 14.65, 3.2, 8.08, 14.8, 3.22, "brass")]
+
+
+def kp_mag(ext):
+    g = KP["grip_rot"]
+    p = [box(7.25, 5.65, 9.5, 8.75, 10.5, 12.0, "steel", rot=g)]
+    if ext:
+        p += [box(7.25, 2.9, 9.5, 8.75, 5.65, 12.0, "steel", rot=g), box(7.1, 2.3, 9.15, 8.9, 2.9, 12.65, "inercita", rot=g)]
+    else:
+        p.append(box(7.1, 5.0, 9.15, 8.9, 5.6, 12.65, "rubber", rot=g))
+    return p
+
+
+def kp_round():
+    g = KP["grip_rot"]
+    return [box(7.6, 10.5, 10.2, 8.4, 10.85, 11.4, "brass", rot=g), box(7.65, 10.52, 9.9, 8.35, 10.83, 10.2, "copper", rot=g)]
+
+
+def kp_optic():
+    return [box(7.35, 14.5, 8.6, 8.65, 14.75, 10.9, "steel"),
+            box(7.15, 14.75, 8.9, 8.85, 15.0, 10.6, "steel_dark"), box(7.15, 16.1, 8.9, 8.85, 16.35, 10.6, "steel_dark"),
+            box(7.15, 15.0, 8.9, 7.4, 16.1, 10.6, "steel_dark"), box(8.6, 15.0, 8.9, 8.85, 16.1, 10.6, "steel_dark"),
+            box(7.4, 15.0, 10.55, 8.6, 15.15, 10.6, "graphite")]
+
+
+def kp_optic_dot():
+    return [box(7.96, 15.51, 8.96, 8.04, 15.59, 9.0, "shell_red")]
+
+
+def kp_comp_inercita():
+    return [box(7.1, 12.15, -1.8, 8.9, 14.35, 1.6, "inercita", front="black"),
+            box(7.75, 12.95, -1.85, 8.25, 13.55, -1.8, "black"),
+            *[box(7.05, 14.1, z, 8.95, 14.4, z + .4, "black") for z in (-1.2, -.4, .4)]]       # puertos del compensador
+
+
+def kp_magwell():
+    g = KP["grip_rot"]
+    return [box(6.75, 5.15, 8.85, 9.25, 6.2, 12.95, "steel", rot=g), box(6.7, 5.1, 8.8, 9.3, 5.25, 13.0, "brass", rot=g)]
+
+
+def kp_seeker():
+    return [box(7.4, 10.75, 2.7, 8.6, 11.0, 5.5, "steel"), box(7.25, 9.85, 2.85, 8.75, 10.75, 5.3, "copper"),
+            box(7.05, 10.05, 4.5, 7.25, 10.55, 5.2, "copper"), box(8.75, 10.05, 4.5, 8.95, 10.55, 5.2, "copper")]
+
+
+def kp_seeker_lens():
+    return [box(7.5, 10.0, 2.78, 8.5, 10.6, 2.85, "brass")]
+
+
+def kinetic_pistol():
+    parts = {"frame": kp_frame(), "frame_inercita": kp_frame(True), "slide": kp_slide(), "mag": kp_mag(False),
+             "mag_ext": kp_mag(True), "round": kp_round(), "optic": kp_optic(), "optic_dot": kp_optic_dot(),
+             "comp_inercita": kp_comp_inercita(), "magwell": kp_magwell(), "seeker": kp_seeker(), "seeker_lens": kp_seeker_lens()}
+    for name, els in parts.items():
+        model(f"fp/kinetic_pistol_{name}", els, NONE_DISPLAY, group="kinetic_pistol")
+    back = KP["slide_travel"]
+    overrides = []
+    for m in range(32):                                   # OPTIC 1, EXTENDED_MAG 2, INERCITA_BARREL 4, QUICK_RELOAD 8, SEEKER 16
+        name = "kinetic_pistol" if m == 0 else f"kinetic_pistol_m{m}"
+        top = kp_slide() + (kp_optic() + kp_optic_dot() if m & 1 else [])
+        fixed = kp_frame(bool(m & 4)) + (kp_comp_inercita() if m & 4 else []) + (kp_magwell() if m & 8 else []) \
+            + (kp_seeker() + kp_seeker_lens() if m & 16 else [])
+        model(f"{name}_open", fixed + move(top, 0, 0, back), GUN_DISPLAY, group="kinetic_pistol")
+        if m:
+            model(name, fixed + top + kp_mag(bool(m & 2)), GUN_DISPLAY, group="kinetic_pistol")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": .01},
+                          "model": f"tecnocinetico:item/{name}_open"})
+    model("kinetic_pistol", kp_frame() + kp_slide() + kp_mag(False), GUN_DISPLAY, overrides, group="kinetic_pistol")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -2019,8 +2142,9 @@ if __name__ == "__main__":
     rail_rifle()
     pulse_cannon()
     arc_caster()
+    kinetic_pistol()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso, arco voltaico)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso, arco voltaico, pistola cinética)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

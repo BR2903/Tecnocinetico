@@ -1,4 +1,5 @@
-"""Pistola realista (arma de fuego normal, sin cinetrita desde 2026-12-18): modelo 3D por piezas, textura con sombreado, icono y fotogramas de recarga.
+"""Módulos de la pistola: textura item/kinetic_pistol.png e iconos 3D models/item/module_*.json.
+(Desde 2026-12-26 el modelo de la pistola lo genera fp_guns_gen.py; aquí solo quedan los módulos.)
 
 python pistol_gen.py <assets/tecnocinetico> [carpeta_preview]
 Genera:
@@ -588,19 +589,10 @@ def pistol_name(mask, frame=0):
     return f"{prefix}_3d" if frame == 0 else f"{prefix}_reload_{frame}_3d"
 
 
-overrides = []
-for mask in range(MASKS):
-    write(pistol_name(mask), model((0, 0, 0), mask=mask))
-    if mask:
-        overrides.append({"predicate": {"tecnocinetico:modules": mask, "tecnocinetico:reload": 0},
-                          "model": f"tecnocinetico:item/{pistol_name(mask)}"})
-    for n, (p, mag, slide) in enumerate(FRAMES[:4], start=1):
-        write(pistol_name(mask, n), model(mag, slide, mask=mask))
-        overrides.append({"predicate": {"tecnocinetico:modules": mask, "tecnocinetico:reload": p},
-                          "model": f"tecnocinetico:item/{pistol_name(mask, n)}"})
-    overrides.append({"predicate": {"tecnocinetico:modules": mask, "tecnocinetico:reload": FRAMES[4][0]},
-                      "model": f"tecnocinetico:item/{pistol_name(mask)}"})
-write("kinetic_pistol", {"parent": "tecnocinetico:item/kinetic_pistol_3d", "overrides": overrides})
+# La pistola la genera ahora fp_guns_gen.py (por piezas, con animación en primera persona); aquí solo quedan la
+# textura que usan los iconos de los módulos y esos iconos. Se borran los modelos viejos de la pistola.
+for f in (ASSETS / "models/item").glob("kinetic_pistol*_3d.json"):
+    f.unlink()
 
 # Objetos de los módulos: solo las piezas del módulo, centradas
 MODULE_DISPLAY = {

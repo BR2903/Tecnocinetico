@@ -12,7 +12,7 @@ $A = "src\main\resources\assets\tecnocinetico"
 
 | Script | Genera | Después ejecutar |
 |---|---|---|
-| `tools/pistol_gen.py $A` | Pistola: textura 128 px, `kinetic_pistol.json` (overrides), 160 modelos `kinetic_pistol*_3d.json` (32 combinaciones de módulos × 5 fotogramas de recarga), modelos de los 5 módulos | `gui_fit` (ver abajo) |
+| `tools/pistol_gen.py $A` | Solo los **módulos de la pistola**: textura `item/kinetic_pistol.png` y los 5 iconos 3D `module_*.json` (desde 2026-12-26 la pistola la hace `fp_guns_gen.py`: 64 modelos, 32 combinaciones × normal/abierta). **Pierde la vista `gui` de los módulos**: recupérala con `git checkout` | — |
 | `tools/hammer_gen.py $A` | Martillo: textura + `kinetic_hammer_3d.json` + `kinetic_hammer.json` | `python tools/gui_fit.py $A "0,25,-45" kinetic_hammer_3d` |
 | `tools/bench_gen.py $A` | Banco de Armas: textura, modelo de bloque/item, blockstate | — |
 | `tools/bench_gui_gen.py <png> <preview.png>` | Interfaz del banco (`textures/gui/weapon_bench.png`) | — |
@@ -56,7 +56,7 @@ python tools/render_model.py $A preview.png kinetic_pistol_3d kinetic_pistol_m15
 
 ## Añadir piezas a la pistola
 
-En `pistol_gen.py`:
+En `pistol_gen.py` (histórico: la pistola ya la genera `fp_guns_gen.kinetic_pistol`, datos en `KP`):
 1. Añadir un material (función `m_xxx(f, x, y)` que devuelve RGBA) y registrarlo en `MATERIALS`.
 2. Añadir el elemento a `ELEMENTS` con `"mat"`. Opcional: `"group": "slide"` (se mueve al montar), `"group": "mag"` (cae al recargar), `"if": BIT` / `"unless": BIT` (solo con/sin un módulo), `"rotation": GRIP_ROT` (inclinado con la empuñadura).
 3. Un módulo nuevo: nuevo bit en `WeaponModule.java` **y** en `pistol_gen.py` (`OPTIC, EXTENDED_MAG, ...`); el script genera 2^n combinaciones (con 5 módulos ya son 160 modelos; un 6º módulo daría 320: plantéate una pieza sin variantes visuales).

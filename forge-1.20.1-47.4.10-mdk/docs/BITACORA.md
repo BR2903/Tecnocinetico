@@ -1308,3 +1308,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `ArcCasterFp`: bobina que late con carga y alguna chispa suelta entre los electrodos; al disparar, chispa y bobina parpadeando y sacudida; recarga de célula como un cargador (gastada oscura, nueva cian) con chispa al encajar.
 - `weapons_gen.py` ya no genera ninguna arma con módulos (`GROUPS` vacío); se arregló el bucle que quedó mal al quitar el cañón de impulso. Ojo: ejecutarlo reescribe `kinetic_blade`, `kinetic_grenade` y `scrap_machete` sin su vista `gui_fit` (volver a pasar `gui_fit.py` si se regeneran).
 - `fp_preview.py ac`.
+
+## 2026-12-26 — Claude — Pistola Cinética por piezas (ya no queda ningún arma con el sistema viejo)
+- Modelo en `fp_guns_gen.kinetic_pistol` (datos en `KP`; misma geometría base que tenía `pistol_gen.py`, con estrías, ventana de expulsión, puntos de las miras y puertos del compensador de inercita). 64 modelos (32 combinaciones de módulos × normal / abierta) en lugar de los 160 de antes; `pistol_gen.py` solo hace ya la textura y los iconos de los módulos. Helper nuevo `move()` en `fp_guns_gen.py`.
+- `KineticPistolFp`: dos manos; la corredera retrocede al disparar y **se queda abierta con el cargador vacío**. Recarga: la pistola se inclina, el cargador viejo cae por el eje de la empuñadura, la izquierda trae uno nuevo (normal o ampliado, según el que se esté metiendo: `KineticPistolItem.pendingMagType`), golpe de palma y, si estaba vacía, la corredera vuelve de golpe al soltar el retén. Mira roja con punto luminoso centrado al apuntar; lente de la Guía de Enjambre luminosa.
+- `FirstPersonGuns.State` lee munición y recarga de la pistola (`KineticPistolItem`) además de las armas largas.
+- `fp_preview.py kp`.

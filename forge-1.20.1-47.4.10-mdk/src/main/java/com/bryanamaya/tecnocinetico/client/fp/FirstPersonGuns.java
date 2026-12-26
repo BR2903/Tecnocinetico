@@ -51,7 +51,8 @@ public final class FirstPersonGuns {
             Map.entry(ModItems.MINIGUN::get, new MinigunFp()),
             Map.entry(ModItems.RAIL_RIFLE::get, new RailRifleFp()),
             Map.entry(ModItems.PULSE_CANNON::get, new PulseCannonFp()),
-            Map.entry(ModItems.ARC_CASTER::get, new ArcCasterFp()));
+            Map.entry(ModItems.ARC_CASTER::get, new ArcCasterFp()),
+            Map.entry(ModItems.KINETIC_PISTOL::get, new KineticPistolFp()));
 
     private FirstPersonGuns() {}
 
@@ -117,8 +118,9 @@ public final class FirstPersonGuns {
         float last;
 
         State update(ItemStack stack, float now) {
-            int ammoNow = LongGunItem.getAmmo(stack);
-            boolean loadingNow = LongGunItem.isLoading(stack);
+            boolean pistol = stack.getItem() instanceof com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem;
+            int ammoNow = pistol ? com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem.getAmmo(stack) : LongGunItem.getAmmo(stack);
+            boolean loadingNow = pistol ? com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem.isReloading(stack) : LongGunItem.isLoading(stack);
             if (item != stack.getItem() || now < last - 40) {     // otra arma (o el reloj del mundo saltó): sin restos
                 item = stack.getItem();
                 loading = loadingNow;

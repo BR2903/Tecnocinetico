@@ -80,7 +80,7 @@ cmd /c ".\gradlew.bat runData 2>&1"               # regenera src/generated/resou
 - Item `getDamage(ItemStack)` choca con `IForgeItem`: no uses ese nombre para métodos estáticos.
 - En menús: al sacar un objeto, Minecraft deja **el mismo `ItemStack` con cantidad 0** en el contenedor → compara con `isEmpty()`, no por referencia (ver `WeaponBenchMenu`).
 - `ContainerData` sincroniza valores de **16 bits** (máx. 32 767). La energía de la prensa (20 000) cabe; si subes capacidades, divide el valor.
-- Overrides de modelos: Minecraft elige el **último** override cuyos predicados se cumplen → ordenar por máscara de módulos y luego por progreso de recarga (lo hace `pistol_gen.py`).
+- Overrides de modelos: Minecraft elige el **último** override cuyos predicados se cumplen → ordenar por máscara de módulos y luego por progreso de recarga (lo hace `fp_guns_gen.py`).
 - Repos de dependencias: Registrate está en `maven.tterrag.com`; Crafts & Additions viene del maven de Modrinth **sin `exclusiveContent`** (rompe `fg.deobf`). Create necesita `mixinextras-forge` y las propiedades `mixin.env.*` de `build.gradle`.
 - Botín o recetas con objetos de **otros mods** (Create): no los nombres directamente (si el mod falta, la tabla entera falla). Usa una etiqueta propia con entradas `{"id": ..., "required": false}` y una entrada de botín `minecraft:tag` (ver `tools/world_structures_gen.py`).
 - En `postProcess` de estructuras los aleatorios no pueden depender del mundo ni del chunk (ver `RuinedBuildingPiece`).

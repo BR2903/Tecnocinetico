@@ -164,7 +164,7 @@ def revolver(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=3, spi
     anchor = anchor + (SPRINT - anchor) * sprint
     pitch = 32 * reload - 38 * sprint
     yaw = 14 * reload + 28 * sprint
-    roll = 28 * reload - 8 * sprint
+    roll = -45 * reload - 8 * sprint
     if t is not None and 0 <= t < 14:
         kick = (t if t < 1 else math.exp(-(t - 1) * .5)) * 1.3
         pitch += 13 * kick; anchor = anchor + np.array([0, .015 * kick, .055 * kick])
@@ -499,6 +499,32 @@ def ac(aim=0., reload=0., sprint=0., cell=(0, 0, 0), hand=None, mods=0, arc=Fals
     return q
 
 
+def kp(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, slide=0., kick=0., magtype=1):
+    GR = np.array([8, 8.4, 11.9]); SU = np.array([7.4, 7.9, 11.2])
+    SI = np.array([8, 15.55, 9.8]) if mods & 1 else np.array([8, 15.0, 12.4])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.34, -.38, -.66]); aa = np.array([0, -.048, -.46]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.0, -.02, -.92]) - anchor) * reload
+    anchor = anchor + (np.array([.28, -.52, -.52]) - anchor) * sprint
+    pitch = 8 * reload - 38 * sprint + 12 * kick; yaw = 55 * reload + 28 * sprint; roll = -45 * reload - 8 * sprint
+    anchor = anchor + np.array([0, .012, .04]) * kick
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    sl = root @ T(0, 0, 2.4 * slide / 16)
+    q = model_quads("fp/kinetic_pistol_frame" + ("_inercita" if mods & 4 else ""), root) + model_quads("fp/kinetic_pistol_slide", sl)
+    if mods & 1: q += model_quads("fp/kinetic_pistol_optic", sl) + model_quads("fp/kinetic_pistol_optic_dot", sl)
+    for bit, nm in ((4, "comp_inercita"), (8, "magwell"), (16, "seeker")):
+        if mods & bit: q += model_quads("fp/kinetic_pistol_" + nm, root)
+    if magtype: q += model_quads("fp/kinetic_pistol_" + ("mag_ext" if magtype == 2 else "mag"), root @ T(*(np.array(mag) / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(*SU); lp = gd(1, 0, 0)
+    if hand is not None: left = gp(*hand); lp = gd(.4, 1, 0)
+    q += arm_quads(True, gp(*GR), np.array([.42, -.78, .12]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.34, -.82, .02]), lp)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -699,6 +725,13 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "kp":
+        MB = np.array([8, 5.4, 12.3]); AX = np.array([0, -0.924, 0.383])
+        shots = [("cadera", kp()), ("disparo", kp(kick=1, slide=1)), ("modulos", kp(mods=31, magtype=2)),
+                 ("cae cargador", kp(reload=1, slide=1, mag=tuple(AX * 5 + [0, -3, 0]), hand=MB + [0, -1.5, -.6])),
+                 ("trae otro", kp(reload=1, slide=1, mag=(4, -7, 6), hand=MB + [4, -7, 6])),
+                 ("mete", kp(reload=1, slide=1, mag=tuple(AX * 3), hand=MB + AX * 3)),
+                 ("apuntando", kp(aim=1)), ("apuntando mira", kp(aim=1, mods=1)), ("corriendo", kp(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "ac":
         CG = np.array([8, 7.2, 2.7])
         shots = [("cadera", ac()), ("disparo", ac(arc=True)), ("modulos", ac(mods=7)),

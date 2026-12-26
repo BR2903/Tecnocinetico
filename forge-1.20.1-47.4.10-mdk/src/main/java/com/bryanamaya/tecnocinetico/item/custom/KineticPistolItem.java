@@ -181,6 +181,12 @@ public class KineticPistolItem extends Item {
         stack.getOrCreateTag().putInt(TAG_GUIDED, Math.max(0, n));
     }
 
+    /** Tipo del cargador que se está metiendo (0 si no hay recarga); lo usa la animación en primera persona. */
+    public static int pendingMagType(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : tag.getCompound(TAG_PENDING).getInt("Type");
+    }
+
     public static boolean isReloading(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag != null && tag.getInt(TAG_RELOAD_LEFT) > 0;

@@ -69,7 +69,7 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 - `KineticHammerItem` — `PickaxeItem` de nivel hierro con velocidad ×0,7.
 - `client/PistolInputHandler` — controles: intercepta el clic izquierdo (`InteractionKeyMappingTriggered`) → `FirePistolPacket` (el servidor llama a `KineticPistolItem.tryFire`, que dispara o recarga), calcula el progreso de apuntar (`GunAnimState.aim`), zoom (`ComputeFovModifierEvent`) y oculta el punto de mira.
 - `client/PistolClientExtensions` — `applyForgeHandTransform` (animación de recarga y retroceso en 1ª persona) y `getArmPose` (apuntar en 3ª persona).
-- **Fotogramas de recarga y módulos** = modelos JSON distintos elegidos por overrides (`tecnocinetico:modules` 0-15 × `tecnocinetico:reload` 0-1). 80 modelos generados por `tools/pistol_gen.py`.
+- **Módulos y recarga** = modelos JSON elegidos por overrides (`tecnocinetico:modules` 0-31 × `tecnocinetico:reload` ≥0.01 → corredera atrás sin cargador). 64 modelos de `tools/fp_guns_gen.py` (`kinetic_pistol`). En primera persona (mano derecha) la dibuja `client/fp/KineticPistolFp` por piezas; `PistolClientExtensions` queda para la pose en tercera persona y la mano izquierda.
 
 ### Banco de Armas (`block/custom/WeaponBenchBlock`, `menu/WeaponBenchMenu`, `client/WeaponBenchScreen`)
 - Hueco 0 = arma; huecos 1-4 = un módulo por ranura, **vista del NBT del arma** (poner módulo = instalar, sacar = desinstalar, sacar arma = vaciar ranuras). Lógica solo en servidor dentro de `slotsChanged`. Al cerrar solo se devuelve el arma (se tira al suelo si el jugador murió/se desconectó).
