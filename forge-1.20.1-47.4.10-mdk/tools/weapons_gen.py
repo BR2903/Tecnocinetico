@@ -28,8 +28,7 @@ from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
 GROUPS = [ "rail_rifle",
-          "pulse_cannon", "arc_caster",
-          "minigun"]
+          "pulse_cannon", "arc_caster"]
 
 
 # ---------------------------------------------------------------- escopeta de caño (dos cañones, basculante)
@@ -307,21 +306,7 @@ if __name__ == "__main__":
                               "model": f"tecnocinetico:item/{name}_{alt}"})
         model(base, fn(False, 0), GUN_DISPLAY, overrides)
     model("core_fighter", core_fighter_mini(), SMALL)
-    # minigun: 8 combinaciones de módulos x (normal, giro 1, giro 2, caja fuera)
-    mg_over = []
-    for m in range(8):
-        pre = "minigun" if m == 0 else f"minigun_m{m}"
-        if m:
-            model(pre, minigun(False, 0, m), MINIGUN_DISPLAY)
-            mg_over.append({"predicate": {"tecnocinetico:modules": m}, "model": f"tecnocinetico:item/{pre}"})
-        model(f"{pre}_s1", minigun(False, 1, m), MINIGUN_DISPLAY)
-        model(f"{pre}_s2", minigun(False, 2, m), MINIGUN_DISPLAY)
-        model(f"{pre}_box_out", minigun(True, 0, m), MINIGUN_DISPLAY)
-        pm = {"tecnocinetico:modules": m} if m else {}
-        mg_over += [{"predicate": {**pm, "tecnocinetico:spin": 0.5}, "model": f"tecnocinetico:item/{pre}_s1"},
-                    {"predicate": {**pm, "tecnocinetico:spin": 1.0}, "model": f"tecnocinetico:item/{pre}_s2"},
-                    {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
-    model("minigun", minigun(False, 0, 0), MINIGUN_DISPLAY, mg_over)
+    # la minigun la genera fp_guns_gen.py (por piezas, con animación en primera persona)
     # el revólver y el lanzacohetes los genera fp_guns_gen.py (por piezas, con animación en primera persona)
     for base, fn, alt in (("arc_caster", arc_caster, "cell_out"),):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)

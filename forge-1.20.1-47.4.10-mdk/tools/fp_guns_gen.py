@@ -1528,6 +1528,120 @@ def grenade_launcher():
     model("grenade_launcher", gl_frame(False) + gl_barrel(False) + gl_drum(False) + gl_crane(False), GUN_DISPLAY, overrides,
           group="grenade_launcher")
 
+# ============================================================================ minigun
+# Ametralladora rotativa de mano (tier 3): seis cañones que giran alrededor del eje (8, 5.1) (bajo: se lleva colgada a la
+# cadera), abrazaderas, carcasa del rotor, cajón, asa superior para llevarla, empuñadura lateral izquierda (mano izquierda)
+# y empuñadura trasera con gatillo (derecha),
+# caja de munición colgada a la izquierda con un canal de alimentación lleno de balas hasta el cajón y ventana de vainas a
+# la derecha. Módulos: 1 = motor de arranque (al costado derecho), 2 = caja de munición grande, 4 = camisa de
+# refrigeración (agujereada, alrededor de los cañones). Boca en -12.5.
+MG = {"axis": (8.0, 5.1), "front": -12.5, "case": (9.9, 4.6, 3.6)}
+
+
+def mg_barrels(phase=0.0):
+    ax, ay = MG["axis"]
+    f = MG["front"]
+    p = []
+    for k in range(6):
+        a = math.radians(phase + 60 * k + 30)
+        cx, cy = ax + 1.3 * math.cos(a), ay + 1.3 * math.sin(a)
+        p += octo(cx, cy, f, -2.2, 0.36, "steel_dark", front="black")
+    p += octo(ax, ay, -11.7, -11.1, 1.85, "steel")                                       # abrazadera delantera
+    p += octo(ax, ay, -6.6, -6.1, 1.8, "steel")                                          # abrazadera central
+    p += octo(ax, ay, f + .2, -2.2, 0.45, "steel_hi")                                    # eje central
+    # marca en una abrazadera para que se note el giro
+    a = math.radians(phase + 30)
+    mx, my = ax + 1.75 * math.cos(a), ay + 1.75 * math.sin(a)
+    p.append(box(mx - .2, my - .2, -11.8, mx + .2, my + .2, -11.0, "shell_red"))
+    return p
+
+
+def mg_frame():
+    ax, ay = MG["axis"]
+    p = octo(ax, ay, -2.2, 0.4, 2.0, "steel_dark")                                       # carcasa del rotor
+    p += octo(ax, ay, -2.3, -2.2, 1.5, "black")
+    p.append(box(6.2, 3.0, 0.4, 9.8, 7.2, 9.6, "graphite"))                              # cajón
+    for z in (1.2, 3.4, 5.6, 7.8):
+        p.append(box(6.14, 3.6, z, 6.2, 6.6, z + .3, "steel"))                           # nervios
+        p.append(box(9.8, 3.6, z, 9.86, 6.6, z + .3, "steel"))
+    p.append(box(9.8, 4.1, 2.8, 9.9, 5.1, 4.6, "black"))                                 # ventana de vainas (der.)
+    p.append(box(6.0, 3.8, 1.8, 6.2, 5.6, 4.2, "steel_dark"))                            # entrada del canal (izq.)
+    # asa superior
+    for z in (1.6, 7.0):
+        p.append(box(7.5, 7.2, z, 8.5, 8.9, z + .7, "steel"))
+    p.append(box(7.35, 8.9, 1.2, 8.65, 9.7, 8.0, "rubber"))
+    for z in (2.6, 3.6, 4.6, 5.6):
+        p.append(box(7.3, 9.2, z, 8.7, 9.35, z + .3, "graphite"))
+    # empuñadura lateral izquierda (mano izquierda): soporte y mango vertical delante del cajón
+    p.append(box(4.8, 4.8, -0.9, 6.2, 5.4, -0.1, "steel_dark"))
+    p.append(box(4.1, 2.2, -1.0, 5.1, 5.0, 0.0, "rubber"))
+    for y in (2.8, 3.5, 4.2):
+        p.append(box(4.05, y, -1.05, 5.15, y + .15, 0.05, "graphite"))
+    # empuñadura trasera con gatillo
+    p.append(box(7.0, 3.4, 9.6, 9.0, 6.6, 10.6, "graphite"))
+    p.append(box(7.25, 0.4, 10.0, 8.75, 3.6, 11.4, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 3.6, 10.6]}))
+    p.append(box(7.75, 2.9, 8.6, 8.25, 3.15, 10.2, "steel_dark"))
+    p.append(box(7.75, 2.9, 8.4, 8.25, 3.4, 8.65, "steel_dark"))
+    p.append(box(7.86, 3.0, 9.3, 8.14, 3.4, 9.6, "shell_red"))
+    p.append(box(7.2, 6.6, 9.6, 8.8, 7.0, 11.0, "steel_dark"))                            # tapa trasera
+    return p
+
+
+def mg_motor():
+    return octo(10.6, 5.1, 0.6, 4.2, 0.85, "copper") + [box(10.4, 6.0, 1.2, 10.8, 6.6, 3.6, "steel_hi"),
+                                                          box(10.2, 3.6, 0.8, 11.0, 3.9, 4.0, "steel_dark")]
+
+
+def mg_jacket():
+    ax, ay = MG["axis"]
+    p = octo(ax, ay, -10.8, -2.6, 2.1, "steel_dark")
+    for z in (-10.0, -8.6, -7.2, -5.8, -4.4):
+        p.append(box(5.85, 4.7, z, 5.92, 5.5, z + .8, "black"))
+        p.append(box(10.08, 4.7, z, 10.15, 5.5, z + .8, "black"))
+        p.append(box(7.6, 7.15, z, 8.4, 7.22, z + .8, "black"))
+    return p
+
+
+def mg_box(big):
+    x0, y0, z0, z1 = (2.6, -0.8, 0.0, 6.4) if big else (3.4, 0.2, 0.6, 5.4)
+    p = [box(x0, y0, z0, 5.8, 3.4, z1, "olive"), box(x0 - .1, 3.0, z0 - .1, 5.9, 3.55, z1 + .1, "graphite"),
+         box(x0 - .06, y0 + .6, z0 + .6, x0, 2.6, z1 - .6, "graphite"),
+         box(5.8, 1.0, z0 + 1.0, 5.86, 2.0, z0 + 2.0, "steel_hi")]                       # cierre
+    # canal de alimentación: de la tapa de la caja a la entrada del cajón, con balas
+    for i, (x, y) in enumerate(((5.2, 3.8), (5.6, 4.3), (5.95, 4.75))):
+        p.append(box(x - .35, y - .3, 2.0, x + .35, y + .3, 4.0, "steel_dark"))
+        p.append(box(x - .2, y + .3, 2.3, x + .2, y + .36, 3.7, "brass"))
+    return p
+
+
+def mg_case():
+    cx, cy, cz = MG["case"]
+    return [box(cx - .16, cy - .16, cz - .6, cx + .16, cy + .16, cz + .6, "brass")]
+
+
+def minigun():
+    parts = {"frame": mg_frame(), "barrels": mg_barrels(), "motor": mg_motor(), "jacket": mg_jacket(),
+             "box": mg_box(False), "box_big": mg_box(True), "case": mg_case()}
+    for name, els in parts.items():
+        model(f"fp/minigun_{name}", els, NONE_DISPLAY, group="minigun")
+    over = []
+    for m in range(8):
+        pre = "minigun" if m == 0 else f"minigun_m{m}"
+        fixed = mg_frame() + (mg_motor() if m & 1 else []) + (mg_jacket() if m & 4 else [])
+        box_ = mg_box(bool(m & 2))
+        if m:
+            model(pre, fixed + mg_barrels(0) + box_, GUN_DISPLAY, group="minigun")
+            over.append({"predicate": {"tecnocinetico:modules": m}, "model": f"tecnocinetico:item/{pre}"})
+        model(f"{pre}_s1", fixed + mg_barrels(20) + box_, GUN_DISPLAY, group="minigun")
+        model(f"{pre}_s2", fixed + mg_barrels(40) + box_, GUN_DISPLAY, group="minigun")
+        model(f"{pre}_box_out", fixed + mg_barrels(0), GUN_DISPLAY, group="minigun")
+        pm = {"tecnocinetico:modules": m} if m else {}
+        over += [{"predicate": {**pm, "tecnocinetico:spin": 0.5}, "model": f"tecnocinetico:item/{pre}_s1"},
+                 {"predicate": {**pm, "tecnocinetico:spin": 1.0}, "model": f"tecnocinetico:item/{pre}_s2"},
+                 {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
+    model("minigun", mg_frame() + mg_barrels(0) + mg_box(False), GUN_DISPLAY, over, group="minigun")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1541,8 +1655,9 @@ if __name__ == "__main__":
     light_machine_gun()
     flamethrower()
     grenade_launcher()
+    minigun()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

@@ -398,6 +398,33 @@ def gl(aim=0., reload=0., sprint=0., open_=0., ammo=0, mods=0, rnd=None, hand=Fa
     return q
 
 
+def mg(aim=0., reload=0., sprint=0., box=(0, 0, 0), hand=None, mods=0, ang=0., rc=None, hip=None, ls=None):
+    GR = np.array([8, 2.0, 10.7]); SI = np.array([8, 11.5, 6.0]); HA = np.array([4.6, 3.6, -0.5])
+    rc = rc or dict(a=(.0, -.40, -.70), p=0, y=55, r=25)
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    hip = hip or dict(a=(.38, -.56, -.30), y=8, p=2)
+    anchor = np.array(hip["a"]); aa = np.array([.06, .02, -.78]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array(rc["a"]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.74, -.30]) - anchor) * sprint
+    k = (1 - aim) * (1 - reload) * (1 - sprint)
+    pitch = rc["p"] * reload - 20 * sprint + hip["p"] * k; yaw = rc["y"] * reload + 35 * sprint + hip["y"] * k; roll = rc["r"] * reload - 10 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/minigun_frame", root) + model_quads("fp/minigun_barrels", root @ rot_about((8, 5.1, -6), "z", -ang))
+    if mods & 1: q += model_quads("fp/minigun_motor", root)
+    if mods & 4: q += model_quads("fp/minigun_jacket", root)
+    if box is not None: q += model_quads("fp/minigun_box_big" if mods & 2 else "fp/minigun_box", root @ T(*(np.array(box) / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(HA[0] - .3, HA[1], HA[2]); lpalm = gd(1, 0, 0)
+    if hand is not None:
+        left = gp(hand[0] - .5, hand[1], hand[2]); lpalm = gd(1, 0, 0)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .10]), gd(-1, 0, 0))
+    L0 = np.array(ls or [-.15, -1.10, .20])
+    q += arm_quads(False, left, L0 + (np.array([-.50, -1.10, -.35]) - L0) * reload, lpalm)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -586,6 +613,18 @@ if __name__ == "__main__":
             for pp in (.3, .6):
                 shots.append((str(cfg["y"]) + "/" + str(cfg["r"]) + " p=" + str(pp), sniper(reload=1, lift=1, back=1, p=pp)))
             shots.append(("cerrojo", sniper(reload=1, lift=1, back=1)))
+    if len(sys.argv) > 1 and sys.argv[1] == "mg":
+        BG = np.array([3.2, 1.8, 3.0])
+        shots = [("cadera", mg()), ("apuntando", mg(aim=1)), ("modulos", mg(mods=7, ang=25)),
+                 ("cierre", mg(reload=1, hand=[5.9, 1.5, 1.4])), ("trae otra", mg(reload=1, box=(-1, -5, 3), hand=BG + [-1, -5, 3])),
+                 ("engancha", mg(reload=1, box=(-1, -3.5, 0), hand=BG + [-1, -3.5, 0])), ("canal", mg(reload=1, hand=[5.6, 4.6, 3.0])),
+                 ("caja grande", mg(mods=2)), ("corriendo", mg(sprint=1))]
+    if len(sys.argv) > 1 and sys.argv[1] == "mgh":
+        shots = []
+        for h, ls in ((dict(a=(.34, -.52, -.36), y=12, p=0), [-.10, -1.0, .10]), (dict(a=(.30, -.48, -.46), y=18, p=-3), [-.05, -1.05, .05]),
+                      (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
+            lab = "%s y%d" % (h["a"], h["y"])
+            shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
     if len(sys.argv) > 1 and sys.argv[1] == "gl":
         shots = [("cadera", gl()), ("apuntando", gl(aim=1)), ("modulos", gl(mods=7)),
                  ("abierto", gl(reload=1, open_=1, ammo=2)), ("detras", gl(reload=1, open_=1, ammo=2, rnd=6.5, hand=True)),
