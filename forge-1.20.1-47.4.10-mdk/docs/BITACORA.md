@@ -1278,3 +1278,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `RailRifleItem.integratedScope()` = true: al apuntar se mira por el visor nuevo (como el francotirador) y no se dibuja el arma.
 - `fp_preview.py rr`.
 - Corrección minigun (usuario: "al correr se esconde pero sigue disparando"): `PistolInputHandler` no llamaba a `GunAnimState.onShot` en la rama de la minigun, así que la animación no sabía que disparaba (seguía en pose de sprint y tampoco salían vainas ni la vibración de disparo). Ahora marca cada disparo (sin retroceso) y `MinigunFp` además no baja el arma mientras los cañones giran.
+
+## 2026-12-26 — Claude — Pestaña creativa "Mejoras de armas"
+- Pedido del usuario: los módulos de armas estaban mezclados con las armas. Nueva pestaña `WEAPON_MODULES_TAB` ("Tecnocinético: Mejoras de armas" / "Weapon Upgrades"), justo después de la de armas, con los 44 módulos en el orden de las armas a las que van; la pestaña de armas queda solo con armas (y la armadura va ahora después de las mejoras). Textos en es/en + `sync_lang`.
+- GameTests: 136 pasan (en una primera pasada fallaron `endnetworksitesgenerate` y `anchorgroundsflyer`, ajenos al cambio; la segunda pasó entera: son intermitentes).

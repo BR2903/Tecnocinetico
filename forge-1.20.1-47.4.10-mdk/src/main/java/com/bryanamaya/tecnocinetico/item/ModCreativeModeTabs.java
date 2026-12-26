@@ -123,7 +123,7 @@ public class ModCreativeModeTabs {
                     })
                     .build());
 
-    /** Armas y sus módulos, ordenadas por tier (1 a 3). */
+    /** Armas, ordenadas por tier (1 a 3). Sus módulos están en {@link #WEAPON_MODULES_TAB}. */
     public static final RegistryObject<CreativeModeTab> WEAPONS_TAB = CREATIVE_MODE_TABS.register("tecnocinetico_weapons_tab",
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModItems.KINETIC_PISTOL.get()))
@@ -132,16 +132,48 @@ public class ModCreativeModeTabs {
                     .displayItems((params, out) -> {
                         // tier 1
                         out.accept(ModItems.KINETIC_PISTOL.get());
+                        out.accept(ModItems.REVOLVER.get());
+                        out.accept(ModItems.PIPE_SHOTGUN.get());
+                        out.accept(ModItems.BOLT_RIFLE.get());
+                        out.accept(ModItems.COMPOUND_BOW.get());
+                        out.accept(ModItems.SCRAP_ARROW.get());
+                        out.accept(ModItems.SCRAP_MACHETE.get());
+                        // tier 2
+                        out.accept(ModItems.KINETIC_SMG.get());
+                        out.accept(ModItems.PUMP_SHOTGUN.get());
+                        out.accept(ModItems.SEMI_RIFLE.get());
+                        out.accept(ModItems.LIGHT_MACHINE_GUN.get());
+                        out.accept(ModItems.KINETIC_SNIPER.get());
+                        out.accept(ModItems.FLAMETHROWER.get());
+                        out.accept(ModItems.CHAINSAW.get());
+                        out.accept(ModItems.THERMAL_LANCE.get());
+                        out.accept(ModItems.KINETIC_BLADE.get());
+                        // tier 3
+                        out.accept(ModItems.ASSAULT_RIFLE.get());
+                        out.accept(ModItems.RAIL_RIFLE.get());
+                        out.accept(ModItems.GRENADE_LAUNCHER.get());
+                        out.accept(ModItems.PULSE_CANNON.get());
+                        out.accept(ModItems.ROCKET_LAUNCHER.get());
+                        out.accept(ModItems.ARC_CASTER.get());
+                        out.accept(ModItems.MINIGUN.get());
+                        out.accept(ModItems.COMBUSTION_DRILL.get());                 // herramienta de tier 3
+                    })
+                    .build());
+
+    /** Mejoras de armas (módulos para el Banco de Armas), en el orden de las armas a las que van. */
+    public static final RegistryObject<CreativeModeTab> WEAPON_MODULES_TAB = CREATIVE_MODE_TABS.register("tecnocinetico_weapon_modules_tab",
+            () -> CreativeModeTab.builder()
+                    .icon(() -> new ItemStack(ModItems.MODULE_SCOPE.get()))
+                    .title(Component.translatable("creativetab.tecnocinetico_weapon_modules_tab"))
+                    .withTabsBefore(WEAPONS_TAB.getKey())
+                    .displayItems((params, out) -> {
                         out.accept(ModItems.MODULE_OPTIC.get());
                         out.accept(ModItems.MODULE_EXTENDED_MAG.get());
                         out.accept(ModItems.MODULE_QUICK_RELOAD.get());
                         out.accept(ModItems.MODULE_INERCITA_BARREL.get());
-                        out.accept(ModItems.REVOLVER.get());
-                        out.accept(ModItems.PIPE_SHOTGUN.get());
                         out.accept(ModItems.MODULE_CHOKE.get());
                         out.accept(ModItems.MODULE_SAWED_OFF.get());
                         out.accept(ModItems.MODULE_SPEED_LOADER.get());
-                        out.accept(ModItems.BOLT_RIFLE.get());
                         out.accept(ModItems.MODULE_SCOPE.get());
                         out.accept(ModItems.MODULE_POLISHED_BOLT.get());
                         out.accept(ModItems.MODULE_RIFLE_BARREL.get());
@@ -178,28 +210,6 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.MODULE_SPIN_MOTOR.get());
                         out.accept(ModItems.MODULE_BIG_AMMO_BOX.get());
                         out.accept(ModItems.MODULE_COOLING_JACKET.get());
-                        out.accept(ModItems.COMPOUND_BOW.get());
-                        out.accept(ModItems.SCRAP_ARROW.get());
-                        out.accept(ModItems.SCRAP_MACHETE.get());
-                        // tier 2
-                        out.accept(ModItems.KINETIC_SMG.get());
-                        out.accept(ModItems.PUMP_SHOTGUN.get());
-                        out.accept(ModItems.SEMI_RIFLE.get());
-                        out.accept(ModItems.LIGHT_MACHINE_GUN.get());
-                        out.accept(ModItems.KINETIC_SNIPER.get());
-                        out.accept(ModItems.FLAMETHROWER.get());
-                        out.accept(ModItems.CHAINSAW.get());
-                        out.accept(ModItems.THERMAL_LANCE.get());
-                        out.accept(ModItems.KINETIC_BLADE.get());
-                        // tier 3
-                        out.accept(ModItems.ASSAULT_RIFLE.get());
-                        out.accept(ModItems.RAIL_RIFLE.get());
-                        out.accept(ModItems.GRENADE_LAUNCHER.get());
-                        out.accept(ModItems.PULSE_CANNON.get());
-                        out.accept(ModItems.ROCKET_LAUNCHER.get());
-                        out.accept(ModItems.ARC_CASTER.get());
-                        out.accept(ModItems.MINIGUN.get());
-                        out.accept(ModItems.COMBUSTION_DRILL.get());                 // herramienta de tier 3
                         out.accept(ModItems.MODULE_SEEKER.get());
                     })
                     .build());
@@ -209,7 +219,7 @@ public class ModCreativeModeTabs {
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModItems.COMBAT_MK2_CHESTPLATE.get()))
                     .title(Component.translatable("creativetab.tecnocinetico_armor_tab"))
-                    .withTabsBefore(WEAPONS_TAB.getKey())
+                    .withTabsBefore(WEAPON_MODULES_TAB.getKey())
                     .displayItems((params, out) -> {
                         // tier 1
                         out.accept(ModItems.SCRAP_HELMET.get());
