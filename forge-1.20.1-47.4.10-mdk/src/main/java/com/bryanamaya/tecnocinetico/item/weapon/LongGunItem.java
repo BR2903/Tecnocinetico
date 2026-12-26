@@ -6,8 +6,6 @@ import com.bryanamaya.tecnocinetico.item.custom.MagazineItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -73,7 +71,6 @@ public class LongGunItem extends Item {
 
     private static final String TAG_AMMO = "Ammo", TAG_LOADING = "Loading", TAG_TIMER = "LoadTimer", TAG_HEAT = "Heat",
             TAG_LAST = "LastShot", TAG_CYCLE = "CycleSoundAt";
-    private static final int XP_PER_HIT = 1, XP_PER_KILL = 4;
 
     private final Stats stats;
     private final WeaponModule.Family family;
@@ -442,9 +439,6 @@ public class LongGunItem extends Item {
             }
             if (flash && n == 0) {
                 player.playNotifySound(ModSounds.PISTOL_HIT.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
-            }
-            if (hurt && t instanceof Enemy && player instanceof ServerPlayer sp) {
-                PlayerSkills.addXp(sp, Skill.WEAPON_HANDLING, XP_PER_HIT + (t.isAlive() ? 0 : XP_PER_KILL));
             }
             dmg *= 0.75F;
         }

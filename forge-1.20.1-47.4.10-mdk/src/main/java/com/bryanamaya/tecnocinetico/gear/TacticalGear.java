@@ -22,11 +22,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Equipo Táctico del jugador (pestaña extra del inventario, tecla J): ranuras de munición, comida y gadgets.
+ * Exoesqueleto del jugador (antes "Equipo Táctico"; pestaña extra del inventario, tecla J): bolsillos de munición y
+ * comida, el MARCO ({@link ExoFrameItem}) y los puertos de gadgets y módulos.
+ * <p>
+ * Sin marco solo hay un cinturón básico ({@link #ammoPockets}/{@link #foodPockets} del tier 0) y ningún puerto. Cada
+ * marco abre más bolsillos; los puertos se abren con el Mk I. Lo que haya en un hueco cerrado no funciona ni se puede
+ * meter, pero se puede sacar (ver {@link #unlocked}). La batería del marco es común para los módulos ({@link #drain}).
  * Se guarda como capacidad de Forge en el jugador y se sincroniza al cliente con {@code SyncGearPacket}.
  *
  * Ranuras: 0-15 suministros (munición, cargadores, granadas, cohetes, células, combustible y baterías: {@link #isSupply}),
- * 16-24 comida (se come sola), 25 cara, 26 espalda, 27 pies, 28 cinturón, 29 muñeca izquierda, 30 muñeca derecha.
+ * 16-24 comida (se come sola), 25 cara, 26 espalda, 27 pies, 28 cinturón, 29 muñeca izquierda, 30 muñeca derecha,
+ * 31 marco, 32 brazos. (Hasta el exoesqueleto eran 31 ranuras y todo estaba abierto; {@link #load} regala un marco Mk I
+ * a quien ya tenía algo fuera del cinturón básico.)
  * (Hasta la v1 había 6 de munición: 0-5, 6-14, 15-19; {@link #load} recoloca los equipos guardados.)
  * (Hasta el 2026-11-07 eran 10 ranuras: 0-3, 4-6, 7, 8, 9; {@link #load} migra los equipos guardados.)
  */
@@ -34,12 +41,16 @@ public class TacticalGear {
 
     public static final int AMMO_START = 0, AMMO_COUNT = 16;
     public static final int FOOD_START = 16, FOOD_COUNT = 9;
-    public static final int FACE = 25, BACK = 26, FEET = 27, BELT = 28, WRIST = 29, WRIST_RIGHT = 30;
+    public static final int FACE = 25, BACK = 26, FEET = 27, BELT = 28, WRIST = 29, WRIST_RIGHT = 30, FRAME = 31, ARMS = 32;
     /** Ranuras de munición del formato anterior (v1): 6. */
     private static final int OLD_AMMO = 6;
     /** Última ranura de gadget (los gadgets van de FACE a LAST_GADGET). */
-    public static final int LAST_GADGET = WRIST_RIGHT;
-    public static final int SIZE = 31;
+    public static final int LAST_GADGET = ARMS;
+    public static final int SIZE = 33;
+    /** Tamaño antes del exoesqueleto. */
+    private static final int PRE_EXO_SIZE = 31;
+    /** Bolsillos abiertos por tier del marco (0 = sin marco). */
+    private static final int[] AMMO_BY_TIER = {4, 8, 12, 16}, FOOD_BY_TIER = {3, 5, 7, 9};
     /** Suministros extra que caben en las ranuras de munición (los mods o packs pueden añadir más). */
     public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> SUPPLIES = net.minecraft.tags.TagKey.create(
             net.minecraft.core.registries.Registries.ITEM,
@@ -47,7 +58,7 @@ public class TacticalGear {
     /** Nombre de cada ranura de gadget (textos "tooltip.tecnocinetico.gadget_slot.<nombre>"). */
     public static String slotName(int slot) {
         return slot == FACE ? "face" : slot == BACK ? "back" : slot == FEET ? "feet" : slot == BELT ? "belt"
-                : slot == WRIST ? "wrist" : "wrist_right";
+                : slot == WRIST ? "wrist" : slot == WRIST_RIGHT ? "wrist_right" : slot == FRAME ? "frame" : "arms";
     }
 
     public static final Capability<TacticalGear> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
@@ -55,7 +66,7 @@ public class TacticalGear {
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return accepts(slot, stack);
+            return accepts(slot, stack) && unlocked(this, slot);
         }
 
         @Override
@@ -63,8 +74,8 @@ public class TacticalGear {
             dirty = true;
         }
     };
-    /** Encendido de cada gadget (cara, espalda, pies, cinturón). Apagado no funciona ni gasta. */
-    private final boolean[] enabled = {true, true, true, true, true, true};
+    /** Encendido de cada puerto (de FACE a ARMS; el del marco no se usa). Apagado no funciona ni gasta. */
+    private final boolean[] enabled = {true, true, true, true, true, true, true, true};
     private boolean dirty = true;
     /** Lo que otros ven puesto (gadget y nivel de cara, espalda y pies) la última vez que se envió; no se guarda. */
     private int wornSignature = Integer.MIN_VALUE;
@@ -77,8 +88,69 @@ public class TacticalGear {
         return items.getStackInSlot(slot);
     }
 
+    /** Encendido y con el puerto abierto (lo que no es puerto: siempre). */
     public boolean enabled(int slot) {
+        return slot < FACE || slot > LAST_GADGET || enabled[slot - FACE] && unlocked(items, slot);
+    }
+
+    /** Interruptor del puerto (aunque esté cerrado). */
+    public boolean switchedOn(int slot) {
         return slot < FACE || slot > LAST_GADGET || enabled[slot - FACE];
+    }
+
+    // ------------------------------------------------------------------ marco, bolsillos y batería
+
+    public static int ammoPockets(int tier) {
+        return AMMO_BY_TIER[Math.max(0, Math.min(tier, 3))];
+    }
+
+    public static int foodPockets(int tier) {
+        return FOOD_BY_TIER[Math.max(0, Math.min(tier, 3))];
+    }
+
+    /** Tier del marco puesto en este inventario (0 = ninguno). Sirve también para la copia del cliente del menú. */
+    public static int tier(net.minecraftforge.items.IItemHandler h) {
+        return h.getSlots() > FRAME && h.getStackInSlot(FRAME).getItem() instanceof ExoFrameItem f ? f.tier() : 0;
+    }
+
+    public int tier() {
+        return tier(items);
+    }
+
+    /** ¿Está abierto este hueco con el marco que hay en {@code h}? */
+    public static boolean unlocked(net.minecraftforge.items.IItemHandler h, int slot) {
+        if (slot == FRAME) {
+            return true;
+        }
+        int tier = tier(h);
+        if (slot < FOOD_START) {
+            return slot - AMMO_START < ammoPockets(tier);
+        }
+        if (slot < FACE) {
+            return slot - FOOD_START < foodPockets(tier);
+        }
+        return tier >= 1;                                                            // puertos: desde el Mk I
+    }
+
+    public boolean unlocked(int slot) {
+        return unlocked(items, slot);
+    }
+
+    /** Energía (FE) de la batería del marco. */
+    public int energy() {
+        return ExoFrameItem.energy(get(FRAME));
+    }
+
+    /** Gasta batería del marco; false si no había bastante (entonces no gasta). */
+    public boolean drain(int fe) {
+        ItemStack frame = get(FRAME);
+        int e = ExoFrameItem.energy(frame);
+        if (frame.isEmpty() || e < fe) {
+            return false;
+        }
+        ExoFrameItem.setEnergy(frame, e - fe);
+        dirty = true;
+        return true;
     }
 
     public void setEnabled(int slot, boolean on) {
@@ -167,6 +239,12 @@ public class TacticalGear {
         if (slot < FACE) {
             return isAutoFood(s);
         }
+        if (slot == FRAME) {
+            return s.getItem() instanceof ExoFrameItem;
+        }
+        if (s.getItem() instanceof ExoModuleItem m) {
+            return m.port() == slot;
+        }
         // los gadgets de muñeca van en cualquiera de las dos
         return s.getItem() instanceof GadgetItem g && (g.slot() == slot || g.slot() == WRIST && slot == WRIST_RIGHT);
     }
@@ -185,7 +263,9 @@ public class TacticalGear {
         List<ItemStack> out = new ArrayList<>();
         of(player).ifPresent(g -> {
             for (int i = AMMO_START; i < AMMO_START + AMMO_COUNT; i++) {
-                out.add(g.items.getStackInSlot(i));
+                if (g.unlocked(i)) {
+                    out.add(g.items.getStackInSlot(i));
+                }
             }
         });
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -200,7 +280,7 @@ public class TacticalGear {
         if (gear.isPresent()) {
             ItemStackHandler h = gear.get().items;
             for (int i = AMMO_START; i < AMMO_START + AMMO_COUNT && !stack.isEmpty(); i++) {
-                stack = h.insertItem(i, stack, false);
+                stack = h.insertItem(i, stack, false);                               // insertItem respeta los bolsillos cerrados
             }
         }
         if (!stack.isEmpty()) {
@@ -250,14 +330,29 @@ public class TacticalGear {
         }
         if (tag.contains("Enabled")) {
             byte bits = tag.getByte("Enabled");
+            int known = savedSize >= PRE_EXO_SIZE ? savedSize - FACE : savedSize <= 20 ? 4 : 5;   // puertos que ya existían
             for (int i = 0; i < enabled.length; i++) {
-                enabled[i] = (bits & (1 << i)) != 0 || i >= (savedSize <= 20 ? 4 : 5) && savedSize < SIZE;   // ranuras nuevas: encendidas
+                enabled[i] = (bits & (1 << i)) != 0 || i >= known;                     // puertos nuevos: encendidos
             }
         } else {                                                                     // formato antiguo: solo el visor
             java.util.Arrays.fill(enabled, true);
             enabled[0] = !tag.contains("VisorOn") || tag.getBoolean("VisorOn");
         }
+        if (savedSize < SIZE && items.getStackInSlot(FRAME).isEmpty() && usedBeyondBelt()) {
+            // llegó el exoesqueleto: quien ya usaba gadgets o más bolsillos recibe un marco Mk I cargado
+            items.setStackInSlot(FRAME, ((ExoFrameItem) com.bryanamaya.tecnocinetico.item.ModItems.EXO_FRAME_MK1.get()).full());
+        }
         dirty = true;
+    }
+
+    /** ¿Hay algo en un hueco que el cinturón básico (sin marco) no tiene? */
+    private boolean usedBeyondBelt() {
+        for (int i = 0; i < SIZE; i++) {
+            if (i != FRAME && !items.getStackInSlot(i).isEmpty() && !unlocked(items, i)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Proveedor que se engancha a cada jugador (ver GearEvents). */

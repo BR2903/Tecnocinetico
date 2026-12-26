@@ -101,3 +101,8 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - **Después**: tus números y los tres finales (encierro de compañeros incluido: cambiarles la cama por una celda).
 - **Campo de Constructores** en uno de los mundos nuevos.
 
+
+## Exoesqueleto (usuario, 2026-12-25) — por partes
+- [x] Parte 1: quitar habilidades; Marco Mk I (batería común 20 000 FE), cinturón básico sin marco, pantalla J; Servos de Fuerza.
+- [ ] Parte 2: los gadgets actuales gastan la batería del marco (adiós a baterías/combustibles sueltos; decidir qué pasa con jetpack, refrigerador y filtro, y con las recargas que ya tienen los jugadores).
+- [ ] Parte 3: Marcos Mk II y Mk III (bolsillos 12+7 / 16+9, más batería, puertos nuevos) y módulos de tier 2-3: brazos estabilizadores (retroceso/recarga), piernas amortiguadas, placas de blindaje. Exoesqueleto visible en el jugador (modelo 3D).

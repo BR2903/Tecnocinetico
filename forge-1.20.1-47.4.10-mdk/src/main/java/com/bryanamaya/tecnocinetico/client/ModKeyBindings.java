@@ -31,12 +31,6 @@ public final class ModKeyBindings {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.tecnocinetico");
     public static final KeyMapping VISOR = new KeyMapping("key.tecnocinetico.visor", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.tecnocinetico");
-    public static final KeyMapping SKILLS = new KeyMapping(
-            "key.tecnocinetico.skills",
-            KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_K,
-            "key.categories.tecnocinetico");
 
     /** Abrir el mapa del Reloj de Navegación. */
     public static final KeyMapping MAP = new KeyMapping("key.tecnocinetico.map", KeyConflictContext.IN_GAME,
@@ -55,7 +49,6 @@ public final class ModKeyBindings {
         @SubscribeEvent
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.register(RELOAD);
-            event.register(SKILLS);
             event.register(GEAR);
             event.register(VISOR);
             event.register(DASH);
@@ -73,11 +66,6 @@ public final class ModKeyBindings {
                 return;
             }
             Minecraft mc = Minecraft.getInstance();
-            while (SKILLS.consumeClick()) {
-                if (mc.player != null && mc.screen == null) {
-                    mc.setScreen(new SkillsScreen());
-                }
-            }
             while (GEAR.consumeClick()) {
                 if (mc.player != null && mc.screen == null) {
                     if (mc.player.getVehicle() instanceof com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity) {

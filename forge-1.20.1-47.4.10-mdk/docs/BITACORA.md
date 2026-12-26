@@ -1229,3 +1229,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Rendimiento: el cálculo de la explosión ya se hacía; romper bloques añade lo mismo que un TNT y con pocos objetos sueltos. El fuego cuesta lo que el fuego normal.
 - LEEME del modpack: explicado en la sección de servidor.
 - Ajuste (usuario: "la explosión es demasiada"): nueva opción `explosionBlockRadius` (1.0 por defecto, 0.5–6). En `ExplosionEvent.Detonate`, las explosiones de proyectiles de jugadores solo rompen los bloques cuyo centro está a esa distancia del punto de la explosión (el bloque del impacto y alguno pegado); el daño y el empujón a criaturas no cambian. Menos bloques = más ligero.
+
+## 2026-12-25 — Claude — Exoesqueleto, parte 1 (adiós a las habilidades)
+- Pedido del usuario: eliminar el árbol de habilidades y construir un exoesqueleto al que se le añaden piezas, unificando los gadgets. Decisiones en DISENO ("Exoesqueleto").
+- Quitado `skill/` (Skill, PlayerSkills, ClientSkillData, MiningSkillEvents), `SkillsScreen`, la tecla K, `SyncSkillsPacket` y sus textos. Efectos en el valor de nivel 0 (pistola 30 ticks de recarga, prensa 3 golpes, sin ahorro de martillo, retroceso ×1). Los datos viejos de habilidades en `PlayerPersisted` se ignoran.
+- Nuevo: `ExoFrameItem` (Marco de Exoesqueleto Mk I, 20 000 FE, sale de la mesa con un cuarto de carga), `ExoModuleItem` (Servos de Fuerza, puerto de brazos: +40 % picando/talando/cavando con la herramienta adecuada, 10 FE por bloque), `ExoEvents`. Recetas de tier 1 (hierro, cobre, transductor piezo-cúprico, bloque de redstone / pistón, acoplador cinético bruto).
+- `TacticalGear` 31→33 ranuras (marco y brazos), huecos abiertos por tier (sin marco 4+3 y sin puertos; Mk I 8+5 y todos los puertos), batería común, regalo de un Mk I a equipos anteriores con algo fuera del cinturón básico. Pantalla J: hueco del marco en la ventana del personaje, barra de batería, candados en los huecos cerrados, interruptor de brazos.
+- "Equipo Táctico" pasa a llamarse "Exoesqueleto" en los textos; la armadura vieja "Exo" pasa a "Armadura de Choque" (mismos ids).
+- GameTests: `ExoGameTests` (huecos por tier, migración con regalo, servos y batería); las pruebas de gadgets ponen un marco con `ExoGameTests.framed`. 136 pasan.

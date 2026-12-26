@@ -131,13 +131,13 @@ Pico de nivel hierro al 70 % de velocidad, 7 de daño, ataque lento. Golpea la P
 Recetas compartidas (`PressRecipes`): cobre+cristal → Transductor Piezo-Cúprico; losa de pizarra+redstone+cristal → Sustrato Lógico; hierro+Aleación Industrial+fragmento → Acoplador Cinético Bruto; cristal → 2 fragmentos.
 Automática: 20 000 FE, 40 FE/tick (4 000 FE por pieza, 5 s). Tolvas: entrada arriba/lados, salida abajo.
 
-### Habilidades (tecla K)
-| Habilidad | Entrena | Efecto |
-|---|---|---|
-| Manejo de Armas | acertar (+1) / matar (+4) mobs **hostiles** con la pistola | retroceso −6,5 %/nivel, recarga 30→20 ticks |
-| Ingeniería | fabricar en la prensa manual (+6) | golpes 3 (niv. 0-4) / 2 (5-9) / 1 (10); 5 %/nivel de no gastar martillo |
-| Minería Cinética | picar con el martillo (+1 bloque, +5 mineral) | +6 % velocidad/nivel |
-10 niveles; XP total para el nivel n = **100n + 40n(n−1)** (nivel 10 = 4.600 XP). **Progresión lenta a propósito: el usuario quiere que el mod sea difícil** (~750-800 bajas para maximizar Manejo de Armas). Se guardan en `PlayerPersisted` (sobreviven a la muerte).
+### Exoesqueleto (tecla J; sustituye a las habilidades desde 2026-12-25)
+- **Decisión del usuario:** el árbol de habilidades (tecla K) se eliminó: "no tiene sentido como está". Las mejoras del personaje vienen de **construir un exoesqueleto** y añadirle piezas; los gadgets se unifican en él.
+- Respuestas del usuario: se lleva **debajo** de la armadura (la armadura vieja "Exo" pasa a llamarse **Armadura de Choque**, mismos ids); **una batería común** (FE) para todo; la pantalla **J = exoesqueleto** (los bolsillos de munición y comida son del propio exoesqueleto); **por partes**, con pruebas entre cada una; **sin exoesqueleto solo hay un cinturón básico**; **marcos por tier** (Mk I/II/III: más puertos, bolsillos y batería; subir de marco conserva lo instalado porque los módulos están en los puertos, no en el marco).
+- Tier 1 (usuario): solo los **Servos de Fuerza**: picar, talar y cavar más rápido con **cualquier** herramienta adecuada (no solo el martillo). Brazos estabilizadores (retroceso/recarga), piernas amortiguadas y placas de blindaje le gustaron, pero **para tiers siguientes**.
+- Valores: sin marco 4 bolsillos de munición + 3 de comida y ningún puerto; Mk I 8 + 5 y todos los puertos (cara, espalda, pies, cinturón, muñecas, brazos), batería 20 000 FE. Mk II 12 + 7, Mk III 16 + 9 (pendientes). Servos: +40 % de velocidad, 10 FE por bloque.
+- Un hueco cerrado no funciona ni admite objetos, pero lo que hubiera se puede sacar. Quien ya tenía algo fuera del cinturón básico recibe un Mk I cargado al cargar el mundo.
+- Los efectos de las habilidades quedan en su valor de nivel 0: pistola recarga en 1,5 s, prensa 3 golpes, retroceso normal.
 
 ### Cuerpo de Enjambre
 Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura. Salto cinético a 3-10 bloques. Núcleo y ojos brillan. Suelta fragmentos, a veces Inercita en bruto.

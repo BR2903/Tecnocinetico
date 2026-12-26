@@ -42,7 +42,6 @@ public final class ClientWeaponEffects {
         com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.reset();
         DashClient.reset();
         com.bryanamaya.tecnocinetico.nether.ClientHazardData.reset();
-        com.bryanamaya.tecnocinetico.skill.ClientSkillData.reset();
     }
 
     private static void clear() {

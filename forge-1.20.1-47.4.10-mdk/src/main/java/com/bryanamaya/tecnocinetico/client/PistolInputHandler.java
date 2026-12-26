@@ -4,8 +4,6 @@ import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.item.custom.GunAnimState;
 import com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem;
 import com.bryanamaya.tecnocinetico.network.ModNetwork;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -91,7 +89,7 @@ public final class PistolInputHandler {
             boolean spinning = gun instanceof com.bryanamaya.tecnocinetico.item.weapon.MinigunItem
                     && com.bryanamaya.tecnocinetico.item.weapon.MinigunItem.spin(pistol) < 1.0F;   // aún no dispara
             if (gun.canFireNow(player, pistol) && !spinning) {
-                float mult = Skill.recoilMultiplier(PlayerSkills.getLevel(player, Skill.WEAPON_HANDLING))
+                float mult = 1.0F
                         * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player);
                 mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * gun.recoilFactor(pistol, player);
                 if (gun instanceof com.bryanamaya.tecnocinetico.item.weapon.FlamethrowerItem) {
@@ -113,7 +111,7 @@ public final class PistolInputHandler {
         }
         if (KineticPistolItem.canFireNow(player, pistol)) {
             // Predicción en el cliente: retroceso inmediato, sin esperar al servidor
-            float mult = Skill.recoilMultiplier(PlayerSkills.getLevel(player, Skill.WEAPON_HANDLING))
+            float mult = 1.0F
                         * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player);
             mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR);
             player.setXRot(player.getXRot() - KineticPistolItem.pitchKick() * mult);
@@ -147,7 +145,7 @@ public final class PistolInputHandler {
             } else {
                 if (railCharge >= com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.MIN_CHARGE) {
                     var g = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) player.getMainHandItem().getItem();
-                    float mult = Skill.recoilMultiplier(PlayerSkills.getLevel(player, Skill.WEAPON_HANDLING))
+                    float mult = 1.0F
                             * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
                             * Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * railCharge;
                     player.setXRot(player.getXRot() - g.stats().pitchKick() * mult);

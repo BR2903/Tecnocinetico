@@ -3,8 +3,6 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,9 +62,7 @@ public class ArcCasterItem extends PulseCannonItem {
             if (i == 0) WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, at, true);
             else bolt(level, from, at);
             cur.invulnerableTime = 0;
-            if (cur.hurt(WeaponDamage.energy(level, player), dmg) && cur instanceof Enemy) {
-                PlayerSkills.addXp(player, Skill.WEAPON_HANDLING, 1 + (cur.isAlive() ? 0 : 4));
-            }
+            cur.hurt(WeaponDamage.energy(level, player), dmg);
             struck.add(cur);
             dmg *= 0.8F;
             from = at;

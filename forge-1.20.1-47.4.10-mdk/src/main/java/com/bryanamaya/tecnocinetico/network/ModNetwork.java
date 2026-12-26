@@ -2,7 +2,6 @@ package com.bryanamaya.tecnocinetico.network;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem;
-import com.bryanamaya.tecnocinetico.skill.ClientSkillData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -94,9 +93,6 @@ public final class ModNetwork {
                 LanceFirePacket::handle, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(13, DashPacket.class, (m, b) -> {}, b -> new DashPacket(), DashPacket::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(1, SyncSkillsPacket.class,
-                SyncSkillsPacket::encode, SyncSkillsPacket::decode, SyncSkillsPacket::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     /**
@@ -131,24 +127,6 @@ public final class ModNetwork {
                     }
                 }
             });
-            ctx.get().setPacketHandled(true);
-        }
-    }
-
-    /** El servidor envía al cliente las habilidades del jugador (para retroceso, descripciones...). */
-    public record SyncSkillsPacket(CompoundTag skills) {
-
-        public static void encode(SyncSkillsPacket msg, FriendlyByteBuf buf) {
-            buf.writeNbt(msg.skills);
-        }
-
-        public static SyncSkillsPacket decode(FriendlyByteBuf buf) {
-            CompoundTag tag = buf.readNbt();
-            return new SyncSkillsPacket(tag == null ? new CompoundTag() : tag);
-        }
-
-        public static void handle(SyncSkillsPacket msg, Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> ClientSkillData.set(msg.skills));
             ctx.get().setPacketHandled(true);
         }
     }

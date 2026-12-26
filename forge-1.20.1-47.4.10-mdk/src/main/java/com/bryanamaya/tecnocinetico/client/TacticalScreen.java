@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Pantalla del Equipo Táctico: gadgets a la izquierda, el personaje en el centro, munición y comida a la
- * derecha, inventario abajo. Pestañas arriba para volver al inventario normal (ver {@link GearTabs}).
+ * Pantalla del Exoesqueleto (tecla J): puertos a la izquierda, el personaje en el centro con el marco y su batería,
+ * munición y comida a la derecha (bolsillos cerrados velados con candado), inventario abajo. Pestañas arriba para volver al inventario normal (ver {@link GearTabs}).
  */
 public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
 
@@ -33,7 +33,7 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         super.init();
         GearTabs.add(this, this::addRenderableWidget, false);
         int[][] pos = {{TacticalGear.FACE, 8, 18}, {TacticalGear.BACK, 8, 40}, {TacticalGear.FEET, 8, 62}, {TacticalGear.BELT, 8, 84},
-                {TacticalGear.WRIST, 8, 106}, {TacticalGear.WRIST_RIGHT, 98, 106}};
+                {TacticalGear.WRIST, 8, 106}, {TacticalGear.WRIST_RIGHT, 98, 106}, {TacticalGear.ARMS, 134, 106}};
         for (int[] s : pos) {
             addRenderableWidget(new GadgetToggle(leftPos + s[1] + 19, topPos + s[2] + 2, s[0]));
         }
@@ -45,6 +45,23 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         // personaje en la ventana central
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, leftPos + 61, topPos + 112, 40,
                 leftPos + 61 - mouseX, topPos + 45 - mouseY, minecraft.player);
+        // batería del marco (de abajo arriba)
+        ItemStack frame = menu.getSlot(TacticalGear.FRAME).getItem();
+        if (frame.getItem() instanceof com.bryanamaya.tecnocinetico.gear.ExoFrameItem f) {
+            int h = Math.round(95.0F * com.bryanamaya.tecnocinetico.gear.ExoFrameItem.energy(frame) / f.capacity());
+            g.fill(leftPos + 88, topPos + 115 - h, leftPos + 92, topPos + 115, 0xFFE8C547);
+        }
+        // huecos cerrados por el marco: velados, con un candado
+        for (int i = 0; i < TacticalGear.SIZE; i++) {
+            if (!TacticalGear.unlocked(menu.gear(), i)) {
+                int x = leftPos + TacticalMenu.POS[i][0], y = topPos + TacticalMenu.POS[i][1];
+                g.fill(x, y, x + 16, y + 16, 0xA0303236);
+                g.fill(x + 5, y + 8, x + 11, y + 13, 0xFF8A8F96);                    // candado
+                g.fill(x + 6, y + 4, x + 7, y + 8, 0xFF8A8F96);
+                g.fill(x + 9, y + 4, x + 10, y + 8, 0xFF8A8F96);
+                g.fill(x + 6, y + 4, x + 10, y + 5, 0xFF8A8F96);
+            }
+        }
     }
 
     @Override
@@ -64,7 +81,9 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         // ayuda al pasar por una ranura vacía del equipo
         var slot = getSlotUnderMouse();
         if (slot != null && slot.index < TacticalGear.SIZE && !slot.hasItem() && menu.getCarried().isEmpty()) {
-            String key = slot.index < TacticalGear.FOOD_START ? "gui.tecnocinetico.gear.hint.ammo"
+            String key = !TacticalGear.unlocked(menu.gear(), slot.index) ? (slot.index >= TacticalGear.FACE
+                    ? "gui.tecnocinetico.gear.hint.locked_port" : "gui.tecnocinetico.gear.hint.locked")
+                    : slot.index < TacticalGear.FOOD_START ? "gui.tecnocinetico.gear.hint.ammo"
                     : slot.index < TacticalGear.FACE ? "gui.tecnocinetico.gear.hint.food"
                     : "tooltip.tecnocinetico.gadget_slot." + TacticalGear.slotName(slot.index);
             g.renderTooltip(font, Component.translatable(key), mouseX, mouseY);
@@ -73,7 +92,7 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
 
     /** Icono de la pestaña del equipo. */
     static ItemStack tabIcon() {
-        return new ItemStack(ModItems.NIGHT_VISION_VISOR.get());
+        return new ItemStack(ModItems.EXO_FRAME_MK1.get());
     }
 
     static ItemStack inventoryIcon() {
@@ -91,7 +110,7 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
 
         private boolean on() {
             return minecraft == null || minecraft.player == null
-                    || TacticalGear.of(minecraft.player).map(g -> g.enabled(slot)).orElse(true);
+                    || TacticalGear.of(minecraft.player).map(g -> g.switchedOn(slot)).orElse(true);
         }
 
         @Override

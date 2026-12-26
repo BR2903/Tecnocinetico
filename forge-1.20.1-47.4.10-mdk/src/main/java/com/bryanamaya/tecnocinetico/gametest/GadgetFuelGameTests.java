@@ -19,7 +19,7 @@ public class GadgetFuelGameTests {
 
     @GameTest(template = "empty")
     public static void gadgetToggleSaves(GameTestHelper helper) {
-        TacticalGear g = new TacticalGear();
+        TacticalGear g = ExoGameTests.framed(new TacticalGear());
         g.items().setStackInSlot(TacticalGear.BACK, new ItemStack(ModItems.JETPACK.get()));
         helper.assertTrue(!g.active(TacticalGear.BACK).isEmpty(), "Encendido por defecto");
         g.setEnabled(TacticalGear.BACK, false);
@@ -31,7 +31,7 @@ public class GadgetFuelGameTests {
         old.remove("Enabled");
         old.putBoolean("VisorOn", false);
         copy.load(old);
-        helper.assertTrue(!copy.visorOn() && copy.enabled(TacticalGear.BACK), "No migra el visor apagado");
+        helper.assertTrue(!copy.switchedOn(TacticalGear.FACE) && copy.switchedOn(TacticalGear.BACK), "No migra el visor apagado");
         helper.succeed();
     }
 
@@ -39,7 +39,7 @@ public class GadgetFuelGameTests {
     public static void jetpackRefuelsFromInventory(GameTestHelper helper) {
         Player p = helper.makeMockPlayer();
         p.getInventory().clearContent();
-        TacticalGear g = TacticalGear.of(p).orElseThrow();
+        TacticalGear g = ExoGameTests.framed(TacticalGear.of(p).orElseThrow());
         ItemStack jet = new ItemStack(ModItems.JETPACK.get());
         jet.setDamageValue(jet.getMaxDamage() - 1);                                    // vacío
         g.items().setStackInSlot(TacticalGear.BACK, jet);

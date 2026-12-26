@@ -346,3 +346,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 
 ## Armas animadas por piezas (`tools/fp_guns_gen.py`, `tools/fp_preview.py`)
 `fp_guns_gen.py` construye cada arma por piezas (`models/item/fp/<arma>_<pieza>.json`, textura `item/gun/<arma>.png` con gunkit) y su modelo de objeto como suma de piezas (más la variante de recarga). Los pivotes (dict `REV`) deben coincidir con la clase de animación (`client/fp/RevolverFp`). `fp_preview.py` dibuja la primera persona (poses de cadera, apuntar, disparo, sprint y recarga) en `build/fp_preview.png` repitiendo las cuentas de Java: si cambias poses en Java, cámbialas allí. Después: `check_models.py` y `gui_fit.py <assets> "y-90;z25" revolver revolver_open`.
+
+## exo_gui_gen.py / exo_items_gen.py (Exoesqueleto)
+- `python tools/exo_gui_gen.py [preview.png]` retoca `textures/gui/tactical_gear.png` (la que ya existe): hueco del marco (31,104), puerto de brazos (134,106) y hueco de la barra de batería (x 88-91, y 20-114). Coincidir con `TacticalMenu.POS` y `TacticalScreen`. Ojo: `tactical_gui_gen.py` está desfasado (la textura la retocaron después varios scripts); no lo ejecutes sin rehacer esos retoques.
+- `python tools/exo_items_gen.py [preview.png]` dibuja los iconos planos de 32 px (marco Mk I, Servos de Fuerza) y sus modelos `item/generated`.

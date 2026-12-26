@@ -1,0 +1,95 @@
+package com.bryanamaya.tecnocinetico.gametest;
+
+import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.gear.ExoEvents;
+import com.bryanamaya.tecnocinetico.gear.ExoFrameItem;
+import com.bryanamaya.tecnocinetico.gear.TacticalGear;
+import com.bryanamaya.tecnocinetico.item.ModItems;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** Exoesqueleto: el marco abre bolsillos y puertos, batería común, Servos de Fuerza y el regalo de la migración. */
+@GameTestHolder(Tecnocinetico.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class ExoGameTests {
+
+    /** Pone un marco Mk I cargado (las pruebas de gadgets lo necesitan: sin marco los puertos están cerrados). */
+    public static TacticalGear framed(TacticalGear g) {
+        if (g.get(TacticalGear.FRAME).isEmpty()) {
+            g.items().setStackInSlot(TacticalGear.FRAME, frame());
+        }
+        return g;
+    }
+
+    private static ItemStack frame() {
+        return ((ExoFrameItem) ModItems.EXO_FRAME_MK1.get()).full();
+    }
+
+    @GameTest(template = "empty")
+    public static void frameOpensSlots(GameTestHelper h) {
+        TacticalGear g = new TacticalGear();
+        var items = g.items();
+        ItemStack rounds = new ItemStack(ModItems.KINETIC_ROUND.get(), 4);
+        h.assertTrue(items.insertItem(3, rounds.copy(), true).isEmpty(), "Sin marco, el bolsillo 4 (cinturón básico) debería estar abierto");
+        h.assertTrue(items.insertItem(4, rounds.copy(), true).getCount() == 4, "Sin marco, el bolsillo 5 debería estar cerrado");
+        h.assertTrue(items.insertItem(TacticalGear.BACK, new ItemStack(ModItems.JETPACK.get()), true).getCount() == 1, "Sin marco no hay puertos");
+        items.setStackInSlot(TacticalGear.BACK, new ItemStack(ModItems.JETPACK.get()));                 // ya estaba puesto
+        h.assertTrue(g.active(TacticalGear.BACK).isEmpty(), "Un puerto cerrado no debe funcionar");
+        h.assertTrue(items.insertItem(TacticalGear.FRAME, frame(), false).isEmpty(), "El marco no entra en su hueco");
+        h.assertTrue(g.tier() == 1 && !g.active(TacticalGear.BACK).isEmpty(), "Con el Mk I los puertos se abren");
+        h.assertTrue(items.insertItem(7, rounds.copy(), true).isEmpty() && items.insertItem(8, rounds.copy(), true).getCount() == 4,
+                "El Mk I abre 8 bolsillos de munición, no 9");
+        h.assertTrue(!items.extractItem(TacticalGear.FRAME, 1, false).isEmpty() && g.tier() == 0, "El marco se puede quitar");
+        h.assertTrue(!items.extractItem(TacticalGear.BACK, 1, false).isEmpty(), "Lo que hay en un hueco cerrado se puede sacar");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void preExoGearGetsFrame(GameTestHelper h) {
+        var old = new net.minecraftforge.items.ItemStackHandler(31);
+        old.setStackInSlot(TacticalGear.BACK, new ItemStack(ModItems.JETPACK.get()));
+        old.setStackInSlot(12, new ItemStack(ModItems.KINETIC_ROUND.get(), 9));
+        TacticalGear g = new TacticalGear();
+        g.load(old.serializeNBT());
+        h.assertTrue(g.items().getSlots() == TacticalGear.SIZE && g.tier() == 1 && g.energy() > 0
+                && g.get(TacticalGear.BACK).is(ModItems.JETPACK.get()) && g.get(12).getCount() == 9, "La migración debería regalar un Mk I sin perder nada");
+        TacticalGear fresh = new TacticalGear();
+        fresh.load(new net.minecraftforge.items.ItemStackHandler(31).serializeNBT());
+        h.assertTrue(fresh.tier() == 0, "Un equipo vacío no recibe marco");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void servosAndBattery(GameTestHelper h) {
+        var p = h.makeMockPlayer();
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+        TacticalGear g = TacticalGear.of(p).orElseThrow();
+        var stone = Blocks.STONE.defaultBlockState();
+        h.assertFalse(ExoEvents.servosHelp(p, stone), "Sin marco ni servos no hay ayuda");
+        ItemStack f = frame();
+        g.items().setStackInSlot(TacticalGear.FRAME, f);
+        g.items().setStackInSlot(TacticalGear.ARMS, new ItemStack(ModItems.POWER_SERVOS.get()));
+        h.assertTrue(ExoEvents.servosHelp(p, stone), "Los servos deberían ayudar a picar piedra con un pico");
+        h.assertFalse(ExoEvents.servosHelp(p, Blocks.OAK_LOG.defaultBlockState()), "Un pico no tala: sin ayuda");
+        int before = g.energy();
+        h.assertTrue(g.drain(ExoEvents.SERVO_FE) && g.energy() == before - ExoEvents.SERVO_FE, "La batería del marco no se gasta");
+        ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 5);
+        h.assertFalse(ExoEvents.servosHelp(p, stone), "Sin batería los servos no ayudan");
+        // se carga como cualquier batería FE (el Cargador lo usa)
+        int got = g.get(TacticalGear.FRAME).getCapability(ForgeCapabilities.ENERGY).map(e -> e.receiveEnergy(1000, false)).orElse(0);
+        h.assertTrue(got == 1000 && g.energy() == 1005, "El marco no recibe energía");
+        g.setEnabled(TacticalGear.ARMS, false);
+        h.assertFalse(ExoEvents.servosHelp(p, stone), "Apagados no deberían ayudar");
+        g.items().setStackInSlot(TacticalGear.FRAME, ItemStack.EMPTY);
+        g.items().setStackInSlot(TacticalGear.ARMS, ItemStack.EMPTY);
+        g.setEnabled(TacticalGear.ARMS, true);
+        h.succeed();
+    }
+}

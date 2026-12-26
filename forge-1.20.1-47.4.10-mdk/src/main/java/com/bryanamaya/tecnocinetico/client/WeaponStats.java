@@ -2,8 +2,6 @@ package com.bryanamaya.tecnocinetico.client;
 
 import com.bryanamaya.tecnocinetico.item.custom.KineticPistolItem;
 import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
-import com.bryanamaya.tecnocinetico.skill.ClientSkillData;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -27,14 +25,13 @@ public final class WeaponStats {
         if (s.getItem() instanceof KineticPistolItem) {
             float dmg = KineticPistolItem.getShotDamage(s);
             float cd = KineticPistolItem.shotCooldownTicks();
-            int level = Skill.WEAPON_HANDLING.levelForXp(ClientSkillData.getXp(Skill.WEAPON_HANDLING));
             int mag = KineticPistolItem.getMagSize(s);
             rows.add(new Row("damage", dmg, num(dmg), true));
             rows.add(new Row("rate", 20.0 / cd, num(20.0 / cd), true));
             rows.add(new Row("dps", dmg * 20.0 / cd, num(dmg * 20.0 / cd), true));
             rows.add(new Row("range", KineticPistolItem.getRange(s), num(KineticPistolItem.getRange(s)), true));
             rows.add(new Row("mag", mag, mag > 0 ? String.valueOf(mag) : "—", true));
-            double reload = KineticPistolItem.getReloadTicks(s, level) / 20.0;
+            double reload = KineticPistolItem.getReloadTicks(s) / 20.0;
             rows.add(new Row("reload", reload, num(reload) + " s", false));
         } else if (s.getItem() instanceof LongGunItem g) {
             var st = g.stats();

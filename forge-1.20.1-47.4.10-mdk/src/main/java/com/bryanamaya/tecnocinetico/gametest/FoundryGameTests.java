@@ -127,7 +127,7 @@ public class FoundryGameTests {
         grid.setItem(0, mk2.copy());
         helper.assertTrue(!recipe.matches(grid, level), "Se puede mejorar un Mk II otra vez");
         Player p = helper.makeMockPlayer();
-        TacticalGear.of(p).orElseThrow().items().setStackInSlot(TacticalGear.FEET, mk2);
+        ExoGameTests.framed(TacticalGear.of(p).orElseThrow()).items().setStackInSlot(TacticalGear.FEET, mk2);
         var e = new net.minecraftforge.event.entity.living.LivingKnockBackEvent(p, 1.0F, 1, 0);
         NetherHazards.knockback(e);
         helper.assertTrue(e.getStrength() == 0.0F, "Las Botas de Anclaje Mk II no anulan el empuje");

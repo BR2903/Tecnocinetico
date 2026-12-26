@@ -45,7 +45,7 @@ public class NetworkHackGameTests {
         p.moveTo(base.x, base.y, base.z, 0, 0);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, body.getBoundingBox().getCenter());
         p.setYHeadRot(p.getYRot());                                             // la mirada del jugador usa la cabeza
-        TacticalGear g = TacticalGear.of(p).orElseThrow();
+        TacticalGear g = ExoGameTests.framed(TacticalGear.of(p).orElseThrow());
         g.items().setStackInSlot(TacticalGear.WRIST_RIGHT, new ItemStack(ModItems.NETWORK_INTRUDER.get()));
         h.assertTrue(TacticalGear.accepts(TacticalGear.WRIST_RIGHT, new ItemStack(ModItems.NETWORK_INTRUDER.get()))
                 && TacticalGear.accepts(TacticalGear.WRIST, new ItemStack(ModItems.NETWORK_INTRUDER.get())), "El intrusor va en cualquier muñeca");

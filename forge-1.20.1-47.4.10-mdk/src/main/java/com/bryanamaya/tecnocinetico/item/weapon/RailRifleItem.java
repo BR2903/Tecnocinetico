@@ -2,8 +2,6 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -100,9 +98,6 @@ public class RailRifleItem extends LongGunItem {
                     com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, dmg, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)));
             if (hurt && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof net.minecraft.server.level.ServerLevel server) {
                 com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, dmg, dir);                         // impacto cinético
-            }
-            if (hurt && t instanceof Enemy) {
-                PlayerSkills.addXp(player, Skill.WEAPON_HANDLING, 1 + (t.isAlive() ? 0 : 4));
             }
             t.push(dir.x * 0.6 * charge, 0.15, dir.z * 0.6 * charge);
             dmg *= 0.75F;

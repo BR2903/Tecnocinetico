@@ -247,7 +247,7 @@ public final class GearEvents {
         for (int i = TacticalGear.FOOD_START; i < TacticalGear.FOOD_START + TacticalGear.FOOD_COUNT; i++) {
             ItemStack s = g.items().getStackInSlot(i);
             FoodProperties food = s.getFoodProperties(p);
-            if (s.isEmpty() || food == null) {
+            if (s.isEmpty() || food == null || !g.unlocked(i)) {                // bolsillo cerrado (sin marco): no se come
                 continue;
             }
             if (level + food.getNutrition() <= 22 || level <= 6) {

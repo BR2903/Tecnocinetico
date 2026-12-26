@@ -3,8 +3,6 @@ package com.bryanamaya.tecnocinetico.block.custom;
 import com.bryanamaya.tecnocinetico.block.entity.KineticAssemblyPressBlockEntity;
 import com.bryanamaya.tecnocinetico.block.entity.PressRecipes;
 import com.bryanamaya.tecnocinetico.item.ModItems;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +37,8 @@ public class KineticAssemblyPressBlock extends Block implements EntityBlock {
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
-    private static final int ENGINEERING_XP_PER_CRAFT = 6;
+    /** Golpes de martillo por pieza. */
+    private static final int PRESS_STRIKES = 3;
 
     public KineticAssemblyPressBlock() {
         super(Properties.of()
@@ -100,12 +99,7 @@ public class KineticAssemblyPressBlock extends Block implements EntityBlock {
         }
 
         if (isHammer) {
-            int engineering = PlayerSkills.getLevel(pPlayer, Skill.ENGINEERING);
-            KineticAssemblyPressBlockEntity.StrikeResult result =
-                    press.strike(pLevel, pPos, Skill.pressStrikes(engineering));
-            if (result == KineticAssemblyPressBlockEntity.StrikeResult.CRAFTED && pPlayer instanceof ServerPlayer sp) {
-                PlayerSkills.addXp(sp, Skill.ENGINEERING, ENGINEERING_XP_PER_CRAFT);
-            }
+            KineticAssemblyPressBlockEntity.StrikeResult result = press.strike(pLevel, pPos, PRESS_STRIKES);
             switch (result) {
                 case NO_RECIPE -> pLevel.playSound(null, pPos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.6f, 1.2f);
                 case STRUCK -> pLevel.playSound(null, pPos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 1.5f);
@@ -116,8 +110,7 @@ public class KineticAssemblyPressBlock extends Block implements EntityBlock {
                     server.sendParticles(ParticleTypes.CRIT, pPos.getX() + 0.5, pPos.getY() + 1.0, pPos.getZ() + 0.5,
                             8, 0.25, 0.1, 0.25, 0.2);
                 }
-                // Ingeniería: probabilidad de que el golpe no gaste el martillo
-                if (!pPlayer.isCreative() && pLevel.random.nextFloat() >= Skill.hammerSaveChance(engineering)) {
+                if (!pPlayer.isCreative()) {
                     inHand.hurtAndBreak(1, pPlayer, p -> p.broadcastBreakEvent(pHand));
                 }
             }

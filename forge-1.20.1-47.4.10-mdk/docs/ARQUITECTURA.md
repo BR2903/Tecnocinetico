@@ -76,13 +76,15 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 - Revisado contra duplicaciones (clics, Mayús, teclas numéricas, Q, arrastrar, doble clic).
 
 ### Red (`network/ModNetwork`)
-- `ReloadPistolPacket` (cliente→servidor, tecla R) y `SyncSkillsPacket` (servidor→cliente).
+- `ReloadPistolPacket` (cliente→servidor, tecla R). (`SyncSkillsPacket`, id 1, se quitó con las habilidades.)
 
 ### Teclas (`client/ModKeyBindings`)
-- R = recargar, K = habilidades. Categoría "Tecnocinético".
+- R = recargar. Categoría "Tecnocinético".
 
-### Habilidades (`skill/`)
-- `Skill` (enum con efectos y curva de XP), `PlayerSkills` (guarda en `PlayerPersisted`, `addXp`, sincroniza al entrar/reaparecer/cambiar de dimensión), `ClientSkillData` (copia en cliente), `MiningSkillEvents` (XP y velocidad del martillo). Pantalla `client/SkillsScreen`.
+### Exoesqueleto (`gear/`, antes Habilidades en `skill/`, eliminado)
+- `TacticalGear` (capacidad, 33 ranuras: 0-15 munición, 16-24 comida, 25-30 gadgets, 31 marco, 32 brazos): `tier()`, `unlocked(h, slot)` (estático, también para la copia del cliente del menú), `energy()`/`drain(fe)` (batería común), `enabled` = interruptor + puerto abierto, `switchedOn` = solo interruptor. `isItemValid` del inventario respeta los huecos cerrados; `ammoSources`, comer solo y los efectos (`active`) también. `load` regala un Mk I a equipos anteriores (31 ranuras) con algo fuera del cinturón básico.
+- `ExoFrameItem` (tier, capacidad; NBT `Energy`; capacidad FE en el stack que solo recibe → lo carga el `ChargerBlockEntity`), `ExoModuleItem` (puerto), `ExoEvents` (Servos: `BreakSpeed` en cliente y servidor con el equipo sincronizado, `BreakEvent` gasta FE).
+- `menu/TacticalMenu` (`gear()`, `mayPlace` con `unlocked`) + `client/TacticalScreen` (barra de batería, candados, interruptor del puerto de brazos). Textura retocada con `tools/exo_gui_gen.py`.
 
 ### Partículas (`particle/ModParticles`, `client/KineticParticle`)
 - Tres tipos con brillo propio; texturas en `textures/particle/`, definiciones en `assets/tecnocinetico/particles/`.

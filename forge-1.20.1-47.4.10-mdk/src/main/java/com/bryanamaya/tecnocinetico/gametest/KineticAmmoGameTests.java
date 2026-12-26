@@ -69,12 +69,13 @@ public class KineticAmmoGameTests {
         h.assertFalse(TacticalGear.accepts(TacticalGear.FOOD_START, new ItemStack(ModItems.FUEL_CANISTER.get())), "El combustible no va en comida");
         // el jetpack reposta solo desde una ranura de munición
         FakePlayer p = player(h);
-        TacticalGear g = TacticalGear.of(p).orElseThrow();
+        TacticalGear g = ExoGameTests.framed(TacticalGear.of(p).orElseThrow());
         ItemStack jet = new ItemStack(ModItems.JETPACK.get());
         jet.setDamageValue(jet.getMaxDamage() - 2);
         g.items().setStackInSlot(TacticalGear.BACK, jet);
-        g.items().setStackInSlot(last, new ItemStack(ModItems.FUEL_CANISTER.get(), 2));
-        h.assertTrue(GadgetFuel.autoRefuel(p, g, TacticalGear.BACK) && g.get(last).getCount() == 1,
+        int pocket = TacticalGear.AMMO_START + TacticalGear.ammoPockets(g.tier()) - 1;   // último bolsillo abierto del marco
+        g.items().setStackInSlot(pocket, new ItemStack(ModItems.FUEL_CANISTER.get(), 2));
+        h.assertTrue(GadgetFuel.autoRefuel(p, g, TacticalGear.BACK) && g.get(pocket).getCount() == 1,
                 "El jetpack no repostó desde la ranura de munición");
         h.succeed();
     }

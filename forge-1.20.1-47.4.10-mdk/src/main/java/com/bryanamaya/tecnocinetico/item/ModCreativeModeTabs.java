@@ -40,6 +40,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.FISSION_REACTOR_KIT.get());
                         out.accept(ModBlocks.CREATIVE_ENERGY_SOURCE.get());
                         // gadgets del Equipo Táctico (por tier)
+                        out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_MK1.get()).full());
+                        out.accept(ModItems.POWER_SERVOS.get());
                         out.accept(ModItems.NIGHT_VISION_VISOR.get());
                         out.accept(ModItems.VISOR_BATTERY.get());
                         out.accept(ModItems.AQUA_PROPULSOR.get());

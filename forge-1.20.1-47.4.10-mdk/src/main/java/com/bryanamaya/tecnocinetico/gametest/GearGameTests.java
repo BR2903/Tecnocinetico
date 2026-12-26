@@ -23,7 +23,7 @@ public class GearGameTests {
     private static TacticalGear gear(GameTestHelper helper, Player p) {
         var g = TacticalGear.of(p);
         helper.assertTrue(g.isPresent(), "El jugador no tiene Equipo Táctico (capacidad sin enganchar)");
-        return g.get();
+        return ExoGameTests.framed(g.get());
     }
 
     @GameTest(template = "empty")
@@ -188,7 +188,7 @@ public class GearGameTests {
         sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         sp.setHealth(sp.getMaxHealth());
         ItemStack thr = new ItemStack(ModItems.DASH_THRUSTER.get());
-        var gear = TacticalGear.of(sp).orElseThrow();
+        var gear = ExoGameTests.framed(TacticalGear.of(sp).orElseThrow());
         gear.items().setStackInSlot(TacticalGear.BELT, thr);
         com.bryanamaya.tecnocinetico.gear.DashEvents.serverDash(sp);
         boolean drained = gear.get(TacticalGear.BELT).getDamageValue() == com.bryanamaya.tecnocinetico.gear.DashEvents.COST;

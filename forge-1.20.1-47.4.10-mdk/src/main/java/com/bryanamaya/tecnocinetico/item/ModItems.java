@@ -297,6 +297,12 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.DRONE, 0x2A2D34, 0x46D2E6, new Item.Properties()));
     public static final RegistryObject<Item> SENTRY_TURRET_SPAWN_EGG = ITEMS.register("sentry_turret_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.SENTRY_TURRET, 0x26282E, 0xD6A828, new Item.Properties()));
+    // Exoesqueleto: marco (batería común FE, abre bolsillos y puertos) y módulos de mejora
+    public static final RegistryObject<Item> EXO_FRAME_MK1 = ITEMS.register("exo_frame_mk1",
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, new Item.Properties()));
+    public static final RegistryObject<Item> POWER_SERVOS = ITEMS.register("power_servos",
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.ARMS,
+                    "tooltip.tecnocinetico.power_servos", new Item.Properties()));
     // Gadgets del Equipo Táctico (batería = durabilidad; ranuras: cara, espalda, pies)
     public static final RegistryObject<Item> NIGHT_VISION_VISOR = ITEMS.register("night_vision_visor",
             () -> new com.bryanamaya.tecnocinetico.gear.GadgetItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.FACE, 1200, "tooltip.tecnocinetico.night_vision_visor", new Item.Properties()));

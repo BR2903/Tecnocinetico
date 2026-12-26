@@ -2,8 +2,6 @@ package com.bryanamaya.tecnocinetico.item.custom;
 
 import com.bryanamaya.tecnocinetico.client.PistolClientExtensions;
 import com.bryanamaya.tecnocinetico.item.ModItems;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
@@ -90,15 +88,14 @@ public class KineticPistolItem extends Item {
         return WeaponModule.has(stack, WeaponModule.SEEKER) ? SEEKER_AIM_ASSIST : AIM_ASSIST;
     }
 
-    public static int getReloadTicks(ItemStack stack, int weaponLevel) {
-        int base = Skill.reloadTicks(weaponLevel);
+    public static int getReloadTicks(ItemStack stack) {
+        int base = BASE_RELOAD_TICKS;
         return WeaponModule.has(stack, WeaponModule.QUICK_RELOAD) ? Math.round(base * QUICK_RELOAD_FACTOR) : base;
     }
     private static final float BASE_PITCH_KICK = 2.5F;
     private static final float BASE_YAW_KICK = 1.2F;
-    // Progresión lenta: ~6 XP por mob hostil abatido (unas 750-800 bajas para el nivel 10)
-    private static final int XP_PER_HIT = 1;
-    private static final int XP_PER_KILL = 4;
+    /** Recarga: 1,5 s. */
+    private static final int BASE_RELOAD_TICKS = 30;
 
     private static final String TAG_AMMO = "Ammo";
     /** Cargador puesto: 0 ninguno, 1 Cargador, 2 Cargador Ampliado. */
@@ -355,10 +352,6 @@ public class KineticPistolItem extends Item {
         player.playNotifySound(ModSounds.PISTOL_HIT.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
 
         // Práctica: solo cuentan los mobs HOSTILES (no animales, soportes de armadura ni objetos)
-        if (hurt && target instanceof Enemy && player instanceof ServerPlayer sp) {
-            int xp = XP_PER_HIT + (target.isAlive() ? 0 : XP_PER_KILL);
-            PlayerSkills.addXp(sp, Skill.WEAPON_HANDLING, xp);
-        }
     }
 
     /**
@@ -478,7 +471,7 @@ public class KineticPistolItem extends Item {
                     ModSounds.PISTOL_DRY_FIRE.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             return;
         }
-        int ticks = getReloadTicks(pistol, PlayerSkills.getLevel(player, Skill.WEAPON_HANDLING));
+        int ticks = getReloadTicks(pistol);
         CompoundTag tag = pistol.getOrCreateTag();
         tag.put(TAG_PENDING, pending);
         tag.putInt(TAG_RELOAD_LEFT, ticks);
@@ -592,26 +585,5 @@ public class KineticPistolItem extends Item {
                 stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.pistol_help",
                 Component.keybind("key.tecnocinetico.reload")).withStyle(ChatFormatting.DARK_GRAY));
-        // tooltip de habilidad (en el cliente, con los datos sincronizados)
-        if (level != null && level.isClientSide()) {
-            addSkillTooltip(stack, tooltip);
-        }
-    }
-
-    private static void addSkillTooltip(ItemStack stack, List<Component> tooltip) {
-        Skill skill = Skill.WEAPON_HANDLING;
-        int xp = com.bryanamaya.tecnocinetico.skill.ClientSkillData.getXp(skill);
-        int lvl = skill.levelForXp(xp);
-        if (lvl >= skill.maxLevel()) {
-            tooltip.add(Component.translatable("tooltip.tecnocinetico.skill_max", skill.displayName(), lvl)
-                    .withStyle(ChatFormatting.GOLD));
-        } else {
-            tooltip.add(Component.translatable("tooltip.tecnocinetico.skill_level", skill.displayName(), lvl,
-                    xp - Skill.totalXpForLevel(lvl), Skill.totalXpForLevel(lvl + 1) - Skill.totalXpForLevel(lvl))
-                    .withStyle(ChatFormatting.GOLD));
-        }
-        int recoilReduction = Math.round((1.0F - Skill.recoilMultiplier(lvl)) * 100);
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.weapon_bonus", recoilReduction,
-                String.format("%.2f", getReloadTicks(stack, lvl) / 20.0F)).withStyle(ChatFormatting.DARK_AQUA));
     }
 }

@@ -11,7 +11,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Menú del Equipo Táctico: las 18 ranuras de {@link TacticalGear} + el inventario del jugador.
+ * Menú del Exoesqueleto (antes Equipo Táctico): las ranuras de {@link TacticalGear} + el inventario del jugador.
  * En el servidor usa el equipo real del jugador; en el cliente una copia vacía que el menú sincroniza.
  * Las posiciones deben coincidir con la textura gui/tactical_gear.png (tools/tactical_gui_gen.py).
  */
@@ -33,6 +33,15 @@ public class TacticalMenu extends AbstractContainerMenu {
         POS[TacticalGear.BELT] = new int[]{8, 84};
         POS[TacticalGear.WRIST] = new int[]{8, 106};
         POS[TacticalGear.WRIST_RIGHT] = new int[]{98, 106};                                     // bajo la munición
+        POS[TacticalGear.FRAME] = new int[]{31, 104};                                           // en la ventana del personaje
+        POS[TacticalGear.ARMS] = new int[]{134, 106};
+    }
+
+    private final IItemHandler gear;
+
+    /** Las ranuras del exoesqueleto (reales en el servidor, copia sincronizada en el cliente). */
+    public IItemHandler gear() {
+        return gear;
     }
 
     /** Cliente. */
@@ -43,12 +52,13 @@ public class TacticalMenu extends AbstractContainerMenu {
     /** Servidor: con el equipo real del jugador. */
     public TacticalMenu(int id, Inventory inv, IItemHandler gear) {
         super(ModMenus.TACTICAL_GEAR.get(), id);
+        this.gear = gear;
         for (int i = 0; i < TacticalGear.SIZE; i++) {
             final int slot = i;
             addSlot(new SavingSlot(gear, i, POS[i][0], POS[i][1]) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return TacticalGear.accepts(slot, stack);
+                    return TacticalGear.accepts(slot, stack) && TacticalGear.unlocked(gear, slot);   // huecos cerrados: solo sacar
                 }
 
                 @Override

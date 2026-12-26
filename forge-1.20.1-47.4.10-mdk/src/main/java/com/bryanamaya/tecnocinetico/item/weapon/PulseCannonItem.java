@@ -3,8 +3,6 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
-import com.bryanamaya.tecnocinetico.skill.PlayerSkills;
-import com.bryanamaya.tecnocinetico.skill.Skill;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -86,9 +84,6 @@ public class PulseCannonItem extends LongGunItem {
             t.invulnerableTime = 0;
             if (t.hurt(WeaponDamage.energy(level, player), dmg)) {
                 hits++;
-                if (t instanceof Enemy) {
-                    PlayerSkills.addXp(player, Skill.WEAPON_HANDLING, 1 + (t.isAlive() ? 0 : 4));
-                }
             }
             double kb = 2.2 * (1.0 - d / (RANGE + 4.0)) * (1.0 - t.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) * 0.7);
             t.setDeltaMovement(t.getDeltaMovement().add(look.x * kb, 0.35 + Math.max(0, look.y) * kb * 0.5, look.z * kb));

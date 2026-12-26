@@ -82,7 +82,7 @@ public class MapGameTests {
         h.assertTrue(data.visibleTo(a.getUUID()).size() == 2 && data.visibleTo(b.getUUID()).size() == 1
                 && data.visibleTo(b.getUUID()).get(0).name().equals("Mina"), "Visibilidad de marcadores incorrecta");
         // la muñeca también cuenta
-        TacticalGear.of(b).ifPresent(g -> g.items().setStackInSlot(TacticalGear.WRIST, new ItemStack(ModItems.WRIST_MAP.get())));
+        TacticalGear.of(b).ifPresent(g -> ExoGameTests.framed(g).items().setStackInSlot(TacticalGear.WRIST, new ItemStack(ModItems.WRIST_MAP.get())));
         h.assertTrue(MapEvents.hasWatch(b), "El reloj en la muñeca no cuenta");
         var mina = data.markers().stream().filter(m -> m.name().equals("Mina")).findFirst().orElseThrow();
         MapEvents.action(b, MapPackets.Action.remove(mina.id()));
@@ -124,7 +124,7 @@ public class MapGameTests {
         old.setStackInSlot(18, new ItemStack(ModItems.DASH_THRUSTER.get()));                  // cinturón en el formato de la v1
         CompoundTag tag = old.serializeNBT();
         tag.putByte("Enabled", (byte) 0b0111);                               // el cinturón apagado
-        TacticalGear gear = new TacticalGear();
+        TacticalGear gear = ExoGameTests.framed(new TacticalGear());
         gear.load(tag);
         h.assertTrue(gear.items().getSlots() == TacticalGear.SIZE && gear.get(TacticalGear.BELT).is(ModItems.DASH_THRUSTER.get())
                 && !gear.enabled(TacticalGear.BELT) && gear.enabled(TacticalGear.WRIST), "Migración del equipo a 20 ranuras incorrecta");

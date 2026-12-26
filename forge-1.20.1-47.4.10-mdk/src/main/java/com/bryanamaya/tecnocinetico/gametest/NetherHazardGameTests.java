@@ -21,7 +21,7 @@ public class NetherHazardGameTests {
     private static TacticalGear gear(GameTestHelper helper, Player p) {
         var g = TacticalGear.of(p);
         helper.assertTrue(g.isPresent(), "El jugador no tiene Equipo Táctico");
-        return g.get();
+        return ExoGameTests.framed(g.get());
     }
 
     private static void seconds(Player p, int n, float heat, boolean ashy) {
