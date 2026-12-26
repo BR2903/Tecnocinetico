@@ -98,6 +98,7 @@ public final class FirstPersonGuns {
         /** Balas que había al empezar la recarga (las demás eran vainas gastadas: salen expulsadas). */
         public int ammoAtStart;
         public float spinTarget, spin, sprint;
+        long lastShot = Long.MIN_VALUE;
         float last;
 
         State update(ItemStack stack, float now) {
@@ -134,7 +135,14 @@ public final class FirstPersonGuns {
                 spin -= 3600;
             }
             var p = Minecraft.getInstance().player;
-            boolean sprinting = p != null && p.isSprinting() && !loading;
+            // al disparar corriendo, el arma sube de golpe a la posición de tiro y no vuelve a bajar hasta un poco después
+            long shot = com.bryanamaya.tecnocinetico.item.custom.GunAnimState.lastShotTick;
+            if (shot != lastShot) {
+                lastShot = shot;
+                sprint = 0;
+            }
+            boolean shotRecently = now - shot < 20;
+            boolean sprinting = p != null && p.isSprinting() && !loading && !shotRecently;
             sprint += ((sprinting ? 1 : 0) - sprint) * (1 - (float) Math.exp(-dt * 0.35F));
             return this;
         }
