@@ -475,6 +475,30 @@ def pc(aim=0., reload=0., sprint=0., cell=(0, 0, 0), hand=None, mods=0, clamp=0.
     return q
 
 
+def ac(aim=0., reload=0., sprint=0., cell=(0, 0, 0), hand=None, mods=0, arc=False):
+    GR = np.array([8, 9.4, 8.5]); SI = np.array([8, 15.2, 6.9]); FO = np.array([8, 10.2, -3.5])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.34, -.44, -.74]); aa = np.array([0, 0, -.30]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.10, -.30, -.68]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
+    pitch = 10 * reload - 26 * sprint; yaw = 22 * reload + 40 * sprint + 13 * (1 - aim) * (1 - reload) * (1 - sprint); roll = -30 * reload - 12 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/arc_caster_frame", root)
+    for bit, nm in ((1, "chain"), (2, "ionizer"), (4, "capacitor")):
+        if mods & bit: q += model_quads("fp/arc_caster_" + nm, root)
+    if cell is not None: q += model_quads("fp/arc_caster_cell", root @ T(*(np.array(cell) / 16)))
+    if arc: q += model_quads("fp/arc_caster_arc", root) + model_quads("fp/arc_caster_coil", root)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(FO[0], FO[1] - .4, FO[2]); lpalm = gd(0, 1, 0)
+    if hand is not None:
+        left = gp(hand[0], hand[1] - .4, hand[2] + .5); lpalm = gd(0, 1, .25)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]), lpalm)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -675,6 +699,12 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "ac":
+        CG = np.array([8, 7.2, 2.7])
+        shots = [("cadera", ac()), ("disparo", ac(arc=True)), ("modulos", ac(mods=7)),
+                 ("saca", ac(reload=1, cell=(0, -3.6, .4), hand=CG + [0, -3.6, .4])),
+                 ("trae otra", ac(reload=1, cell=(-2, -4.5, 3), hand=CG + [-2, -4.5, 3])), ("mete", ac(reload=1, hand=CG)),
+                 ("apuntando", ac(aim=1)), ("corriendo", ac(sprint=1)), ("cadera mods", ac(mods=5, arc=True))]
     if len(sys.argv) > 1 and sys.argv[1] == "pc":
         CG = np.array([4.6, 12.3, 1.8]); CL = np.array([4.7, 13.8, 1.8])
         shots = [("cadera", pc()), ("disparo (anillos)", pc(rings=3)), ("modulos", pc(mods=7)),

@@ -1888,6 +1888,120 @@ def pulse_cannon():
     model("pulse_cannon", pc_frame() + pc_clamp() + pc_cell(False), GUN_DISPLAY, overrides, group="pulse_cannon")
 
 
+# ============================================================================ arco voltaico
+# Arco Voltaico (tier 3): dos electrodos de cobre en horquilla (arriba y abajo de la boca) con aislantes de cerámica y
+# puntas de cinetrita, cámara de bobina de vidrio con espiras de cobre dentro de una jaula de acero, cuerpo de inercita
+# con aisladores y barra de cobre arriba, célula de impulso VERTICAL bajo el cuerpo (se cambia como un cargador),
+# guardamanos bajo la cámara, pistolete y culata de esqueleto.
+# Piezas: frame, cell / cell_spent, arc (chispa en zigzag entre los electrodos), coil (bobina encendida) y módulos:
+# chain (Bobina de Cadena: espiras de latón), ionizer (Ionizador: tercer electrodo lateral), capacitor (Condensador de
+# Descarga encima).
+AC = {"axis": (8.0, 13.0), "coil_z": (-6.5, -5.2, -3.9, -2.6, -1.3), "cell": (7.1, 6.6, 1.5, 8.9, 10.4, 3.9)}
+
+
+def ac_frame():
+    cx, cy = AC["axis"]
+    p = []
+    for y0, y1, ty0, ty1 in ((14.2, 14.7, 13.6, 14.2), (11.3, 11.8, 11.8, 12.4)):        # electrodos en horquilla
+        p.append(box(7.55, y0, -12.6, 8.45, y1, -7.0, "copper"))
+        p.append(box(7.6, ty0, -12.9, 8.4, ty1, -12.3, "copper"))
+        p.append(box(7.65, ty0 + .1, -13.1, 8.35, ty1 - .1, -12.9, "cyan"))
+        p.append(box(7.3, y0 - .25, -8.6, 8.7, y1 + .25, -7.2, "ceramic"))
+    p += octo(cx, cy, -7.0, 0.4, 1.05, "glass")                                         # cámara de la bobina
+    for z in AC["coil_z"]:
+        p += oct_ring(cx, cy, z, z + .3, 1.3, .25, "copper")
+    for x in (6.55, 9.05):                                                             # jaula
+        for y in (11.55, 14.05):
+            p.append(box(x, y, -7.2, x + .4, y + .4, 0.6, "steel"))
+    p.append(box(6.5, 11.5, -7.4, 9.5, 14.5, -7.0, "steel_dark"))                       # placa delantera de la jaula
+    p.append(box(7.4, 12.4, -7.42, 8.6, 13.6, -7.4, "black"))
+    p.append(box(6.7, 10.4, 0.4, 9.3, 14.4, 7.2, "inercita"))                           # cuerpo
+    p.append(box(6.65, 10.9, 4.4, 6.7, 13.6, 6.8, "graphite"))
+    for z in (1.0, 3.6):                                                               # aisladores y barra arriba (bajos:
+        p.append(box(7.6, 14.4, z, 8.4, 14.75, z + .7, "ceramic"))                     # no tapan la mira)
+        p.append(box(7.45, 14.75, z - .15, 8.55, 14.9, z + .85, "brass"))
+    p.append(box(7.85, 14.9, 1.0, 8.15, 15.0, 4.45, "copper"))
+    # alza y punto
+    p.append(box(7.55, 14.4, 6.6, 8.45, 15.0, 7.2, "steel_dark"))
+    p.append(box(7.55, 15.0, 6.6, 7.8, 15.4, 7.2, "steel_dark"))
+    p.append(box(8.2, 15.0, 6.6, 8.45, 15.4, 7.2, "steel_dark"))
+    p.append(box(7.9, 14.4, 0.0, 8.1, 15.4, 0.4, "steel_dark"))
+    # brocal de la célula
+    p.append(box(6.95, 10.0, 1.3, 9.05, 10.4, 4.1, "steel_dark"))
+    # guardamanos bajo la cámara
+    p.append(box(7.2, 10.2, -6.6, 8.8, 11.4, 0.4, "rubber"))
+    # pistolete, guardamonte, gatillo
+    p.append(box(7.25, 7.0, 7.6, 8.75, 10.4, 9.0, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.4, 8.2]}))
+    p.append(box(7.75, 9.7, 5.4, 8.25, 9.95, 7.6, "steel_dark"))
+    p.append(box(7.75, 9.7, 5.2, 8.25, 10.4, 5.45, "steel_dark"))
+    p.append(box(7.86, 10.0, 6.4, 8.14, 10.4, 6.7, "steel_hi"))
+    # culata de esqueleto
+    p.append(box(7.3, 12.2, 7.2, 8.7, 13.0, 15.6, "steel_dark"))
+    p.append(box(7.3, 10.2, 9.6, 8.7, 11.0, 15.6, "steel_dark"))
+    p.append(box(7.1, 9.8, 15.6, 8.9, 14.2, 16.6, "rubber"))
+    return p
+
+
+def ac_cell(spent):
+    x0, y0, z0, x1, y1, z1 = AC["cell"]
+    win = "glass" if spent else "cyan"
+    return [box(x0, y0, z0, x1, y1, z1, "graphite"), box(x0 - .05, y0 + .6, z0 + .5, x0, y1 - .5, z1 - .5, win),
+            box(x1, y0 + .6, z0 + .5, x1 + .05, y1 - .5, z1 - .5, win), box(x0 - .1, y0 - .3, z0 - .1, x1 + .1, y0, z1 + .1, "steel"),
+            box(x0 + .5, y0 + .6, z0 - .05, x1 - .5, y1 - .5, z0, win)]
+
+
+def ac_arc():
+    """Chispa en zigzag entre la punta de arriba (y 13.6) y la de abajo (y 12.4), delante de la boca."""
+    pts = [(8.0, 13.6), (8.35, 13.3), (7.7, 13.05), (8.3, 12.8), (7.8, 12.6), (8.0, 12.4)]
+    p = []
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        p.append(box(min(xa, xb) - .06, min(ya, yb), -13.0, max(xa, xb) + .06, max(ya, yb), -12.85, "cyan"))
+    return p
+
+
+def ac_coil():
+    cx, cy = AC["axis"]
+    return [box(cx - .2, cy - .2, -6.8, cx + .2, cy + .2, 0.2, "cyan")]
+
+
+def ac_chain():
+    cx, cy = AC["axis"]
+    p = []
+    for z in AC["coil_z"]:
+        p += oct_ring(cx, cy, z + .55, z + .85, 1.4, .25, "brass")
+    return p
+
+
+def ac_ionizer():
+    return [box(9.5, 12.75, -12.0, 9.95, 13.25, -6.8, "copper"), box(9.45, 12.7, -12.4, 10.0, 13.3, -12.0, "ceramic"),
+            box(9.55, 12.8, -12.6, 9.9, 13.2, -12.4, "cyan"), box(9.3, 12.5, -7.0, 10.1, 13.5, -6.2, "ceramic")]
+
+
+def ac_capacitor():
+    """En el costado derecho del cuerpo (encima taparía la mira)."""
+    return [box(9.3, 10.9, 1.0, 10.5, 13.9, 5.6, "graphite"), box(10.5, 11.3, 1.4, 10.8, 13.5, 2.6, "copper"),
+            box(10.5, 11.3, 3.9, 10.8, 13.5, 5.1, "copper")]
+
+
+def arc_caster():
+    parts = {"frame": ac_frame(), "cell": ac_cell(False), "cell_spent": ac_cell(True), "arc": ac_arc(), "coil": ac_coil(),
+             "chain": ac_chain(), "ionizer": ac_ionizer(), "capacitor": ac_capacitor()}
+    for name, els in parts.items():
+        model(f"fp/arc_caster_{name}", els, NONE_DISPLAY, group="arc_caster")
+    overrides = []
+    for m in range(8):
+        name = "arc_caster" if m == 0 else f"arc_caster_m{m}"
+        fixed = ac_frame() + (ac_chain() if m & 1 else []) + (ac_ionizer() if m & 2 else []) + (ac_capacitor() if m & 4 else [])
+        model(f"{name}_cell_out", fixed, GUN_DISPLAY, group="arc_caster")
+        if m:
+            model(name, fixed + ac_cell(False), GUN_DISPLAY, group="arc_caster")
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_cell_out"})
+    model("arc_caster", ac_frame() + ac_cell(False), GUN_DISPLAY, overrides, group="arc_caster")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1904,8 +2018,9 @@ if __name__ == "__main__":
     minigun()
     rail_rifle()
     pulse_cannon()
+    arc_caster()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso, arco voltaico)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

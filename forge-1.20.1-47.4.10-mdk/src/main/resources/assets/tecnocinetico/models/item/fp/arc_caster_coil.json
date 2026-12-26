@@ -1,0 +1,82 @@
+{
+  "credit": "Tecnocinetico - gunkit.py",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "tecnocinetico:item/gun/arc_caster",
+    "particle": "tecnocinetico:item/gun/arc_caster"
+  },
+  "elements": [
+    {
+      "from": [
+        7.8,
+        12.8,
+        -6.8
+      ],
+      "to": [
+        8.2,
+        13.2,
+        0.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            10.25,
+            14.625,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.625,
+            10.25,
+            14.75,
+            10.375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            9.375,
+            14.125,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            9.5,
+            2.625,
+            9.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.75,
+            0.0,
+            7.875,
+            2.625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.875,
+            0.0,
+            8.0,
+            2.625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {}
+}

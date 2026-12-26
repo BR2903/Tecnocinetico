@@ -27,7 +27,7 @@ from gunkit import el  # noqa: E402 (cada arma se pinta en su propia textura ite
 from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
-GROUPS = [ "arc_caster"]
+GROUPS = []   # ya no quedan armas con módulos aquí (todas en fp_guns_gen.py)
 
 
 # ---------------------------------------------------------------- escopeta de caño (dos cañones, basculante)
@@ -289,26 +289,10 @@ if __name__ == "__main__":
     # se ordenan por máscara y luego por recarga.
     # la escopeta de caño la genera fp_guns_gen.py (por piezas, con animación en primera persona)
     # el rifle de cerrojo, la escopeta de corredera, el rifle semiautomático, el subfusil, el fusil de asalto, el francotirador y la ametralladora ligera los genera fp_guns_gen.py (por piezas, con animación en primera persona)
-    for base, fn, alt in (
-                          ("arc_caster", arc_caster, "cell_out")):
-        overrides = []
-        for m in range(8):
-            name = base if m == 0 else f"{base}_m{m}"
-            model(f"{name}_{alt}", fn(True, m), GUN_DISPLAY)
-            if m:
-                model(name, fn(False, m), GUN_DISPLAY)
-                overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
-                                  "model": f"tecnocinetico:item/{name}"})
-            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
-                              "model": f"tecnocinetico:item/{name}_{alt}"})
-        model(base, fn(False, 0), GUN_DISPLAY, overrides)
+    # las armas largas con módulos las genera fp_guns_gen.py (por piezas, con animación en primera persona)
     model("core_fighter", core_fighter_mini(), SMALL)
     # la minigun la genera fp_guns_gen.py (por piezas, con animación en primera persona)
     # el revólver y el lanzacohetes los genera fp_guns_gen.py (por piezas, con animación en primera persona)
-    for base, fn, alt in (("arc_caster", arc_caster, "cell_out"),):
-        model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
-        model(base, fn(False), GUN_DISPLAY,
-              [{"predicate": {"tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{base}_{alt}"}])
     model("kinetic_blade", kinetic_blade(), HANDHELD)
     model("fuel_canister", fuel_canister(), SMALL)
     model("guided_rocket", guided_rocket(), SMALL)
