@@ -342,6 +342,29 @@ def lmg_edge(c):
     return (v + .5) * 16
 
 
+def flame(aim=0., reload=0., sprint=0., tank=(0, 0, 0), twist=0., hand=None, fuel=1., rc=None):
+    GR = np.array([8, 9.4, 7.3]); SI = np.array([8, 17.6, 5.0]); FO = np.array([8, 9.9, -1.8])
+    rc = rc or dict(a=(-.02, -.32, -.85), p=0, y=70, r=25)
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.40, -.50]); aa = np.array([0, 0, -.34]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array(rc["a"]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.46, -.30]) - anchor) * sprint
+    pitch = rc["p"] * reload - 24 * sprint; yaw = rc["y"] * reload + 40 * sprint; roll = rc["r"] * reload - 12 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/flamethrower_frame", root) + model_quads("fp/flamethrower_pilot", root)
+    q += model_quads("fp/flamethrower_needle", root @ rot_about((8, 15.05, 3.95), "z", 120 - 240 * fuel))
+    if tank is not None: q += model_quads("fp/flamethrower_tank", root @ T(*(np.array(tank) / 16)) @ rot_about((5.85, 12.5, 2.5), "z", twist))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(FO[0] - .3, FO[1], FO[2]); lpalm = gd(1, 0, 0)
+    if hand is not None:
+        left = gp(hand[0] - .3, hand[1], hand[2]); lpalm = gd(1, 0, 0)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]) + (np.array([-.55, -1.25, -.40]) - np.array([-.22, -1.10, -.30])) * reload, lpalm)
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -530,6 +553,20 @@ if __name__ == "__main__":
             for pp in (.3, .6):
                 shots.append((str(cfg["y"]) + "/" + str(cfg["r"]) + " p=" + str(pp), sniper(reload=1, lift=1, back=1, p=pp)))
             shots.append(("cerrojo", sniper(reload=1, lift=1, back=1)))
+    if len(sys.argv) > 1 and sys.argv[1] == "flame":
+        TG = np.array([4.8, 12.4, 2.5])
+        shots = [("cadera", flame()), ("apuntando", flame(aim=1)), ("corriendo", flame(sprint=1)),
+                 ("desenrosca", flame(reload=1, twist=-180, hand=TG, fuel=.4)), ("lo baja", flame(reload=1, tank=(-1.5, -2.5, 0), twist=-360, hand=TG + [-1.5, -2.5, 0], fuel=0)),
+                 ("trae otro", flame(reload=1, tank=(-2, -6, 4), hand=TG + [-2, -6, 4], fuel=0)),
+                 ("enrosca", flame(reload=1, twist=-200, hand=TG, fuel=.5)), ("vacio", flame(fuel=0)), ("lleno", flame(fuel=1))]
+    if len(sys.argv) > 1 and sys.argv[1] == "flr":
+        TG = np.array([6.9, 10.0, 2.7]); shots = []
+        for rc in (dict(a=(.0, -.18, -.95), p=0, y=70, r=-60), dict(a=(.0, -.14, -.95), p=10, y=60, r=-80),
+                   dict(a=(.05, -.20, -.90), p=-10, y=50, r=-70)):
+            lab = "%d/%d/%d" % (rc["p"], rc["y"], rc["r"])
+            shots += [(lab + " desenrosca", flame(reload=1, twist=-180, hand=TG, rc=rc)),
+                      (lab + " baja", flame(reload=1, tank=(0, -3, 0), hand=TG + [0, -3, 0], rc=rc)),
+                      (lab + " trae", flame(reload=1, tank=(-2, -5, 3.5), hand=TG + [-2, -5, 3.5], rc=rc))]
     if len(sys.argv) > 1 and sys.argv[1] == "lmg":
         BG = np.array([6.4, 9.0, 1.6])
         shots = [("cadera", lmg()), ("apuntando", lmg(aim=1)), ("rafaga t=.5", lmg(t=.5)),

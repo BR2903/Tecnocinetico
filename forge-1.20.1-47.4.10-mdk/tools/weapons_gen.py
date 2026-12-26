@@ -28,7 +28,7 @@ from weapon_blueprints import build_weapon, EXTRA_WEAPONS
 
 # grupos de textura: todas las variantes de un arma comparten su textura
 GROUPS = [ "rail_rifle", "grenade_launcher",
-          "pulse_cannon", "flamethrower", "arc_caster",
+          "pulse_cannon", "arc_caster",
           "minigun"]
 
 
@@ -324,8 +324,7 @@ if __name__ == "__main__":
                     {"predicate": {**pm, "tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{pre}_box_out"}]
     model("minigun", minigun(False, 0, 0), MINIGUN_DISPLAY, mg_over)
     # el revólver y el lanzacohetes los genera fp_guns_gen.py (por piezas, con animación en primera persona)
-    for base, fn, alt in (("flamethrower", flamethrower, "tank_out"),
-                          ("arc_caster", arc_caster, "cell_out")):
+    for base, fn, alt in (("arc_caster", arc_caster, "cell_out"),):
         model(f"{base}_{alt}", fn(True), GUN_DISPLAY)
         model(base, fn(False), GUN_DISPLAY,
               [{"predicate": {"tecnocinetico:reload": 1}, "model": f"tecnocinetico:item/{base}_{alt}"}])

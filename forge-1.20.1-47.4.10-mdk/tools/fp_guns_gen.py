@@ -1296,6 +1296,107 @@ def light_machine_gun():
           group="light_machine_gun")
 
 
+# ============================================================================ lanzallamas
+# Lanzallamas clásico (tier 2): cuerpo verde oliva, depósito rojo horizontal al costado izquierdo (se desenrosca y se cambia),
+# manguera de cobre al cañón, camisa de calor agujereada, boquilla con encendedor y llama piloto, manómetro arriba (la
+# aguja marca el combustible), empuñadura delantera vertical con válvula, pistolete y culata tubular. Boca en -14.
+FT = {
+    "bore": (8.0, 13.0), "front": -14.0,
+    "tank_axis": (5.85, 12.5), "tank_z": (-0.4, 5.4), "tank_r": 1.05,
+    "gauge": (8.0, 15.05, 3.95),            # centro de la esfera del manómetro (la aguja gira en Z)
+    "pilot": (8.0, 12.15, -14.3),           # llama piloto (bajo la boquilla)
+}
+
+
+def ft_frame():
+    bx, by = FT["bore"]
+    p = octo(bx, by, -12.2, -0.8, 0.45, "steel_dark")                                 # cañón
+    p += octo(bx, by, -11.2, -3.6, 0.85, "graphite")                                  # camisa de calor
+    for z in (-10.6, -9.2, -7.8, -6.4, -5.0):
+        p.append(box(7.13, 12.7, z, 7.17, 13.3, z + .8, "black"))
+        p.append(box(8.83, 12.7, z, 8.87, 13.3, z + .8, "black"))
+        p.append(box(7.7, 13.83, z, 8.3, 13.87, z + .8, "black"))
+    p += octo(bx, by, -12.6, -12.2, 0.6, "steel")
+    p += octo(bx, by, -14.0, -12.6, 0.62, "copper", front="black")                      # boquilla
+    p += octo(bx, by, -14.0, -13.6, 0.78, "brass", front="black")
+    p.append(box(7.6, 11.75, -13.9, 8.4, 12.35, -12.2, "steel"))                       # encendedor
+    p.append(box(7.85, 11.95, -14.25, 8.15, 12.25, -13.9, "copper"))
+    p.append(box(7.92, 12.35, -12.9, 8.08, 12.55, -12.4, "copper"))
+    # cuerpo
+    p.append(box(7.0, 11.6, -0.8, 9.0, 13.9, 6.2, "olive"))
+    p.append(box(6.95, 12.2, 0.4, 7.0, 13.4, 4.6, "graphite"))                          # placa lateral
+    p.append(box(9.0, 12.2, 0.4, 9.05, 13.4, 4.6, "graphite"))
+    for z in (0.7, 4.0):
+        for x in (6.92, 9.03):
+            p.append(box(x, 12.4, z, x + .05, 12.6, z + .2, "steel"))
+    # manómetro
+    gx, gy, gz = FT["gauge"]
+    p.append(box(7.7, 13.9, 3.1, 8.3, 14.2, 3.7, "brass"))
+    p.append(box(7.2, 14.25, 3.2, 8.8, 15.85, 3.9, "brass"))
+    p.append(box(7.35, 14.4, 3.9, 8.65, 15.7, 3.93, "ceramic"))
+    p.append(box(7.95, 14.45, 3.93, 8.05, 14.7, 3.95, "shell_red"))                    # marca de vacío
+    # manguera del depósito al cañón
+    p.append(box(5.7, 12.35, -1.3, 6.0, 12.65, -0.9, "copper"))
+    p.append(box(6.0, 12.35, -1.3, 7.6, 12.65, -1.0, "copper"))
+    p.append(box(6.2, 11.6, 0.6, 7.0, 11.9, 1.0, "steel_dark"))                       # abrazaderas del depósito
+    p.append(box(6.2, 11.6, 3.8, 7.0, 11.9, 4.2, "steel_dark"))
+    # empuñadura delantera vertical y válvula
+    p.append(box(7.4, 11.0, -2.4, 8.6, 11.6, -1.4, "steel_dark"))
+    p.append(box(7.35, 8.6, -2.3, 8.65, 11.0, -1.3, "rubber"))
+    for y in (9.2, 9.9, 10.6):
+        p.append(box(7.3, y, -2.35, 8.7, y + .15, -1.25, "graphite"))
+    p.append(box(7.75, 10.4, -3.3, 8.25, 10.7, -2.3, "steel"))                         # palanca de la válvula
+    p.append(box(7.7, 10.35, -3.6, 8.3, 10.75, -3.3, "shell_red"))
+    # pistolete y gatillo
+    p.append(box(7.25, 7.6, 6.4, 8.75, 10.9, 7.8, "rubber", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.9, 7.0]}))
+    p.append(box(7.75, 10.2, 4.6, 8.25, 10.45, 6.8, "steel_dark"))
+    p.append(box(7.75, 10.2, 4.4, 8.25, 11.6, 4.65, "steel_dark"))
+    p.append(box(7.86, 10.5, 5.4, 8.14, 11.6, 5.7, "steel_hi"))
+    p.append(box(7.4, 10.9, 6.2, 8.6, 11.6, 8.0, "olive"))
+    # culata tubular
+    p.append(box(7.6, 12.6, 6.2, 8.4, 13.3, 15.6, "steel"))
+    p.append(box(7.6, 10.2, 8.0, 8.4, 10.8, 15.6, "steel"))
+    p.append(box(7.65, 10.8, 14.9, 8.35, 12.6, 15.5, "steel"))
+    p.append(box(7.0, 9.8, 15.6, 9.0, 13.6, 16.6, "rubber"))
+    return p
+
+
+def ft_tank():
+    tx, ty = FT["tank_axis"]
+    z0, z1 = FT["tank_z"]
+    r = FT["tank_r"]
+    p = octo(tx, ty, z0 + .3, z1 - .3, r, "shell_red")
+    p += octo(tx, ty, z0, z0 + .3, r * .8, "steel")
+    p += octo(tx, ty, z1 - .3, z1, r * .8, "steel")
+    p.append(box(tx - .15, ty + r - .05, 1.4, tx + .15, ty + r + .02, 3.6, "ceramic"))     # franja (se ve al girar)
+    p.append(box(tx - r - .02, ty - .4, 1.8, tx - r + .05, ty + .4, 3.4, "ceramic"))      # etiqueta
+    p.append(box(tx - r - .05, ty - .1, 2.2, tx - r + .02, ty + .1, 3.0, "shell_red"))
+    p += octo(tx, ty, z0 - .5, z0, 0.35, "brass")                                         # boca roscada
+    p.append(box(tx - .5, ty - .12, z1, tx + .5, ty + .12, z1 + .25, "steel"))            # asa trasera
+    return p
+
+
+def ft_needle():
+    gx, gy, gz = FT["gauge"]
+    return [box(gx - .06, gy - .05, gz, gx + .06, gy + .55, gz + .04, "black")]
+
+
+def ft_pilot():
+    px, py, pz = FT["pilot"]
+    return [box(px - .14, py - .14, pz - .5, px + .14, py + .14, pz, "flame"),
+            box(px - .08, py - .05, pz - .8, px + .08, py + .2, pz - .5, "flame")]
+
+
+def flamethrower():
+    parts = {"frame": ft_frame(), "tank": ft_tank(), "needle": ft_needle(), "pilot": ft_pilot()}
+    for name, els in parts.items():
+        model(f"fp/flamethrower_{name}", els, NONE_DISPLAY, group="flamethrower")
+    fixed = parts["frame"] + parts["needle"]
+    model("flamethrower_tank_out", fixed, GUN_DISPLAY, group="flamethrower")
+    model("flamethrower", fixed + parts["tank"], GUN_DISPLAY,
+          [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/flamethrower_tank_out"}], group="flamethrower")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -1307,8 +1408,9 @@ if __name__ == "__main__":
     assault_rifle()
     kinetic_sniper()
     light_machine_gun()
+    flamethrower()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

@@ -277,6 +277,14 @@ def p_cyan(f, x, y, rnd):
     return rgba(c, 1 + rnd.uniform(-0.03, 0.03))
 
 
+def p_flame(f, x, y, rnd):
+    """Llama piloto: amarillo claro en el centro, naranja hacia el borde (sin aro oscuro)."""
+    cx, cy = (f.w - 1) / 2, (f.h - 1) / 2
+    d = min(1.0, max(abs(x - cx) / max(1, f.w / 2), abs(y - cy) / max(1, f.h / 2)))
+    c = mix((255, 236, 150), (255, 150, 40), d) if d < 0.6 else mix((255, 150, 40), (220, 70, 20), (d - 0.6) * 2.5)
+    return rgba(c, 1 + rnd.uniform(-0.04, 0.04))
+
+
 def p_bore(f, x, y, rnd):
     """Boca de cañón / ánima: aro de acero y negro dentro."""
     if f.w >= 3 and f.h >= 3 and (x in (0, f.w - 1) or y in (0, f.h - 1)):
@@ -313,7 +321,7 @@ PAINTERS = {
     "wood": p_wood("wood"), "wood_dark": p_wood("wood_dark"), "leather": p_leather,
     "copper": p_copper("copper"), "brass": p_copper("brass"), "shell_red": p_shell, "rust": p_rust,
     "blade": p_blade, "edge": p_metal("steel_hi"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
-    "cyan": p_cyan, "black": p_bore,
+    "cyan": p_cyan, "black": p_bore, "flame": p_flame,
 }
 
 

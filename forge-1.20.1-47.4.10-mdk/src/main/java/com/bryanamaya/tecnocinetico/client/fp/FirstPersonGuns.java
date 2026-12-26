@@ -45,7 +45,8 @@ public final class FirstPersonGuns {
             Map.entry(ModItems.ROCKET_LAUNCHER::get, new RocketLauncherFp()),
             Map.entry(ModItems.ASSAULT_RIFLE::get, new AssaultRifleFp()),
             Map.entry(ModItems.KINETIC_SNIPER::get, new SniperFp()),
-            Map.entry(ModItems.LIGHT_MACHINE_GUN::get, new LmgFp()));
+            Map.entry(ModItems.LIGHT_MACHINE_GUN::get, new LmgFp()),
+            Map.entry(ModItems.FLAMETHROWER::get, new FlamethrowerFp()));
 
     private FirstPersonGuns() {}
 

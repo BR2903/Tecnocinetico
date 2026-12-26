@@ -98,6 +98,15 @@ public final class FpDraw {
 
     /** Dibuja una pieza del arma (modelo adicional {@code item/fp/<name>}) con su transformación. */
     public void render(ResourceLocation model, Part part) {
+        render(model, part, light);
+    }
+
+    /** Como {@link #render(ResourceLocation, Part)} pero a plena luz (llamas, pilotos): se ve igual de noche. */
+    public void renderGlow(ResourceLocation model, Part part) {
+        render(model, part, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+    }
+
+    private void render(ResourceLocation model, Part part, int light) {
         var mc = Minecraft.getInstance();
         var baked = mc.getModelManager().getModel(model);
         pose.pushPose();

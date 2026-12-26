@@ -1,0 +1,82 @@
+{
+  "credit": "Tecnocinetico - gunkit.py",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "tecnocinetico:item/gun/flamethrower",
+    "particle": "tecnocinetico:item/gun/flamethrower"
+  },
+  "elements": [
+    {
+      "from": [
+        7.94,
+        15.0,
+        3.95
+      ],
+      "to": [
+        8.06,
+        15.6,
+        3.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            9.25,
+            11.625,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            11.625,
+            9.25,
+            11.75,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.75,
+            9.25,
+            11.875,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            11.875,
+            9.25,
+            12.0,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            10.0,
+            10.375,
+            10.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.375,
+            10.0,
+            10.5,
+            10.125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {}
+}
