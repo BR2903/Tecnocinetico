@@ -104,6 +104,8 @@ public class ExoGameTests {
         h.assertTrue(ExoClass.reloadFactor(p) < 1.0F && ExoClass.recoilFactor(p) < 1.0F && ExoClass.heavyFactor(p) < 1.0F,
                 "El Tirador debería recargar antes y tener menos retroceso");
         h.assertTrue(ExoClass.MELEE.tier(p) == 0 && ExoClass.ENGINEER.tier(p) == 0, "El Tirador no da bonos de otras clases");
+        g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
+        h.assertTrue(ExoClass.EXPLORER.tier(p) == 1 && ExoClass.reloadFactor(p) == 1.0F, "El Explorador da sus bonos y no los del Tirador");
         double armor0 = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
         g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK1.get()).full());
         ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 0);

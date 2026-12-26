@@ -302,6 +302,8 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, new Item.Properties()));   // Ingeniero (id antiguo)
     public static final RegistryObject<Item> EXO_FRAME_SHOOTER_MK1 = ITEMS.register("exo_frame_shooter_mk1",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.SHOOTER, new Item.Properties()));
+    public static final RegistryObject<Item> EXO_FRAME_EXPLORER_MK1 = ITEMS.register("exo_frame_explorer_mk1",
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, new Item.Properties()));
     public static final RegistryObject<Item> EXO_FRAME_MELEE_MK1 = ITEMS.register("exo_frame_melee_mk1",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.MELEE, new Item.Properties()));
     public static final RegistryObject<Item> POWER_SERVOS = ITEMS.register("power_servos",

@@ -140,6 +140,7 @@ Automática: 20 000 FE, 40 FE/tick (4 000 FE por pieza, 5 s). Tolvas: entrada ar
   - **Tirador**: recarga, retroceso y dispersión −10/20/30 %, armas pesadas frenan −25/45/65 %, velocidad +5/7,5/10 %, armadura +1/2/3.
   - **Combatiente** (cuerpo a cuerpo y arco): daño de golpes y flechas +10/20/30 %, arco/ballesta tensan ~10 % más rápido por tier, resistencia al empuje +10/20/30 %, armadura +2/4/6, dureza +0/1/2, +2 corazones en Mk III.
   - **Ingeniero**: picar/talar/cavar +15/30/45 % (se suma a los Servos), alcance +0,5/1/1,5 bloques, gadgets y módulos gastan −10/20/30 %, armadura +1/2/3.
+  - **Explorador** (añadido por el usuario como 4.ª clase): daño de caída −25/50/75 %, fuego y lava −15/30/45 %, salto más alto, velocidad +10/15/20 %, nado +15/30/45 %, armadura +1/2/3.
   - Más adelante: módulos propios de cada clase (Tirador: brazos estabilizadores, computadora de tiro; Combatiente: placas de blindaje, amortiguadores; Ingeniero: Servos, brazo de alcance) y el exoesqueleto visible distinto por clase.
 - Un hueco cerrado no funciona ni admite objetos, pero lo que hubiera se puede sacar. Quien ya tenía algo fuera del cinturón básico recibe un Mk I cargado al cargar el mundo.
 - Los efectos de las habilidades quedan en su valor de nivel 0: pistola recarga en 1,5 s, prensa 3 golpes, retroceso normal.

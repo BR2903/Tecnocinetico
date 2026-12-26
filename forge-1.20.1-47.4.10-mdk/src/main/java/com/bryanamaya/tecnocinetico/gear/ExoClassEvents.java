@@ -40,6 +40,7 @@ public final class ExoClassEvents {
     private static final UUID SPEED = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b04");
     private static final UUID KNOCKBACK = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b05");
     private static final UUID REACH = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b06");
+    private static final UUID SWIM = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b07");
 
     private ExoClassEvents() {}
 
@@ -59,17 +60,19 @@ public final class ExoClassEvents {
         ExoClass worn = ExoFrameItem.classOf(ExoClass.frame(p));
         int wornTier = worn == null ? 0 : worn.wornTier(p);
         int shooter = ExoClass.SHOOTER.tier(p), melee = ExoClass.MELEE.tier(p), engineer = ExoClass.ENGINEER.tier(p);
+        int explorer = ExoClass.EXPLORER.tier(p);
 
         set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(wornTier), AttributeModifier.Operation.ADDITION);
         set(p, Attributes.ARMOR_TOUGHNESS, TOUGHNESS, "Exoesqueleto", worn == null ? 0 : worn.toughness(wornTier), AttributeModifier.Operation.ADDITION);
         set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(wornTier), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter], AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter] + ExoClass.RUN[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", ExoClass.SWIM[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoClass.KNOCKBACK[melee], AttributeModifier.Operation.ADDITION);
         set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer], AttributeModifier.Operation.ADDITION);
         if (p.getHealth() > p.getMaxHealth()) {
             p.setHealth(p.getMaxHealth());                                         // se quitó el marco con vida extra
         }
-        if (p.tickCount % 20 == 0 && shooter + melee + engineer > 0) {
+        if (p.tickCount % 20 == 0 && shooter + melee + engineer + explorer > 0) {
             ExoClass.use(p, ExoClass.IDLE_FE);                                     // mantener el exoesqueleto en marcha
         }
     }
@@ -97,6 +100,16 @@ public final class ExoClassEvents {
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
         DamageSource src = event.getSource();
+        if (event.getEntity() instanceof Player victim) {                         // Explorador: caídas y fuego
+            int e = ExoClass.EXPLORER.tier(victim);
+            if (e > 0 && src.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+                event.setAmount(event.getAmount() * (1 - ExoClass.FALL[e]));
+                ExoClass.use(victim, ExoClass.USE_FE);
+            } else if (e > 0 && src.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+                event.setAmount(event.getAmount() * (1 - ExoClass.FIRE[e]));
+                ExoClass.use(victim, 1);
+            }
+        }
         if (!(src.getEntity() instanceof Player p) || event.getEntity() == p) {
             return;
         }
@@ -118,6 +131,17 @@ public final class ExoClassEvents {
         int t = ExoClass.MELEE.tier(p);
         if (t > 0 && event.getDuration() > 1 && event.getDuration() % 10 < t) {
             event.setDuration(event.getDuration() - 1);
+        }
+    }
+
+    /** Explorador: salta más alto (el salto lo calcula el cliente del propio jugador; el servidor lo acepta). */
+    @SubscribeEvent
+    public static void onJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (event.getEntity() instanceof Player p) {
+            int t = ExoClass.EXPLORER.tier(p);
+            if (t > 0) {
+                p.setDeltaMovement(p.getDeltaMovement().add(0, ExoClass.JUMP[t], 0));
+            }
         }
     }
 

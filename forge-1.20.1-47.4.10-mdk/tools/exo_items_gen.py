@@ -88,6 +88,26 @@ def frame_melee():
     return im
 
 
+K0, K1, K2 = (100, 82, 50, 255), (146, 122, 78, 255), (190, 166, 116, 255)   # caqui (Explorador)
+
+
+def frame_explorer():
+    """Explorador: hombreras y cadera caqui, gafas arriba y muelles de latón en las rodillas (amortiguan caídas)."""
+    im = frame()
+    d = ImageDraw.Draw(im)
+    bar(d, 5, 5, 26, 8, K0, K1, K2)
+    bar(d, 8, 15, 23, 18, K0, K1, K2)
+    for x in (10, 18):                                       # muelles de rodilla
+        for y in (21, 23, 25):
+            d.line((x - 1, y, x + 4, y), fill=B1)
+        d.line((x - 1, 22, x + 4, 22), fill=O)
+        d.line((x - 1, 24, x + 4, 24), fill=O)
+    d.rectangle((12, 1, 19, 3), fill=O)                      # gafas
+    d.rectangle((13, 2, 14, 2), fill=Y2)
+    d.rectangle((17, 2, 18, 2), fill=Y2)
+    return im
+
+
 def servos():
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -118,7 +138,7 @@ def servos():
 def main():
     out = {}
     for name, fn in (("exo_frame_mk1", frame), ("exo_frame_shooter_mk1", frame_shooter),
-                     ("exo_frame_melee_mk1", frame_melee), ("power_servos", servos)):
+                     ("exo_frame_melee_mk1", frame_melee), ("exo_frame_explorer_mk1", frame_explorer), ("power_servos", servos)):
         im = fn()
         im.save(A / f"textures/item/{name}.png")
         (A / f"models/item/{name}.json").write_text(json.dumps(

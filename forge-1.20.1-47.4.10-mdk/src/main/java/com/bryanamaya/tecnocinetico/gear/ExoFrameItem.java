@@ -109,6 +109,10 @@ public class ExoFrameItem extends Item {
                 tooltip.add(bonus("melee_1", pct(ExoClass.MELEE_DMG[t])));
                 tooltip.add(bonus("melee_2", pct(ExoClass.KNOCKBACK[t]), t * 10));
             }
+            case EXPLORER -> {
+                tooltip.add(bonus("explorer_1", pct(ExoClass.FALL[t]), pct(ExoClass.FIRE[t])));
+                tooltip.add(bonus("explorer_2", pct(ExoClass.RUN[t]), pct(ExoClass.SWIM[t])));
+            }
             case ENGINEER -> {
                 tooltip.add(bonus("engineer_1", pct(ExoClass.MINING[t]), ExoClass.REACH[t]));
                 tooltip.add(bonus("engineer_2", pct(ExoClass.SAVING[t])));

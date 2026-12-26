@@ -15,11 +15,12 @@ import net.minecraft.world.item.ItemStack;
  *       más armadura.</li>
  *   <li>{@link #ENGINEER Ingeniero}: pica, tala y cava más rápido, más alcance para construir y los gadgets y módulos
  *       gastan menos batería.</li>
+ *   <li>{@link #EXPLORER Explorador}: menos daño de caída y de fuego, salta más, corre y nada más rápido.</li>
  * </ul>
  * Solo lee el equipo (sincronizado al cliente), así que vale en los dos lados. Sin estado propio: multijugador seguro.
  */
 public enum ExoClass {
-    SHOOTER("shooter"), MELEE("melee"), ENGINEER("engineer");
+    SHOOTER("shooter"), MELEE("melee"), ENGINEER("engineer"), EXPLORER("explorer");
 
     // por tier del marco (índice 0 sin usar)
     public static final float[] RELOAD = {0, .10F, .20F, .30F};          // recarga más rápida (Tirador)
@@ -32,6 +33,11 @@ public enum ExoClass {
     public static final float[] MINING = {0, .15F, .30F, .45F};          // picar/talar/cavar (Ingeniero)
     public static final float[] REACH = {0, .5F, 1F, 1.5F};             // alcance de bloques (Ingeniero)
     public static final float[] SAVING = {0, .10F, .20F, .30F};          // gadgets y módulos gastan menos (Ingeniero)
+    public static final float[] FALL = {0, .25F, .50F, .75F};            // menos daño de caída (Explorador)
+    public static final float[] FIRE = {0, .15F, .30F, .45F};            // menos daño de fuego y lava (Explorador)
+    public static final float[] JUMP = {0, .06F, .10F, .14F};            // impulso extra al saltar (Explorador; ~+1/2 bloque en Mk III)
+    public static final float[] RUN = {0, .10F, .15F, .20F};             // velocidad (Explorador)
+    public static final float[] SWIM = {0, .15F, .30F, .45F};            // nado (Explorador)
 
     /** FE por recarga (Tirador), por golpe o flecha (Combatiente) y por bloque (Ingeniero). */
     public static final int USE_FE = 3;
