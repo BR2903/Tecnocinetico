@@ -525,6 +525,54 @@ def kp(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, slide=0.,
     return q
 
 
+CBP = dict(S=.62, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
+           SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.30, -.95, .05), R_SH=(.40, -.80, .20), R_SH_DRAW=(.62, -.32, .02),
+           R_REST=(.30, -.42, -.55))
+
+
+def seg(root, a, b, name="fp/compound_bow_line"):
+    """Tramo de cuerda de a a b (píxeles): la pieza 'line' va de z=0 a 16 en x=y=8."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a; L = np.linalg.norm(d); z = d / L
+    up = np.array([0, 1, 0]) if abs(z[1]) < .9 else np.array([1, 0, 0])
+    x = np.cross(up, z); x /= np.linalg.norm(x); y = np.cross(z, x)
+    Rm = np.eye(4); Rm[:3, 0], Rm[:3, 1], Rm[:3, 2] = x, y, z
+    S = np.eye(4); S[2, 2] = L / 16
+    return model_quads(name, root @ T(*cen(a)) @ Rm @ S @ T(0, 0, .5))
+
+
+def cb(draw=0., sprint=0., mods=0, arrow=True, hand=None, nock_z=None):
+    P = CBP; G = np.array([8, 7.8, 4.5]); SI = np.array([8, 12.2, 1.5]) if mods & 2 else np.array([8, 11.2, 1.5])
+    aim = min(1, draw * 1.6); aim = aim * aim * (3 - 2 * aim)
+    sprint = sprint * (1 - aim)
+    aa = np.array(P["AIM"]) + (G - SI) * P["S"] / 16
+    anchor = np.array(P["HIP"]) + (aa - np.array(P["HIP"])) * aim
+    anchor = anchor + (np.array(P["SPRINT"]) - anchor) * sprint
+    rot = np.array(P["HIP_ROT"]) + (np.array(P["AIM_ROT"]) - np.array(P["HIP_ROT"])) * aim
+    rot = rot + (np.array(P["SPRINT_ROT"]) - rot) * sprint
+    S = np.eye(4); S[:3, :3] *= P["S"]
+    root = T(*anchor) @ R("y", rot[1]) @ R("x", rot[0]) @ R("z", rot[2]) @ S @ T(*(-cen(G)))
+    cam = np.array([8, 20.4, 6.0]); dy = -24.8; turn = 200 * draw
+    q = model_quads("fp/compound_bow_frame", root)
+    cname = "fp/compound_bow_cam_copper" if mods & 1 else "fp/compound_bow_cam"
+    q += model_quads(cname, root @ rot_about(cam, "x", -turn))
+    q += model_quads(cname, root @ T(0, dy / 16, 0) @ rot_about(cam, "x", turn))
+    if mods & 2: q += model_quads("fp/compound_bow_sight", root) + model_quads("fp/compound_bow_sight_pins", root)
+    if mods & 4: q += model_quads("fp/compound_bow_stabilizer", root)
+    nz = 7.05 + P["DRAW"] * draw if nock_z is None else nock_z
+    nock = (8, 10.2, nz)
+    q += seg(root, (8, cam[1] - .2, cam[2] + 1.05), nock) + seg(root, nock, (8, cam[1] + dy + .2, cam[2] + 1.05))
+    if arrow: q += model_quads("fp/compound_bow_arrow", root @ T(0, 0, (nz - 7.05) / 16))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    on = min(1, draw * 4) if hand is None else 1      # la mano va a la cuerda al empezar a tensar
+    rh = (gp(9.6, 9.0, nz + 1.0) if hand is None else gp(*hand)) * on + np.array(P["R_REST"]) * (1 - on)
+    q += arm_quads(False, gp(7.6, 7.8, 4.6), np.array(P["L_SH"]), gd(1, 0, 0))
+    rs = np.array(P["R_SH"]) + (np.array(P["R_SH_DRAW"]) - np.array(P["R_SH"])) * aim   # codo alto al tensar
+    q += arm_quads(True, rh, rs, gd(-1, 0, 0))
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -725,6 +773,10 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "cb":
+        shots = [("reposo", cb()), ("tensando 40%", cb(draw=.4)), ("tensado", cb(draw=1)),
+                 ("tensado + modulos", cb(draw=1, mods=7)), ("reposo + modulos", cb(mods=7)), ("suelta", cb(draw=.0, arrow=False)),
+                 ("saca flecha", cb(arrow=False, hand=(10, -2, 14))), ("corriendo", cb(sprint=1)), ("visor tensado", cb(draw=1, mods=2))]
     if len(sys.argv) > 1 and sys.argv[1] == "kp":
         MB = np.array([8, 5.4, 12.3]); AX = np.array([0, -0.924, 0.383])
         shots = [("cadera", kp()), ("disparo", kp(kick=1, slide=1)), ("modulos", kp(mods=31, magtype=2)),

@@ -2125,6 +2125,87 @@ def kinetic_pistol():
     model("kinetic_pistol", kp_frame() + kp_slide() + kp_mag(False), GUN_DISPLAY, overrides, group="kinetic_pistol")
 
 
+# ============================================================================ arco de poleas (solo primera persona)
+# El modelo del objeto (inventario, tercera persona) sigue siendo el de compound_bow_gen.py (diagonal, como el arco de
+# Minecraft). Aquí, las piezas para la primera persona: arco VERTICAL en el plano YZ (x = 8), flecha hacia -Z.
+# Piezas: frame (cuerpo, palas, cables), cam / cam_copper (polea de arriba; la de abajo es la misma movida CB["cam_dy"]),
+# line (tramo de cuerda de 1 bloque a lo largo de +Z: el animador lo estira y orienta), arrow (con la muesca en
+# CB["nock"]), sight + sight_pins (Visor de Pines, puntas luminosas) y stabilizer.
+CB = {"grip": (8, 7.8, 4.5), "nock": (8, 10.2, 7.05), "cam": (8, 20.4, 6.0), "cam_dy": -24.8, "sight": (8, 12.2, 1.5),
+      "limb_deg": 22.5}
+
+
+def cb_frame():
+    a = CB["limb_deg"]
+    cy, cz = CB["cam"][1], CB["cam"][2]
+    cly = cy + CB["cam_dy"]
+    up = {"axis": "x", "angle": a, "origin": [8, 15.7, 3.9]}
+    lo = {"axis": "x", "angle": -a, "origin": [8, 0.3, 3.9]}
+    return [box(7.3, 0.3, 3.0, 8.7, 6.0, 4.4, "steel", side="rust"),                          # cuerpo de abajo
+            box(7.25, 6.0, 3.6, 8.75, 9.6, 5.4, "tape"),                                     # empuñadura con cinta
+            box(7.2, 6.0, 3.55, 8.8, 6.3, 5.45, "leather"), box(7.2, 9.3, 3.55, 8.8, 9.6, 5.45, "leather"),
+            box(7.3, 9.6, 3.0, 8.9, 9.95, 4.6, "steel_dark"),                                # repisa de la flecha
+            box(7.75, 9.95, 3.4, 8.25, 10.06, 4.0, "brass"),                                 # apoyo
+            box(8.45, 9.95, 3.0, 9.6, 15.5, 4.4, "steel", side="rust"),                      # cuerpo de arriba (ventana)
+            box(7.3, 14.6, 3.0, 8.45, 15.5, 4.4, "steel"),
+            box(7.2, 15.2, 2.9, 8.8, 16.2, 4.9, "steel_dark"), box(7.2, -0.4, 2.9, 8.8, 0.6, 4.9, "steel_dark"),   # bolsillos
+            box(7.45, 15.6, 3.5, 8.55, 20.9, 4.3, "steel_dark", side="steel", rot=up),       # palas (ballestas)
+            box(7.55, 15.9, 4.3, 8.45, 19.6, 4.5, "rust", rot=up),
+            box(7.45, -4.9, 3.5, 8.55, 0.4, 4.3, "steel_dark", side="steel", rot=lo),
+            box(7.55, -3.6, 4.3, 8.45, 0.1, 4.5, "rust", rot=lo),
+            box(8.75, 11.4, 4.4, 9.05, 11.7, 8.4, "steel_hi"),                               # guía de cables
+            box(8.55, 11.25, 7.9, 9.15, 11.85, 8.5, "graphite"),
+            box(8.3, cly + .4, cz - .4, 8.42, cy - .4, cz - .26, "steel_dark"),              # cables entre poleas
+            box(8.58, cly + .4, cz + .2, 8.7, cy - .4, cz + .34, "steel_dark")]
+
+
+def cb_cam(mat):
+    _, cy, cz = CB["cam"]
+    r45 = {"axis": "x", "angle": 45, "origin": [8, cy, cz]}
+    return [box(7.55, cy - 1.1, cz - 1.1, 8.45, cy + 1.1, cz + 1.1, mat),
+            box(7.62, cy - 1.0, cz - 1.0, 8.38, cy + 1.0, cz + 1.0, mat, rot=r45),
+            box(7.4, cy - .25, cz - .25, 8.6, cy + .25, cz + .25, "steel_hi"),
+            box(7.45, cy + .5, cz - .2, 8.55, cy + .9, cz + .2, "steel_dark")]               # perno: marca el giro
+
+
+def cb_line(mat="ceramic", t=.07):
+    return [box(8 - t, 8 - t, 0, 8 + t, 8 + t, 16, mat)]
+
+
+def cb_arrow():
+    _, y, z = CB["nock"]
+    return [box(7.86, y - .14, z - 20, 8.14, y + .14, z, "wood"),
+            box(7.7, y - .3, z - 21.4, 8.3, y + .3, z - 20, "rust", side="steel_hi"),
+            box(7.96, y - .08, z - 21.9, 8.04, y + .08, z - 21.4, "steel_hi"),
+            box(7.95, y - .55, z - 2.4, 8.05, y + .55, z - .5, "shell_red"),               # plumas
+            box(7.45, y - .05, z - 2.4, 8.55, y + .05, z - .5, "ceramic"),
+            box(7.9, y - .18, z - .2, 8.1, y + .18, z + .05, "brass")]                      # culatín
+
+
+def cb_sight():
+    return [box(8.6, 13.6, 1.3, 9.2, 14.0, 3.0, "steel_dark"), box(8.6, 13.3, 1.3, 9.2, 13.6, 1.7, "steel_dark"),
+            box(7.1, 13.0, 1.3, 8.9, 13.3, 1.7, "steel_dark"), box(7.1, 11.1, 1.3, 8.9, 11.4, 1.7, "steel_dark"),
+            box(7.1, 11.4, 1.3, 7.4, 13.0, 1.7, "steel_dark"), box(8.6, 11.4, 1.3, 8.9, 13.0, 1.7, "steel_dark"),
+            *[box(8.05, y - .05, 1.45, 8.6, y + .05, 1.55, "steel_hi") for y in (12.5, 12.2, 11.9)]]
+
+
+def cb_sight_pins():
+    return [box(7.95, 12.43, 1.43, 8.05, 12.57, 1.57, "brass"), box(7.95, 12.13, 1.43, 8.05, 12.27, 1.57, "shell_red"),
+            box(7.95, 11.83, 1.43, 8.05, 11.97, 1.57, "olive")]
+
+
+def cb_stabilizer():
+    return [box(7.6, 4.4, 2.6, 8.4, 5.2, 3.0, "steel"), box(7.8, 4.6, -6.0, 8.2, 5.0, 2.6, "graphite"),
+            box(7.5, 4.3, -7.4, 8.5, 5.3, -6.0, "steel_dark"), box(7.45, 4.25, -7.5, 8.55, 5.35, -7.4, "rust")]
+
+
+def compound_bow_fp():
+    parts = {"frame": cb_frame(), "cam": cb_cam("brass"), "cam_copper": cb_cam("copper"), "line": cb_line(), "arrow": cb_arrow(), "sight": cb_sight(), "sight_pins": cb_sight_pins(),
+             "stabilizer": cb_stabilizer()}
+    for name, els in parts.items():
+        model(f"fp/compound_bow_{name}", els, NONE_DISPLAY, group="compound_bow_fp")
+
+
 if __name__ == "__main__":
     revolver()
     pipe_shotgun()
@@ -2143,8 +2224,9 @@ if __name__ == "__main__":
     pulse_cannon()
     arc_caster()
     kinetic_pistol()
+    compound_bow_fp()
     gunkit.flush()
-    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso, arco voltaico, pistola cinética)")
+    print("ok: armas por piezas (revólver, escopeta de caño, rifle de cerrojo, escopeta de corredera, rifle semiautomático, subfusil, lanzacohetes, fusil de asalto, francotirador, ametralladora ligera, lanzallamas, lanzagranadas, minigun, rifle de riel, cañón de impulso, arco voltaico, pistola cinética, arco de poleas en primera persona)")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent
