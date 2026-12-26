@@ -202,11 +202,54 @@ def revolver(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=3, spi
     return q
 
 
+def shotgun(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, ammo=0, mods=0):
+    GR = np.array([8, 10.9, 8.9]); SI = np.array([8, 14.15, 4.5])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.34, -.40]); aa = np.array([0, -.01, -.46]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.12, -.40, -.66]) - anchor) * reload
+    anchor = anchor + (np.array([.22, -.44, -.34]) - anchor) * sprint
+    pitch, yaw, roll = 8 * reload - 24 * sprint, 20 * reload + 42 * sprint, 10 * reload - 14 * sprint
+    if t is not None and t < 16:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .42)) * 1.3
+        pitch += 11 * kick; anchor = anchor + np.array([0, .02 * kick, .09 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    bar = rot_about((8, 11.95, 3.1), "x", -32 * open_)
+    q = model_quads("fp/pipe_shotgun_frame", root)
+    if mods & 4: q += model_quads("fp/pipe_shotgun_loader", root)
+    q += model_quads("fp/pipe_shotgun_trigger_front", root) + model_quads("fp/pipe_shotgun_trigger_rear", root)
+    q += model_quads("fp/pipe_shotgun_barrels_short" if mods & 2 else "fp/pipe_shotgun_barrels_long", root @ bar)
+    if open_ > .02:
+        for k in range(min(2, ammo)): q += model_quads("fp/pipe_shotgun_shell", root @ bar @ T(0 if k == 0 else -1.16 / 16, 0, 0))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    ap = lambda m, x, y, z: (xf(m, cen((x, y, z))) + .5) * 16
+    fore = ap(bar, 8, 11.35, -1.1); left = gp(*fore); lpalm = gd(0, 1, 0)
+    if p is not None and open_ > .6:
+        side = 0 if ammo == 0 else -1.16
+        seat = ap(bar, 8.58 + side, 13.15, 1.7); behind = ap(bar, 8.58 + side, 13.15, 5.9)
+        pouch = np.array([6.3, 11, 16.3]) if mods & 4 else np.array([3.8, 6.2, 8.0])
+        if p < .42: sh = pouch + (behind - pouch) * smooth(p / .42)
+        elif p < .72: sh = behind + (seat - behind) * smooth((p - .42) / .3)
+        else: sh = seat + (pouch - seat) * smooth((p - .72) / .28)
+        if p < .72: q += model_quads("fp/pipe_shotgun_shell", root @ T(*((sh - np.array([8.58, 13.15, 1.7])) / 16)) @ rot_about((8.58, 13.15, 1.7), "x", -32))
+        left = gp(sh[0], sh[1] - .8, sh[2] + 2.2); lpalm = gd(.4, 1, .4)
+    q += arm_quads(True, gp(*GR), np.array([.46, -.95, .20]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]), lpalm)
+    return q
+
+
 if __name__ == "__main__":
     shots = [("cadera", revolver()), ("apuntando", revolver(aim=1)), ("disparo t=1", revolver(t=1)),
              ("disparo apuntando t=1", revolver(aim=1, t=1)), ("corriendo", revolver(sprint=1)),
              ("recarga: abriendo", revolver(reload=.6, open_=.5)), ("recarga: trae bala p=.3", revolver(reload=1, open_=1, p=.3)),
              ("recarga: mete bala p=.6", revolver(reload=1, open_=1, p=.6)), ("recarga: dentro p=.85", revolver(reload=1, open_=1, p=.85))]
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "shotgun":
+        shots = [("cadera", shotgun()), ("apuntando", shotgun(aim=1)), ("disparo t=1", shotgun(t=1)),
+                 ("corriendo", shotgun(sprint=1)), ("abriendo", shotgun(reload=.6, open_=.5)), ("trae cartucho p=.3", shotgun(reload=1, open_=1, p=.3)),
+                 ("mete cartucho p=.6", shotgun(reload=1, open_=1, p=.6, ammo=1)), ("cargador rapido p=.2", shotgun(reload=1, open_=1, p=.2, mods=4)),
+                 ("recortada + choke", shotgun(mods=3))]
     cols = 3
     sheet = Image.new("RGB", (W * cols, H * ((len(shots) + cols - 1) // cols)))
     for i, (name, q) in enumerate(shots):

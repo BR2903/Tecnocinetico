@@ -191,10 +191,136 @@ def revolver():
           [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/revolver_open"}], group="revolver")
 
 
+# ============================================================================ escopeta de caño
+# Escopeta clásica de dos cañones paralelos que bascula sobre una bisagra (los cañones bajan para recargar).
+# Módulos (máscara local): 1 = choke (bocas de cobre), 2 = recortada, 4 = cargador rápido (canana en la culata).
+SG = {
+    "bores": (8.58, 7.42),          # ánima derecha (primer cartucho) e izquierda; eje a y=13.15
+    "bore_y": 13.15,
+    "front": -12.6, "front_sawed": -4.8, "breech": 3.0,
+    "hinge": (8.0, 11.95, 3.1),     # bisagra (eje X)
+    "choke": 0.6,
+    "shell_z": (0.3, 3.1),          # cartucho en la recámara (culote de latón a ras de la recámara)
+}
+SG_OPEN_ITEM = -22.5                # el modelo de objeto abierto (las rotaciones de JSON van de 22,5 en 22,5)
+
+
+def sg_barrels(sawed):
+    front = SG["front_sawed"] if sawed else SG["front"]
+    y, br = SG["bore_y"], SG["breech"]
+    p = []
+    for x in SG["bores"]:
+        p += octo(x, y, front, br, 0.56, "steel_dark", front="black")
+    p.append(box(7.82, 13.55, front + .2, 8.18, 13.85, br, "steel_dark"))        # banda superior
+    p.append(box(7.9, 13.85, front + .3, 8.1, 14.1, front + .6, "brass"))         # punto de mira (perla)
+    p.append(box(7.82, 12.48, front + .2, 8.18, 12.78, br, "steel_dark"))         # banda inferior
+    p.append(box(7.5, 11.7, 1.2, 8.5, 12.6, br, "steel_dark"))                    # gancho de la bisagra
+    # guardamanos de madera
+    p.append(box(7.0, 11.72, -3.4, 9.0, 12.72, 1.6, "wood"))
+    p.append(box(7.12, 11.84, -3.75, 8.88, 12.6, -3.4, "wood_dark"))
+    p.append(box(7.3, 11.52, 0.4, 8.7, 11.72, 1.6, "steel"))
+    if sawed:                                                                    # corte a sierra en bruto
+        for x in SG["bores"]:
+            p.append(box(x - .6, y - .6, front - .05, x + .6, y + .6, front + .25, "steel", front="black"))
+    return p
+
+
+def sg_choke(sawed):
+    front = (SG["front_sawed"] if sawed else SG["front"])
+    p = []
+    for x in SG["bores"]:
+        p += octo(x, SG["bore_y"], front - SG["choke"], front + .3, 0.63, "copper", front="black")
+    return p
+
+
+def sg_frame():
+    p = []
+    br = SG["breech"]
+    p.append(box(6.95, 11.0, br, 9.05, 13.4, 6.6, "steel"))                      # cajón de mecanismos
+    for x in SG["bores"]:                                                       # percutores en la recámara
+        p.append(box(x - .14, SG["bore_y"] - .14, br - .04, x + .14, SG["bore_y"] + .14, br, "steel_hi"))
+    p.append(box(7.6, 13.4, 4.2, 8.4, 13.65, 8.4, "steel_dark"))                 # lengüeta superior
+    p.append(box(7.85, 13.65, 5.4, 8.15, 13.9, 7.4, "steel_dark"))               # palanca de apertura
+    p.append(box(8.1, 13.65, 6.9, 8.95, 13.85, 7.4, "steel_dark"))
+    p.append(box(7.88, 13.65, 7.8, 8.12, 13.8, 8.2, "steel_hi"))                  # seguro
+    p.append(box(7.6, 10.6, 4.0, 8.4, 11.0, 8.6, "steel_dark"))                  # placa de gatillos
+    p.append(box(7.75, 9.4, 4.4, 8.25, 9.7, 8.0, "steel_dark"))                  # guardamonte
+    p.append(box(7.75, 9.4, 4.2, 8.25, 10.6, 4.5, "steel_dark"))
+    p.append(box(7.75, 9.4, 7.9, 8.25, 10.6, 8.2, "steel_dark"))
+    # culata de madera con empuñadura de pistola
+    p.append(box(7.25, 10.4, 6.6, 8.75, 12.9, 10.2, "wood"))                     # garganta
+    p.append(box(7.3, 8.5, 8.4, 8.7, 10.6, 10.2, "wood", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.4, 9.3]}))
+    p.append(box(7.32, 8.2, 8.5, 8.68, 8.5, 10.1, "steel_dark", rot={"axis": "x", "angle": -22.5, "origin": [8, 10.4, 9.3]}))
+    p.append(box(7.08, 10.0, 10.2, 8.92, 12.75, 14.6, "wood"))                   # caña
+    p.append(box(7.0, 8.7, 14.6, 9.0, 12.65, 19.2, "wood"))                      # culata
+    p.append(box(7.04, 8.4, 15.0, 8.96, 8.7, 19.2, "wood_dark"))
+    p.append(box(6.95, 8.4, 19.2, 9.05, 12.75, 19.6, "rubber"))                  # cantonera
+    for z in (11.0, 12.4):                                                       # tiras de cinta (arreglo de taller)
+        p.append(box(7.02, 9.98, z, 8.98, 12.78, z + .4, "tape"))
+    return p
+
+
+def sg_loader():
+    p = [box(6.55, 9.5, 14.8, 6.98, 12.3, 18.6, "leather")]
+    for z in (15.1, 16.3, 17.5):
+        p.append(box(6.05, 9.9, z, 6.55, 12.0, z + .8, "shell_red"))
+        p.append(box(6.03, 9.65, z - .02, 6.57, 9.9, z + .82, "brass"))
+    return p
+
+
+def sg_trigger(z):
+    return [box(7.82, 9.85, z, 8.18, 10.6, z + .32, "steel_hi"),
+            box(7.82, 9.75, z + .2, 8.18, 10.0, z + .5, "steel_hi")]
+
+
+def sg_shell():
+    x, y = SG["bores"][0], SG["bore_y"]
+    z0, z1 = SG["shell_z"]
+    return [box(x - .44, y - .44, z0, x + .44, y + .44, z1 - .3, "shell_red"),
+            box(x - .47, y - .47, z1 - .3, x + .47, y + .47, z1, "brass")]
+
+
+def hinge_x(elements, pivot, deg):
+    """Basculado del modelo de objeto: rotación de JSON alrededor de la bisagra (las piezas ya giradas en Z se quitan)."""
+    out = []
+    for e in elements:
+        if "rotation" in e:
+            continue
+        e2 = dict(e)
+        e2["rotation"] = {"axis": "x", "angle": deg, "origin": list(pivot)}
+        out.append(e2)
+    return out
+
+
+def pipe_shotgun():
+    frame, loader = sg_frame(), sg_loader()
+    parts = {"frame": frame, "loader": loader, "barrels_long": sg_barrels(False), "barrels_short": sg_barrels(True),
+             "choke": sg_choke(False), "trigger_front": sg_trigger(5.0), "trigger_rear": sg_trigger(6.1),
+             "shell": sg_shell()}
+    for name, els in parts.items():
+        model(f"fp/pipe_shotgun_{name}", els, NONE_DISPLAY, group="pipe_shotgun")
+    overrides = []
+    for m in range(8):
+        name = "pipe_shotgun" if m == 0 else f"pipe_shotgun_m{m}"
+        fixed = frame + parts["trigger_front"] + parts["trigger_rear"] + (loader if m & 4 else [])
+        moving = sg_barrels(bool(m & 2)) + (sg_choke(bool(m & 2)) if m & 1 else [])
+        model(f"{name}_open", fixed + hinge_x(moving, SG["hinge"], SG_OPEN_ITEM), GUN_DISPLAY, group="pipe_shotgun")
+        if m:
+            overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 0},
+                              "model": f"tecnocinetico:item/{name}"})
+        overrides.append({"predicate": {"tecnocinetico:modules": m, "tecnocinetico:reload": 1},
+                          "model": f"tecnocinetico:item/{name}_open"})
+        if m:
+            model(name, fixed + moving, GUN_DISPLAY, group="pipe_shotgun")
+    m0 = frame + parts["trigger_front"] + parts["trigger_rear"] + sg_barrels(False)
+    model("pipe_shotgun", m0, GUN_DISPLAY, overrides, group="pipe_shotgun")
+
+
 if __name__ == "__main__":
     revolver()
+    pipe_shotgun()
     gunkit.flush()
-    print("ok: revólver por piezas")
+    print("ok: revólver y escopeta de caño por piezas")
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         import subprocess
         root = Path(__file__).resolve().parent.parent

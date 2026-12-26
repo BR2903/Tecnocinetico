@@ -35,7 +35,8 @@ public final class FirstPersonGuns {
         List<ResourceLocation> models();
     }
 
-    private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.of(ModItems.REVOLVER::get, new RevolverFp());
+    private static final Map<Supplier<Item>, Animator> ANIMATORS = Map.of(ModItems.REVOLVER::get, new RevolverFp(),
+            ModItems.PIPE_SHOTGUN::get, new ShotgunFp());
 
     private FirstPersonGuns() {}
 
@@ -94,6 +95,8 @@ public final class FirstPersonGuns {
         boolean loading;
         public float loadStart = -1000, loadEnd = -1000;
         public int ammo;
+        /** Balas que había al empezar la recarga (las demás eran vainas gastadas: salen expulsadas). */
+        public int ammoAtStart;
         public float spinTarget, spin, sprint;
         float last;
 
@@ -111,6 +114,7 @@ public final class FirstPersonGuns {
             }
             if (loadingNow && !loading) {
                 loadStart = now;
+                ammoAtStart = ammoNow;
             } else if (!loadingNow && loading) {
                 loadEnd = now;
             }
