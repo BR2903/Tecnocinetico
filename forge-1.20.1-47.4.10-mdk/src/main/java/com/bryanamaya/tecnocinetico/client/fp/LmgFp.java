@@ -32,7 +32,6 @@ final class LmgFp implements FirstPersonGuns.Animator {
 
     static final Vector3f COVER_PIVOT = new Vector3f(8, 13.95F, 5.0F);
     static final float COVER_OPEN = 70;
-    private static final Vector3f LATCH = new Vector3f(8, 14.5F, 4.4F);          // pestillo de la tapa
     private static final Vector3f TRAY = new Vector3f(7.4F, 13.8F, 1.6F);        // bandeja (al colocar la cinta)
     private static final Vector3f BOX_GRIP = new Vector3f(6.4F, 9.0F, 1.6F);     // por donde se coge la caja
     private static final Vector3f CASE_C = new Vector3f(8, 10.9F, 2.6F);
@@ -82,40 +81,51 @@ final class LmgFp implements FirstPersonGuns.Animator {
         Vector3f hand = null;
         Vector3f pouch = new Vector3f(-3.0F, -5.5F, 6.0F), below = new Vector3f(-1.2F, -3.0F, 0);
         float slap = 0;
+        // Camino continuo de la mano izquierda: cada tramo empieza donde acabó el anterior.
+        float topW = 0;                                                       // 1 = mano por arriba (tapa, bandeja)
         if (s.loading()) {
-            if (p < .12F) {                                                   // al pestillo
-                hand = new Vector3f(FORE).lerp(LATCH, smooth(p / .12F));
+            Vector3f edgeOpen = coverEdge(1), edgeShut = coverEdge(0);
+            if (p < .12F) {                                                   // al borde de la tapa
+                hand = new Vector3f(FORE).lerp(edgeShut, smooth(p / .12F));
             } else if (p < .22F) {                                            // abre la tapa
                 cover = smooth((p - .12F) / .1F);
                 hand = coverEdge(cover);
-            } else if (p < .3F) {                                             // a la caja
+            } else if (p < .3F) {                                             // baja a la caja
                 cover = 1;
-                hand = coverEdge(1).lerp(BOX_GRIP, smooth((p - .22F) / .08F));
-            } else if (p < .4F) {                                             // la suelta: cae
+                hand = new Vector3f(edgeOpen).lerp(BOX_GRIP, smooth((p - .22F) / .08F));
+            } else if (p < .4F) {                                             // la suelta (cae) y va al cinturón
                 cover = 1;
                 boxDropping = true;
                 float f = (p - .3F) / .1F;
                 boxOff.set(-1.5F * f, -6 * f * f - .5F * f, .3F * f);
-                hand = new Vector3f(BOX_GRIP).add(pouch.x * f * .5F, pouch.y * f * .5F, pouch.z * f * .5F);
+                hand = new Vector3f(BOX_GRIP).add(new Vector3f(pouch).mul(smooth(f)));
+                boxShown = f < .95F;
             } else if (p < .58F) {                                            // trae otra del cinturón
                 cover = 1;
-                float f = smooth((p - .4F) / .18F);
-                boxOff.set(pouch).lerp(below, f);
+                boxOff.set(pouch).lerp(below, smooth((p - .4F) / .18F));
                 hand = new Vector3f(BOX_GRIP).add(boxOff);
             } else if (p < .66F) {                                            // la engancha
                 cover = 1;
                 boxOff.set(below).mul(1 - smooth((p - .58F) / .08F));
                 hand = new Vector3f(BOX_GRIP).add(boxOff);
-            } else if (p < .76F) {                                            // pone la cinta en la bandeja
+            } else if (p < .74F) {                                            // pone la cinta en la bandeja
                 cover = 1;
-                hand = new Vector3f(BOX_GRIP).lerp(TRAY, smooth((p - .66F) / .1F));
-            } else if (p < .86F) {                                            // cierra la tapa de un golpe
-                float f = (p - .76F) / .1F;
+                hand = new Vector3f(BOX_GRIP).lerp(TRAY, smooth((p - .66F) / .08F));
+            } else if (p < .8F) {                                             // sube a la tapa abierta
+                cover = 1;
+                hand = new Vector3f(TRAY).lerp(edgeOpen, smooth((p - .74F) / .06F));
+            } else if (p < .88F) {                                            // la cierra de un golpe
+                float f = (p - .8F) / .08F;
                 cover = 1 - f * f;
-                hand = coverEdge(cover).add(0, .6F, 0);
+                hand = coverEdge(cover);
             } else {                                                          // vuelve al guardamanos
-                slap = p < .9F ? (float) Math.sin((p - .86F) / .04F * Math.PI) : 0;
-                hand = coverEdge(0).add(0, .6F, 0).lerp(FORE, smooth((p - .86F) / .14F));
+                slap = p < .92F ? (float) Math.sin((p - .88F) / .04F * Math.PI) : 0;
+                hand = new Vector3f(edgeShut).lerp(FORE, smooth((p - .88F) / .12F));
+            }
+            // por arriba en la tapa y la bandeja, por abajo con la caja; transiciones suaves
+            topW = p < .26F ? 1 : p < .32F ? 1 - smooth((p - .26F) / .06F) : p < .62F ? 0 : p < .68F ? smooth((p - .62F) / .06F) : 1;
+            if (p > .88F) {
+                topW *= 1 - smooth((p - .88F) / .12F);                       // en el guardamanos, sin desplazamiento
             }
         }
 
@@ -170,9 +180,12 @@ final class LmgFp implements FirstPersonGuns.Animator {
         Vector3f leftPalm = d.gunDir(0, 1, 0);
         if (hand != null) {
             float w = smooth(reload * 1.5F);
-            boolean top = p < .3F || p >= .66F;                                // tapa y bandeja: mano por arriba
-            left.lerp(top ? d.gunPoint(hand.x - .3F, hand.y + .4F, hand.z) : d.gunPoint(hand.x - .6F, hand.y - .4F, hand.z), w);
-            leftPalm.lerp(top ? d.gunDir(.3F, -1, 0) : d.gunDir(1, .3F, 0), w).normalize();
+            float under = p > .88F ? 1 - smooth((p - .88F) / .12F) : 1;        // al volver, sin desplazamiento
+            Vector3f over = new Vector3f(hand.x - .3F, hand.y + .4F, hand.z), low = new Vector3f(hand.x - .6F * under, hand.y - .4F * under, hand.z);
+            Vector3f at = low.lerp(over, topW);
+            left.lerp(d.gunPoint(at.x, at.y, at.z), w);
+            Vector3f palm = new Vector3f(1, .3F, 0).lerp(new Vector3f(.3F, -1, 0), topW).lerp(new Vector3f(0, 1, 0), p > .88F ? smooth((p - .88F) / .12F) : 0);
+            leftPalm.lerp(d.gunDir(palm.x, palm.y, palm.z), w).normalize();
         }
         d.arm(true, rightHand, R_SHOULDER, d.gunDir(-1, 0, 0));
         d.arm(false, left, new Vector3f(L_SHOULDER).lerp(L_SHOULDER_RELOAD, reload), leftPalm);
