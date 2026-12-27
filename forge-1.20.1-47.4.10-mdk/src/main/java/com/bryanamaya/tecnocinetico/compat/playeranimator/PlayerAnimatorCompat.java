@@ -37,6 +37,24 @@ public final class PlayerAnimatorCompat {
             stack.addAnimLayer(FIRST, pose);
             stack.addAnimLayer(LAST, new Restore(pose));
         });
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(PlayerAnimatorCompat::guardFades);
+    }
+
+    private static boolean warned;
+
+    /** Cada tic, también con los jugadores que no se ven: evita el cierre por transiciones acumuladas. */
+    private static void guardFades(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || level == null) {
+            return;
+        }
+        for (AbstractClientPlayer p : level.players()) {
+            if (FadeGuard.trim(PlayerAnimationAccess.getPlayerAnimLayer(p)) > 0 && !warned) {
+                warned = true;
+                com.bryanamaya.tecnocinetico.Tecnocinetico.LOGGER.warn("Transiciones de animación acumuladas en {}: recortadas (se avisa una vez)",
+                        p.getScoreboardName());
+            }
+        }
     }
 
     private enum Keep { NOTHING, ARMS, ALL }

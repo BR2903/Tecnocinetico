@@ -1382,3 +1382,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Arreglo en `WastelandSitePiece.Ctx.spawn`: al generar terreno, los aldeanos se guardan sin ofertas y las calculan ya cargados. El cartógrafo del Corral empieza a nivel 1. **Regla: en una pieza de estructura nada puede pedir chunks a `ServerLevel` (`level.getLevel()`), tampoco de forma indirecta.**
 - GameTest: `structuresGenerate` genera además cada estructura en otro hilo con el servidor ocupado (`generateOffThread`). Sin el arreglo falla con el Corral.
 - `CorruptionSpawns`: el mob vanilla sustituido solo se descarta en la generación de terreno; en el mundo lo frena Forge. Antes, cada sustitución escribía "marked as removed already" en el registro (546 en 5 minutos). No era la causa.
+
+## 2026-12-26 — Claude — Cierre del juego por las animaciones del jugador
+- `StackOverflowError` al dibujar al amigo del usuario en LAN: 1003 transiciones (`AbstractFadeModifier`) encadenadas en una capa de Custom Player Animations 5.9.10 (última versión). Se añaden al cambiar de animación y solo se quitan si avanzan; con velocidad de animación casi nula no avanzan. Qué las frenó en esa partida no se ha comprobado.
+- `compat/playeranimator/FadeGuard`: cada tic de cliente deja como mucho 12 por capa (las más viejas fuera) y lo avisa una vez en el registro. Probado suelto con la librería real: a velocidad 0 sin límite, el mismo error; con límite, bien; a velocidad 1 no recorta nada. No visto en el juego.
+- El mundo se guardó al cerrarse (inventarios incluidos). Copia en `backups/2030_2026-12-26_2339` de la instancia.
