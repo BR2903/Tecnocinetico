@@ -7,6 +7,7 @@ import com.bryanamaya.tecnocinetico.gear.NetherGadgetItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.nether.AbyssFoundryEntity;
+import com.bryanamaya.tecnocinetico.nether.CoolantValveBlock;
 import com.bryanamaya.tecnocinetico.nether.NetherEntities;
 import com.bryanamaya.tecnocinetico.nether.NetherHazards;
 import net.minecraft.core.BlockPos;
@@ -54,6 +55,66 @@ public class FoundryGameTests {
         b.discard();
         helper.assertTrue(lostB > lostA * 1.4F, "Expuesto no recibe más daño: " + lostA + " / " + lostB);
         helper.succeed();
+    }
+
+    /**
+     * Coraza al rojo: en una fundición antigua (pilares sin válvulas) las pone él; caliente recibe el 30 %, una válvula
+     * lejana no hace nada, y la que tiene delante lo agrieta (×1,6) hasta que se vuelve a calentar.
+     */
+    @GameTest(template = "empty", batch = "fundidor_coraza", timeoutTicks = 400)
+    public static void foundryShellAndValves(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos home = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight() - 20);         // al aire: el terreno estorba
+        for (BlockPos p : BlockPos.betweenClosed(home.offset(-8, -1, -5), home.offset(8, -1, 14))) {
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int[] c : new int[][]{{-5, -1}, {6, -1}, {-5, 11}, {6, 11}}) {
+            for (int y = 0; y < 4; y++) {
+                level.setBlock(home.offset(c[0], y, c[1]), com.bryanamaya.tecnocinetico.block.ModWorldBlocks.INFERNAL_CASING.get().defaultBlockState(), 2);
+            }
+        }
+        AbyssFoundryEntity f = NetherEntities.FOUNDRY.get().create(level);
+        f.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+        f.setConsole(home.below(5));
+        level.addFreshEntity(f);
+        BlockPos near = home.offset(-4, 1, -1), far = home.offset(5, 1, 11);
+        var src = level.damageSources().generic();
+        float[] lost = new float[2];
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(level.getBlockState(near).is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE.get())
+                    && level.getBlockState(far).is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE.get()), "No pone las válvulas en una arena antigua: " + level.getBlockState(near) + " / " + level.getBlockState(far) + ", " + home + ", tics " + f.tickCount);
+            helper.assertTrue(f.shell() == AbyssFoundryEntity.SHELL_HOT, "No tiene la coraza al rojo");
+            float before = f.getHealth();
+            f.hurt(src, 50.0F);
+            lost[0] = before - f.getHealth();
+            helper.assertTrue(CoolantValveBlock.open(level, far, level.getBlockState(far)) == null, "No abre la válvula lejana");
+        });
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(f.shell() == AbyssFoundryEntity.SHELL_HOT, "Lo agrieta una válvula que no le alcanza");
+            helper.assertTrue(CoolantValveBlock.open(level, near, level.getBlockState(near)) == null, "No abre la válvula cercana");
+        });
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(f.shell() == AbyssFoundryEntity.SHELL_CRACKED && f.exposed(), "La válvula de delante no agrieta la coraza");
+            float before = f.getHealth();
+            f.invulnerableTime = 0;
+            f.hurt(src, 50.0F);
+            lost[1] = before - f.getHealth();
+            helper.assertTrue(lost[1] > lost[0] * 4.0F, "Agrietado apenas recibe más daño: " + lost[0] + " / " + lost[1]);
+            BlockPos other = home.offset(5, 1, -1);
+            helper.assertTrue("cracked".equals(CoolantValveBlock.open(level, other, level.getBlockState(other))), "Se desperdicia una válvula con la coraza agrietada");
+            helper.assertTrue("empty".equals(CoolantValveBlock.open(level, far, level.getBlockState(far))), "Una válvula gastada se abre otra vez");
+        });
+        helper.runAfterDelay(12 + AbyssFoundryEntity.CRACK_TICKS + 15, () -> {
+            boolean hot = f.shell() == AbyssFoundryEntity.SHELL_HOT && !f.exposed();
+            f.discard();
+            String idle = CoolantValveBlock.open(level, home.offset(5, 1, -1), level.getBlockState(home.offset(5, 1, -1)));
+            for (BlockPos p : BlockPos.betweenClosed(home.offset(-8, -1, -5), home.offset(8, 4, 14))) {
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            helper.assertTrue(hot, "No se vuelve a calentar");
+            helper.assertTrue("idle".equals(idle), "Las válvulas funcionan sin el Fundidor");
+            helper.succeed();
+        });
     }
 
     /** El caza solo salta al Nether con el Acoplador instalado (y lo conserva en sus datos). */

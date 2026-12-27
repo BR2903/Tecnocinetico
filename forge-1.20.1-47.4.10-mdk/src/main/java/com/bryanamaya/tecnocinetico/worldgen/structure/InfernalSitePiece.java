@@ -197,6 +197,11 @@ public class InfernalSitePiece extends StructurePiece {
             put(level, box, c[0], 9, c[1], Blocks.SHROOMLIGHT);
             put(level, box, c[0] + 1, 9, c[1] + 1, Blocks.SHROOMLIGHT);
         }
+        // una válvula de refrigerante en cada pilar, hacia el centro (mismos sitios que CoolantValveBlock.OFFSETS)
+        int valve = 0;
+        for (int[] v : new int[][]{{11, 9}, {20, 9}, {11, 21}, {20, 21}}) {
+            put(level, box, v[0], 2, v[1], com.bryanamaya.tecnocinetico.nether.CoolantValveBlock.placed(valve++));
+        }
         // el horno apagado donde duerme el Fundidor (al norte, z 2-6)
         fill(level, box, 11, 1, 1, 19, 1, 6, ModWorldBlocks.INFERNAL_CASING.get());
         fill(level, box, 12, 2, 1, 18, 7, 2, ModWorldBlocks.INFERNAL_CASING.get());

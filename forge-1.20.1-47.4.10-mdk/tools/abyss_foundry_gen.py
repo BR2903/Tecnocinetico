@@ -121,9 +121,10 @@ public class AbyssFoundryRenderer extends MobRenderer<AbyssFoundryEntity, AbyssF
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, AbyssFoundryEntity e,
                     float swing, float amount, float partial, float age, float yaw, float pitch) {
                 float brightness = e.exposed() ? 1.0F : e.enraged() ? 0.85F : 0.58F;
+                boolean cold = e.shell() == AbyssFoundryEntity.SHELL_CRACKED;                    // agrietado: brillo frío
                 if (!e.exposed()) brightness += 0.05F*(float)Math.sin(age*0.3F) + 0.1F*e.windup();
                 getParentModel().renderToBuffer(pose, buffers.getBuffer(GLOW), 15728640, OverlayTexture.NO_OVERLAY,
-                        brightness, brightness, brightness, 1.0F);
+                        cold ? 0.45F : brightness, cold ? 0.75F : brightness, brightness, 1.0F);
             }
         });
     }

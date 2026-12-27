@@ -111,3 +111,8 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [ ] Recargador Automático para la pistola cinética (ahora solo armas largas).
 - [x] Clases, parte C: exoesqueleto visible en el jugador, distinto por clase y tier (2026-12-26). También en los brazos en primera persona.
 - [ ] Parte 3: Marcos Mk II y Mk III (bolsillos 12+7 / 16+9, más batería, puertos nuevos) y módulos de tier 2-3: brazos estabilizadores (retroceso/recarga), piernas amortiguadas, placas de blindaje. Exoesqueleto visible en el jugador (modelo 3D).
+
+## Cambios del Nether (usuario, 2026-12-27) — por partes
+- [x] Fundidor del Abismo: coraza al rojo y válvulas. Pendiente de que lo pruebe el usuario (daño con la coraza, duración de la grieta, recarga).
+- [ ] Devorador de Escoria: ciego, caza por ruido + lo que elija el usuario.
+- [ ] 2 nodos de la red en el Nether (fundición y excavación principales, posición fija).

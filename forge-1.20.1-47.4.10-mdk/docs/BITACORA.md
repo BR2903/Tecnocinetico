@@ -1387,3 +1387,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `StackOverflowError` al dibujar al amigo del usuario en LAN: 1003 transiciones (`AbstractFadeModifier`) encadenadas en una capa de Custom Player Animations 5.9.10 (última versión). Se añaden al cambiar de animación y solo se quitan si avanzan; con velocidad de animación casi nula no avanzan. Qué las frenó en esa partida no se ha comprobado.
 - `compat/playeranimator/FadeGuard`: cada tic de cliente deja como mucho 12 por capa (las más viejas fuera) y lo avisa una vez en el registro. Probado suelto con la librería real: a velocidad 0 sin límite, el mismo error; con límite, bien; a velocidad 1 no recorta nada. No visto en el juego.
 - El mundo se guardó al cerrarse (inventarios incluidos). Copia en `backups/2030_2026-12-26_2339` de la instancia.
+
+## 2026-12-27 — Claude — Nether: el Fundidor del Abismo se enfría con válvulas
+- Retomado lo que el usuario pidió el 23-12: en los otros mundos, mecánicas nuevas en los jefes. Eligió válvulas para el Fundidor, 2 nodos de la red en el Nether e ir por partes (Fundidor primero).
+- **Coraza al rojo** (`AbyssFoundryEntity.shell`): en su fundición recibe el 30 % del daño. Una de las 4 válvulas de los pilares (`nether/CoolantValveBlock`, 2 s de chorro, 25 s de recarga, alcance 6,5) la agrieta 7 s (5 enfadado): quieto y ×1,6. Tras el sobrecalentamiento ya no queda expuesto: se queda quieto 2,5 s. El chorro quita 40 de calor y apaga el fuego a los jugadores. Agrietado, las válvulas no se gastan. Con huevo (sin consola) pelea como antes.
+- Las válvulas salen en las fundiciones nuevas y él las pone en las ya generadas al despertar. Sin objeto e indestructibles.
+- Arte: `tools/coolant_valve_gen.py`. Brillo frío del jefe mientras está agrietado. GameTest `foundryShellAndValves`; 142 pasan. Falta probar el equilibrio en el juego.

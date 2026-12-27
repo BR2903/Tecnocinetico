@@ -97,6 +97,9 @@ public class ModBlocks {
     // Arena del guardián (Instalación de la IA): consola que lo despierta y barrera que sella la salida
     public static final RegistryObject<Block> CORE_CONSOLE = registerBlock("core_console",
             com.bryanamaya.tecnocinetico.block.custom.CoreConsoleBlock::new);
+    /** Válvulas de la arena del Fundidor del Abismo: sin objeto, solo las pone la estructura. */
+    public static final RegistryObject<Block> COOLANT_VALVE = BLOCKS.register("coolant_valve",
+            com.bryanamaya.tecnocinetico.nether.CoolantValveBlock::new);
     public static final RegistryObject<Block> CORE_BARRIER = registerBlock("core_barrier",
             com.bryanamaya.tecnocinetico.block.custom.CoreBarrierBlock::new);
 

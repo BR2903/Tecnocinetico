@@ -1,6 +1,9 @@
 package com.bryanamaya.tecnocinetico.nether;
 
 import com.bryanamaya.tecnocinetico.item.ModItems;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -35,8 +38,13 @@ import java.util.List;
  *   <li><b>Escoria fundida</b>: marca 3 (5 enfadado) puntos alrededor del objetivo y lanza desde el crisol bolas de
  *       escoria que vuelan en arco y dejan charcos ardientes unos segundos.</li>
  *   <li><b>Sobrecalentamiento</b> (cada 4.º ataque): onda de calor muy fuerte (32 de daño, la armadura lo reduce;
- *       +45 de calor del Nether) y luego queda <b>expuesto</b> {@link #EXPOSED_TICKS} ticks recibiendo ×1,6.</li>
+ *       +45 de calor del Nether) y luego se queda quieto. Sin válvulas (huevo), además queda <b>expuesto</b>
+ *       {@link #EXPOSED_TICKS} ticks recibiendo ×1,6.</li>
  * </ul>
+ * <b>Coraza al rojo</b> (en su fundición): mientras está caliente solo recibe {@link #HOT_FACTOR} del daño. Hay que
+ * atraerlo delante de una {@link CoolantValveBlock válvula} de los pilares y abrirla: el choque térmico la agrieta y
+ * queda expuesto {@link #CRACK_TICKS} ticks (menos si está enfadado) antes de volver a calentarse.
+ * <p>
  * Por debajo de la mitad de vida se enfada: avisos y pausas más cortos. Suelta un Acoplador del Nether por jugador
  * que luchó (máx. 4).
  */
@@ -51,7 +59,16 @@ public class AbyssFoundryEntity extends NetherBossEntity {
     /** Daño del sobrecalentamiento (golpe normal: la armadura lo reduce). Sin armadura buena, mata. */
     public static final float OVERHEAT_DAMAGE = 32.0F;
 
-    private int cooldown = 40, sequence, exposedLeft;
+    public static final int SHELL_NONE = 0, SHELL_HOT = 1, SHELL_CRACKED = 2;
+    public static final float HOT_FACTOR = 0.3F;
+    public static final int CRACK_TICKS = 140, CRACK_TICKS_ENRAGED = 100, VENT_TICKS = 50;
+
+    private static final EntityDataAccessor<Integer> SHELL = SynchedEntityData.defineId(AbyssFoundryEntity.class, EntityDataSerializers.INT);
+
+    private int cooldown = 40, sequence, exposedLeft, ventLeft;
+    /** Válvulas de su arena; null hasta el primer tic (también tras recargar). Vacía: pelea sin coraza. */
+    @javax.annotation.Nullable
+    private List<BlockPos> valves;
     private Vec3 lock = Vec3.ZERO;
     private final List<Vec3> targets = new ArrayList<>();
 
@@ -70,6 +87,17 @@ public class AbyssFoundryEntity extends NetherBossEntity {
                 .add(Attributes.MOVEMENT_SPEED, 0.27D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
                 .add(Attributes.FOLLOW_RANGE, 48.0D);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(SHELL, SHELL_NONE);
+    }
+
+    /** Coraza: {@link #SHELL_NONE}, {@link #SHELL_HOT} (al rojo) o {@link #SHELL_CRACKED} (agrietada por el frío). */
+    public int shell() {
+        return entityData.get(SHELL);
     }
 
     @Override
@@ -92,12 +120,24 @@ public class AbyssFoundryEntity extends NetherBossEntity {
 
     @Override
     protected void bossTick(ServerLevel server) {
+        tickShell(server);
         if (exposedLeft > 0) {                                                       // abierto: no ataca ni anda
             getNavigation().stop();
             if (--exposedLeft == 0) {
                 setExposed(false);
+                if (shell() == SHELL_CRACKED) {
+                    reheat(server);
+                }
             } else if (exposedLeft % 4 == 0) {
                 server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 3.0, getZ(), 3, 0.6, 0.4, 0.6, 0.02);
+            }
+            return;
+        }
+        if (ventLeft > 0) {                                                          // soltando calor: quieto, buen momento
+            ventLeft--;                                                              // para abrirle una válvula
+            getNavigation().stop();
+            if (ventLeft % 4 == 0) {
+                server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 4.0, getZ(), 2, 0.6, 0.3, 0.6, 0.03);
             }
             return;
         }
@@ -227,9 +267,79 @@ public class AbyssFoundryEntity extends NetherBossEntity {
             p.push(push.x, 0.5, push.z);
             p.hurtMarked = true;
         }
-        exposedLeft = EXPOSED_TICKS;
-        setExposed(true);
+        if (shell() == SHELL_NONE) {
+            exposedLeft = EXPOSED_TICKS;
+            setExposed(true);
+        } else {
+            ventLeft = VENT_TICKS;
+        }
     }
+
+    // ------------------------------------------------------------------ coraza y válvulas
+
+    private void tickShell(ServerLevel server) {
+        if (valves == null) {
+            valves = console != null && home != null ? CoolantValveBlock.findOrPlace(server, home) : List.of();
+            if (!valves.isEmpty()) {
+                entityData.set(SHELL, SHELL_HOT);
+                for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(ARENA))) {
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico.foundry_shell")
+                            .withStyle(net.minecraft.ChatFormatting.GOLD));
+                }
+            }
+        }
+        for (BlockPos v : valves) {
+            var state = server.getBlockState(v);
+            if (!state.is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE.get())
+                    || state.getValue(CoolantValveBlock.PRESSURE) != CoolantValveBlock.Pressure.OPEN) {
+                continue;
+            }
+            if (tickCount % 2 == 0) {
+                CoolantValveBlock.jet(server, v, state);
+            }
+            if (shell() == SHELL_HOT && CoolantValveBlock.hits(state, v, position())) {
+                crack(server);
+            }
+        }
+    }
+
+    /** Choque térmico: la coraza se agrieta, corta lo que estuviera haciendo y queda expuesto. */
+    private void crack(ServerLevel server) {
+        entityData.set(SHELL, SHELL_CRACKED);
+        setAttack(0, 0);
+        targets.clear();
+        ventLeft = 0;
+        cooldown = 20;
+        exposedLeft = enraged() ? CRACK_TICKS_ENRAGED : CRACK_TICKS;
+        setExposed(true);
+        server.playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 3.0F, 0.5F);
+        server.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 2.0F, 0.5F);
+        server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 2.5, getZ(), 60, 1.4, 1.6, 1.4, 0.12);
+        server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState()), getX(), getY() + 2.5, getZ(), 60, 1.2, 1.5, 1.2, 0.2);
+    }
+
+    private void reheat(ServerLevel server) {
+        entityData.set(SHELL, SHELL_HOT);
+        server.playSound(null, blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 3.0F, 0.5F);
+        server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 2.5, getZ(), 50, 1.2, 1.6, 1.2, 0.06);
+    }
+
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (shell() == SHELL_HOT && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            boolean hit = super.hurt(source, amount * HOT_FACTOR);
+            if (hit && level() instanceof ServerLevel server && tickCount - lastClank > 5) {        // se nota que rebota
+                lastClank = tickCount;
+                server.playSound(null, blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.HOSTILE, 0.8F, 1.7F);
+                server.sendParticles(ParticleTypes.LAVA, getX(), getY() + 2.5, getZ(), 3, 0.8, 0.9, 0.8, 0.0);
+            }
+            return hit;
+        }
+        return super.hurt(source, amount);
+    }
+
+    private int lastClank;
 
     private void line(ServerLevel server) {
         Vec3 dir = flat(lock.subtract(position()));
