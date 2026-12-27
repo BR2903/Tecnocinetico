@@ -1,10 +1,13 @@
 package com.bryanamaya.tecnocinetico.client;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.gear.ExoFrameItem;
 import com.bryanamaya.tecnocinetico.gear.JetpackItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelPart;
@@ -15,11 +18,15 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Dibuja sobre el jugador los gadgets que lleva en el Equipo Táctico: visor en la cara, jetpack en la espalda
- * (con las piezas de su nivel) y propulsores en los tobillos. Las lentes y toberas brillan (capa _glow).
+ * (con las piezas de su nivel) y propulsores en los tobillos. También el marco del exoesqueleto, distinto por clase y tier,
+ * siempre visible (también con armadura; decisión del usuario). Las lentes y toberas brillan (capa _glow).
  * El equipo de otros jugadores llega con WornGadgetsPacket.
  */
 public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -44,6 +51,8 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0F);
             PlayerModel<AbstractClientPlayer> m = getParentModel();
             ItemStack face = gear.get(TacticalGear.FACE), back = gear.get(TacticalGear.BACK), feet = gear.get(TacticalGear.FEET);
+
+            drawFrame(pose, buffers, player, gear.get(TacticalGear.FRAME), !back.isEmpty(), !feet.isEmpty(), light, overlay);
 
             // equipo de preparación del Nether
             if (face.is(ModItems.ASH_FILTER.get())) {
@@ -88,6 +97,52 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 draw(pose, buffers, m.leftLeg, model.propulsor, light, overlay);
             }
         });
+    }
+
+    /**
+     * Marco del exoesqueleto (modelos de tools/exo_frames_gen.py). La mochila se oculta con un gadget de espalda o unos
+     * élitros, y los pies con un gadget de pies. Las luces solo brillan si el marco tiene batería.
+     */
+    private void drawFrame(PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player, ItemStack frame,
+                           boolean hideBack, boolean hideFeet, int light, int overlay) {
+        if (!(frame.getItem() instanceof ExoFrameItem f)) {
+            return;
+        }
+        String id = f.exoClass().id() + "_mk" + f.tier();
+        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + ".png");
+        ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + "_glow.png");
+        hideBack |= player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem;
+        boolean lit = ExoFrameItem.energy(frame) > 0, slim = "slim".equals(player.getModelName());
+        for (EquipmentSlot part : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.FEET}) {
+            if (part == EquipmentSlot.HEAD && hideBack || part == EquipmentSlot.FEET && hideFeet) {
+                continue;
+            }
+            HumanoidModel<LivingEntity> m = Armor3DModels.get("exo_frame_" + id, part);
+            if (m == null) {
+                continue;
+            }
+            PlayerModel<AbstractClientPlayer> p = getParentModel();
+            m.body.copyFrom(p.body);
+            m.rightArm.copyFrom(p.rightArm);
+            m.leftArm.copyFrom(p.leftArm);
+            m.rightLeg.copyFrom(p.rightLeg);
+            m.leftLeg.copyFrom(p.leftLeg);
+            if (slim) {                                                                 // brazos de 3 px: pegado al brazo
+                m.rightArm.xScale *= 0.8F;
+                m.leftArm.xScale *= 0.8F;
+            }
+            ModelPart[] bones = {m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(tex));
+            for (ModelPart b : bones) {
+                b.render(pose, vc, light, overlay);
+            }
+            if (lit) {
+                vc = buffers.getBuffer(RenderType.eyes(glow));
+                for (ModelPart b : bones) {
+                    b.render(pose, vc, 15728880, overlay);
+                }
+            }
+        }
     }
 
     /**

@@ -511,7 +511,8 @@ public final class ModNetwork {
     }
 
     /** Gadgets que lleva puestos un jugador (cara, espalda, pies), para que los demás los vean. */
-    public record WornGadgetsPacket(int entityId, ItemStack face, ItemStack back, ItemStack feet, ItemStack wrist, ItemStack wristRight) {
+    public record WornGadgetsPacket(int entityId, ItemStack face, ItemStack back, ItemStack feet, ItemStack wrist, ItemStack wristRight,
+                                    ItemStack frame) {
         public static void encode(WornGadgetsPacket m, FriendlyByteBuf b) {
             b.writeVarInt(m.entityId);
             b.writeItem(m.face);
@@ -519,16 +520,17 @@ public final class ModNetwork {
             b.writeItem(m.feet);
             b.writeItem(m.wrist);
             b.writeItem(m.wristRight);
+            b.writeItem(m.frame);
         }
 
         public static WornGadgetsPacket decode(FriendlyByteBuf b) {
-            return new WornGadgetsPacket(b.readVarInt(), b.readItem(), b.readItem(), b.readItem(), b.readItem(), b.readItem());
+            return new WornGadgetsPacket(b.readVarInt(), b.readItem(), b.readItem(), b.readItem(), b.readItem(), b.readItem(), b.readItem());
         }
 
         public static void handle(WornGadgetsPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
                     net.minecraftforge.api.distmarker.Dist.CLIENT,
-                    () -> () -> com.bryanamaya.tecnocinetico.client.ClientGearHandler.applyWorn(msg.entityId, msg.face, msg.back, msg.feet, msg.wrist, msg.wristRight)));
+                    () -> () -> com.bryanamaya.tecnocinetico.client.ClientGearHandler.applyWorn(msg.entityId, msg.face, msg.back, msg.feet, msg.wrist, msg.wristRight, msg.frame)));
             ctx.get().setPacketHandled(true);
         }
     }

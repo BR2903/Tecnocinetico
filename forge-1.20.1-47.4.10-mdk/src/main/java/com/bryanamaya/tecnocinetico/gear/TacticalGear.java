@@ -247,6 +247,9 @@ public class TacticalGear {
             sig = sig * 31 + (s.isEmpty() ? 0 : net.minecraft.world.item.Item.getId(s.getItem()));
             sig = sig * 31 + (s.getTag() == null ? 0 : s.getTag().getInt("Level"));
         }
+        ItemStack frame = get(FRAME);                                                    // marco: cuál es y si tiene luz
+        sig = sig * 31 + (frame.isEmpty() ? 0 : net.minecraft.world.item.Item.getId(frame.getItem()));
+        sig = sig * 31 + (ExoFrameItem.energy(frame) > 0 ? 1 : 0);
         boolean changed = sig != wornSignature;
         wornSignature = sig;
         return changed;

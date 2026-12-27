@@ -123,6 +123,14 @@ public class ExoGameTests {
         TacticalGear g = TacticalGear.of(p).orElseThrow();
         var items = g.items();
         items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
+        // lo que ven los demás: se avisa al ponerse el marco y al agotarse la batería, no con cada gasto
+        ItemStack worn = items.getStackInSlot(TacticalGear.FRAME);
+        h.assertTrue(g.takeWornChanged() && !g.takeWornChanged(), "Ponerse un marco debería avisar una sola vez a los demás");
+        ExoFrameItem.setEnergy(worn, 500);
+        h.assertTrue(!g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 1, "Gastar batería no debería avisar");
+        ExoFrameItem.setEnergy(worn, 0);
+        h.assertTrue(g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 0, "Quedarse sin batería debería avisar");
+        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
         h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.POWER_SERVOS.get()), true).getCount() == 1,
                 "Un módulo de Ingeniero no debería entrar en un marco de Tirador");
         h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.STABILIZER_ARMS.get()), false).isEmpty(),

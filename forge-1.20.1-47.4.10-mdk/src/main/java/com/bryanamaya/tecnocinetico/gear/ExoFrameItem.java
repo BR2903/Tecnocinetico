@@ -66,6 +66,16 @@ public class ExoFrameItem extends Item {
         }
     }
 
+    /** Lo que los demás jugadores ven del marco: cuál es y si tiene batería (1 FE o 0), sin la carga exacta. */
+    public static ItemStack look(ItemStack s) {
+        if (!(s.getItem() instanceof ExoFrameItem)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack out = new ItemStack(s.getItem());
+        setEnergy(out, energy(s) > 0 ? 1 : 0);
+        return out;
+    }
+
     /** Marco lleno (creativo, receta y regalo a quien ya tenía gadgets). */
     public ItemStack full() {
         ItemStack s = new ItemStack(this);

@@ -109,5 +109,5 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Clases, parte B (2026-12-26): Mk II y Mk III de las cuatro clases, puertos de clase, 15 módulos y el Bioescáner (ver DISENO). Falta probar el equilibrio en juego.
 - [ ] ¿Cargar el marco puesto con clic derecho en el Cargador? (propuesto, sin respuesta)
 - [ ] Recargador Automático para la pistola cinética (ahora solo armas largas).
-- [ ] Clases, parte C: exoesqueleto visible en el jugador, distinto por clase.
+- [x] Clases, parte C: exoesqueleto visible en el jugador, distinto por clase y tier (2026-12-26). Posible añadido: verlo también en los brazos en primera persona.
 - [ ] Parte 3: Marcos Mk II y Mk III (bolsillos 12+7 / 16+9, más batería, puertos nuevos) y módulos de tier 2-3: brazos estabilizadores (retroceso/recarga), piernas amortiguadas, placas de blindaje. Exoesqueleto visible en el jugador (modelo 3D).

@@ -355,3 +355,6 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 
 - `tools/exo_modules_gen.py [preview.png]` — iconos planos de los 15 módulos de clase (placa con franja del color de la clase y símbolo), del Bioescáner y de los marcos Mk II/III (a partir de los de `exo_items_gen.py`; ejecutar desde `tools/` o con `tools` en el path).
 - `tools/exo_class_gui_gen.py [preview.png]` — dibuja los 3 puertos de clase (borde ámbar, marcas I/II/III) en `gui/tactical_gear.png`; después de `exo_gui_gen.py`.
+
+## exo_frames_gen.py (exoesqueleto puesto)
+- `python tools/exo_frames_gen.py [build/exo_frames.png]`: 12 modelos (4 clases x Mk I/II/III) en `armor_models/exo_frame_<clase>_mk<n>.json` y texturas en `textures/entity/exo_frame/` (+ `_glow`). Usa las piezas de `armor3d_gen.py`. Ranuras del JSON: `chest` siempre visible, `head` = mochila (se oculta con gadget de espalda o élitros), `feet` = pies (se ocultan con gadget de pies). Con salida dibuja la hoja y otra `_armadura.png` con la armadura Militar Mk II.

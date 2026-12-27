@@ -1338,3 +1338,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `GrenadeFp` (Granada y Granada Cinética): en reposo en la derecha, asomando sobre el puño. Al mantener el clic derecho la izquierda agarra la anilla, tira de ella y se queda delante señalando con la anilla colgando; la derecha se echa atrás según la fuerza; tiembla el último segundo de mecha. Al soltar: lanzamiento por encima del hombro, la mano sale por abajo y vuelve con otra granada (sigue la espera de 20 ticks del objeto, que manda el servidor).
 - `tools/grenade_fp_gen.py`: separa cuerpo y anilla (5 últimos elementos) de `grenade.json` / `kinetic_grenade.json` en `item/fp/<granada>_body|_ring.json`. Volver a ejecutarlo si se rehace el modelo de la granada.
 - `fp_preview.py gren`.
+
+## 2026-12-26 — Claude — Exoesqueleto por clases (parte C): visible en el jugador
+- 12 modelos (clase x tier) de `tools/exo_frames_gen.py`, dibujados por `GearLayer.drawFrame` con `Armor3DModels`. El usuario eligió en imagen los diseños y que se vea siempre, también con armadura. La mochila se oculta con un gadget de espalda o élitros; los pies, con un gadget de pies. Brazos finos: piezas al 80 % de ancho.
+- Multijugador: `WornGadgetsPacket` lleva el marco (`ExoFrameItem.look`: cuál es y si tiene batería, sin la carga exacta); `takeWornChanged` solo avisa al cambiar de marco o al agotarse / recuperar la batería. Comprobado en `classPorts`. 138 pasan.
+- Texturas en `textures/entity/exo_frame/`, no en `models/armor/3d/` (esa carpeta entra entera en el atlas de bloques).
