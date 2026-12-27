@@ -1,0 +1,75 @@
+{
+  "parent": "tecnocinetico:guide/mk1",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:exo_frame_shooter_mk1"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.exo_frame.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.exo_frame.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:exo_frame_mk1"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:exo_frame_shooter_mk1"
+            ]
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:exo_frame_melee_mk1"
+            ]
+          }
+        ]
+      }
+    },
+    "has_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:exo_frame_explorer_mk1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2",
+      "has_3"
+    ]
+  ]
+}

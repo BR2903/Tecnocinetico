@@ -358,3 +358,6 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 
 ## exo_frames_gen.py (exoesqueleto puesto)
 - `python tools/exo_frames_gen.py [build/exo_frames.png]`: 12 modelos (4 clases x Mk I/II/III) en `armor_models/exo_frame_<clase>_mk<n>.json` y texturas en `textures/entity/exo_frame/` (+ `_glow`). Usa las piezas de `armor3d_gen.py`. Ranuras del JSON: `chest` = cuerpo, brazos y piernas (se ocultan con pechera / pantalones), `head` = mochila (visible con armadura; se oculta con gadget de espalda o élitros), `feet` = pies (se ocultan con botas o gadget de pies), `legs` = copia de codo y antebrazo para los brazos en primera persona (`client/ExoArmsClient`). `fp_preview.py exo` los muestra con varias armas. Con salida dibuja la hoja y otra `_armadura.png` con la armadura Militar Mk II.
+
+## check_recipes.py (objetos sin receta ni explicación)
+- `python tools/check_recipes.py`: lista los objetos del mod sin receta (JSON o en código), botín, página de JEI ni paso de la guía. Sale con 1 si hay alguno. Los de creativo, antiguos e internos están en `IGNORE`.

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/drill",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:fission_reactor_kit"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.reactor.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.reactor.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:fission_reactor_kit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

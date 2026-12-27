@@ -1,0 +1,62 @@
+{
+  "parent": "tecnocinetico:guide/bow",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:revolver"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.first_gun.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.first_gun.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:revolver"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:pipe_shotgun"
+            ]
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:bolt_rifle"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1",
+      "has_2"
+    ]
+  ]
+}

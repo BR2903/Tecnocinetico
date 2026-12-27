@@ -75,19 +75,22 @@ public final class MapEvents {
 
     // ------------------------------------------------------------------ satélite
 
+    /** Concede entero un logro del mod (los de criterio imposible, que decide el código). */
+    public static void award(ServerPlayer p, String id) {
+        var adv = p.server.getAdvancements().getAdvancement(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id));
+        if (adv != null) {
+            for (String c : p.getAdvancements().getOrStartProgress(adv).getRemainingCriteria()) {
+                p.getAdvancements().award(adv, c);
+            }
+        }
+    }
+
     /** Despliega el satélite (lo llama el objeto ya comprobada la altura). */
     public static void deploy(ServerPlayer p) {
         NavigationData d = NavigationData.get(p.server);
         d.deploy(p.getGameProfile().getName());
-        for (String id : new String[]{"satellite_deployed", "guide/satellite"}) {      // logro + paso de la guía
-            var adv = p.server.getAdvancements().getAdvancement(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id));
-            if (adv != null) {
-                var progress = p.getAdvancements().getOrStartProgress(adv);
-                for (String c : progress.getRemainingCriteria()) {
-                    p.getAdvancements().award(adv, c);
-                }
-            }
-        }
+        award(p, "satellite_deployed");                                               // logro + paso de la guía
+        award(p, "guide/satellite");
         p.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.tecnocinetico.satellite.deployed",
                 p.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
         syncAll(p.server);

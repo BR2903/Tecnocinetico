@@ -59,6 +59,7 @@ public class LabRecipeCategory implements IRecipeCategory<MachineRecipes.Lab> {
     public void setRecipe(IRecipeLayoutBuilder b, MachineRecipes.Lab r, IFocusGroup focuses) {
         b.addSlot(RecipeIngredientRole.INPUT, 5, 5).addFluidStack(r.inFluid().get(), r.inAmount())
                 .setFluidRenderer(TANK_CAP, false, 16, 34);
+        FluidMachineRecipeCategory.bucket(b, RecipeIngredientRole.INPUT, r.inFluid().get());
         for (int i = 0; i < r.items().size(); i++) {
             var ing = r.items().get(i);
             b.addSlot(RecipeIngredientRole.INPUT, 29 + i * 20, 14).addItemStack(new ItemStack(ing.item().get(), ing.count()));
@@ -67,6 +68,7 @@ public class LabRecipeCategory implements IRecipeCategory<MachineRecipes.Lab> {
             b.addSlot(RecipeIngredientRole.OUTPUT, 107, 14).addItemStack(new ItemStack(r.out().get(), r.outCount()));
         }
         if (r.outFluid() != null) {
+            FluidMachineRecipeCategory.bucket(b, RecipeIngredientRole.OUTPUT, r.outFluid().get());
             b.addSlot(RecipeIngredientRole.OUTPUT, 133, 5).addFluidStack(r.outFluid().get(), r.outAmount())
                     .setFluidRenderer(TANK_CAP, false, 16, 34);
         }

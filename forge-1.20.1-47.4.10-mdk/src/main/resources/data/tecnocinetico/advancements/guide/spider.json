@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/processor",
+  "parent": "tecnocinetico:guide/bastion",
   "display": {
     "icon": {
       "item": "tecnocinetico:dimensional_drive"

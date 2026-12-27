@@ -26,7 +26,13 @@
           "id": "cinetrite",
           "icon": "tecnocinetico:cinetrite_ingot",
           "jei": [
-            "tecnocinetico:cinetrite_ingot"
+            "tecnocinetico:cinetrite_ingot",
+            "tecnocinetico:cinetrite_ore",
+            "tecnocinetico:deepslate_cinetrite_ore",
+            "tecnocinetico:raw_cinetrite",
+            "tecnocinetico:cinetrite_cluster",
+            "tecnocinetico:cinetrite_dust",
+            "tecnocinetico:cinetrite_shard"
           ]
         },
         {
@@ -41,7 +47,11 @@
           "id": "inercita",
           "icon": "tecnocinetico:inercita_ingot",
           "jei": [
-            "tecnocinetico:inercita_ingot"
+            "tecnocinetico:inercita_ingot",
+            "tecnocinetico:inercita_ore",
+            "tecnocinetico:deepslate_inercita_ore",
+            "tecnocinetico:raw_inercita",
+            "tecnocinetico:inercita_dust"
           ]
         },
         {
@@ -49,7 +59,15 @@
           "icon": "tecnocinetico:tin_ingot",
           "jei": [
             "tecnocinetico:tin_ingot",
-            "tecnocinetico:lead_ingot"
+            "tecnocinetico:lead_ingot",
+            "tecnocinetico:tin_ore",
+            "tecnocinetico:deepslate_tin_ore",
+            "tecnocinetico:raw_tin",
+            "tecnocinetico:tin_dust",
+            "tecnocinetico:lead_ore",
+            "tecnocinetico:deepslate_lead_ore",
+            "tecnocinetico:raw_lead",
+            "tecnocinetico:lead_dust"
           ]
         },
         {
@@ -87,6 +105,16 @@
           ]
         },
         {
+          "id": "first_gun",
+          "icon": "tecnocinetico:revolver",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:revolver",
+            "tecnocinetico:pipe_shotgun",
+            "tecnocinetico:bolt_rifle"
+          ]
+        },
+        {
           "id": "ammo",
           "icon": "tecnocinetico:kinetic_round",
           "recipe": true,
@@ -94,6 +122,15 @@
             "tecnocinetico:kinetic_round",
             "tecnocinetico:kinetic_shotgun_shell",
             "tecnocinetico:kinetic_rifle_round"
+          ]
+        },
+        {
+          "id": "grenades",
+          "icon": "tecnocinetico:grenade",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:grenade",
+            "tecnocinetico:kinetic_grenade"
           ]
         },
         {
@@ -118,7 +155,41 @@
             "tecnocinetico:module_optic",
             "tecnocinetico:module_extended_mag",
             "tecnocinetico:module_inercita_barrel",
-            "tecnocinetico:module_quick_reload"
+            "tecnocinetico:module_quick_reload",
+            "tecnocinetico:module_seeker",
+            "tecnocinetico:module_suppressor",
+            "tecnocinetico:module_drum_mag",
+            "tecnocinetico:module_foregrip",
+            "tecnocinetico:module_muzzle_brake",
+            "tecnocinetico:module_fast_bolt",
+            "tecnocinetico:module_piercing_barrel",
+            "tecnocinetico:module_cam_pulleys",
+            "tecnocinetico:module_pin_sight",
+            "tecnocinetico:module_stabilizer",
+            "tecnocinetico:module_bipod",
+            "tecnocinetico:module_heavy_barrel",
+            "tecnocinetico:module_belt_box",
+            "tecnocinetico:module_holo_sight",
+            "tecnocinetico:module_compensator",
+            "tecnocinetico:module_dual_mag",
+            "tecnocinetico:module_quick_capacitors",
+            "tecnocinetico:module_overcharge_coil",
+            "tecnocinetico:module_reinforced_rails",
+            "tecnocinetico:module_long_tube",
+            "tecnocinetico:module_big_drum",
+            "tecnocinetico:module_quick_drum",
+            "tecnocinetico:module_wide_emitter",
+            "tecnocinetico:module_focus_lens",
+            "tecnocinetico:module_cell_regulator",
+            "tecnocinetico:module_chain_coil",
+            "tecnocinetico:module_ionizer",
+            "tecnocinetico:module_discharge_capacitor",
+            "tecnocinetico:module_twin_tube",
+            "tecnocinetico:module_rocket_loader",
+            "tecnocinetico:module_tracking_computer",
+            "tecnocinetico:module_spin_motor",
+            "tecnocinetico:module_big_ammo_box",
+            "tecnocinetico:module_cooling_jacket"
           ]
         },
         {
@@ -130,6 +201,17 @@
             "tecnocinetico:combat_mk1_chestplate",
             "tecnocinetico:combat_mk1_leggings",
             "tecnocinetico:combat_mk1_boots"
+          ]
+        },
+        {
+          "id": "exo_frame",
+          "icon": "tecnocinetico:exo_frame_shooter_mk1",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:exo_frame_mk1",
+            "tecnocinetico:exo_frame_shooter_mk1",
+            "tecnocinetico:exo_frame_melee_mk1",
+            "tecnocinetico:exo_frame_explorer_mk1"
           ]
         },
         {
@@ -167,6 +249,29 @@
             "tecnocinetico:inercita_plate",
             "tecnocinetico:precision_mechanism",
             "tecnocinetico:kinetic_servo"
+          ]
+        },
+        {
+          "id": "exo_module",
+          "icon": "tecnocinetico:exo_stabilizer_arms",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:power_servos",
+            "tecnocinetico:exo_stabilizer_arms",
+            "tecnocinetico:exo_fire_computer",
+            "tecnocinetico:exo_auto_loader",
+            "tecnocinetico:exo_sprint_reload",
+            "tecnocinetico:exo_armor_plates",
+            "tecnocinetico:exo_charge_ram",
+            "tecnocinetico:exo_hydraulic_fists",
+            "tecnocinetico:exo_adrenaline",
+            "tecnocinetico:exo_climbing_claws",
+            "tecnocinetico:exo_terrain_scanner",
+            "tecnocinetico:exo_shock_absorbers",
+            "tecnocinetico:exo_stealth_field",
+            "tecnocinetico:exo_magnetic_arm",
+            "tecnocinetico:exo_kinetic_dynamo",
+            "tecnocinetico:exo_field_welder"
           ]
         },
         {
@@ -241,6 +346,17 @@
           ]
         },
         {
+          "id": "exo_mk2",
+          "icon": "tecnocinetico:exo_frame_shooter_mk2",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:exo_frame_shooter_mk2",
+            "tecnocinetico:exo_frame_melee_mk2",
+            "tecnocinetico:exo_frame_explorer_mk2",
+            "tecnocinetico:exo_frame_engineer_mk2"
+          ]
+        },
+        {
           "id": "jetpack",
           "icon": "tecnocinetico:jetpack",
           "recipe": true,
@@ -254,6 +370,14 @@
           "jei": [
             "tecnocinetico:fuel_canister",
             "tecnocinetico:gasoline_bucket"
+          ]
+        },
+        {
+          "id": "kinetic_fuel",
+          "icon": "tecnocinetico:kinetic_fuel_cell",
+          "jei": [
+            "tecnocinetico:kinetic_fuel_cell",
+            "tecnocinetico:kinetic_fuel_bucket"
           ]
         },
         {
@@ -342,6 +466,22 @@
           "jei": [
             "tecnocinetico:industrial_assembler"
           ]
+        },
+        {
+          "id": "drill",
+          "icon": "tecnocinetico:combustion_drill",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:combustion_drill"
+          ]
+        },
+        {
+          "id": "reactor",
+          "icon": "tecnocinetico:fission_reactor_kit",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:fission_reactor_kit"
+          ]
         }
       ]
     },
@@ -349,6 +489,10 @@
       "id": "guardians",
       "icon": "tecnocinetico:dimensional_drive",
       "steps": [
+        {
+          "id": "bastion",
+          "icon": "minecraft:emerald"
+        },
         {
           "id": "spider",
           "icon": "tecnocinetico:dimensional_drive",
@@ -369,6 +513,10 @@
           "jei": [
             "tecnocinetico:adaptive_flight_core"
           ]
+        },
+        {
+          "id": "network_node",
+          "icon": "tecnocinetico:network_node_core"
         },
         {
           "id": "fighter",
@@ -402,7 +550,11 @@
           "icon": "tecnocinetico:piroxite_ingot",
           "jei": [
             "tecnocinetico:piroxite_ingot",
-            "tecnocinetico:slag_alloy"
+            "tecnocinetico:slag_alloy",
+            "tecnocinetico:piroxite_ore",
+            "tecnocinetico:raw_piroxite",
+            "tecnocinetico:piroxite_dust",
+            "tecnocinetico:compacted_slag"
           ]
         },
         {
@@ -424,7 +576,8 @@
           "id": "foundry",
           "icon": "tecnocinetico:nether_coupler",
           "jei": [
-            "tecnocinetico:nether_coupler"
+            "tecnocinetico:nether_coupler",
+            "tecnocinetico:abyssal_component"
           ]
         },
         {
@@ -463,7 +616,10 @@
           "id": "nullite",
           "icon": "tecnocinetico:nullite_ingot",
           "jei": [
-            "tecnocinetico:nullite_ingot"
+            "tecnocinetico:nullite_ingot",
+            "tecnocinetico:nullite_ore",
+            "tecnocinetico:raw_nullite",
+            "tecnocinetico:nullite_dust"
           ]
         },
         {
@@ -496,6 +652,28 @@
           ]
         },
         {
+          "id": "exo_mk3",
+          "icon": "tecnocinetico:exo_frame_shooter_mk3",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:exo_frame_shooter_mk3",
+            "tecnocinetico:exo_frame_melee_mk3",
+            "tecnocinetico:exo_frame_explorer_mk3",
+            "tecnocinetico:exo_frame_engineer_mk3"
+          ]
+        },
+        {
+          "id": "nullite_armor",
+          "icon": "tecnocinetico:nullite_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:nullite_helmet",
+            "tecnocinetico:nullite_chestplate",
+            "tecnocinetico:nullite_leggings",
+            "tecnocinetico:nullite_boots"
+          ]
+        },
+        {
           "id": "mk3",
           "icon": "tecnocinetico:combat_mk3_chestplate",
           "recipe": true,
@@ -504,6 +682,14 @@
             "tecnocinetico:combat_mk3_chestplate",
             "tecnocinetico:combat_mk3_leggings",
             "tecnocinetico:combat_mk3_boots"
+          ]
+        },
+        {
+          "id": "watch",
+          "icon": "tecnocinetico:wrist_map",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:wrist_map"
           ]
         },
         {

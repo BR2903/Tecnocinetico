@@ -1,0 +1,49 @@
+{
+  "parent": "tecnocinetico:guide/fuel",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:kinetic_fuel_cell"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.kinetic_fuel.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.kinetic_fuel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_fuel_cell"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_fuel_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

@@ -3,7 +3,10 @@ package com.bryanamaya.tecnocinetico.compat.jei;
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.block.ModBlocks;
 import com.bryanamaya.tecnocinetico.block.entity.PressRecipes;
+import com.bryanamaya.tecnocinetico.gear.JetpackItem;
+import com.bryanamaya.tecnocinetico.gear.NetherGadgetItem;
 import com.bryanamaya.tecnocinetico.item.ModItems;
+import com.bryanamaya.tecnocinetico.item.SpecialRecipeDisplays;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -32,6 +35,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -56,6 +60,19 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         return UID;
     }
 
+    /** Los niveles (Mk I-III) y los acopladores del caza van en el NBT: que JEI los trate como objetos distintos. */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.JETPACK.get(), (s, context) -> "mk" + JetpackItem.level(s));
+        for (var item : List.of(ModItems.THERMAL_COOLER, ModItems.ASH_FILTER, ModItems.ANCHOR_BOOTS)) {
+            registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, item.get(), (s, context) -> "mk" + NetherGadgetItem.level(s));
+        }
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.CORE_FIGHTER.get(), (s, context) -> {
+            var tag = s.getTag();
+            return tag == null ? "" : (tag.getBoolean("NetherDrive") ? "n" : "") + (tag.getBoolean("EndDrive") ? "e" : "");
+        });
+    }
+
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new PressRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
@@ -67,6 +84,7 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         for (var t : List.of(MachineRecipeCategory.REFINER, MachineRecipeCategory.CHARGER, MachineRecipeCategory.FABRICATOR, MachineRecipeCategory.REACTION)) {
             registration.addRecipeCategories(new MachineRecipeCategory(gui, t, MachineRecipeCategory.block(t)));
         }
+        FluidMachineRecipeCategory.ALL.forEach(t -> registration.addRecipeCategories(new FluidMachineRecipeCategory(gui, t)));
     }
 
     @Override
@@ -79,6 +97,18 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         registration.addRecipes(MachineRecipeCategory.REACTION, MachineRecipeCategory.reaction());
         registration.addRecipes(LabRecipeCategory.TYPE, com.bryanamaya.tecnocinetico.machine.MachineRecipes.LAB);
         registration.addRecipes(AssemblyRecipeCategory.TYPE, com.bryanamaya.tecnocinetico.machine.MachineRecipes.ASSEMBLY);
+        FluidMachineRecipeCategory.ALL.forEach(t -> registration.addRecipes(t, FluidMachineRecipeCategory.recipes(t)));
+        // recetas especiales (mejorar y recargar gadgets, llenar cargadores): como recetas sin forma de la mesa
+        List<net.minecraft.world.item.crafting.CraftingRecipe> special = new ArrayList<>();
+        for (SpecialRecipeDisplays.Display d : SpecialRecipeDisplays.all()) {
+            var in = net.minecraft.core.NonNullList.<net.minecraft.world.item.crafting.Ingredient>create();
+            d.inputs().forEach(s -> in.add(s.hasTag() ? net.minecraftforge.common.crafting.StrictNBTIngredient.of(s)
+                    : net.minecraft.world.item.crafting.Ingredient.of(s)));
+            special.add(new net.minecraft.world.item.crafting.ShapelessRecipe(
+                    ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "jei/" + d.id()), "",
+                    net.minecraft.world.item.crafting.CraftingBookCategory.EQUIPMENT, d.output(), in));
+        }
+        registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, special);
         // Élitros de Propulsión: receta especial (jetpack Mk III con NBT); se enseña como una de mesa
         registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, List.of(new net.minecraft.world.item.crafting.ShapedRecipe(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, "jei/thruster_elytra"), "",
@@ -128,12 +158,13 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
                 Component.translatable("jei.tecnocinetico.bench_info"));
     }
 
-    /** La Fuente de Energía Creativa es solo para pruebas: no se muestra en JEI. */
+    /** Fuera de JEI: la Fuente de Energía Creativa (solo para pruebas) y los objetos antiguos que ya no se consiguen. */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         JeiBridge.runtime = runtime;
         runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK,
-                List.of(new ItemStack(ModBlocks.CREATIVE_ENERGY_SOURCE.get())));
+                List.of(new ItemStack(ModBlocks.CREATIVE_ENERGY_SOURCE.get()), new ItemStack(ModItems.JETPACK_FUEL.get()),
+                        new ItemStack(ModItems.PROPULSOR_CELL.get())));
     }
 
     /**
@@ -202,5 +233,6 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         for (var t : List.of(MachineRecipeCategory.REFINER, MachineRecipeCategory.CHARGER, MachineRecipeCategory.FABRICATOR, MachineRecipeCategory.REACTION)) {
             registration.addRecipeCatalyst(new ItemStack(MachineRecipeCategory.block(t)), t);
         }
+        FluidMachineRecipeCategory.ALL.forEach(t -> registration.addRecipeCatalyst(new ItemStack(FluidMachineRecipeCategory.block(t)), t));
     }
 }

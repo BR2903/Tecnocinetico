@@ -55,15 +55,11 @@ public class AssemblyRecipeCategory implements IRecipeCategory<MachineRecipes.As
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder b, MachineRecipes.Assembly a, IFocusGroup focuses) {
-        for (int i = 0; i < a.in().size(); i++) {
-            var ing = a.in().get(i);
-            b.addSlot(RecipeIngredientRole.INPUT, 1 + (i % 3) * 18, 1 + (i / 3) * 18).addItemStack(new ItemStack(ing.item().get(), ing.count()));
+        var in = MachineRecipes.shownInputs(a);
+        for (int i = 0; i < in.size(); i++) {
+            b.addSlot(RecipeIngredientRole.INPUT, 1 + (i % 3) * 18, 1 + (i / 3) * 18).addItemStack(in.get(i));
         }
-        ItemStack shown = new ItemStack(a.out().get(), a.count());
-        if (a.upgrade() != null && a.out().get() == com.bryanamaya.tecnocinetico.item.ModItems.CORE_FIGHTER.get()) {
-            shown.getOrCreateTag().putBoolean("NetherDrive", true);                        // la mejora se ve en el resultado
-        }
-        b.addSlot(RecipeIngredientRole.OUTPUT, 95, 19).addItemStack(shown);
+        b.addSlot(RecipeIngredientRole.OUTPUT, 95, 19).addItemStack(a.result(in));                 // con la mejora puesta
     }
 
     @Override

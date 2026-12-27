@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/ammo",
+  "parent": "tecnocinetico:guide/grenades",
   "display": {
     "icon": {
       "item": "tecnocinetico:weapon_bench"

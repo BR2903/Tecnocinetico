@@ -1,0 +1,49 @@
+{
+  "parent": "tecnocinetico:guide/ammo",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:grenade"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.grenades.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.grenades.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:grenade"
+            ]
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:kinetic_grenade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ]
+}

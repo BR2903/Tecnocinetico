@@ -183,6 +183,9 @@ public final class CapatazNetwork {
             CapatazVoice.say(p, line, String.valueOf(left));
             p.sendSystemMessage(Component.translatable("message.tecnocinetico.network_node_down",
                     Component.translatable("network.tecnocinetico.type." + n.type().id), left).withStyle(ChatFormatting.DARK_RED));
+            if (!lost) {
+                com.bryanamaya.tecnocinetico.map.MapEvents.award(p, "guide/network_node");       // cuenta para todo el servidor
+            }
         }
         if (by != null) {
             CapatazVoice.add(by, CapatazVoice.NODES_DESTROYED);

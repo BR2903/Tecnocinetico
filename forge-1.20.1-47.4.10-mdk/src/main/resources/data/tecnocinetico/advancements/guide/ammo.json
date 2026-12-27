@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/bow",
+  "parent": "tecnocinetico:guide/first_gun",
   "display": {
     "icon": {
       "item": "tecnocinetico:kinetic_round"

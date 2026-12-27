@@ -189,6 +189,19 @@ public final class MachineRecipes {
         }
     }
 
+    /** Ingredientes para enseñar la receta (JEI): si mejora el caza, uno que la admita (el Acoplador del End pide el del Nether puesto). */
+    public static List<ItemStack> shownInputs(Assembly a) {
+        List<ItemStack> in = a.in().stream().map(i -> new ItemStack(i.item().get(), i.count())).toList();
+        if (a.result(in).isEmpty()) {
+            for (ItemStack s : in) {
+                if (s.is(ModItems.CORE_FIGHTER.get())) {
+                    s.getOrCreateTag().putBoolean("NetherDrive", true);
+                }
+            }
+        }
+        return in;
+    }
+
     /** Caza del Núcleo + Acoplador del Nether (+ blindaje térmico) -> el mismo caza con el salto al Nether y sus protecciones. */
     private static ItemStack installNetherDrive(List<ItemStack> slots) {
         for (ItemStack s : slots) {

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/mk3",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:wrist_map"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.watch.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.watch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:wrist_map"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

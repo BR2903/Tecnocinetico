@@ -2,6 +2,7 @@ package com.bryanamaya.tecnocinetico.compat.jei;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.block.ModBlocks;
+import com.bryanamaya.tecnocinetico.gear.ExoFrameItem;
 import com.bryanamaya.tecnocinetico.gear.GadgetItem;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.machine.ChargerBlockEntity;
@@ -110,7 +111,7 @@ public class MachineRecipeCategory implements IRecipeCategory<MachineRecipeCateg
     }
 
     // ---------------------------------------------------------------- recetas
-    private static Component time(int ticks, int perTick) {
+    static Component time(int ticks, int perTick) {
         return Component.translatable("jei.tecnocinetico.machine_time", String.format("%.1f", ticks / 20.0F), perTick, ticks * perTick);
     }
 
@@ -158,6 +159,14 @@ public class MachineRecipeCategory implements IRecipeCategory<MachineRecipeCateg
                 out.add(new Entry(List.of(empty), new ItemStack(item), ItemStack.EMPTY, 0.0F,
                         Component.translatable("jei.tecnocinetico.charger_gadget", ChargerBlockEntity.GADGET_FE_PER_POINT),
                         Component.translatable("jei.tecnocinetico.charger_any")));
+            }
+            if (item instanceof ExoFrameItem f) {                                 // marcos del exoesqueleto
+                ItemStack empty = new ItemStack(item), full = new ItemStack(item);
+                ExoFrameItem.setEnergy(empty, 0);
+                ExoFrameItem.setEnergy(full, f.capacity());
+                out.add(new Entry(List.of(empty), full, ItemStack.EMPTY, 0.0F,
+                        time(f.capacity() / ChargerBlockEntity.ITEM_FE_PER_TICK, ChargerBlockEntity.ITEM_FE_PER_TICK),
+                        Component.translatable("jei.tecnocinetico.charger_exo")));
             }
         }
         return out;
