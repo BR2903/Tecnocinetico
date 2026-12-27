@@ -165,6 +165,10 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
+    // Animaciones del jugador (opcional, solo para compilar compat/playeranimator). Custom Player Animations NO va aquí:
+    // es solo de cliente y tumbaría runGameTestServer. Está en la instancia de pruebas.
+    compileOnly fg.deobf("maven.modrinth:playeranimator:1.0.2-rc1+1.20-forge")
+
     // Create + Crafts & Additions: solo en el entorno de pruebas (nuestras máquinas usan Forge Energy,
     // que es lo que generan los alternadores de Crafts & Additions)
     runtimeOnly(fg.deobf("com.simibubi.create:create-${minecraft_version}:${create_version}:slim")) { transitive = false }

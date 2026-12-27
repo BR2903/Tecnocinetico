@@ -118,6 +118,9 @@ public class Tecnocinetico {
 
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("playeranimator")) {
+                com.bryanamaya.tecnocinetico.compat.playeranimator.PlayerAnimatorCompat.register();      // mods de animaciones
+            }
             // Fotogramas de recarga de la pistola: el modelo cambia según el progreso (0 = normal)
             event.enqueueWork(() -> {
                 MenuScreens.register(ModMenus.WEAPON_BENCH.get(), WeaponBenchScreen::new);
