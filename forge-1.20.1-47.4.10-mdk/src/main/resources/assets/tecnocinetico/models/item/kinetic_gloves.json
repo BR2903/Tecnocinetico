@@ -1,0 +1,15 @@
+{
+ "loader": "forge:separate_transforms",
+ "gui_light": "side",
+ "base": {
+  "parent": "tecnocinetico:item/kinetic_gloves_pair"
+ },
+ "perspectives": {
+  "thirdperson_righthand": {
+   "parent": "tecnocinetico:item/fp/kinetic_gloves_right"
+  },
+  "thirdperson_lefthand": {
+   "parent": "tecnocinetico:item/fp/kinetic_gloves_left"
+  }
+ }
+}

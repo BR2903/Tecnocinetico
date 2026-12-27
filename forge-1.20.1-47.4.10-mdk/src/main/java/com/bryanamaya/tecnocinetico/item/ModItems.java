@@ -721,6 +721,9 @@ public class ModItems {
     /** Cuchilla cinética (tier 2): espada de inercita que acumula carga y la suelta en un tajo de onda. */
     public static final RegistryObject<Item> KINETIC_BLADE = ITEMS.register("kinetic_blade",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticBladeItem(new Item.Properties()));
+    /** Guantes Cinéticos (tier 2): puñetazos rápidos que cargan un Golpe de Pistón. */
+    public static final RegistryObject<Item> KINETIC_GLOVES = ITEMS.register("kinetic_gloves",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGlovesItem(new Item.Properties()));
     /** Lanzacohetes (tier 3): cohete guiado por la mira, explosión de potencia 4 sin romper bloques. */
     public static final RegistryObject<Item> ROCKET_LAUNCHER = ITEMS.register("rocket_launcher",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.RocketLauncherItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(

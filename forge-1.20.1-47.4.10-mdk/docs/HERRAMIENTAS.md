@@ -361,3 +361,5 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 
 ## check_recipes.py (objetos sin receta ni explicación)
 - `python tools/check_recipes.py`: lista los objetos del mod sin receta (JSON o en código), botín, página de JEI ni paso de la guía. Sale con 1 si hay alguno. Los de creativo, antiguos e internos están en `IGNORE`.
+
+- **Guantes Cinéticos**: `python tools/gloves_gen.py` (modelos, vista de inventario y `build/gloves.png`); primera persona: `python tools/fp_preview.py gloves`.

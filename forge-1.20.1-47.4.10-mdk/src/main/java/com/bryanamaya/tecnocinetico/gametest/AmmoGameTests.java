@@ -556,12 +556,32 @@ public class AmmoGameTests {
         blade.getItem().hurtEnemy(blade, a1, sp);
         boolean charged = com.bryanamaya.tecnocinetico.item.weapon.KineticBladeItem.charge(blade) == 1;
         boolean scope = com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.hasScope(new ItemStack(ModItems.KINETIC_SNIPER.get()));
+        // guantes: seis golpes cargan los pistones; el Golpe de Pistón daña al de delante y vacía la carga; sin carga, nada
+        ItemStack gloves = new ItemStack(ModItems.KINETIC_GLOVES.get());
+        sp.getInventory().setItem(0, gloves);
+        a1.setHealth(a1.getMaxHealth());
+        float full = a1.getHealth();
+        sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, a1.getBoundingBox().getCenter());
+        net.minecraft.world.phys.Vec3 before = sp.position();
+        sp.setPos(a1.getX(), a1.getY(), a1.getZ() - 2);
+        sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, a1.getBoundingBox().getCenter());
+        gloves.getItem().use(sp.level(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+        boolean idle = a1.getHealth() == full;
+        for (int i = 0; i < 8; i++) {
+            gloves.getItem().hurtEnemy(gloves, a1, sp);
+        }
+        boolean gloveCharge = com.bryanamaya.tecnocinetico.item.weapon.KineticGlovesItem.charge(gloves) == 6;
+        gloves.getItem().use(sp.level(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+        boolean piston = a1.getHealth() < full && com.bryanamaya.tecnocinetico.item.weapon.KineticGlovesItem.charge(gloves) == 0;
+        sp.setPos(before);
+        Tecnocinetico.LOGGER.info("[GameTest] guantes: sin carga={}, carga={}, piston={} ({} -> {})", idle, gloveCharge, piston, full, a1.getHealth());
         Tecnocinetico.LOGGER.info("[GameTest] armas: fuego={}, cadena={}, minigun gira={}, cuchilla={}, mira={}", burned, chained, spins, charged, scope);
         spawned.forEach(net.minecraft.world.entity.Entity::discard);
         sp.getInventory().clearContent();
         helper.assertTrue(burned, "El lanzallamas no quemó al cerdo");
         helper.assertTrue(chained, "El arco voltaico no saltó al segundo enemigo (o saltó al cerdo)");
         helper.assertTrue(spins, "La minigun disparó sin girar o no giró");
+        helper.assertTrue(idle && gloveCharge && piston, "Guantes: sin carga=" + idle + ", carga=" + gloveCharge + ", pistón=" + piston);
         helper.assertTrue(charged && scope, "La cuchilla no se cargó o el francotirador no tiene mira");
         helper.succeed();
     }

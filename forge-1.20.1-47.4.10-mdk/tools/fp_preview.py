@@ -111,13 +111,13 @@ def model_quads(name, M):
     return quads
 
 
-def arm_quads(right, hand, shoulder, palm):
+def arm_quads(right, hand, shoulder, palm, thin=1.):
     y = hand - shoulder; y = y / np.linalg.norm(y)
     x = palm * (1 if right else -1); x = x - y * x.dot(y); x = x / np.linalg.norm(x)
     z = np.cross(x, y)
     Q = np.eye(4); Q[:3, 0], Q[:3, 1], Q[:3, 2] = x, y, z
     hx, hy = (-6 if right else 6), 11.5
-    M = T(*hand) @ Q @ T(-hx / 16, -hy / 16, 0)
+    M = T(*hand) @ Q @ np.diag([thin, 1, thin, 1]) @ T(-hx / 16, -hy / 16, 0)
     fr, to = (np.array([-8, 0, -2]) if right else np.array([4, 0, -2])) / 16, (np.array([-4, 12, 2]) if right else np.array([8, 12, 2])) / 16
     quads = []
     for f, pts, _ in box_quads(fr, to, lambda f: None):
@@ -551,8 +551,8 @@ def kp(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, slide=0.,
     return q
 
 
-CBP = dict(S=.62, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
-           SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.30, -.95, .05), R_SH=(.40, -.80, .20), R_SH_DRAW=(.62, -.32, .02),
+CBP = dict(S=.84, ARM=.55, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
+           SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.22, -1.25, -.45), R_SH=(.40, -.80, .20), R_SH_DRAW=(.42, -.95, -.05),
            R_REST=(.30, -.42, -.55))
 
 
@@ -592,10 +592,36 @@ def cb(draw=0., sprint=0., mods=0, arrow=True, hand=None, nock_z=None):
     gp = lambda x, y, z: xf(root, cen((x, y, z)))
     gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
     on = min(1, draw * 4) if hand is None else 1      # la mano va a la cuerda al empezar a tensar
-    rh = (gp(9.6, 9.0, nz + 1.0) if hand is None else gp(*hand)) * on + np.array(P["R_REST"]) * (1 - on)
-    q += arm_quads(False, gp(7.6, 7.8, 4.6), np.array(P["L_SH"]), gd(1, 0, 0))
+    rh = (gp(9.0, 9.0, nz + 1.0) if hand is None else gp(*hand)) * on + np.array(P["R_REST"]) * (1 - on)
+    q += arm_quads(False, gp(7.6, 7.8, 4.6), np.array(P["L_SH"]), gd(1, 0, 0), P.get("ARM", 1))
     rs = np.array(P["R_SH"]) + (np.array(P["R_SH_DRAW"]) - np.array(P["R_SH"])) * aim   # codo alto al tensar
-    q += arm_quads(True, rh, rs, gd(-1, 0, 0))
+    q += arm_quads(True, rh, rs, gd(-1, 0, 0), P.get("ARM", 1))
+    return q
+
+
+GLV = {  # como GlovesFp.java (mano derecha; la izquierda es su espejo): t, mano x, y, z, giro de la palma (0 dentro, 1 abajo)
+    "JAB": [(0, .36, -.36, -.72, 0), (.35, .07, -.13, -1.05, 1), (.5, .07, -.13, -1.03, 1), (1, .36, -.36, -.72, 0)],
+    "PISTON": [(0, .36, -.36, -.72, 0), (.28, .50, -.30, -.52, .3), (.45, .02, -.08, -1.15, 1), (.65, .02, -.09, -1.12, 1), (1, .36, -.36, -.72, 0)],
+    "RUN": (.40, -.50, -.62), "SH": (.46, -.95, .10), "SH_HIT": (.30, -1.05, -.10)}
+
+
+def gloves(kind=None, t=0., sprint=0.):
+    q = []
+    for right in (True, False):
+        keys = GLV["PISTON" if kind == "P" else "JAB"]; k = keys[0]
+        if (kind in ("R", "P")) == right and kind:
+            for a, b in zip(keys, keys[1:]):
+                if t <= b[0]:
+                    f = smooth((t - a[0]) / (b[0] - a[0])); k = [a[i] + (b[i] - a[i]) * f for i in range(5)]
+                    break
+        h = np.array(k[1:4]) + (np.array(GLV["RUN"]) - np.array(k[1:4])) * sprint
+        sg = 1 if right else -1
+        h = h * [sg, 1, 1]; sh = (np.array(GLV["SH"]) * (1 - k[4]) + np.array(GLV["SH_HIT"]) * k[4]) * [sg, 1, 1]
+        palm = np.array([-sg * (1 - k[4]), -k[4], 0]); palm = palm / np.linalg.norm(palm)
+        q += arm_quads(right, h, sh, palm)
+        y = h - sh; y = y / np.linalg.norm(y); x = palm * sg; x = x - y * x.dot(y); x = x / np.linalg.norm(x)
+        Q = np.eye(4); Q[:3, 0], Q[:3, 1], Q[:3, 2] = x, y, np.cross(x, y)
+        q += model_quads("fp/kinetic_gloves_" + ("right" if right else "left"), T(*h) @ Q @ R("x", -90) @ R("y", 180))
     return q
 
 
@@ -912,6 +938,16 @@ if __name__ == "__main__":
                  ("onda: barrido", melee("kinetic_blade", "wave", .33)), ("machete guardia", melee("scrap_machete", "slash", 0, grip_y=2.7)),
                  ("martillo", melee("kinetic_hammer_3d", "hammer", 0, True)), ("martillo arriba", melee("kinetic_hammer_3d", "hammer", .24, True)),
                  ("martillo golpe", melee("kinetic_hammer_3d", "hammer", .45, True))]
+    if len(sys.argv) > 1 and sys.argv[1] == "cbv":                            # probar tamaños del arco y de los brazos
+        shots = []
+        for v in (dict(S=.80, ARM=.62, R_SH_DRAW=(.50, -.80, .10), L_SH=(-.30, -1.15, -.25)),
+                  dict(S=.84, ARM=.55, R_SH_DRAW=(.42, -.95, -.05), L_SH=(-.22, -1.25, -.45)),
+                  dict(S=.84, ARM=.55, R_SH_DRAW=(.60, -.62, .05), L_SH=(-.22, -1.25, -.45), HIP=(-.30, -.10, -1.15))):
+            CBP.update(v)
+            shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "gloves":
+        shots = [("guardia", gloves()), ("directo dcha. .2", gloves("R", .2)), ("directo dcha. .4", gloves("R", .4)), ("directo izq. .4", gloves("L", .4)),
+                 ("piston: atras", gloves("P", .25)), ("piston: golpe", gloves("P", .5)), ("piston: vuelve", gloves("P", .8)), ("corriendo", gloves(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "cb":
         shots = [("reposo", cb()), ("tensando 40%", cb(draw=.4)), ("tensado", cb(draw=1)),
                  ("tensado + modulos", cb(draw=1, mods=7)), ("reposo + modulos", cb(mods=7)), ("suelta", cb(draw=.0, arrow=False)),

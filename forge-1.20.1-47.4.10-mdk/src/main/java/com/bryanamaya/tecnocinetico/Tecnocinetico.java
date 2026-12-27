@@ -354,6 +354,7 @@ public class Tecnocinetico {
                 var renderer = event.getSkin(skin);
                 if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
                     pr.addLayer(new com.bryanamaya.tecnocinetico.client.GearLayer(pr, event.getEntityModels()));
+                    pr.addLayer(new com.bryanamaya.tecnocinetico.client.GlovesLayer(pr));
                     pr.addLayer(new com.bryanamaya.tecnocinetico.client.ElytraThrustClient.Layer<>(pr, event.getEntityModels()));
                 }
             }

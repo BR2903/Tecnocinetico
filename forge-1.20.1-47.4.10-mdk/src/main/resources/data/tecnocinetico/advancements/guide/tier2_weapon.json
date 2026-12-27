@@ -105,6 +105,18 @@
         "items": [
           {
             "items": [
+              "tecnocinetico:kinetic_gloves"
+            ]
+          }
+        ]
+      }
+    },
+    "has_8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
               "tecnocinetico:chainsaw"
             ]
           }
@@ -121,7 +133,8 @@
       "has_4",
       "has_5",
       "has_6",
-      "has_7"
+      "has_7",
+      "has_8"
     ]
   ]
 }

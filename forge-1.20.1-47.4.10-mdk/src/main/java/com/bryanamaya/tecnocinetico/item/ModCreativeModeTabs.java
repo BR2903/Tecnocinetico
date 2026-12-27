@@ -175,6 +175,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.CHAINSAW.get());
                         out.accept(ModItems.THERMAL_LANCE.get());
                         out.accept(ModItems.KINETIC_BLADE.get());
+                        out.accept(ModItems.KINETIC_GLOVES.get());
                         // tier 3
                         out.accept(ModItems.ASSAULT_RIFLE.get());
                         out.accept(ModItems.RAIL_RIFLE.get());

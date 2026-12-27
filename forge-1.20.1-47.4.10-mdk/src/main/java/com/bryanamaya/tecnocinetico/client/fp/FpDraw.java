@@ -146,6 +146,32 @@ public final class FpDraw {
      * {@code shoulder} y con la palma mirando a {@code palm}.
      */
     public void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm) {
+        arm(right, hand, shoulder, palm, 1);
+    }
+
+    /** Como {@link #arm(boolean, Vector3f, Vector3f, Vector3f)} con el grosor del brazo ({@code width} = 1, el normal). */
+    public void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, float width) {
+        arm(right, hand, shoulder, palm, width, null, false);
+    }
+
+    /**
+     * Brazo con un guante puesto: {@code glove} es un modelo con los nudillos hacia -Z y el puño en (8, 8, 8), del lado que
+     * toque; {@code glow} (o null) es una pieza suya que brilla a plena luz.
+     */
+    public void gloved(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, ResourceLocation glove, ResourceLocation glow) {
+        arm(right, hand, shoulder, palm, 1, glove, false);
+        if (glow != null) {
+            arm(right, hand, shoulder, palm, 1, glow, true);
+        }
+    }
+
+    /** Del espacio del modelo del guante al del brazo (el brazo cuelga hacia +Y): lo usa también la tercera persona. */
+    public static void gloveToArm(PoseStack pose) {
+        pose.mulPose(Axis.XP.rotationDegrees(-90));
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+    }
+
+    private void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, float width, ResourceLocation glove, boolean onlyGlow) {
         var mc = Minecraft.getInstance();
         if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
@@ -161,6 +187,21 @@ public final class FpDraw {
         pose.pushPose();
         pose.translate(hand.x, hand.y, hand.z);
         pose.mulPose(q);
+        if (glove != null) {
+            pose.pushPose();
+            gloveToArm(pose);
+            mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers,
+                    onlyGlow ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
+                    mc.getModelManager().getModel(glove));
+            pose.popPose();
+        }
+        if (onlyGlow) {
+            pose.popPose();
+            return;
+        }
+        if (width != 1) {
+            pose.scale(width, 1, width);
+        }
         pose.translate(-hx / 16F, -hy / 16F, 0);
         if (right) {
             renderer.renderRightHand(pose, buffers, light, player);
