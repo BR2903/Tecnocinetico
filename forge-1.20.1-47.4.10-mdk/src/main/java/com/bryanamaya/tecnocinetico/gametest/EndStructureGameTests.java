@@ -89,7 +89,8 @@ public class EndStructureGameTests {
                 && count(end, node, Blocks.CHEST) == 1, "Nodo de Datos incompleto");
         BoundingBox farm = place(h, end, "end_server_farm", base + 3000, 6000);
         h.assertTrue(count(end, farm, ModBlocks.SERVER_RACK.get()) >= 40 && count(end, farm, Blocks.CHEST) == 3
-                && count(end, farm, ModBlocks.NETWORK_PLATING.get()) > 200, "Granja de Servidores incompleta");
+                && count(end, farm, ModBlocks.NETWORK_PLATING.get()) > 200, "Granja de Servidores incompleta en " + farm + ": " + count(end, farm, ModBlocks.SERVER_RACK.get()) + " racks, "
+                + count(end, farm, Blocks.CHEST) + " cofres, " + count(end, farm, ModBlocks.NETWORK_PLATING.get()) + " de blindaje");
         h.succeed();
     }
 

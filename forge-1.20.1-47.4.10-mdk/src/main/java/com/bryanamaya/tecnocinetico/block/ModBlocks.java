@@ -100,6 +100,16 @@ public class ModBlocks {
     /** Válvulas de la arena del Fundidor del Abismo: sin objeto, solo las pone la estructura. */
     public static final RegistryObject<Block> COOLANT_VALVE = BLOCKS.register("coolant_valve",
             com.bryanamaya.tecnocinetico.nether.CoolantValveBlock::new);
+    /** Tuberías del tanque de la fundición a las válvulas (sin objeto). */
+    public static final RegistryObject<Block> COOLANT_PIPE = BLOCKS.register("coolant_pipe",
+            com.bryanamaya.tecnocinetico.nether.CoolantPipeBlock::new);
+    /** Máquinas de la excavación del Devorador (sin objeto). */
+    public static final RegistryObject<Block> DRILL_PANEL = BLOCKS.register("drill_panel",
+            () -> new com.bryanamaya.tecnocinetico.nether.MineMachineBlock(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Kind.PANEL));
+    public static final RegistryObject<Block> DRILL_AUGER = BLOCKS.register("drill_auger",
+            () -> new com.bryanamaya.tecnocinetico.nether.MineMachineBlock(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Kind.AUGER));
+    public static final RegistryObject<Block> MINE_TAMPER = BLOCKS.register("mine_tamper",
+            () -> new com.bryanamaya.tecnocinetico.nether.MineMachineBlock(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Kind.TAMPER));
     public static final RegistryObject<Block> CORE_BARRIER = registerBlock("core_barrier",
             com.bryanamaya.tecnocinetico.block.custom.CoreBarrierBlock::new);
 

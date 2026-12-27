@@ -8,6 +8,15 @@ PALETTE={'armor':(65,68,61),'edge':(117,114,94),'slag':(86,55,37),'dark':(25,29,
          'sinew':(98,52,36),'copper':(151,89,43),'ceramic':(170,151,112),'carbide':(46,51,49),
          'ember':(239,94,22),'hot':(255,193,75),'hazard':(165,123,46)}
 TAPER=(1,1.08,1,.92,.84,.73,.57)
+# Con cuántas placas perdidas se queda sin blindaje cada segmento (la broca le arranca la de delante primero).
+BARE=(1,1,2,2,2,3,3)
+
+
+def hidden(part,lost):
+    """¿No se dibuja esa pieza con `lost` placas arrancadas?"""
+    kind,_,rest=part.partition('_')
+    if kind in ('plate','shoulder','fin'):return lost>=BARE[int(rest[0])]
+    return kind=='wound' and lost<BARE[int(rest[0])]
 
 
 def geometry():
@@ -77,8 +86,14 @@ def geometry():
             box(side,'armor',(-.6,0,-2.5),(1.2,4.6,5))
             for y in (.7,2.2,3.7):box(side,'dark',(-.75,y,-1.8),(1.5,.55,3.6))
         # Aleta dorsal en sierra y placa de identificación industrial (sin runas).
-        box(hull,'carbide',(-.7,-7,-1.8),(1.4,1.3,3.6))
-        box(hull,'hazard',(-.75,-7.15,-1.5),(1.5,.2,1.3))
+        fin=f'fin_{i}';r.part(fin,hull)                                       # se va con las placas
+        box(fin,'carbide',(-.7,-7,-1.8),(1.4,1.3,3.6))
+        box(fin,'hazard',(-.75,-7.15,-1.5),(1.5,.2,1.3))
+        # Debajo de las placas: carne de escoria al rojo con costillas. Solo se ve cuando la perforadora las arranca.
+        wound=f'wound_{i}';r.part(wound,hull)
+        box(wound,'hot',(-2.3,-4.6,-2.05),(4.6,.5,4.2))
+        for x in (-1.9,.9):box(wound,'ember',(x,-5.0,-1.7),(1.1,.6,3.5))
+        for z in (-1.9,1.3):box(wound,'dark',(-3.3,-4.95,z),(6.6,1.2,.6))
         for s in (-1,1):
             leg=f'leg_{i}_{"left" if s>0 else "right"}'
             r.part(leg,seg,(s*(4.5*taper),3.0+16-height,0),(0,0,-s*.2))

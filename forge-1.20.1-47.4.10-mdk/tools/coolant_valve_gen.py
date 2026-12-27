@@ -77,6 +77,7 @@ def model(state, name):
           cube([6, 1.2, 11.4], [10, 14.8, 14.2], "pipe"),
           cube([5, 12.4, 10.8], [11, 14.2, 14.3], "plate"),
           cube([5, 1.8, 10.8], [11, 3.6, 14.3], "plate"),
+          cube([5.4, 13.3, 5.3], [10.6, 16, 13.9], "plate"),                    # codo hasta la tubería, que va por el centro del bloque
           cube([7, 7, 8.6], [9, 9, 11.6], "wheel", rot=turn),
           cube([5.2, 11, 9.1], [10.8, 12.1, 10.1], "wheel", rot=turn),
           cube([5.2, 3.9, 9.1], [10.8, 5, 10.1], "wheel", rot=turn),

@@ -281,6 +281,7 @@ public class AbyssFoundryEntity extends NetherBossEntity {
         if (valves == null) {
             valves = console != null && home != null ? CoolantValveBlock.findOrPlace(server, home) : List.of();
             if (!valves.isEmpty()) {
+                CoolantSystem.addTo(server, home);                                   // fundición antigua: tanque y tuberías
                 entityData.set(SHELL, SHELL_HOT);
                 for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(ARENA))) {
                     p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico.foundry_shell")

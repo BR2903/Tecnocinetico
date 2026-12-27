@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Último parte de turno\",author:\"Cuadrilla de la Excavación\",pages:[\"{\\\"text\\\": \\\"Día 1. Algo vive debajo de la escoria. No tiene ojos. Cada vez que arrancamos la perforadora, viene.\\\"}\",\"{\\\"text\\\": \\\"Día 3. Embistió la broca en marcha y se dejó una placa entera clavada en ella. Tardamos medio turno en soltarla.\\\\n\\\\nLos pisones también lo atraen. Agachados y callados, no nos encuentra.\\\"}\",\"{\\\"text\\\": \\\"Día 4. Hoy no paramos la perforadora a tiempo. Nos vamos. La máquina se queda ahí, todavía funciona. Que nadie la encienda.\\\"}\"]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "tecnocinetico:chests/infernal_supplies"
+        }
+      ]
+    }
+  ]
+}

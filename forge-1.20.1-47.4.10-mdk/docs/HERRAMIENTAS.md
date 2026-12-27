@@ -363,3 +363,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 - `python tools/check_recipes.py`: lista los objetos del mod sin receta (JSON o en código), botín, página de JEI ni paso de la guía. Sale con 1 si hay alguno. Los de creativo, antiguos e internos están en `IGNORE`.
 
 - **Guantes Cinéticos**: `python tools/gloves_gen.py` (modelos, vista de inventario y `build/gloves.png`); primera persona: `python tools/fp_preview.py gloves`.
+
+## Arenas del Nether
+- `python tools/coolant_valve_gen.py`: válvula de refrigerante.
+- `python tools/nether_arena_gen.py`: tubería, cuadro y broca de la perforadora, pisón y los cofres con los partes escritos.

@@ -186,6 +186,14 @@ public class NetherEnemyGameTests {
                         }
                     }
                     helper.assertTrue(console, fid + " no tiene consola");
+                    var count = new java.util.HashMap<net.minecraft.world.level.block.Block, Integer>();
+                    for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+                        count.merge(level.getBlockState(p).getBlock(), 1, Integer::sum);
+                    }
+                    boolean foundry = fid.equals("abyss_foundry");
+                    int a = count.getOrDefault((foundry ? com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE : com.bryanamaya.tecnocinetico.block.ModBlocks.MINE_TAMPER).get(), 0);
+                    int b = count.getOrDefault((foundry ? com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_PIPE : com.bryanamaya.tecnocinetico.block.ModBlocks.DRILL_AUGER).get(), 0);
+                    helper.assertTrue(foundry ? a == 4 && b > 40 : a == 3 && b == 5, fid + ": faltan máquinas de la arena (" + a + ", " + b + ")");
                 }
                 if (!fid.equals("infernal_watchpost")) {
                     forced.forEach(c -> level.setChunkForced(c.x, c.z, false));

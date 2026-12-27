@@ -46,6 +46,12 @@ import java.util.UUID;
  *       bajo el objetivo, y sale de golpe ahí lanzando por el aire; después queda expuesto un momento.</li>
  *   <li><b>Invoca ácaros</b> (enfadado, cada 5.º): suelta Ácaros de Escoria de sus segmentos (máx. {@link #MAX_MITES} en la arena).</li>
  * </ul>
+ * <b>Caza a ciegas</b> (en su excavación, si está la perforadora: {@link MineRig}): no ve; va hacia el ruido más fuerte
+ * ({@link #hear}): pasos, carreras, disparos sin silenciador, pisones y, sobre todo, la perforadora en marcha. Agachado
+ * no se le oye. Sus {@link #PLATES} placas dejan pasar solo {@link #PLATED_FACTOR} del daño; si embiste la broca en
+ * marcha pierde una y queda expuesto {@link #TORN_TICKS} ticks. Sin placas ya no excava: pelea fuera, más rápido, y va
+ * directo a por los jugadores. Con el huevo (sin mina) pelea como siempre, viendo.
+ * <p>
  * Suelta un Núcleo de Forja por jugador que luchó (máx. 4) para el arma de tier 3 del Nether.
  * <p>
  * Contrato con el modelo: {@link #attack()} ({@link #BITE}, {@link #CHARGE} aviso, {@link #RUSH} cargando,
@@ -60,6 +66,32 @@ public class SlagDevourerEntity extends NetherBossEntity {
     public static final float EXPOSED_MULTIPLIER = 1.5F;
 
     private static final EntityDataAccessor<Boolean> BURROWED = SynchedEntityData.defineId(SlagDevourerEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public static final int PLATES = 3, TORN_TICKS = 130;
+    public static final float PLATED_FACTOR = 0.35F;
+    /** Hasta cuántos bloques se oye cada ruido. */
+    public static final double WALK = 11, SPRINT = 18, SHOT = 28, TAMPER = 34, DRILL = 40;
+
+    private enum Noise { PLAYER, TAMPER, DRILL }
+
+    /** Placas que le quedan; -1 = no se usa (sin mina): se dibuja entero. */
+    private static final EntityDataAccessor<Integer> PLATES_LEFT = SynchedEntityData.defineId(SlagDevourerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LISTENING = SynchedEntityData.defineId(SlagDevourerEntity.class, EntityDataSerializers.BOOLEAN);
+
+    @javax.annotation.Nullable
+    private MineRig rig;
+    private boolean rigChecked, torn;
+    /** Lo último que oyó, cuánto le interesa (baja con el tiempo) y ticks que lo recuerda. */
+    @javax.annotation.Nullable
+    private Vec3 heard;
+    private Noise noise = Noise.PLAYER;
+    private double heardScore;
+    private int heardLeft;
+    /** Sin poder llegar andando al ruido: dónde estaba, cuánto lleva y a dónde irá por debajo de la tierra. */
+    @javax.annotation.Nullable
+    private Vec3 stuckAt, tunnelTo;
+    private int stuckTicks;
+    private final java.util.Map<UUID, Vec3> lastSteps = new java.util.HashMap<>();
 
     private int cooldown = 40, sequence, exposedLeft, rushLeft;
     private Vec3 lock = Vec3.ZERO, rushDir = Vec3.ZERO;
@@ -86,6 +118,8 @@ public class SlagDevourerEntity extends NetherBossEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(BURROWED, false);
+        entityData.define(PLATES_LEFT, -1);
+        entityData.define(LISTENING, false);
     }
 
     @Override
@@ -105,6 +139,30 @@ public class SlagDevourerEntity extends NetherBossEntity {
         setInvisible(on);
     }
 
+    public int platesLeft() {
+        return entityData.get(PLATES_LEFT);
+    }
+
+    /** Placas arrancadas (0 a {@link #PLATES}), para el modelo. */
+    public int platesLost() {
+        return platesLeft() < 0 ? 0 : PLATES - platesLeft();
+    }
+
+    /** Quieto o rondando, con la cabeza alta: no oye a nadie. */
+    public boolean listening() {
+        return entityData.get(LISTENING);
+    }
+
+    @javax.annotation.Nullable
+    public MineRig rig() {
+        return rig;
+    }
+
+    /** ¿Caza a ciegas? (en la mina y con placas). */
+    private boolean hunting() {
+        return rig != null && platesLeft() > 0;
+    }
+
     @Override
     protected float exposedMultiplier() {
         return EXPOSED_MULTIPLIER;
@@ -119,10 +177,12 @@ public class SlagDevourerEntity extends NetherBossEntity {
 
     @Override
     protected void bossTick(ServerLevel server) {
+        tickMine(server);
         if (exposedLeft > 0) {                                                       // aturdido: ni ataca ni anda
             getNavigation().stop();
             if (--exposedLeft == 0) {
                 setExposed(false);
+                torn = false;
             } else if (exposedLeft % 5 == 0) {
                 server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.5, getZ(), 2, 0.8, 0.3, 0.8, 0.02);
             }
@@ -133,7 +193,7 @@ public class SlagDevourerEntity extends NetherBossEntity {
             tickRush(server);
             return;
         }
-        if (t == null) {
+        if (t == null && !hunting()) {
             if (burrowed()) {
                 emerge(server);                                                      // sin objetivo: sale donde está
             }
@@ -141,23 +201,31 @@ public class SlagDevourerEntity extends NetherBossEntity {
             return;
         }
         if (attack() != 0) {
-            tickWindup(server, t);
+            tickWindup(server, aim(t));
+            return;
+        }
+        if (hunting()) {
+            hunt(server);
             return;
         }
         getLookControl().setLookAt(t, 30.0F, 30.0F);
         double dist = distanceTo(t);
         if (dist > 3.5) {
-            com.bryanamaya.tecnocinetico.util.Chase.moveTo(this, t, 1.0D);
+            com.bryanamaya.tecnocinetico.util.Chase.moveTo(this, t, platesLeft() == 0 ? 1.3D : 1.0D);
         } else {
             getNavigation().stop();
         }
         if (--cooldown > 0) {
             return;
         }
+        choose(server, t.position(), dist, platesLeft() != 0);                       // sin placas ya no se esconde
+    }
+
+    private void choose(ServerLevel server, Vec3 at, double dist, boolean canBurrow) {
         sequence++;
         long mites = level().getEntitiesOfClass(InfernalEntity.class, getBoundingBox().inflate(ARENA), InfernalEntity::mite).size();
         int attack;
-        if (sequence % 4 == 0) {
+        if (sequence % 4 == 0 && canBurrow) {
             attack = BURROW;
         } else if (enraged() && sequence % 5 == 0 && mites < MAX_MITES) {
             attack = SUMMON;
@@ -166,6 +234,10 @@ public class SlagDevourerEntity extends NetherBossEntity {
         } else {
             attack = dist < 22.0 && random.nextBoolean() ? CHARGE : SPIT;
         }
+        begin(server, attack, at, dist);
+    }
+
+    private void begin(ServerLevel server, int attack, Vec3 at, double dist) {
         int windup = switch (attack) {
             case BITE -> 16;
             case CHARGE -> 24;
@@ -177,20 +249,20 @@ public class SlagDevourerEntity extends NetherBossEntity {
         }
         setAttack(attack, windup);
         getNavigation().stop();
-        Vec3 dir = flat(t.position().subtract(position()));
-        lock = attack == BITE ? position().add(dir.scale(Math.min(dist, 3.0))) : t.position();
+        Vec3 dir = flat(at.subtract(position()));
+        lock = attack == BITE ? position().add(dir.scale(Math.min(dist, 3.0))) : at;
         rushDir = dir;
         server.playSound(null, blockPosition(), attack == BURROW ? SoundEvents.RAVAGER_ROAR : SoundEvents.RAVAGER_STUNNED,
                 SoundSource.HOSTILE, 3.0F, 0.6F);
     }
 
-    private void tickWindup(ServerLevel server, LivingEntity t) {
+    private void tickWindup(ServerLevel server, Vec3 prey) {
         int left = windupLeft() - 1;
         setWindupLeft(left);
         getNavigation().stop();
         if (attack() == EMERGE) {                                                    // bajo tierra: sigue al objetivo
             if (left > 10) {
-                lock = t.position();
+                lock = prey;
             }
             if (left % 2 == 0) {
                 rumble(server, lock);
@@ -211,6 +283,9 @@ public class SlagDevourerEntity extends NetherBossEntity {
             case BITE -> {
                 server.playSound(null, blockPosition(), SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 2.5F, 0.5F);
                 hurtArea(server, lock, 2.5, 28.0F, 1.0, 0);
+                if (rig != null) {
+                    rig.bite(server, lock);
+                }
                 finish();
             }
             case CHARGE -> {
@@ -228,7 +303,7 @@ public class SlagDevourerEntity extends NetherBossEntity {
                 burst(server, position(), 40);
                 setBurrowed(true);
                 setAttack(EMERGE, enraged() ? UNDERGROUND_TICKS - 8 : UNDERGROUND_TICKS);
-                lock = t.position();
+                lock = prey;
             }
             case EMERGE -> emerge(server);
             case SUMMON -> {
@@ -241,7 +316,201 @@ public class SlagDevourerEntity extends NetherBossEntity {
 
     private void finish() {
         setAttack(0, 0);
-        cooldown = enraged() ? 16 : 26;
+        cooldown = enraged() || platesLeft() == 0 ? 16 : 26;
+    }
+
+    // ------------------------------------------------------------------ la mina: ruido, placas y perforadora
+
+    private void tickMine(ServerLevel server) {
+        if (!rigChecked) {                                                           // primer tic (también al recargar)
+            rigChecked = true;
+            rig = console != null ? MineRig.at(server, console) : null;
+            if (rig != null && platesLeft() < 0) {
+                entityData.set(PLATES_LEFT, PLATES);
+                Vec3 out = rig.runUp();                                              // el centro del pozo cae dentro de la rampa
+                moveTo(out.x, out.y, out.z, getYRot(), 0);
+                burst(server, out, 60);
+                announce("message.tecnocinetico.devourer_hunt");
+            }
+        }
+        if (rig != null) {
+            rig.tick(server);
+        }
+        if (hunting()) {
+            listen();
+        }
+        entityData.set(LISTENING, hunting() && heard == null && attack() == 0 && !exposed());
+    }
+
+    private void announce(String key) {
+        for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(ARENA))) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
+    }
+
+    private void listen() {
+        heardScore -= 0.6;
+        if (heardLeft > 0 && --heardLeft == 0) {
+            heard = null;
+        }
+        for (Player p : level().players()) {
+            if (!p.isAlive() || p.isCreative() || p.isSpectator() || p.distanceToSqr(this) > ARENA * ARENA) {
+                lastSteps.remove(p.getUUID());
+                continue;
+            }
+            Vec3 now = p.position(), before = lastSteps.put(p.getUUID(), now);
+            if (getBoundingBox().inflate(0.4).intersects(p.getBoundingBox())) {
+                hear(now, SHOT, Noise.PLAYER);                                       // lo toca: ya no hace falta oírlo
+            } else if (before != null && !p.isShiftKeyDown() && now.subtract(before).horizontalDistanceSqr() > 0.0009) {
+                hear(now, p.isSprinting() || !p.onGround() ? SPRINT : WALK, Noise.PLAYER);
+            }
+        }
+        if (rig.drill() == MineMachineBlock.Phase.RUNNING) {
+            hear(rig.auger(), DRILL, Noise.DRILL);
+        }
+        for (int i = 0; i < rig.tampers(); i++) {
+            if (rig.tamping(i)) {
+                hear(Vec3.atBottomCenterOf(rig.tamper(i)), TAMPER, Noise.TAMPER);
+            }
+        }
+    }
+
+    /** Un disparo u otro ruido fuerte de un jugador ahí. */
+    public void hearShot(Vec3 at) {
+        if (hunting()) {
+            hear(at, SHOT, Noise.PLAYER);
+        }
+    }
+
+    /** Atiende al ruido más fuerte según la distancia; el de un jugador muy cerca le interesa más que las máquinas. */
+    private void hear(Vec3 at, double reach, Noise from) {
+        double dist = at.distanceTo(position()), score = reach - dist;
+        if (score <= 0) {
+            return;
+        }
+        if (from == Noise.PLAYER && dist < (reach > WALK ? 8.0 : 5.0)) {
+            score += 25;
+        }
+        if (heard == null || score >= heardScore) {
+            heard = at;
+            heardScore = score;
+            heardLeft = 60;
+            noise = from;
+        }
+    }
+
+    /** Hacia dónde ataca: al ruido si caza a ciegas, al objetivo si no. */
+    private Vec3 aim(@javax.annotation.Nullable LivingEntity t) {
+        if (tunnelTo != null) {
+            return tunnelTo;
+        }
+        return hunting() ? heard != null ? heard : lock : t != null ? t.position() : lock;
+    }
+
+    private void hunt(ServerLevel server) {
+        if (heard == null) {
+            stuckAt = null;                                                         // silencio: ronda despacio, escuchando
+            if (tickCount % 50 == 0 || getNavigation().isDone() && tickCount % 20 == 0) {
+                Vec3 to = rig.roam(random);
+                getNavigation().moveTo(to.x, to.y, to.z, 0.6D);
+            }
+            if (tickCount % 70 == 0) {
+                server.playSound(null, blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.HOSTILE, 3.0F, 0.6F);
+            }
+            return;
+        }
+        double dist = Math.sqrt(heard.subtract(position()).horizontalDistanceSqr());
+        getLookControl().setLookAt(heard.x, heard.y + 1.0, heard.z, 30.0F, 30.0F);
+        if (noise == Noise.DRILL) {
+            if (dist < 12.0 && clearTo(heard)) {
+                begin(server, CHARGE, heard, dist);
+            } else {
+                if (blocked()) {
+                    tunnel(server, rig.runUp());
+                    return;
+                }
+                walkTo(rig.runUp(), 1.4D);                                           // lo tapa la torre: coge carrerilla
+            }
+            return;
+        }
+        if (dist > (noise == Noise.TAMPER ? 4.5 : 3.5)) {
+            if (blocked()) {
+                tunnel(server, noise == Noise.TAMPER ? rig.beside(heard) : heard);
+                return;
+            }
+            walkTo(heard, 1.0D);
+        } else {
+            stuckAt = null;
+            getNavigation().stop();
+        }
+        if (--cooldown <= 0) {
+            if (noise == Noise.TAMPER) {
+                if (dist < 5.0) {
+                    begin(server, BITE, heard, dist);
+                }
+            } else {
+                choose(server, heard, dist, true);
+            }
+        }
+    }
+
+    /** ¿Lleva 30 ticks queriendo andar sin avanzar? (la broca y la rampa parten el pozo en dos y él no cabe por el hueco) */
+    private boolean blocked() {
+        if (stuckAt == null || stuckAt.distanceToSqr(position()) > 1.0) {
+            stuckAt = position();
+            stuckTicks = 0;
+        }
+        return ++stuckTicks > 30;
+    }
+
+    /** Se hunde y sale en ese punto. */
+    private void tunnel(ServerLevel server, Vec3 to) {
+        stuckAt = null;
+        tunnelTo = to;
+        begin(server, BURROW, to, to.distanceTo(position()));
+    }
+
+    private void walkTo(Vec3 to, double speed) {
+        if ((tickCount + getId()) % 10 == 0 || getNavigation().isDone() && tickCount % 4 == 0) {
+            getNavigation().moveTo(to.x, to.y, to.z, speed);
+        }
+    }
+
+    /** ¿Hay camino recto hasta la broca, sin torre ni rampa en medio? */
+    private boolean clearTo(Vec3 to) {
+        Vec3 from = position().add(0, 0.8, 0), side = flat(to.subtract(position())).cross(new Vec3(0, 1, 0)).scale(1.9);   // su medio ancho en diagonal
+        for (int s = -1; s <= 1; s++) {
+            Vec3 a = from.add(side.scale(s)), b = to.add(0, 0.8, 0).add(side.scale(s));
+            var hit = level().clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS
+                    && !level().getBlockState(hit.getBlockPos()).is(com.bryanamaya.tecnocinetico.block.ModBlocks.DRILL_AUGER.get())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Embistió la broca en marcha: le arranca una placa, la broca se atasca y él queda tendido. */
+    private void tearPlate(ServerLevel server) {
+        entityData.set(PLATES_LEFT, platesLeft() - 1);
+        rig.jam(server);
+        rushLeft = 0;
+        setDeltaMovement(Vec3.ZERO);
+        finish();
+        heard = null;
+        torn = true;
+        exposedLeft = TORN_TICKS;
+        setExposed(true);
+        server.playSound(null, blockPosition(), SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 3.0F, 0.5F);
+        server.playSound(null, blockPosition(), SoundEvents.RAVAGER_HURT, SoundSource.HOSTILE, 3.0F, 0.5F);
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, com.bryanamaya.tecnocinetico.block.ModWorldBlocks.COMPACTED_SLAG.get().defaultBlockState()),
+                getX(), getY() + 2.0, getZ(), 80, 1.4, 0.8, 1.4, 0.3);
+        server.sendParticles(ParticleTypes.LAVA, getX(), getY() + 2.0, getZ(), 30, 1.2, 0.5, 1.2, 0.1);
+        server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.5, getZ(), 3, 0.8, 0.5, 0.8, 0);
+        if (platesLeft() == 0) {
+            announce("message.tecnocinetico.devourer_bare");
+        }
     }
 
     /** Embestida: avanza en línea recta; arrolla a lo que toca (una vez cada uno); contra una pared, aturdido. */
@@ -262,6 +531,10 @@ public class SlagDevourerEntity extends NetherBossEntity {
                 e.push(rushDir.x * 1.6, 0.6, rushDir.z * 1.6);
                 e.hurtMarked = true;
             }
+        }
+        if (hunting() && rig.drill() == MineMachineBlock.Phase.RUNNING && rig.auger().subtract(position()).horizontalDistanceSqr() < 2.9 * 2.9) {
+            tearPlate(server);
+            return;
         }
         if (horizontalCollision && rushLeft < RUSH_TICKS - 2) {                     // se estrella: aturdido
             server.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 3.0F, 0.5F);
@@ -294,6 +567,7 @@ public class SlagDevourerEntity extends NetherBossEntity {
         double y = home != null && Math.abs(ground - home.getY()) > 6 ? home.getY() : ground;   // dentro de la excavación
         moveTo(lock.x, y, lock.z, getYRot(), 0);
         setBurrowed(false);
+        tunnelTo = null;
         server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 3.0F, 0.6F);
         burst(server, position(), 60);
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0), e -> e != this && e.isAlive()
@@ -350,6 +624,14 @@ public class SlagDevourerEntity extends NetherBossEntity {
         if (burrowed() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;                                                            // bajo tierra no se le puede dar
         }
+        if (hunting()) {
+            if (source.getEntity() instanceof Player p && !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+                hear(p.position(), SHOT, Noise.PLAYER);                              // nota de dónde viene el golpe
+            }
+            if (!(torn && exposed()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                amount *= PLATED_FACTOR;
+            }
+        }
         return super.hurt(source, amount);
     }
 
@@ -374,9 +656,24 @@ public class SlagDevourerEntity extends NetherBossEntity {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (rig != null && reason.shouldDestroy() && level() instanceof ServerLevel server) {
+            rig.reset(server);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Plates", platesLeft());
+    }
+
+    @Override
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setBurrowed(false);                                                          // al cargar, siempre en la superficie
+        entityData.set(PLATES_LEFT, tag.contains("Plates") ? tag.getInt("Plates") : -1);
     }
 
     // pruebas

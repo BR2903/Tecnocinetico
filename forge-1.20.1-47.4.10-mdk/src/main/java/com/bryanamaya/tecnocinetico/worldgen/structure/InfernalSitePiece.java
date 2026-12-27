@@ -32,10 +32,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  *   <li><b>Depósito de Refrigeración</b> (23x23): losa de escoria con pretil, tres tanques de carcasa infernal con
  *       ventanas al refrigerante (hielo azul), tuberías entre ellos y una caseta de control con dos cofres.</li>
  *   <li><b>Fundición del Abismo</b> (31x31): nave de carcasa infernal de 9 de alto con la puerta al sur, dos canales de
- *       lava, cuatro pilares con foco, el horno apagado donde duerme el Fundidor y la consola junto a la puerta (al
+ *       lava, cuatro pilares con foco y válvula, un tanque de refrigerante elevado con tuberías hasta ellas, el horno apagado donde duerme el Fundidor y la consola junto a la puerta (al
  *       activarla se cierra la puerta con barrera y despierta el jefe). Tres cofres.</li>
  *   <li><b>Excavación de Escoria</b> (31x31): pozo de 8 de hondo con gradas de escoria, una rampa al sur cerrada por
- *       una puerta (barrera al activar la consola de arriba), andamios, una perforadora abandonada y tres cofres. El
+ *       una puerta (barrera al activar la consola de arriba), andamios, una perforadora abandonada (cuadro de mando y broca), tres pisones y tres cofres. El
  *       Devorador sale del fondo.</li>
  *   <li><b>Puesto de Vigilancia</b> (11x11): torre de 18 con plataforma, barandilla, foco, escalera interior,
  *       un cofre abajo y otro arriba y dos Centinelas de Ceniza de guardia.</li>
@@ -133,12 +133,17 @@ public class InfernalSitePiece extends StructurePiece {
     }
 
     private void chest(WorldGenLevel level, BoundingBox box, int x, int y, int z, Direction facing) {
+        chest(level, box, x, y, z, facing, LOOT.getPath());
+    }
+
+    private void chest(WorldGenLevel level, BoundingBox box, int x, int y, int z, Direction facing, String loot) {
         BlockPos p = pos(x, y, z);
         if (!box.isInside(p)) {
             return;
         }
         level.setBlock(p, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), 2);
-        RandomizableContainerBlockEntity.setLootTable(level, RandomSource.create(seed ^ p.asLong()), p, LOOT);
+        RandomizableContainerBlockEntity.setLootTable(level, RandomSource.create(seed ^ p.asLong()), p,
+                ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, loot));
     }
 
     // ------------------------------------------------------------------ construcción
@@ -202,6 +207,9 @@ public class InfernalSitePiece extends StructurePiece {
         for (int[] v : new int[][]{{11, 9}, {20, 9}, {11, 21}, {20, 21}}) {
             put(level, box, v[0], 2, v[1], com.bryanamaya.tecnocinetico.nether.CoolantValveBlock.placed(valve++));
         }
+        // el refrigerante viene de un tanque elevado sobre las vigas, con una tubería por pilar hasta su válvula
+        com.bryanamaya.tecnocinetico.nether.CoolantSystem.layout().forEach((off, state) ->
+                put(level, box, 15 + off.getX(), 1 + off.getY(), 10 + off.getZ(), state));
         // el horno apagado donde duerme el Fundidor (al norte, z 2-6)
         fill(level, box, 11, 1, 1, 19, 1, 6, ModWorldBlocks.INFERNAL_CASING.get());
         fill(level, box, 12, 2, 1, 18, 7, 2, ModWorldBlocks.INFERNAL_CASING.get());
@@ -211,7 +219,7 @@ public class InfernalSitePiece extends StructurePiece {
         // cofres: dos en las esquinas del fondo, uno junto a la puerta
         chest(level, box, 2, 1, 2, Direction.SOUTH);
         chest(level, box, n - 2, 1, 2, Direction.SOUTH);
-        chest(level, box, 19, 1, n - 2, Direction.NORTH);
+        chest(level, box, 19, 1, n - 2, Direction.NORTH, "chests/foundry_supplies");          // con el parte de mantenimiento
         // consola junto a la puerta; el jefe aparece frente al horno
         BlockPos console = pos(12, 1, n - 2);
         if (box.isInside(console)) {
@@ -271,8 +279,9 @@ public class InfernalSitePiece extends StructurePiece {
         // perforadora abandonada en el fondo (noroeste): torre de carcasa con brazo y broca de basalto
         fill(level, box, 7, -depth + 1, 7, 9, -depth + 7, 9, ModWorldBlocks.INFERNAL_CASING.get());
         fill(level, box, 10, -depth + 6, 8, 13, -depth + 6, 8, ModWorldBlocks.RUSTED_METAL_BEAM.get());
-        fill(level, box, 13, -depth + 2, 8, 13, -depth + 5, 8, Blocks.POLISHED_BASALT);
         put(level, box, 8, -depth + 8, 8, Blocks.SHROOMLIGHT);
+        // cuadro de mando en la torre, la broca clavada en el suelo y tres pisones
+        com.bryanamaya.tecnocinetico.nether.MineRig.layout().forEach((off, state) -> put(level, box, off.getX(), off.getY(), off.getZ(), state));
         // andamios en las gradas con focos
         for (int[] a : new int[][]{{4, 4}, {26, 4}, {4, 26}, {26, 26}}) {
             fill(level, box, a[0], -4, a[1], a[0], 3, a[1], ModWorldBlocks.RUSTED_METAL_BEAM.get());
@@ -281,7 +290,7 @@ public class InfernalSitePiece extends StructurePiece {
         // cofres: dos en el fondo, uno arriba junto a la rampa
         chest(level, box, 21, -depth + 1, 9, Direction.WEST);
         chest(level, box, 9, -depth + 1, 21, Direction.EAST);
-        chest(level, box, 19, 1, n - 1, Direction.NORTH);
+        chest(level, box, 19, 1, n - 1, Direction.NORTH, "chests/excavation_supplies");       // con el último parte de turno
         // consola arriba, junto a la boca de la rampa; el jefe sale del centro del fondo
         BlockPos console = pos(11, 1, n - 1);
         put(level, box, 11, 0, n - 1, ModWorldBlocks.INFERNAL_CASING.get());

@@ -52,6 +52,13 @@ public final class PistolInputHandler {
                 || player.getMainHandItem().getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem);
     }
 
+    /** ¿Mira un mando de arena (válvula, cuadro, pisón)? Entonces el clic derecho lo usa aunque lleve un arma. */
+    static boolean lookingAtControl() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && com.bryanamaya.tecnocinetico.nether.ArenaControl.is(mc.level.getBlockState(hit.getBlockPos()));
+    }
+
     /** Intercepta los clics: el izquierdo dispara y el derecho no hace nada más (apuntar va en el tick). */
     @SubscribeEvent
     public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
@@ -77,7 +84,7 @@ public final class PistolInputHandler {
                     tryFire(mc.player);
                 }
             }
-        } else if (event.isUseItem()) {
+        } else if (event.isUseItem() && !lookingAtControl()) {
             event.setCanceled(true);      // clic derecho = solo apuntar
             event.setSwingHand(false);
         }

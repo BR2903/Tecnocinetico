@@ -606,6 +606,7 @@ public class WorldgenGameTests {
             if (r != null && r.highway() && r.along() == net.minecraft.core.Direction.Axis.Z) hw++;
         }
         h.assertTrue(hw == 11, "Autopista: " + hw + " columnas de 512 (9 de calzada + 2 de quitamiedos)");
+        // (columnas fijas, una por tramo: hay un 10 % de tramos perdidos y el sitio de la prueba cambia al añadir otras)
         // pintado sobre piedra: asfalto/línea/bache en la calzada y nada encima
         var level = h.getLevel();
         BlockPos base = h.absolutePos(BlockPos.ZERO).atY(200);
@@ -616,7 +617,7 @@ public class WorldgenGameTests {
                 level.setBlock(top, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
                 level.setBlock(top.above(), net.minecraft.world.level.block.Blocks.GRASS.defaultBlockState(), 2);
                 var road = new com.bryanamaya.tecnocinetico.worldgen.feature.RoadFeature.Road(net.minecraft.core.Direction.Axis.X, 1, 3, false);
-                if (com.bryanamaya.tecnocinetico.worldgen.feature.RoadFeature.paint(level, seed, top, top.getX(), top.getZ(), road)) {
+                if (com.bryanamaya.tecnocinetico.worldgen.feature.RoadFeature.paint(level, seed, top, i * 8, 0, road)) {
                     painted++;
                     var st = level.getBlockState(top);
                     h.assertTrue((st.is(com.bryanamaya.tecnocinetico.block.ModWorldBlocks.ASPHALT.get())

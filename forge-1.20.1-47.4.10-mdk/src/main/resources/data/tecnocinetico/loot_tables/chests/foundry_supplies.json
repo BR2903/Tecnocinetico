@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:\"Parte de mantenimiento\",author:\"Turno de la Fundición\",pages:[\"{\\\"text\\\": \\\"El horno andante se pone al rojo y no hay herramienta que le entre. Para eso están las válvulas: una en cada pilar, con el tanque de arriba dando presión.\\\"}\",\"{\\\"text\\\": \\\"Procedimiento: esperar a que se ponga delante, abrir la válvula y apartarse. El frío le agrieta la coraza unos segundos. Después hay que esperar a que el tubo recupere presión.\\\\n\\\\nNo se queden en medio.\\\"}\"]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "tecnocinetico:chests/infernal_supplies"
+        }
+      ]
+    }
+  ]
+}

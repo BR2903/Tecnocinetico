@@ -83,6 +83,8 @@ public class FoundryGameTests {
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(level.getBlockState(near).is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE.get())
                     && level.getBlockState(far).is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE.get()), "No pone las válvulas en una arena antigua: " + level.getBlockState(near) + " / " + level.getBlockState(far) + ", " + home + ", tics " + f.tickCount);
+            helper.assertTrue(level.getBlockState(near.above()).is(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_PIPE.get())
+                    && level.getBlockState(home.offset(0, 10, 5)).is(net.minecraft.world.level.block.Blocks.BLUE_ICE), "Falta el tanque o la tubería en una arena antigua");
             helper.assertTrue(f.shell() == AbyssFoundryEntity.SHELL_HOT, "No tiene la coraza al rojo");
             float before = f.getHealth();
             f.hurt(src, 50.0F);
@@ -108,11 +110,112 @@ public class FoundryGameTests {
             boolean hot = f.shell() == AbyssFoundryEntity.SHELL_HOT && !f.exposed();
             f.discard();
             String idle = CoolantValveBlock.open(level, home.offset(5, 1, -1), level.getBlockState(home.offset(5, 1, -1)));
-            for (BlockPos p : BlockPos.betweenClosed(home.offset(-8, -1, -5), home.offset(8, 4, 14))) {
+            for (BlockPos p : BlockPos.betweenClosed(home.offset(-8, -1, -5), home.offset(8, 15, 14))) {
                 level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             }
             helper.assertTrue(hot, "No se vuelve a calentar");
             helper.assertTrue("idle".equals(idle), "Las válvulas funcionan sin el Fundidor");
+            helper.succeed();
+        });
+    }
+
+    /** Los mandos de arena se usan aunque el jugador vaya agachado con algo en la mano. */
+    @GameTest(template = "empty")
+    public static void arenaControlsWorkSneaking(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos p = helper.absolutePos(new BlockPos(1, 1, 1));
+        var player = net.minecraftforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "mandos"));
+        player.setPos(p.getX() + 0.5, p.getY(), p.getZ() + 2.0);
+        player.setShiftKeyDown(true);
+        ItemStack stick = new ItemStack(net.minecraft.world.item.Items.STICK);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stick);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p), net.minecraft.core.Direction.SOUTH, p, false);
+        for (var block : java.util.List.of(com.bryanamaya.tecnocinetico.block.ModBlocks.COOLANT_VALVE, com.bryanamaya.tecnocinetico.block.ModBlocks.DRILL_PANEL,
+                com.bryanamaya.tecnocinetico.block.ModBlocks.MINE_TAMPER)) {
+            level.setBlock(p, block.get().defaultBlockState(), 2);
+            var result = player.gameMode.useItemOn(player, level, stick, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(result.consumesAction(), block.getId() + " no se puede usar agachado");
+        }
+        level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        helper.succeed();
+    }
+
+    /**
+     * Mina del Devorador, en una excavación antigua (sin máquinas): las pone él; con placas aguanta más; un pisón lo atrae
+     * y lo para de un mordisco; con la perforadora en marcha la embiste solo, pierde una placa y queda expuesto.
+     */
+    @GameTest(template = "empty", batch = "devorador_mina", timeoutTicks = 1300)
+    public static void devourerHuntsByNoise(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos o = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight() - 20);
+        // la excavación de verdad (gradas, rampa, torre, cofres), sin las máquinas: como las generadas antes
+        var piece = new com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSitePiece(o, com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSiteStructure.EXCAVATION, 7L);
+        var bb = piece.getBoundingBox();
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), bb, new net.minecraft.world.level.ChunkPos(o), o);
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            if (level.getBlockState(p).getBlock() instanceof com.bryanamaya.tecnocinetico.nether.MineMachineBlock) {
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        var d = NetherEntities.DEVOURER.get().create(level);
+        d.moveTo(o.getX() + 15.5, o.getY() - 7, o.getZ() + 15.5);
+        d.setConsole(o.offset(11, 1, 29));
+        level.addFreshEntity(d);
+        var src = level.damageSources().generic();
+        var READY = com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Phase.READY;
+        float[] lost = new float[2];
+        boolean[] bitten = new boolean[1];
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(d.rig() != null && level.getBlockState(d.rig().panel()).is(com.bryanamaya.tecnocinetico.block.ModBlocks.DRILL_PANEL.get()), "No monta la mina en una excavación antigua");
+            helper.assertTrue(d.platesLeft() == 3 && d.listening(), "No empieza con 3 placas y a la escucha");
+            helper.assertTrue(level.noCollision(d), "Aparece encajado en " + d.position().subtract(o.getX(), o.getY(), o.getZ()));
+            float before = d.getHealth();
+            d.hurt(src, 50.0F);
+            lost[0] = before - d.getHealth();
+            helper.assertTrue(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.start(level, d.rig().tamper(1)) == null, "El pisón no arranca");
+        });
+        helper.onEachTick(() -> bitten[0] |= d.attack() == com.bryanamaya.tecnocinetico.nether.SlagDevourerEntity.BITE);
+        // tres veces la perforadora, con él en sitios distintos: donde lo dejó el pisón, tapado por la torre y en la otra punta
+        double[][] from = {null, {8.5, 13.5}, {10.5, 17.5}};
+        for (int i = 0; i < 3; i++) {
+            final int n = i;
+            helper.runAfterDelay(170 + 330 * i, () -> {
+                if (n == 0) {
+                    helper.assertTrue(bitten[0] && !d.rig().tamping(1), "El pisón no atrae al Devorador: está en " + d.position().subtract(o.getX(), o.getY(), o.getZ()));
+                } else {
+                    helper.assertTrue(d.platesLeft() == 3 - n, "No embiste la perforadora (intento " + n + "): le quedan " + d.platesLeft() + " placas en "
+                            + d.position().subtract(o.getX(), o.getY(), o.getZ()));
+                    d.rig().reset(level);
+                    d.testSetExposed(0);
+                    d.moveTo(o.getX() + from[n][0], o.getY() - 7, o.getZ() + from[n][1]);
+                }
+                helper.assertTrue(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.start(level, d.rig().panel()) == null, "La perforadora no arranca");
+            });
+        }
+        var hitOnce = new java.util.concurrent.atomic.AtomicBoolean();
+        helper.onEachTick(() -> {
+            if (!d.isRemoved() && d.platesLeft() == 2 && hitOnce.compareAndSet(false, true)) {
+                helper.assertTrue(d.exposed() && d.rig().drill() == com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Phase.SPENT, "Pierde la placa sin quedar expuesto o sin atascar la broca");
+                float before = d.getHealth();
+                d.invulnerableTime = 0;
+                d.hurt(src, 50.0F);
+                lost[1] = before - d.getHealth();
+            }
+        });
+        helper.runAfterDelay(170 + 330 * 3, () -> {
+            BlockPos panel = d.rig().panel();
+            int plates = d.platesLeft();
+            String useless = com.bryanamaya.tecnocinetico.nether.MineMachineBlock.start(level, panel);
+            d.discard();
+            boolean ready = level.getBlockState(panel).getValue(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.PHASE) == READY;
+            String idle = com.bryanamaya.tecnocinetico.nether.MineMachineBlock.start(level, panel);
+            for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+                net.minecraft.world.Clearable.tryClear(level.getBlockEntity(p));
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            helper.assertTrue(plates == 0, "No embiste la perforadora la tercera vez: le quedan " + plates + " placas");
+            helper.assertTrue(lost[1] > lost[0] * 3.0F, "Sin la placa apenas recibe más daño: " + lost[0] + " / " + lost[1]);
+            helper.assertTrue("useless".equals(useless) && ready && "idle".equals(idle), "Las máquinas no quedan listas y paradas al acabar");
             helper.succeed();
         });
     }

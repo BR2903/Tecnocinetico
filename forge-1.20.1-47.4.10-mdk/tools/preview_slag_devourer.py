@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 import render_zbuffer as rz
 from nether_remodel_gen import pack,key,faces,transform,verify_surfaces
-from slag_devourer_rig import geometry,animation
+from slag_devourer_rig import geometry,animation,hidden
 from slag_devourer_gen import A,OUT
 from preview_weapon_remodel import prepared
 from preview_combustion_drill import font,raster
@@ -33,7 +33,7 @@ def player(scene):
         box(scene,[f[0]*.9+56,f[1]*.9,f[2]*.9-38],[t[0]*.9+56,t[1]*.9,t[2]*.9-38],filetex('jugador_'+c,'#'+c),'player')
 
 
-def scene(attack=0,t=0,exposed=False,age=0,limb=0,amount=0,burrowed=False):
+def scene(attack=0,t=0,exposed=False,age=0,limb=0,amount=0,burrowed=False,lost=0):
     rig=geometry();uv,_=pack(rig);ch=animation(attack,t,exposed,age,limb,amount)
     root={'at':[0,ch.get('root.y',0),0],'rot':[0,0,0]};matrices={'root':transform(root)}
     m={'textures':{'all':'tecnocinetico:entity/slag_devourer'},'elements':[]}
@@ -44,6 +44,7 @@ def scene(attack=0,t=0,exposed=False,age=0,limb=0,amount=0,burrowed=False):
                 p['at'][i]+=ch.get(p['name']+'.'+axis,0);p['rot'][i]+=ch.get(p['name']+'.'+axis+'Rot',0)
             scale=np.eye(4);scale[0,0],scale[1,1],scale[2,2]=p.get('scale',(1,1,1))
             matrix=matrices[p['parent']]@transform(p)@scale;matrices[p['name']]=matrix
+            if hidden(p['name'],lost):continue
             for c in p['cubes']:
                 inset=c['inset'];x,y,z=[v+inset for v in c['xyz']];w,h,d=[v-2*inset for v in c['size']]
                 verts={}

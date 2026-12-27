@@ -42,7 +42,7 @@ public final class LanceInput {
         if (!holdingLance(mc.player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return;
         }
-        if (event.isAttack() || event.isUseItem()) {
+        if (event.isAttack() || event.isUseItem() && !PistolInputHandler.lookingAtControl()) {
             event.setCanceled(true);                                                         // ni golpe ni romper ni usar
             event.setSwingHand(false);
         }

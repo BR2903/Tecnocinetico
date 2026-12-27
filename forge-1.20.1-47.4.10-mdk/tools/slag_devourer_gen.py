@@ -6,7 +6,7 @@ import json,math,random,subprocess,sys
 from pathlib import Path
 from PIL import Image
 import gunkit
-from slag_devourer_rig import geometry,channels,PALETTE
+from slag_devourer_rig import geometry,channels,PALETTE,BARE
 from nether_remodel_gen import pack,key,faces,number
 
 ROOT=Path(__file__).resolve().parent.parent
@@ -63,7 +63,7 @@ def java(rig,uv):
       '    private final ModelPart '+', '.join(names)+';',
       '    private final ModelPart[] segments, jaws, legsLeft, legsRight, clawsLeft, clawsRight;',
       '    private final WeakHashMap<SlagDevourerEntity, Visual> visuals = new WeakHashMap<>();',
-      '    private static class Visual { int attack; float progress, stopped = -1000; }',
+      '    private static class Visual { int attack; float progress, stopped = -1000, listen, last; }',
       '    public SlagDevourerModel(ModelPart root) {', '        this.root = root;']
     for p in rig.parts:lines.append(f'        this.{p["name"]} = {p["parent"]}.getChild("{p["name"]}");')
     for field,pattern,count in (('segments','segment_{}',7),('jaws','jaw_{}',8),('legsLeft','leg_{}_left',7),('legsRight','leg_{}_right',7),('clawsLeft','claw_{}_left',7),('clawsRight','claw_{}_right',7)):
@@ -84,7 +84,14 @@ def java(rig,uv):
     for p in rig.parts:
         for i,scale in enumerate(p.get('scale',(1,1,1))):
             if scale!=1:lines.append(f'        {p["name"]}.{("xScale","yScale","zScale")[i]} = {number(scale)};')
+    # Placas arrancadas: se van las placas, los hombros y la aleta, y aparece la herida al rojo.
+    lines.append('        int lost = e.platesLost();')
+    for i,b in enumerate(BARE):
+        for n in (f'plate_{i}_left',f'plate_{i}_right',f'shoulder_{i}_left',f'shoulder_{i}_right',f'fin_{i}'):
+            lines.append(f'        {n}.visible = lost < {b};')
+        lines.append(f'        wound_{i}.visible = lost >= {b};')
     lines+=['        Visual v = visuals.computeIfAbsent(e, key -> new Visual());',
+      '        v.listen = Mth.clamp(v.listen+(e.listening() ? 1 : -1)*Mth.clamp(age-v.last, 0, 5)/12, 0, 1); v.last = age;',
       '        int attack = e.attack(); float progress = e.windup(), weight = 1;',
       '        if (attack != 0) { v.attack = attack; v.progress = progress; v.stopped = age; }',
       '        else if (v.attack != 0 && age-v.stopped < 9 && !e.exposed()) {',
@@ -111,6 +118,8 @@ def java(rig,uv):
       '        }',
       '        head.yRot += Mth.clamp(netHeadYaw, -30, 30)*Mth.DEG_TO_RAD*0.25F;',
       '        head.xRot += Mth.clamp(headPitch, -15, 15)*Mth.DEG_TO_RAD*0.1F;',
+      '        float ear = smooth(v.listen);',                                   # a la escucha: cabeza alta, barriendo
+      '        head.y -= 2.4F*ear; head.xRot -= 0.28F*ear; head.yRot += Mth.sin(age*0.09F)*0.5F*ear; segments[0].y -= 0.8F*ear;',
       '        for (int i=0; i<8; i++) jaws[i].xRot += Mth.sin(age*0.10F+i*0.7F)*0.025F;',
       '    }',
       '    private void applyPose(int attack, float progress, float weight, boolean exposed) {',
@@ -154,7 +163,7 @@ public class SlagDevourerRenderer extends MobRenderer<SlagDevourerEntity, SlagDe
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, SlagDevourerEntity e,
                     float swing, float amount, float partial, float age, float yaw, float pitch) {
                 if (e.burrowed()) return;
-                float brightness = e.exposed() ? 1.0F : e.enraged() ? 0.85F : 0.55F;
+                float brightness = e.exposed() || e.platesLeft() == 0 ? 1.0F : e.enraged() ? 0.85F : 0.55F;
                 if (!e.exposed()) brightness += 0.04F*(float)Math.sin(age*0.25F)+0.1F*e.windup();
                 getParentModel().renderToBuffer(pose, buffers.getBuffer(GLOW), 15728640, OverlayTexture.NO_OVERLAY,
                         brightness, brightness, brightness, 1.0F);

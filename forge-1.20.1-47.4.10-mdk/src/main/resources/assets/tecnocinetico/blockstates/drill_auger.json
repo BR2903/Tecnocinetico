@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "low=false,phase=ready": {
+   "model": "tecnocinetico:block/drill_auger"
+  },
+  "low=true,phase=ready": {
+   "model": "tecnocinetico:block/drill_auger_tip"
+  },
+  "low=false,phase=starting": {
+   "model": "tecnocinetico:block/drill_auger_on"
+  },
+  "low=true,phase=starting": {
+   "model": "tecnocinetico:block/drill_auger_tip_on"
+  },
+  "low=false,phase=running": {
+   "model": "tecnocinetico:block/drill_auger_on"
+  },
+  "low=true,phase=running": {
+   "model": "tecnocinetico:block/drill_auger_tip_on"
+  },
+  "low=false,phase=spent": {
+   "model": "tecnocinetico:block/drill_auger"
+  },
+  "low=true,phase=spent": {
+   "model": "tecnocinetico:block/drill_auger_tip"
+  }
+ }
+}

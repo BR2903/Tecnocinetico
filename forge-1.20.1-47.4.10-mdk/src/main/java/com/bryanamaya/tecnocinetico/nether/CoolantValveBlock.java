@@ -41,7 +41,7 @@ import java.util.List;
  * (lo comprueba él). Después tarda {@link #REFILL_TICKS} en recuperar presión. Solo tiene presión durante la pelea.
  * Indestructible y sin objeto: es parte de la arena.
  */
-public class CoolantValveBlock extends HorizontalDirectionalBlock {
+public class CoolantValveBlock extends HorizontalDirectionalBlock implements ArenaControl {
 
     public enum Pressure implements StringRepresentable {
         READY, OPEN, EMPTY;
