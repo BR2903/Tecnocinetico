@@ -33,7 +33,7 @@ final class CompoundBowFp implements FirstPersonGuns.Animator {
             SIGHT_PINS = FpDraw.part("compound_bow_sight_pins"), STABILIZER = FpDraw.part("compound_bow_stabilizer");
 
     private static final float S = .84F;                                         // escala del arco
-    private static final float ARM = .55F;                                       // brazos finos: no tapan la mira
+    private static final float ARM = .9F;                                        // un pelín más finos; lo que despeja la mira son los hombros bajos
     private static final Vector3f GRIP = new Vector3f(8, 7.8F, 4.5F);
     private static final Vector3f SIGHT_PIN = new Vector3f(8, 12.2F, 1.5F), ARROW_LINE = new Vector3f(8, 11.2F, 1.5F);
     private static final float NOCK_Y = 10.2F, NOCK_Z = 7.05F, DRAW = 8;         // muesca en reposo y recorrido

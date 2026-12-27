@@ -1368,3 +1368,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Guantes Cinéticos** (`KineticGlovesItem`, tier 2): 6 de daño, 3 golpes/s (acorta la inmunidad tras el golpe para que entren todos), alcance normal. Seis golpes llenan la carga; clic derecho con un enemigo delante (4 bloques): Golpe de Pistón, 16 de daño y lo lanza; sin nadie delante no gasta la carga. Respeta el fuego amigo. Receta: 2 placas de inercita + acoplador + 3 cueros. Cuentan para "Arsenal de tier 2" de la guía.
 - No extienden `SwordItem` a propósito: sin barrido y sin los tajos de espada de Custom Player Animations.
 - Modelo en `tools/gloves_gen.py`; primera persona en `client/fp/GlovesFp` (puños alternos; `fp_preview.py gloves`); el segundo guante en tercera persona en `client/GlovesLayer`.
+
+## 2026-12-26 — Claude — Brazos del arco naturales y rayos de luz en los marcadores del mapa
+- Arco: los brazos al 55 % se veían desnutridos (usuario); ahora 90 %. La mira sigue libre porque los hombros quedaron bajos.
+- Reloj de Navegación: cada marcador tiene un **rayo como el de un faro**, de su color, visible a cualquier distancia (`client/map/MarkerBeams`), con nombre y distancia al mirarlo. Cada jugador lo enciende o apaga para sí (también en los compartidos); se guarda en `NavigationData.beamsOff`. Nuevos: encendido. Se ve con el satélite en órbita y el reloj puesto o en la mano.
+- Mapa: botón **Marcar aquí** y, en la lista, botones de rayo y de borrar (dos clics; solo los propios). Antes solo se podía con clic derecho.

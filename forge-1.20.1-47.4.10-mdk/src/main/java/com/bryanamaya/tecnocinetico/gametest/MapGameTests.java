@@ -85,10 +85,20 @@ public class MapGameTests {
         TacticalGear.of(b).ifPresent(g -> ExoGameTests.framed(g).items().setStackInSlot(TacticalGear.WRIST, new ItemStack(ModItems.WRIST_MAP.get())));
         h.assertTrue(MapEvents.hasWatch(b), "El reloj en la muñeca no cuenta");
         var mina = data.markers().stream().filter(m -> m.name().equals("Mina")).findFirst().orElseThrow();
+        // el rayo se apaga solo para quien lo apaga, se guarda con el mundo y no vale para marcadores que no se ven
+        var base = data.markers().stream().filter(m -> m.name().equals("Base")).findFirst().orElseThrow();
+        MapEvents.action(b, MapPackets.Action.beam(mina.id(), false));
+        MapEvents.action(b, MapPackets.Action.beam(base.id(), false));
+        h.assertTrue(data.beamsOff(b.getUUID()).equals(java.util.List.of(mina.id())) && data.beamsOff(a.getUUID()).isEmpty(), "Rayo mal apagado");
+        h.assertTrue(NavigationData.load(data.save(new CompoundTag())).beamsOff(b.getUUID()).contains(mina.id()), "El rayo apagado no se guarda");
+        MapEvents.action(b, MapPackets.Action.beam(mina.id(), true));
+        h.assertTrue(data.beamsOff(b.getUUID()).isEmpty(), "El rayo no se volvió a encender");
+        MapEvents.action(a, MapPackets.Action.beam(mina.id(), false));
         MapEvents.action(b, MapPackets.Action.remove(mina.id()));
         h.assertTrue(data.markers().contains(mina), "Otro jugador no debería poder borrarlo");
         MapEvents.action(a, MapPackets.Action.remove(mina.id()));
         h.assertFalse(data.markers().contains(mina), "Su dueño debería poder borrarlo");
+        h.assertTrue(data.beamsOff(a.getUUID()).isEmpty(), "Quedó el rayo de un marcador borrado");
         data.reset();
         h.succeed();
     }

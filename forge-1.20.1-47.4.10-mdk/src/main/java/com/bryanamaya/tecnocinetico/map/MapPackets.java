@@ -14,12 +14,14 @@ public final class MapPackets {
 
     private MapPackets() {}
 
-    /** Servidor -> cliente: estado del satélite, marcadores que ve el jugador y estructuras detectadas. */
-    public record Sync(boolean satellite, List<NavigationData.Marker> markers, List<NavigationData.Found> found) {
+    /** Servidor -> cliente: estado del satélite, marcadores que ve el jugador (y cuáles tienen el rayo apagado) y estructuras detectadas. */
+    public record Sync(boolean satellite, List<NavigationData.Marker> markers, List<UUID> beamsOff, List<NavigationData.Found> found) {
         public static void encode(Sync m, FriendlyByteBuf b) {
             b.writeBoolean(m.satellite);
             b.writeVarInt(m.markers.size());
             m.markers.forEach(x -> x.write(b));
+            b.writeVarInt(m.beamsOff.size());
+            m.beamsOff.forEach(b::writeUUID);
             b.writeVarInt(m.found.size());
             m.found.forEach(x -> x.write(b));
         }
@@ -32,11 +34,16 @@ public final class MapPackets {
                 markers.add(NavigationData.Marker.read(b));
             }
             n = b.readVarInt();
+            List<UUID> beamsOff = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                beamsOff.add(b.readUUID());
+            }
+            n = b.readVarInt();
             List<NavigationData.Found> found = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 found.add(NavigationData.Found.read(b));
             }
-            return new Sync(sat, markers, found);
+            return new Sync(sat, markers, beamsOff, found);
         }
 
         public static void handle(Sync m, Supplier<NetworkEvent.Context> ctx) {
@@ -46,9 +53,9 @@ public final class MapPackets {
         }
     }
 
-    /** Cliente -> servidor: crear o borrar un marcador, o buscar una estructura. */
+    /** Cliente -> servidor: crear o borrar un marcador, encender o apagar su rayo (para quien lo pide), o buscar una estructura. */
     public record Action(int op, String text, int x, int y, int z, int color, boolean shared, UUID id) {
-        public static final int ADD = 0, REMOVE = 1, LOCATE = 2;
+        public static final int ADD = 0, REMOVE = 1, LOCATE = 2, BEAM = 3;
 
         public static Action add(String name, int x, int y, int z, int color, boolean shared) {
             return new Action(ADD, name, x, y, z, color, shared, new UUID(0, 0));
@@ -56,6 +63,11 @@ public final class MapPackets {
 
         public static Action remove(UUID id) {
             return new Action(REMOVE, "", 0, 0, 0, 0, false, id);
+        }
+
+        /** {@code shared} lleva si se enciende. */
+        public static Action beam(UUID id, boolean on) {
+            return new Action(BEAM, "", 0, 0, 0, 0, on, id);
         }
 
         public static Action locate(String key) {

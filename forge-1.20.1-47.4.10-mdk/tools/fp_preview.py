@@ -551,7 +551,7 @@ def kp(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, slide=0.,
     return q
 
 
-CBP = dict(S=.84, ARM=.55, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
+CBP = dict(S=.84, ARM=.9, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
            SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.22, -1.25, -.45), R_SH=(.40, -.80, .20), R_SH_DRAW=(.42, -.95, -.05),
            R_REST=(.30, -.42, -.55))
 
@@ -940,9 +940,7 @@ if __name__ == "__main__":
                  ("martillo golpe", melee("kinetic_hammer_3d", "hammer", .45, True))]
     if len(sys.argv) > 1 and sys.argv[1] == "cbv":                            # probar tamaños del arco y de los brazos
         shots = []
-        for v in (dict(S=.80, ARM=.62, R_SH_DRAW=(.50, -.80, .10), L_SH=(-.30, -1.15, -.25)),
-                  dict(S=.84, ARM=.55, R_SH_DRAW=(.42, -.95, -.05), L_SH=(-.22, -1.25, -.45)),
-                  dict(S=.84, ARM=.55, R_SH_DRAW=(.60, -.62, .05), L_SH=(-.22, -1.25, -.45), HIP=(-.30, -.10, -1.15))):
+        for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):
             CBP.update(v)
             shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
     if len(sys.argv) > 1 and sys.argv[1] == "gloves":

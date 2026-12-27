@@ -59,7 +59,7 @@ public final class MapEvents {
     public static void sync(ServerPlayer p) {
         NavigationData d = NavigationData.get(p.server);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
-                new MapPackets.Sync(d.satellite(), d.visibleTo(p.getUUID()), List.copyOf(d.found())));
+                new MapPackets.Sync(d.satellite(), d.visibleTo(p.getUUID()), d.beamsOff(p.getUUID()), List.copyOf(d.found())));
     }
 
     public static void syncAll(MinecraftServer server) {
@@ -168,6 +168,11 @@ public final class MapEvents {
             case MapPackets.Action.REMOVE -> {
                 if (d.removeMarker(a.id(), p.getUUID())) {
                     syncAll(p.server);
+                }
+            }
+            case MapPackets.Action.BEAM -> {
+                if (d.setBeam(a.id(), p.getUUID(), a.shared())) {
+                    sync(p);
                 }
             }
             case MapPackets.Action.LOCATE -> locate(p, a.text());

@@ -8,7 +8,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -85,6 +89,8 @@ public class NavigationData extends SavedData {
     private String deployer = "";
     private final List<Marker> markers = new ArrayList<>();
     private final List<Found> found = new ArrayList<>();
+    /** Rayos apagados: marcador -> jugadores que no lo quieren ver (cada uno decide, también en los compartidos). */
+    private final Map<UUID, Set<UUID>> beamsOff = new HashMap<>();
 
     public static NavigationData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(NavigationData::load, NavigationData::new, NAME);
@@ -109,6 +115,7 @@ public class NavigationData extends SavedData {
         satellite = false;
         deployer = "";
         markers.clear();
+        beamsOff.clear();
         found.clear();
         setDirty();
     }
@@ -139,9 +146,31 @@ public class NavigationData extends SavedData {
     public boolean removeMarker(UUID id, UUID by) {
         boolean removed = markers.removeIf(m -> m.id().equals(id) && m.owner().equals(by));
         if (removed) {
+            beamsOff.remove(id);
             setDirty();
         }
         return removed;
+    }
+
+    /** Marcadores cuyo rayo tiene apagado este jugador. */
+    public List<UUID> beamsOff(UUID player) {
+        return beamsOff.entrySet().stream().filter(e -> e.getValue().contains(player)).map(Map.Entry::getKey).toList();
+    }
+
+    /** Enciende o apaga el rayo de un marcador que ve este jugador, solo para él. */
+    public boolean setBeam(UUID marker, UUID player, boolean on) {
+        if (visibleTo(player).stream().noneMatch(m -> m.id().equals(marker))) {
+            return false;
+        }
+        Set<UUID> off = beamsOff.computeIfAbsent(marker, k -> new HashSet<>());
+        boolean changed = on ? off.remove(player) : off.add(player);
+        if (off.isEmpty()) {
+            beamsOff.remove(marker);
+        }
+        if (changed) {
+            setDirty();
+        }
+        return changed;
     }
 
     /** Añade una estructura detectada si no estaba ya. Devuelve si es nueva. */
@@ -163,6 +192,14 @@ public class NavigationData extends SavedData {
         ListTag ms = new ListTag();
         markers.forEach(m -> ms.add(m.save()));
         tag.put("Markers", ms);
+        ListTag bs = new ListTag();
+        beamsOff.forEach((marker, players) -> players.forEach(p -> {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("Marker", marker);
+            t.putUUID("Player", p);
+            bs.add(t);
+        }));
+        tag.put("BeamsOff", bs);
         ListTag fs = new ListTag();
         for (Found f : found) {
             CompoundTag t = new CompoundTag();
@@ -176,12 +213,16 @@ public class NavigationData extends SavedData {
         return tag;
     }
 
-    private static NavigationData load(CompoundTag tag) {
+    public static NavigationData load(CompoundTag tag) {
         NavigationData d = new NavigationData();
         d.satellite = tag.getBoolean("Satellite");
         d.deployer = tag.getString("Deployer");
         for (Tag t : tag.getList("Markers", Tag.TAG_COMPOUND)) {
             d.markers.add(Marker.load((CompoundTag) t));
+        }
+        for (Tag t : tag.getList("BeamsOff", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            d.beamsOff.computeIfAbsent(c.getUUID("Marker"), k -> new HashSet<>()).add(c.getUUID("Player"));
         }
         for (Tag t : tag.getList("Found", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;

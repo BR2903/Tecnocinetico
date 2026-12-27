@@ -17,12 +17,14 @@ import net.minecraft.world.entity.player.Player;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Pantalla del Reloj de Navegación con aspecto de terminal táctico (ámbar sobre grafito, como la pantalla del reloj):
  * el terreno explorado ({@link MapExplorer}) bajo una cuadrícula con coordenadas, líneas de barrido, un barrido de radar,
  * viñeta y marco con esquinas; encima las estructuras (rombos), los marcadores (chinchetas), los jugadores y el objetivo
- * fijado. Arrastrar mueve, la rueda acerca/aleja, clic derecho pone un marcador (o edita uno propio). A la derecha:
+ * fijado. Arrastrar mueve, la rueda acerca/aleja, clic derecho pone un marcador (o abre uno propio). En la lista, cada marcador
+ * tiene un botón para su rayo de luz ({@link MarkerBeams}) y, si es propio, otro para borrarlo (dos clics). A la derecha:
  * localizador de estructuras, marcadores y estado del enlace.
  */
 public class WristMapScreen extends Screen {
@@ -53,6 +55,10 @@ public class WristMapScreen extends Screen {
     private EditBox nameBox;
     private final List<net.minecraft.client.gui.components.AbstractWidget> editorWidgets = new ArrayList<>();
     private int markerScroll;
+    /** Marcador con el primer clic de borrar dado, y cuándo. */
+    @Nullable
+    private UUID deleting;
+    private long deletingTime;
 
     public WristMapScreen() {
         super(Component.translatable("map.tecnocinetico.title"));
@@ -155,9 +161,14 @@ public class WristMapScreen extends Screen {
                 ModNetwork.CHANNEL.sendToServer(MapPackets.Action.locate(entries.get(entry).key()));
             }
         }));
-        addRenderableWidget(button(px + 2, TOP + 54, PANEL - PAD - 2, 16, Component.translatable("map.tecnocinetico.center"), b -> {
+        addRenderableWidget(button(px + 2, TOP + 54, 62, 16, Component.translatable("map.tecnocinetico.center"), b -> {
             cx = player().getX();
             cz = player().getZ();
+        }));
+        addRenderableWidget(button(px + 66, TOP + 54, PANEL - PAD - 66, 16, Component.translatable("map.tecnocinetico.mark_here"), b -> {
+            if (!editing) {
+                openEditor(null, player().getBlockX(), player().getBlockY(), player().getBlockZ());
+            }
         }));
         // editor (oculto hasta que se abre)
         editorWidgets.clear();
@@ -172,6 +183,7 @@ public class WristMapScreen extends Screen {
         editorWidgets.add(button(ex + 6, ey + 66, 54, 16, Component.translatable("map.tecnocinetico.marker.save"), b -> saveMarker()));
         editorWidgets.add(button(ex + 63, ey + 66, 54, 16, Component.translatable("map.tecnocinetico.marker.delete"), b -> deleteMarker()));
         editorWidgets.add(button(ex + 120, ey + 66, 54, 16, Component.translatable("map.tecnocinetico.marker.cancel"), b -> closeEditor()));
+        editorWidgets.add(button(ex + 6, ey + 88, 168, 16, Component.empty(), b -> toggleBeam(editingMarker)));
         editorWidgets.forEach(this::addRenderableWidget);
         showEditor(editing);
     }
@@ -179,6 +191,9 @@ public class WristMapScreen extends Screen {
     private void showEditor(boolean on) {
         editing = on;
         editorWidgets.forEach(w -> w.visible = on);
+        if (editorWidgets.size() > 6) {
+            editorWidgets.get(6).visible = on && editingMarker != null;             // uno nuevo sale con el rayo encendido
+        }
         if (editorWidgets.size() > 4) {
             editorWidgets.get(4).active = editingMarker != null;                    // borrar: solo uno existente
             editorWidgets.get(3).active = editingMarker == null;                    // guardar: solo uno nuevo
@@ -217,6 +232,16 @@ public class WristMapScreen extends Screen {
     private void saveMarker() {
         ModNetwork.CHANNEL.sendToServer(MapPackets.Action.add(nameBox.getValue(), editX, editY, editZ, COLORS[editColor], editShared));
         closeEditor();
+    }
+
+    private static void toggleBeam(@Nullable NavigationData.Marker m) {
+        if (m != null) {
+            ModNetwork.CHANNEL.sendToServer(MapPackets.Action.beam(m.id(), !ClientMapState.beam(m)));
+        }
+    }
+
+    private boolean confirming(NavigationData.Marker m) {
+        return m.id().equals(deleting) && now() - deletingTime < 3000;
     }
 
     private void deleteMarker() {
@@ -288,9 +313,10 @@ public class WristMapScreen extends Screen {
         if (editing) {
             int ex = width / 2 - 90, ey = height / 2 - 44;
             g.fill(0, 0, width, height, 0x90000000);
-            g.fill(ex, ey, ex + 180, ey + 88, 0xF60C0F12);
-            outline(g, ex, ey, ex + 180, ey + 88, AMBER_DIM);
-            brackets(g, ex - 2, ey - 2, ex + 182, ey + 90, 8, AMBER);
+            int eh = editingMarker == null ? 88 : 110;
+            g.fill(ex, ey, ex + 180, ey + eh, 0xF60C0F12);
+            outline(g, ex, ey, ex + 180, ey + eh, AMBER_DIM);
+            brackets(g, ex - 2, ey - 2, ex + 182, ey + eh + 2, 8, AMBER);
             g.fill(ex, ey, ex + 180, ey + 12, 0xD0241C0C);
             g.drawString(font, Component.translatable(editingMarker == null ? "map.tecnocinetico.marker.new" : "map.tecnocinetico.markers")
                     .getString().toUpperCase(), ex + 6, ey + 2, AMBER, false);
@@ -298,6 +324,9 @@ public class WristMapScreen extends Screen {
             g.fill(ex + 6, ey + 22, ex + 174, ey + 38, 0xFF050607);                   // campo del nombre
             outline(g, ex + 6, ey + 22, ex + 174, ey + 38, getFocused() == nameBox ? AMBER : AMBER_DIM);
             editorWidgets.get(2).setMessage(Component.translatable(editShared ? "map.tecnocinetico.marker.shared" : "map.tecnocinetico.marker.private"));
+            if (editingMarker != null) {
+                editorWidgets.get(6).setMessage(Component.translatable(ClientMapState.beam(editingMarker) ? "map.tecnocinetico.beam.on" : "map.tecnocinetico.beam.off"));
+            }
         }
         super.render(g, mouseX, mouseY, partial);
         if (editing) {
@@ -534,6 +563,7 @@ public class WristMapScreen extends Screen {
         List<NavigationData.Marker> list = markersHere();
         int y = my0 + 14, max = Math.max(0, (my1 - y - 2) / ROW);
         markerScroll = Mth.clamp(markerScroll, 0, Math.max(0, list.size() - max));
+        Component tip = null;
         for (int i = markerScroll; i < list.size() && i < markerScroll + max; i++, y += ROW) {
             var m = list.get(i);
             boolean over = mouseX >= px && mouseX < x1 && mouseY >= y && mouseY < y + ROW;
@@ -541,9 +571,35 @@ public class WristMapScreen extends Screen {
                 g.fill(px + 1, y - 1, x1 - 1, y + ROW - 1, 0x30F0B030);
             }
             g.fill(px + 4, y + 2, px + 9, y + 7, 0xFF000000 | m.color());
-            g.drawString(font, font.plainSubstrByWidth(m.name(), PANEL - 62), px + 12, y + 1, over ? 0xFFFFF0C8 : TEXT, false);
+            g.drawString(font, font.plainSubstrByWidth(m.name(), PANEL - 84), px + 12, y + 1, over ? 0xFFFFF0C8 : TEXT, false);
             String d = (int) Math.sqrt(Mth.square(m.x() - player().getX()) + Mth.square(m.z() - player().getZ())) + "m";
-            small(g, d, x1 - (int) (font.width(d) * 0.75F) - 4, y + 2, DIM);
+            small(g, d, x1 - (int) (font.width(d) * 0.75F) - 27, y + 2, DIM);
+            // rayo: foco con su haz, del color del marcador si está encendido
+            boolean on = ClientMapState.beam(m), mine = m.owner().equals(player().getUUID());
+            boolean overBeam = over && mouseX >= x1 - 25 && mouseX < x1 - 13, overDelete = over && mine && mouseX >= x1 - 13;
+            int bx = x1 - 19;
+            if (overBeam) {
+                g.fill(bx - 5, y - 1, bx + 6, y + ROW - 1, 0x50F0B030);
+            }
+            g.fill(bx - 2, y + 8, bx + 3, y + 10, on ? 0xFFEBDDB8 : DIM);
+            if (on) {
+                g.fill(bx - 1, y, bx + 2, y + 8, alpha(m.color(), 0.5F));
+                g.fill(bx, y, bx + 1, y + 8, 0xFF000000 | m.color());
+            } else {
+                g.fill(bx, y + 6, bx + 1, y + 8, AMBER_LOW);
+            }
+            if (mine) {
+                boolean sure = confirming(m);
+                if (sure || overDelete) {
+                    g.fill(x1 - 12, y - 1, x1 - 1, y + ROW - 1, sure ? 0xC0802018 : 0x50F0B030);
+                }
+                g.drawString(font, "x", x1 - 9, y, sure || overDelete ? 0xFFFFFFFF : ALERT, false);
+            }
+            if (over) {
+                tip = overBeam ? Component.translatable(on ? "map.tecnocinetico.beam.on" : "map.tecnocinetico.beam.off")
+                        : overDelete ? Component.translatable(confirming(m) ? "map.tecnocinetico.marker.delete_sure" : "map.tecnocinetico.marker.delete")
+                        : Component.literal(m.name()).append(m.shared() ? Component.literal(" · ").append(Component.translatable("map.tecnocinetico.marker.by", m.ownerName())) : Component.empty());
+            }
         }
         if (list.isEmpty()) {
             small(g, Component.translatable("map.tecnocinetico.help").getString(), px + 4, my0 + 16, DIM);
@@ -559,6 +615,9 @@ public class WristMapScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int bh = 3 + i * 2;
             g.fill(x1 - 22 + i * 4, sy0 + 26 - bh, x1 - 20 + i * 4, sy0 + 26, i <= bars ? OK : 0xFF2C4A24);
+        }
+        if (tip != null && !editing) {
+            g.renderTooltip(font, tip, mouseX, mouseY);
         }
     }
 
@@ -611,8 +670,22 @@ public class WristMapScreen extends Screen {
         if (mx >= px && mx < width - PAD && my >= y && my < height - BOTTOM - 40) {
             int i = markerScroll + (int) ((my - y) / ROW);
             if (i >= 0 && i < list.size()) {
-                cx = list.get(i).x();
-                cz = list.get(i).z();
+                NavigationData.Marker m = list.get(i);
+                int x1 = width - PAD;
+                if (mx >= x1 - 25 && mx < x1 - 13) {
+                    toggleBeam(m);
+                } else if (mx >= x1 - 13 && m.owner().equals(player().getUUID())) {
+                    if (confirming(m)) {
+                        ModNetwork.CHANNEL.sendToServer(MapPackets.Action.remove(m.id()));
+                        deleting = null;
+                    } else {
+                        deleting = m.id();                                          // segundo clic en 3 s: se borra
+                        deletingTime = now();
+                    }
+                } else {
+                    cx = m.x();
+                    cz = m.z();
+                }
                 return true;
             }
         }

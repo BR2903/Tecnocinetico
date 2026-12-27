@@ -13,6 +13,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /** Lo que el cliente sabe del Reloj de Navegación (lo manda el servidor con {@link MapPackets.Sync}). */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID, value = Dist.CLIENT)
@@ -21,13 +23,20 @@ public final class ClientMapState {
     public static boolean satellite;
     public static List<NavigationData.Marker> markers = List.of();
     public static List<NavigationData.Found> found = List.of();
+    private static Set<UUID> beamsOff = Set.of();
 
     private ClientMapState() {}
 
     public static void apply(MapPackets.Sync m) {
         satellite = m.satellite();
         markers = List.copyOf(m.markers());
+        beamsOff = Set.copyOf(m.beamsOff());
         found = List.copyOf(m.found());
+    }
+
+    /** ¿Tiene este jugador encendido el rayo del marcador? */
+    public static boolean beam(NavigationData.Marker m) {
+        return !beamsOff.contains(m.id());
     }
 
     public static void located(MapPackets.LocateResult r) {
@@ -55,6 +64,7 @@ public final class ClientMapState {
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         satellite = false;
         markers = List.of();
+        beamsOff = Set.of();
         found = List.of();
         MapExplorer.close();
     }
