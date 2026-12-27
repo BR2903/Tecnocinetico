@@ -64,6 +64,20 @@ public class WorldgenGameTests {
                                     c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c));
             Tecnocinetico.LOGGER.info("[GameTest] {} generado en {}", key.location(), bb);
             dump(level, placed.getPieces().get(0).getBoundingBox().inflatedBy(2), STRUCTURES[i]);
+            var saved = generateOffThread(helper, level, gen, placed, STRUCTURES[i]);
+            if (STRUCTURES[i].equals("capataz_corral")) {
+                var villagers = saved.stream().filter(t -> t.getString("id").equals("minecraft:villager")).toList();
+                helper.assertTrue(villagers.size() == com.bryanamaya.tecnocinetico.worldgen.structure.CapatazCorral.CELLS.length * 2,
+                        "Al generar el terreno, el corral no guarda sus 12 aldeanos: " + villagers.size());
+                for (var tag : villagers) {
+                    helper.assertTrue(!tag.contains("Offers"), "Un aldeano calculó sus ofertas en el hilo del terreno");
+                    if (net.minecraft.world.entity.EntityType.create(tag, level).orElse(null) instanceof net.minecraft.world.entity.npc.Villager v) {
+                        helper.assertTrue(!v.getOffers().isEmpty(), "El aldeano del corral no comercia: " + v.getVillagerData().getProfession());
+                    } else {
+                        helper.fail("No se pudo cargar un aldeano del corral");
+                    }
+                }
+            }
             if (i >= 8) {
                 BoundingBox raw = placed.getPieces().get(0).getBoundingBox();
                 BlockPos origin = new BlockPos(raw.minX(), raw.minY() + 4, raw.minZ());
@@ -138,6 +152,44 @@ public class WorldgenGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /**
+     * Genera la estructura como en el juego: en otro hilo, sobre chunks a medio hacer y con el hilo del servidor ocupado.
+     * Si algo pide un chunk al mundo (p. ej. las ofertas de un cartógrafo, que buscan un monumento) los dos hilos se
+     * esperan para siempre y la partida se congela. Devuelve las entidades guardadas en los chunks.
+     */
+    private static java.util.List<net.minecraft.nbt.CompoundTag> generateOffThread(GameTestHelper helper, ServerLevel level,
+                                                                                ChunkGenerator gen, StructureStart start, String name) {
+        BoundingBox bb = start.getBoundingBox();
+        int x0 = (bb.minX() >> 4) - 2, z0 = (bb.minZ() >> 4) - 2;
+        int side = Math.max((bb.maxX() >> 4) + 2 - x0, (bb.maxZ() >> 4) + 2 - z0) + 1;
+        var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+        var chunks = new java.util.ArrayList<net.minecraft.world.level.chunk.ChunkAccess>();
+        for (int z = 0; z < side; z++) {
+            for (int x = 0; x < side; x++) {
+                var chunk = new net.minecraft.world.level.chunk.ProtoChunk(new ChunkPos(x0 + x, z0 + z),
+                        net.minecraft.world.level.chunk.UpgradeData.EMPTY, level, biomes, null);
+                chunk.setStatus(net.minecraft.world.level.chunk.ChunkStatus.FEATURES);
+                chunks.add(chunk);
+            }
+        }
+        var region = new net.minecraft.server.level.WorldGenRegion(level, chunks, net.minecraft.world.level.chunk.ChunkStatus.FEATURES, side);
+        var manager = level.structureManager().forWorldGenRegion(region);
+        var done = java.util.concurrent.CompletableFuture.runAsync(() -> ChunkPos.rangeClosed(
+                new ChunkPos(bb.minX() >> 4, bb.minZ() >> 4), new ChunkPos(bb.maxX() >> 4, bb.maxZ() >> 4))
+                .forEach(c -> start.placeInChunk(region, manager, gen, net.minecraft.util.RandomSource.create(c.toLong()),
+                        new BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(),
+                                c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ()), c)));
+        try {
+            done.get(20, java.util.concurrent.TimeUnit.SECONDS);                // a propósito: el servidor no atiende nada
+        } catch (java.util.concurrent.TimeoutException e) {
+            helper.fail(name + " congela la partida al generarse: espera al hilo del servidor");
+        } catch (InterruptedException | java.util.concurrent.ExecutionException e) {
+            Tecnocinetico.LOGGER.error("[GameTest] {} en el hilo del terreno", name, e);
+            helper.fail(name + " falla al generarse en el hilo del terreno: " + e);
+        }
+        return chunks.stream().flatMap(c -> ((net.minecraft.world.level.chunk.ProtoChunk) c).getEntities().stream()).toList();
     }
 
     /**

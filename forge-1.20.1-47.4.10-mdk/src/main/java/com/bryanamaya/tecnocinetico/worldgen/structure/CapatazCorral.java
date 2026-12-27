@@ -167,8 +167,10 @@ public final class CapatazCorral {
                     .setValue(RedstoneWallTorchBlock.FACING, dir > 0 ? Direction.SOUTH : Direction.NORTH));   // piloto rojo
             VillagerProfession job = jobs[i];
             c.spawn(EntityType.VILLAGER, x + 0.5, 1, cell + 0.5, v -> {
-                v.setVillagerData(v.getVillagerData().setProfession(job).setLevel(2));
-                v.setVillagerXp(10);
+                // el cartógrafo, a nivel 1: el mapa del nivel 2 busca un monumento y daría un tirón al cargar el corral
+                boolean maps = job == VillagerProfession.CARTOGRAPHER;
+                v.setVillagerData(v.getVillagerData().setProfession(job).setLevel(maps ? 1 : 2));
+                v.setVillagerXp(maps ? 1 : 10);
                 v.getPersistentData().putBoolean(CorralRescue.CORRAL, true);
             });
         }

@@ -1376,3 +1376,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 ## 2026-12-26 — Claude — Brazos del arco como al principio
 - Al 90 % el usuario los seguía viendo delgados: grosor, hombros y agarre originales. Del cambio solo queda el arco más grande (escala .84). No volver a adelgazar los brazos en primera persona.
+
+## 2026-12-26 — Claude — Partida congelada al generar un Corral del Capataz
+- Partida en LAN del usuario: el mundo se detuvo y su amigo fue expulsado. Volcado de hilos (`jstack`) del juego congelado: el hilo del terreno creaba al aldeano cartógrafo del Corral; al guardarse en el chunk calculó sus ofertas, y el mapa de nivel 2 busca un monumento oceánico pidiendo chunks al hilo del servidor, que a su vez esperaba al del terreno. Pasaba con cualquier Corral nuevo, también en un jugador.
+- Arreglo en `WastelandSitePiece.Ctx.spawn`: al generar terreno, los aldeanos se guardan sin ofertas y las calculan ya cargados. El cartógrafo del Corral empieza a nivel 1. **Regla: en una pieza de estructura nada puede pedir chunks a `ServerLevel` (`level.getLevel()`), tampoco de forma indirecta.**
+- GameTest: `structuresGenerate` genera además cada estructura en otro hilo con el servidor ocupado (`generateOffThread`). Sin el arreglo falla con el Corral.
+- `CorruptionSpawns`: el mob vanilla sustituido solo se descarta en la generación de terreno; en el mundo lo frena Forge. Antes, cada sustitución escribía "marked as removed already" en el registro (546 en 5 minutos). No era la causa.

@@ -184,6 +184,13 @@ public class WastelandSitePiece extends StructurePiece {
             setup.accept(mob);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(p), MobSpawnType.STRUCTURE, null, null);
             mob.setPersistenceRequired();
+            // Al generar el terreno el mob se guarda en el acto, y un aldeano calcula entonces sus ofertas: el mapa del
+            // cartógrafo busca un monumento desde este hilo y congela la partida. Vacías no se guardan, y las calcula
+            // en el hilo del servidor cuando el chunk ya está cargado.
+            if (mob instanceof net.minecraft.world.entity.npc.Villager villager
+                    && !(level instanceof net.minecraft.server.level.ServerLevel)) {
+                villager.setOffers(new net.minecraft.world.item.trading.MerchantOffers());
+            }
             level.addFreshEntityWithPassengers(mob);
         }
     }
