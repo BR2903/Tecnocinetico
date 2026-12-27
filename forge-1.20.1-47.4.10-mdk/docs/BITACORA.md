@@ -1331,3 +1331,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Repostar / recargar (tecla R): la herramienta se gira; la izquierda trae un **Depósito de Combustible** (modelo 3D) y lo vierte en la tapa (motosierra arriba, taladro por la izquierda) o mete una **Célula de Plasma** en el depósito de la Lanza. `FpDraw.renderItem(ItemStack, Part)` dibuja otro objeto en el espacio del arma.
 - El rayo de la Lanza sale ahora de la boca del modelo dibujado (`ClientWeaponEffects.capturedMuzzle`, usado por `ThermalBeamRenderer.muzzle`); en tercera persona o sin captura, como antes.
 - `fp_preview.py tools` (la célula de plasma es plana: la vista previa no la pinta).
+- Corrección tras la captura del usuario: las tres apuntaban hacia abajo (inclinación negativa). Ahora van rectas como las armas (pitch ~2°, giro 8°) y algo más altas.

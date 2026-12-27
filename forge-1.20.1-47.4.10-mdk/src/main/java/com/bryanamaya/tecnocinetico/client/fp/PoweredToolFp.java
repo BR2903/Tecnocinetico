@@ -59,19 +59,19 @@ final class PoweredToolFp implements FirstPersonGuns.Animator {
     static PoweredToolFp chainsaw() {           // asa trasera (de arriba) y lateral izquierdo del asa envolvente; tapa arriba
         return new PoweredToolFp(Kind.CHAINSAW, new Vector3f(8, 10.85F, 14.5F), new Vector3f(0, -1, 0),
                 new Vector3f(3.85F, 13.2F, 5.2F), new Vector3f(1, 0, 0), new Vector3f(8.1F, 15.8F, 9.1F),
-                new Vector3f(.40F, -.52F, -.72F), new Vector3f(-10, 28, -35));   // inclinada: se ve la espada
+                new Vector3f(.38F, -.42F, -.85F), new Vector3f(2, 8, -8));
     }
 
     static PoweredToolFp drill() {              // empuñadura de pistola y asa de arriba; depósito por la izquierda
         return new PoweredToolFp(Kind.DRILL, new Vector3f(8, 9.6F, 12.1F), new Vector3f(-1, 0, 0),
                 new Vector3f(6.4F, 16.9F, 3.1F), new Vector3f(0, -1, 0), new Vector3f(5.4F, 8.6F, 7.3F),
-                new Vector3f(.36F, -.52F, -.74F), new Vector3f(-14, 25, -10));
+                new Vector3f(.36F, -.40F, -.85F), new Vector3f(2, 8, 0));
     }
 
     static PoweredToolFp lance() {              // empuñadura y asa delantera de abajo; depósito de plasma por la izquierda
         return new PoweredToolFp(Kind.LANCE, new Vector3f(8, 9.4F, 12.4F), new Vector3f(-1, 0, 0),
                 new Vector3f(8, 8.3F, -1.6F), new Vector3f(0, 1, 0), new Vector3f(5.4F, 7.6F, 6.5F),
-                new Vector3f(.40F, -.50F, -.85F), new Vector3f(0, 12, 0));
+                new Vector3f(.30F, -.40F, -.90F), new Vector3f(1, 8, 0));
     }
 
     @Override
