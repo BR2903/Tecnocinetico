@@ -102,6 +102,7 @@ public class ElectricMachineBlock extends Block implements EntityBlock {
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         if (!level.isClientSide() && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity m) {
+            m.onUsed(sp);
             NetworkHooks.openScreen(sp, m, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

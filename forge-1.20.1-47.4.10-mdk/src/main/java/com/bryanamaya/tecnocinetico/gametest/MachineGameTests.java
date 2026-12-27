@@ -58,6 +58,31 @@ public class MachineGameTests {
         });
     }
 
+    /** El marco del exoesqueleto se carga dentro del Cargador y también puesto, gastando la energía del Cargador. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void chargerFillsExoInsideAndWorn(GameTestHelper helper) {
+        var be = (com.bryanamaya.tecnocinetico.machine.ChargerBlockEntity) place(helper, ModBlocks.CELL_CHARGER.get());
+        var p = helper.makeMockPlayer();
+        p.setPos(be.getBlockPos().getCenter().add(1, 0, 0));
+        var gear = com.bryanamaya.tecnocinetico.gear.TacticalGear.of(p).orElseThrow();
+        ItemStack frame = new ItemStack(ModItems.EXO_FRAME_MK1.get());
+        com.bryanamaya.tecnocinetico.gear.ExoFrameItem.setEnergy(frame, 15_000);
+        gear.items().setStackInSlot(com.bryanamaya.tecnocinetico.gear.TacticalGear.FRAME, frame);
+        int before = be.getEnergy().getEnergyStored();
+        helper.assertTrue(be.chargeWorn(p) && gear.energy() == 17_000 && be.getEnergy().getEnergyStored() == before - 2_000,
+                "Un paso debería pasar 2000 FE del Cargador al exo puesto: " + gear.energy());
+        p.setPos(be.getBlockPos().getCenter().add(6, 0, 0));
+        helper.assertTrue(!be.chargeWorn(p) && gear.energy() == 17_000, "Lejos del Cargador no debería cargar");
+        p.setPos(be.getBlockPos().getCenter().add(1, 0, 0));
+        helper.assertTrue(be.chargeWorn(p) && !be.chargeWorn(p) && gear.energy() == 20_000
+                && be.getEnergy().getEnergyStored() == before - 5_000, "Debería llenarse sin pasarse y desconectarse: " + gear.energy());
+        be.getItems().insertItem(0, new ItemStack(ModItems.EXO_FRAME_MK1.get()), false);
+        helper.succeedWhen(() -> {
+            ItemStack out = be.getItems().getStackInSlot(1);
+            helper.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoFrameItem.energy(out) == 20_000, "El marco debería salir cargado: " + out);
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void reactionChamberOnlyWhenTuned(GameTestHelper helper) {
         // el titanio y el uranio no se funden ni se refinan

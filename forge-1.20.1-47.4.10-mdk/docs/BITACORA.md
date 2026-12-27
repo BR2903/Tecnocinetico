@@ -1345,3 +1345,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Texturas en `textures/entity/exo_frame/`, no en `models/armor/3d/` (esa carpeta entra entera en el atlas de bloques).
 - Cambio del usuario: con armadura el exo desaparece por partes (pechera: torso y brazos; pantalones: piernas; botas: pies) y la mochila queda visible. Franjas de clase en la batería del Tirador (oliva) y del Combatiente (naranja), que eran iguales.
 - Brazos en primera persona: `ExoArmsClient` dibuja codo, barra y antebrazo del marco (sin hombreras) en `RenderArmEvent`, así que vale para las armas y herramientas de `client/fp`, la mano vacía y los mapas. Cancela el evento, dibuja el brazo él mismo (con guarda de reentrada) y copia su postura. Con pechera no se ve. `fp_preview.py exo`.
+
+## 2026-12-26 — Claude — Cargar el exoesqueleto puesto en el Cargador de Células
+- `ChargerBlockEntity`: al usarlo (`onUsed`, clic derecho; la interfaz se abre igual) el jugador queda conectado y su marco se carga a 500 FE/t mientras esté a 4 bloques, aunque cierre la interfaz. Avisos en la barra de acción y chispas. Se desconecta al llenarse, alejarse, quitárselo, morir o si el Cargador se queda sin energía. Varios jugadores a la vez comparten la energía.
+- Dentro del Cargador el marco ya se cargaba (2000 FE/t); GameTest nuevo `chargerFillsExoInsideAndWorn` para las dos formas.
+- 139 pruebas. En la primera pasada falló `hackedMachineHurtsItsKindForThePlayer` ("El dron hackeado no daña a otro dron") y en la segunda pasó sin cambios: intermitente, sin causa investigada (como `endnetworksitesgenerate` y `anchorgroundsflyer`).

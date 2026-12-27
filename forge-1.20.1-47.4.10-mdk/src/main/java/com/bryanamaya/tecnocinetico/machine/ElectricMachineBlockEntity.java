@@ -171,6 +171,10 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
     public void onButton(int id) {
     }
 
+    /** Un jugador la usa con clic derecho, justo antes de abrir la interfaz (servidor). */
+    public void onUsed(Player player) {
+    }
+
     /** Un tick de trabajo en el servidor. Devuelve si la máquina está trabajando (para la luz). */
     protected abstract boolean work();
 
