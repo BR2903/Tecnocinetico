@@ -33,7 +33,6 @@ final class CompoundBowFp implements FirstPersonGuns.Animator {
             SIGHT_PINS = FpDraw.part("compound_bow_sight_pins"), STABILIZER = FpDraw.part("compound_bow_stabilizer");
 
     private static final float S = .84F;                                         // escala del arco
-    private static final float ARM = .9F;                                        // un pelín más finos; lo que despeja la mira son los hombros bajos
     private static final Vector3f GRIP = new Vector3f(8, 7.8F, 4.5F);
     private static final Vector3f SIGHT_PIN = new Vector3f(8, 12.2F, 1.5F), ARROW_LINE = new Vector3f(8, 11.2F, 1.5F);
     private static final float NOCK_Y = 10.2F, NOCK_Z = 7.05F, DRAW = 8;         // muesca en reposo y recorrido
@@ -43,8 +42,8 @@ final class CompoundBowFp implements FirstPersonGuns.Animator {
     private static final Vector3f HIP = new Vector3f(-.26F, -.12F, -1.15F), HIP_ROT = new Vector3f(0, 30, 16);
     private static final Vector3f AIM = new Vector3f(0, 0, -1.25F), AIM_ROT = new Vector3f(0, 8, 4);
     private static final Vector3f SPRINT = new Vector3f(-.20F, -.55F, -.80F), SPRINT_ROT = new Vector3f(-30, 35, 40);
-    private static final Vector3f L_SHOULDER = new Vector3f(-.22F, -1.25F, -.45F), R_SHOULDER = new Vector3f(.40F, -.80F, .20F),
-            R_SHOULDER_DRAW = new Vector3f(.42F, -.95F, -.05F), R_REST = new Vector3f(.30F, -.42F, -.55F);
+    private static final Vector3f L_SHOULDER = new Vector3f(-.30F, -.95F, .05F), R_SHOULDER = new Vector3f(.40F, -.80F, .20F),
+            R_SHOULDER_DRAW = new Vector3f(.62F, -.32F, .02F), R_REST = new Vector3f(.30F, -.42F, -.55F);
 
     private boolean wasDrawing;
     private float lastDraw, releaseAt = -1000, releasedFrom;
@@ -135,16 +134,16 @@ final class CompoundBowFp implements FirstPersonGuns.Animator {
 
         // ---------------------------------------------------------------- flecha y mano derecha
         // Tras disparar: 0-2 la mano sigue hacia atrás; 2-8 va al carcaj; 8-14 trae la flecha a la cuerda; 14-19 a reposo.
-        Vector3f onString = new Vector3f(9.0F, 9.0F, nz + 1.0F);
+        Vector3f onString = new Vector3f(9.6F, 9.0F, nz + 1.0F);
         Vector3f hand = null;                                                 // en píxeles del arco (null = reposo)
         float handOn = drawing ? smooth(Math.min(1, draw * 4)) : 0;
         boolean arrowOnBow = hasArrow;
         Vector3f arrowAt = null;
         if (!drawing && shot && since < 19) {
             Vector3f follow = new Vector3f(onString).add(3, -1, 4);
-            Vector3f nocked = new Vector3f(9.0F, 9.0F, NOCK_Z + 1.0F);
+            Vector3f nocked = new Vector3f(9.6F, 9.0F, NOCK_Z + 1.0F);
             if (since < 2) {
-                hand = new Vector3f(9.0F, 9.0F, NOCK_Z + DRAW * releasedFrom + 1).lerp(follow, smooth(since / 2));
+                hand = new Vector3f(9.6F, 9.0F, NOCK_Z + DRAW * releasedFrom + 1).lerp(follow, smooth(since / 2));
             } else if (since < 8) {
                 hand = new Vector3f(follow).lerp(QUIVER, smooth((since - 2) / 6));
             } else if (since < 14) {
@@ -176,8 +175,8 @@ final class CompoundBowFp implements FirstPersonGuns.Animator {
             right.lerp(d.gunPoint(hand.x, hand.y, hand.z), handOn);
         }
         Vector3f rShoulder = new Vector3f(R_SHOULDER).lerp(R_SHOULDER_DRAW, aim);
-        d.arm(true, right, rShoulder, d.gunDir(-1, 0, 0), ARM);
-        d.arm(false, d.gunPoint(7.6F, 7.8F, 4.6F), L_SHOULDER, d.gunDir(1, 0, 0), ARM);
+        d.arm(true, right, rShoulder, d.gunDir(-1, 0, 0));
+        d.arm(false, d.gunPoint(7.6F, 7.8F, 4.6F), L_SHOULDER, d.gunDir(1, 0, 0));
     }
 
     /** Tramo de cuerda de a a b (píxeles del arco): la pieza 'line' (de z = 0 a 16 en x = y = 8) estirada y girada. */

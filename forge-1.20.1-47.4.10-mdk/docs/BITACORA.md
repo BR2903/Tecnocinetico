@@ -1373,3 +1373,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Arco: los brazos al 55 % se veían desnutridos (usuario); ahora 90 %. La mira sigue libre porque los hombros quedaron bajos.
 - Reloj de Navegación: cada marcador tiene un **rayo como el de un faro**, de su color, visible a cualquier distancia (`client/map/MarkerBeams`), con nombre y distancia al mirarlo. Cada jugador lo enciende o apaga para sí (también en los compartidos); se guarda en `NavigationData.beamsOff`. Nuevos: encendido. Se ve con el satélite en órbita y el reloj puesto o en la mano.
 - Mapa: botón **Marcar aquí** y, en la lista, botones de rayo y de borrar (dos clics; solo los propios). Antes solo se podía con clic derecho.
+
+## 2026-12-26 — Claude — Brazos del arco como al principio
+- Al 90 % el usuario los seguía viendo delgados: grosor, hombros y agarre originales. Del cambio solo queda el arco más grande (escala .84). No volver a adelgazar los brazos en primera persona.

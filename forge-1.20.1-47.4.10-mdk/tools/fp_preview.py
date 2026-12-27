@@ -551,8 +551,8 @@ def kp(aim=0., reload=0., sprint=0., mag=(0, 0, 0), hand=None, mods=0, slide=0.,
     return q
 
 
-CBP = dict(S=.84, ARM=.9, HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
-           SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.22, -1.25, -.45), R_SH=(.40, -.80, .20), R_SH_DRAW=(.42, -.95, -.05),
+CBP = dict(S=.84, ARM=1., HIP=(-.26, -.12, -1.15), HIP_ROT=(0, 30, 16), AIM=(0, 0, -1.25), AIM_ROT=(0, 8, 4), DRAW=8.0,
+           SPRINT=(-.20, -.55, -.80), SPRINT_ROT=(-30, 35, 40), L_SH=(-.30, -.95, .05), R_SH=(.40, -.80, .20), R_SH_DRAW=(.62, -.32, .02),
            R_REST=(.30, -.42, -.55))
 
 
@@ -592,7 +592,7 @@ def cb(draw=0., sprint=0., mods=0, arrow=True, hand=None, nock_z=None):
     gp = lambda x, y, z: xf(root, cen((x, y, z)))
     gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
     on = min(1, draw * 4) if hand is None else 1      # la mano va a la cuerda al empezar a tensar
-    rh = (gp(9.0, 9.0, nz + 1.0) if hand is None else gp(*hand)) * on + np.array(P["R_REST"]) * (1 - on)
+    rh = (gp(9.6, 9.0, nz + 1.0) if hand is None else gp(*hand)) * on + np.array(P["R_REST"]) * (1 - on)
     q += arm_quads(False, gp(7.6, 7.8, 4.6), np.array(P["L_SH"]), gd(1, 0, 0), P.get("ARM", 1))
     rs = np.array(P["R_SH"]) + (np.array(P["R_SH_DRAW"]) - np.array(P["R_SH"])) * aim   # codo alto al tensar
     q += arm_quads(True, rh, rs, gd(-1, 0, 0), P.get("ARM", 1))
