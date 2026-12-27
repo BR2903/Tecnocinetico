@@ -6,11 +6,13 @@ Reutiliza las piezas de armor3d_gen.py (mismo formato y mismas coordenadas: y ha
 armor_models/exo_frame_<clase>_mk<n>.json y textures/entity/exo_frame/<clase>_mk<n>.png (+ _glow, solo las luces);
 no van en models/armor/3d porque esa carpeta entra entera en el atlas de bloques. Los dibuja client/GearLayer. "Ranuras" del JSON (no son las de una armadura):
   chest = cuerpo, brazos y piernas (cada parte se oculta con su pieza de armadura); head = mochila de la espalda
-  (visible también con armadura; se oculta con un gadget de espalda o élitros); feet = pies (botas o gadget de pies).
+  (visible también con armadura; se oculta con un gadget de espalda o élitros); feet = pies (botas o gadget de pies);
+  legs = copia de las piezas del antebrazo y el codo, para los brazos en primera persona (sin hombreras: taparían la vista).
 Colores: acero oscuro y latón; batería ámbar (electricidad); color de clase: Tirador oliva, Combatiente naranja,
 Ingeniero amarillo, Explorador caqui. Mk II añade placas de inercita; Mk III, refuerzos de nulita. Sin cian.
 Con [hoja.png] dibuja las 12 variantes de frente y de espaldas.
 """
+import json
 import sys
 
 from PIL import Image, ImageDraw
@@ -171,6 +173,10 @@ def write(s, cls, mk):
         c.inflate = round(c.inflate + 0.06, 3)                                        # nunca a ras de las armaduras
     a3.fix_zfight(cubes)
     a3.write(s)
+    path = a3.ROOT / f"armor_models/{s.name}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["slots"]["legs"] = [c for c in data["slots"]["chest"] if c["bone"].endswith("_arm") and c["from"][1] + c["size"][1] > 2]
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     tex = a3.ROOT / f"textures/models/armor/3d/{s.name}.png"
     img = Image.open(tex).convert("RGBA")

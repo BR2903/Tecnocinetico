@@ -127,7 +127,33 @@ def arm_quads(right, hand, shoulder, palm):
     # mano: franja de piel en el último tercio
     for f, pts, _ in box_quads(fr + np.array([0, 8.5 / 16, 0]) - 0.001, to + 0.001, lambda f: None):
         quads.append([xf(M, p) for p in pts] + [(196, 150, 112)])
-    return quads
+    return quads + exo_quads(right, M)
+
+
+EXO = None                                                                    # p. ej. "melee_mk2": exo en los brazos
+
+
+def exo_quads(right, M):
+    """Piezas del exoesqueleto en el brazo (como client/ExoArmsClient)."""
+    if EXO is None:
+        return []
+    data = json.loads((ASSETS / f"armor_models/exo_frame_{EXO}.json").read_text(encoding="utf-8"))
+    img = Image.open(ASSETS / f"textures/entity/exo_frame/{EXO}.png").convert("RGBA")
+    out = []
+    for c in data["slots"]["legs"]:
+        if (c["bone"] == "right_arm") != right:
+            continue
+        (u, v), (w, h, dd), i = c["uv"], c["size"], c["inflate"]
+        f = np.array(c["from"]) + np.array([-5 if right else 5, 2, 0])
+        reg = {"down": (u + dd, v, w, dd), "up": (u + dd + w, v, w, dd), "west": (u, v + dd, dd, h), "north": (u + dd, v + dd, w, h),
+               "east": (u + dd + w, v + dd, dd, h), "south": (u + 2 * dd + w, v + dd, w, h)}
+
+        def col(face):
+            x, y, a, b = reg[face]
+            return tuple(int(k) for k in np.array(img.crop((x, y, x + a, y + b))).reshape(-1, 4)[:, :3].mean(0))
+        for _, pts, k in box_quads((f - i) / 16, (f + np.array(c["size"]) + i) / 16, col):
+            out.append([xf(M, p) for p in pts] + [k])
+    return out
 
 
 def project(p):
@@ -855,7 +881,15 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
-    if len(sys.argv) > 1 and sys.argv[1] == "gren":
+    if len(sys.argv) > 1 and sys.argv[1] == "exo":                            # exo de cada clase en los brazos
+        shots = []
+        for e in ("shooter_mk3", "melee_mk3", "engineer_mk3", "explorer_mk3"):
+            EXO = e
+            shots += [(e + " rifle de riel", rr()), (e + " pistola", kp()), (e + " motosierra", tool("chainsaw"))]
+        EXO = "melee_mk3"                                                     # el más voluminoso, apuntando
+        shots += [("apunta pistola", kp(aim=1)), ("apunta rifle de riel", rr(aim=1)), ("arco tensado", cb(draw=1)),
+                  ("apunta ametralladora", lmg(aim=1)), ("apunta escopeta", shotgun(aim=1)), ("granada", gren())]
+    elif len(sys.argv) > 1 and sys.argv[1] == "gren":
         shots = [("reposo", gren()), ("agarra la anilla", gren(pose="READY", reach=1)), ("anilla fuera", gren(pose="READY", reach=1, pull=1)),
                  ("cargando", gren(pose="WIND", reach=1, pull=1)), ("suelta", gren(pose="REL", body=False)),
                  ("cinetica", gren("kinetic_grenade"))]

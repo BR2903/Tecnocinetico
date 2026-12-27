@@ -1034,7 +1034,198 @@
     "mirror": true
    }
   ],
-  "legs": [],
+  "legs": [
+   {
+    "bone": "right_arm",
+    "uv": [
+     16,
+     0
+    ],
+    "from": [
+     -4.2,
+     -1.0,
+     -0.5
+    ],
+    "size": [
+     1,
+     10,
+     1
+    ],
+    "inflate": 0.06,
+    "mirror": false
+   },
+   {
+    "bone": "left_arm",
+    "uv": [
+     16,
+     0
+    ],
+    "from": [
+     3.2,
+     -1.0,
+     -0.5
+    ],
+    "size": [
+     1,
+     10,
+     1
+    ],
+    "inflate": 0.06,
+    "mirror": true
+   },
+   {
+    "bone": "right_arm",
+    "uv": [
+     86,
+     12
+    ],
+    "from": [
+     -4.6,
+     3.0,
+     -1.0
+    ],
+    "size": [
+     1,
+     2,
+     2
+    ],
+    "inflate": 0.172,
+    "mirror": false
+   },
+   {
+    "bone": "left_arm",
+    "uv": [
+     86,
+     12
+    ],
+    "from": [
+     3.6,
+     3.0,
+     -1.0
+    ],
+    "size": [
+     1,
+     2,
+     2
+    ],
+    "inflate": 0.172,
+    "mirror": true
+   },
+   {
+    "bone": "right_arm",
+    "uv": [
+     12,
+     12
+    ],
+    "from": [
+     -3.4,
+     7.2,
+     -2.4
+    ],
+    "size": [
+     5,
+     1,
+     5
+    ],
+    "inflate": 0.06,
+    "mirror": false
+   },
+   {
+    "bone": "left_arm",
+    "uv": [
+     12,
+     12
+    ],
+    "from": [
+     -1.6,
+     7.2,
+     -2.4
+    ],
+    "size": [
+     5,
+     1,
+     5
+    ],
+    "inflate": 0.06,
+    "mirror": true
+   },
+   {
+    "bone": "right_arm",
+    "uv": [
+     76,
+     12
+    ],
+    "from": [
+     -4.9,
+     -0.6,
+     -1.5
+    ],
+    "size": [
+     1,
+     4,
+     1
+    ],
+    "inflate": -0.14,
+    "mirror": false
+   },
+   {
+    "bone": "left_arm",
+    "uv": [
+     76,
+     12
+    ],
+    "from": [
+     3.9,
+     -0.6,
+     -1.5
+    ],
+    "size": [
+     1,
+     4,
+     1
+    ],
+    "inflate": -0.14,
+    "mirror": true
+   },
+   {
+    "bone": "right_arm",
+    "uv": [
+     98,
+     12
+    ],
+    "from": [
+     -4.9,
+     2.4,
+     -1.5
+    ],
+    "size": [
+     1,
+     3,
+     1
+    ],
+    "inflate": -0.24,
+    "mirror": false
+   },
+   {
+    "bone": "left_arm",
+    "uv": [
+     98,
+     12
+    ],
+    "from": [
+     3.9,
+     2.4,
+     -1.5
+    ],
+    "size": [
+     1,
+     3,
+     1
+    ],
+    "inflate": -0.24,
+    "mirror": true
+   }
+  ],
   "feet": [
    {
     "bone": "right_leg",

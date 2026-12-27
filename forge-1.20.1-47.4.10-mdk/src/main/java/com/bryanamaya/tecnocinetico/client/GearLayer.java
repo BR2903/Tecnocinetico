@@ -110,9 +110,8 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         if (!(frame.getItem() instanceof ExoFrameItem f)) {
             return;
         }
-        String id = f.exoClass().id() + "_mk" + f.tier();
-        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + ".png");
-        ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + "_glow.png");
+        String id = frameId(f);
+        ResourceLocation tex = frameTexture(id, ""), glow = frameTexture(id, "_glow");
         hideBack |= player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem;
         boolean chest = armored(player, EquipmentSlot.CHEST), legs = armored(player, EquipmentSlot.LEGS);
         hideFeet |= armored(player, EquipmentSlot.FEET);
@@ -154,7 +153,15 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         }
     }
 
-    private static boolean armored(AbstractClientPlayer player, EquipmentSlot slot) {
+    static String frameId(ExoFrameItem f) {
+        return f.exoClass().id() + "_mk" + f.tier();
+    }
+
+    static ResourceLocation frameTexture(String id, String suffix) {
+        return ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + suffix + ".png");
+    }
+
+    static boolean armored(AbstractClientPlayer player, EquipmentSlot slot) {
         return player.getItemBySlot(slot).getItem() instanceof ArmorItem;
     }
 
