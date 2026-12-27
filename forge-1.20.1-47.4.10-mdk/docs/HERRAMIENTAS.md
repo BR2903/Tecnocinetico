@@ -13,6 +13,7 @@ $A = "src\main\resources\assets\tecnocinetico"
 | Script | Genera | Después ejecutar |
 |---|---|---|
 | `tools/pistol_gen.py $A` | Solo los **módulos de la pistola**: textura `item/kinetic_pistol.png` y los 5 iconos 3D `module_*.json` (desde 2026-12-26 la pistola la hace `fp_guns_gen.py`: 64 modelos, 32 combinaciones × normal/abierta). **Pierde la vista `gui` de los módulos**: recupérala con `git checkout` | — |
+| `tools/grenade_fp_gen.py` | Separa el cuerpo y la anilla de las granadas de mano (`item/fp/<granada>_body` y `_ring`) para la primera persona. Ejecutar tras rehacer su modelo | — |
 | `tools/hammer_gen.py $A` | Martillo: textura + `kinetic_hammer_3d.json` + `kinetic_hammer.json` | `python tools/gui_fit.py $A "0,25,-45" kinetic_hammer_3d` |
 | `tools/bench_gen.py $A` | Banco de Armas: textura, modelo de bloque/item, blockstate | — |
 | `tools/bench_gui_gen.py <png> <preview.png>` | Interfaz del banco (`textures/gui/weapon_bench.png`) | — |

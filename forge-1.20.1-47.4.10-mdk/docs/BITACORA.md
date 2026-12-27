@@ -1333,3 +1333,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `fp_preview.py tools` (la célula de plasma es plana: la vista previa no la pinta).
 - Corrección tras la captura del usuario: las tres apuntaban hacia abajo (inclinación negativa). Ahora van rectas como las armas (pitch ~2°, giro 8°) y algo más altas.
 - Taladro: el modelo entero se dibujaba a tamaño 1 (su vista original usa 0,6) y el motor, a la altura de los ojos, tapaba la broca. `PoweredToolFp.scale`: taladro 0,68, Lanza 0,8 (motosierra 1, ya aprobada). La izquierda del taladro agarra el lateral del asa, no la barra de arriba. `fp_preview.py drillv` prueba poses.
+
+## 2026-12-26 — Claude — Granadas de mano en primera persona con brazos
+- `GrenadeFp` (Granada y Granada Cinética): en reposo en la derecha, asomando sobre el puño. Al mantener el clic derecho la izquierda agarra la anilla, tira de ella y se queda delante señalando con la anilla colgando; la derecha se echa atrás según la fuerza; tiembla el último segundo de mecha. Al soltar: lanzamiento por encima del hombro, la mano sale por abajo y vuelve con otra granada (sigue la espera de 20 ticks del objeto, que manda el servidor).
+- `tools/grenade_fp_gen.py`: separa cuerpo y anilla (5 últimos elementos) de `grenade.json` / `kinetic_grenade.json` en `item/fp/<granada>_body|_ring.json`. Volver a ejecutarlo si se rehace el modelo de la granada.
+- `fp_preview.py gren`.

@@ -633,6 +633,28 @@ def tool(name, reload=0., aim=0., sprint=0., hand=None, item=None, tilt=0.):
     return q
 
 
+GR = {"IDLE": (.36, -.46, -.66, 15, 10, 0), "READY": (.16, -.44, -.80, 15, 25, 0), "WIND": (.36, -.28, -.58, 22, 10, -15),
+      "REL": (.22, -.30, -1.0, -40, 5, 0)}   # como GrenadeFp.java
+
+
+def gren(name="grenade", pose="IDLE", reach=0., pull=0., body=True):
+    k = GR[pose]; G = np.array([8, 1.6, 8]); RG = np.array([5.8, 8.7, 8])
+    root = T(*k[:3]) @ R("y", k[4]) @ R("x", k[3]) @ R("z", k[5]) @ T(*(-cen(G)))
+    q = model_quads(f"fp/{name}_body", root) if body else []
+    ring_at = xf(root, cen(RG))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    q += arm_quads(True, np.array(k[:3]), np.array([.42, -.80, .12]), gd(-1, 0, 0))
+    if pull == 0 and body:
+        q += model_quads(f"fp/{name}_ring", root)
+    if reach > 0:
+        out, aim = np.array([-.45, -1.05, -.45]), np.array([-.30, -.36, -.88])
+        left = out + (ring_at - out) * reach; left = left + (aim - left) * pull
+        if pull > 0:
+            q += model_quads(f"fp/{name}_ring", T(left[0] + .02, left[1] - .03, left[2]) @ R("z", -70) @ T(*(-cen(RG))))
+        q += arm_quads(False, left, np.array([-.34, -.82, .02]), np.array([1, 0, -.3]) / np.linalg.norm([1, 0, -.3]))
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -833,7 +855,11 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
-    if len(sys.argv) > 1 and sys.argv[1] == "drillv":   # probar poses del taladro
+    if len(sys.argv) > 1 and sys.argv[1] == "gren":
+        shots = [("reposo", gren()), ("agarra la anilla", gren(pose="READY", reach=1)), ("anilla fuera", gren(pose="READY", reach=1, pull=1)),
+                 ("cargando", gren(pose="WIND", reach=1, pull=1)), ("suelta", gren(pose="REL", body=False)),
+                 ("cinetica", gren("kinetic_grenade"))]
+    elif len(sys.argv) > 1 and sys.argv[1] == "drillv":   # probar poses del taladro
         shots = []
         for h, r in ((((.36, -.40, -.85), (2, 8, 0))), ((.42, -.52, -.95), (2, 20, 0)), ((.46, -.56, -1.05), (4, 28, -6)),
                      ((.40, -.58, -1.0), (6, 18, 0)), ((.48, -.50, -1.1), (2, 32, -10)), ((.44, -.62, -1.05), (8, 24, -4))):
