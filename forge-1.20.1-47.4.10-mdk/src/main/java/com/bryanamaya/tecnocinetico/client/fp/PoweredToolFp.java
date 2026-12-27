@@ -35,6 +35,7 @@ final class PoweredToolFp implements FirstPersonGuns.Animator {
 
     private final Kind kind;
     private final Vector3f grip, fore, rightPalm, leftPalm, cap, hip, hipRot;
+    private float scale = 1;                                                  // el modelo entero es grande
     private ItemStack canister;
     private float active;                                                     // 0..1, suavizado
 
@@ -62,16 +63,20 @@ final class PoweredToolFp implements FirstPersonGuns.Animator {
                 new Vector3f(.38F, -.42F, -.85F), new Vector3f(2, 8, -8));
     }
 
-    static PoweredToolFp drill() {              // empuñadura de pistola y asa de arriba; depósito por la izquierda
-        return new PoweredToolFp(Kind.DRILL, new Vector3f(8, 9.6F, 12.1F), new Vector3f(-1, 0, 0),
-                new Vector3f(6.4F, 16.9F, 3.1F), new Vector3f(0, -1, 0), new Vector3f(5.4F, 8.6F, 7.3F),
-                new Vector3f(.36F, -.40F, -.85F), new Vector3f(2, 8, 0));
+    static PoweredToolFp drill() {              // empuñadura de pistola y lateral izquierdo del asa; depósito por la izquierda
+        PoweredToolFp t = new PoweredToolFp(Kind.DRILL, new Vector3f(8, 9.6F, 12.1F), new Vector3f(-1, 0, 0),
+                new Vector3f(4.5F, 14.0F, 3.1F), new Vector3f(1, 0, 0), new Vector3f(5.4F, 8.6F, 7.3F),
+                new Vector3f(.36F, -.50F, -.80F), new Vector3f(2, 8, 0));
+        t.scale = .68F;                         // el motor alto tapaba la broca
+        return t;
     }
 
     static PoweredToolFp lance() {              // empuñadura y asa delantera de abajo; depósito de plasma por la izquierda
-        return new PoweredToolFp(Kind.LANCE, new Vector3f(8, 9.4F, 12.4F), new Vector3f(-1, 0, 0),
+        PoweredToolFp t = new PoweredToolFp(Kind.LANCE, new Vector3f(8, 9.4F, 12.4F), new Vector3f(-1, 0, 0),
                 new Vector3f(8, 8.3F, -1.6F), new Vector3f(0, 1, 0), new Vector3f(5.4F, 7.6F, 6.5F),
                 new Vector3f(.30F, -.40F, -.90F), new Vector3f(1, 8, 0));
+        t.scale = .8F;
+        return t;
     }
 
     @Override
@@ -112,7 +117,7 @@ final class PoweredToolFp implements FirstPersonGuns.Animator {
         float sprint = smooth(s.sprint) * (1 - aim) * (1 - reload) * (1 - active);
 
         // ---------------------------------------------------------------- pose
-        Vector3f aimAnchor = new Vector3f(AIM).add(new Vector3f(grip).sub(LANCE_SIGHT).div(16));
+        Vector3f aimAnchor = new Vector3f(AIM).add(new Vector3f(grip).sub(LANCE_SIGHT).mul(scale / 16));
         Vector3f anchor = new Vector3f(hip).lerp(aimAnchor, aim).lerp(RELOAD, reload).lerp(SPRINT, sprint);
         Vector3f rot = new Vector3f(hipRot).lerp(new Vector3f(), aim).lerp(RELOAD_ROT, reload).lerp(SPRINT_ROT, sprint);
         float amp = (engine ? .0025F : 0) + .009F * active;                   // vibración del motor / del rayo
@@ -133,7 +138,7 @@ final class PoweredToolFp implements FirstPersonGuns.Animator {
         anchor.y += -.6F * equip + Mth.sin(now * .07F) * .003F * (1 - aim * .7F);
         d.root.identity().translate(anchor)
                 .rotate(Axis.YP.rotationDegrees(rot.y)).rotate(Axis.XP.rotationDegrees(rot.x)).rotate(Axis.ZP.rotationDegrees(rot.z))
-                .translate(-(grip.x / 16 - .5F), -(grip.y / 16 - .5F), -(grip.z / 16 - .5F));
+                .scale(scale).translate(-(grip.x / 16 - .5F), -(grip.y / 16 - .5F), -(grip.z / 16 - .5F));
         d.renderItem(null);
 
         // ---------------------------------------------------------------- recarga: la izquierda trae el depósito o la célula

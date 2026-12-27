@@ -601,21 +601,22 @@ def melee(model, style, t=0., hammer=False, grip_y=2.6):
 
 TOOLS = {  # como PoweredToolFp.java: agarre, palma dcha., mano izq., palma izq., tapa, cadera, giro
     "chainsaw": ((8, 10.85, 14.5), (0, -1, 0), (3.85, 13.2, 5.2), (1, 0, 0), (8.1, 15.8, 9.1), (.38, -.42, -.85), (2, 8, -8)),
-    "combustion_drill": ((8, 9.6, 12.1), (-1, 0, 0), (6.4, 16.9, 3.1), (0, -1, 0), (5.4, 8.6, 7.3), (.36, -.40, -.85), (2, 8, 0)),
+    "combustion_drill": ((8, 9.6, 12.1), (-1, 0, 0), (4.5, 14.0, 3.1), (1, 0, 0), (5.4, 8.6, 7.3), (.36, -.50, -.80), (2, 8, 0)),
     "thermal_lance": ((8, 9.4, 12.4), (-1, 0, 0), (8, 8.3, -1.6), (0, 1, 0), (5.4, 7.6, 6.5), (.30, -.40, -.90), (1, 8, 0)),
 }
 
 
 def tool(name, reload=0., aim=0., sprint=0., hand=None, item=None, tilt=0.):
     G, rp, F, lp, cap, hip, hrot = TOOLS[name]
-    G = np.array(G); aa = np.array([0, -.02, -.75]) + (G - np.array([8, 19.8, 10])) / 16
+    SC = {"combustion_drill": .68, "thermal_lance": .8}.get(name, 1)
+    G = np.array(G); aa = np.array([0, -.02, -.75]) + (G - np.array([8, 19.8, 10])) * SC / 16
     anchor = np.array(hip) + (aa - np.array(hip)) * aim
     anchor = anchor + (np.array([.10, -.30, -.95]) - anchor) * reload
     anchor = anchor + (np.array([.26, -.55, -.45]) - anchor) * sprint
     rot = np.array(hrot) * (1 - aim)
     rot = rot + (np.array([8, 45, 20]) - rot) * reload
     rot = rot + (np.array([-25, 35, -10]) - rot) * sprint
-    root = T(*anchor) @ R("y", rot[1]) @ R("x", rot[0]) @ R("z", rot[2]) @ T(*(-cen(G)))
+    root = T(*anchor) @ R("y", rot[1]) @ R("x", rot[0]) @ R("z", rot[2]) @ np.diag([SC, SC, SC, 1]) @ T(*(-cen(G)))
     q = model_quads(name, root)
     if item is not None:
         if name == "thermal_lance":
@@ -832,7 +833,13 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
-    if len(sys.argv) > 1 and sys.argv[1] == "tools":
+    if len(sys.argv) > 1 and sys.argv[1] == "drillv":   # probar poses del taladro
+        shots = []
+        for h, r in ((((.36, -.40, -.85), (2, 8, 0))), ((.42, -.52, -.95), (2, 20, 0)), ((.46, -.56, -1.05), (4, 28, -6)),
+                     ((.40, -.58, -1.0), (6, 18, 0)), ((.48, -.50, -1.1), (2, 32, -10)), ((.44, -.62, -1.05), (8, 24, -4))):
+            g = list(TOOLS["combustion_drill"]); g[5], g[6] = h, r; TOOLS["combustion_drill"] = tuple(g)
+            shots.append((str(h) + " " + str(r), tool("combustion_drill")))
+    elif len(sys.argv) > 1 and sys.argv[1] == "tools":
         def ab(n): c = TOOLS[n][4]; return (c[0] - .5, c[1] + 3, c[2]) if n == "chainsaw" else (c[0] - 3, c[1] + 1.5, c[2])
         shots = [("motosierra", tool("chainsaw")), ("motosierra reposta", tool("chainsaw", 1, item=ab("chainsaw"), tilt=1)),
                  ("motosierra corre", tool("chainsaw", sprint=1)),

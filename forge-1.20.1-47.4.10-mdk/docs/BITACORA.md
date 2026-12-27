@@ -1332,3 +1332,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - El rayo de la Lanza sale ahora de la boca del modelo dibujado (`ClientWeaponEffects.capturedMuzzle`, usado por `ThermalBeamRenderer.muzzle`); en tercera persona o sin captura, como antes.
 - `fp_preview.py tools` (la célula de plasma es plana: la vista previa no la pinta).
 - Corrección tras la captura del usuario: las tres apuntaban hacia abajo (inclinación negativa). Ahora van rectas como las armas (pitch ~2°, giro 8°) y algo más altas.
+- Taladro: el modelo entero se dibujaba a tamaño 1 (su vista original usa 0,6) y el motor, a la altura de los ojos, tapaba la broca. `PoweredToolFp.scale`: taladro 0,68, Lanza 0,8 (motosierra 1, ya aprobada). La izquierda del taladro agarra el lateral del asa, no la barra de arriba. `fp_preview.py drillv` prueba poses.
