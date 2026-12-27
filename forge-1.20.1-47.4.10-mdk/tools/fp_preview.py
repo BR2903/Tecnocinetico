@@ -573,6 +573,32 @@ def cb(draw=0., sprint=0., mods=0, arrow=True, hand=None, nock_z=None):
     return q
 
 
+MELEE = {  # mismos fotogramas que MeleeFp.java: t, mano x, y, z, cabeceo, guiñada, alabeo
+    "slash": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.14, 0.42, -0.24, -0.62, -5, -5, -35), (0.28, 0.24, -0.4, -0.8, -80, 0, 45), (0.42, -0.04, -0.62, -0.7, 40, 0, 125), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
+    "wave": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.16, 0.36, -0.34, -0.72, 0, 25, -55), (0.5, -0.14, -0.34, -0.72, 0, 155, -55), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
+    "hammer": [(0, 0.42, -0.62, -0.85, -35, 15, 18), (0.24, 0.36, -0.22, -0.5, 55, 5, 6), (0.5, 0.14, -0.6, -0.9, -100, 5, 4), (1, 0.42, -0.62, -0.85, -35, 15, 18)],
+}
+
+
+def melee(model, style, t=0., hammer=False, grip_y=2.6):
+    keys = MELEE[style]
+    k = keys[-1]
+    for a, b in zip(keys, keys[1:]):
+        if t <= b[0]:
+            f = (t - a[0]) / max(1e-4, b[0] - a[0]); f = f * f * (3 - 2 * f)
+            k = [a[i] + (b[i] - a[i]) * f for i in range(7)]
+            break
+    G = (8, 3.2, 8) if hammer else (8, grip_y, 8)
+    root = T(k[1], k[2], k[3]) @ R("y", k[5]) @ R("x", k[4]) @ R("z", k[6]) @ T(*(-cen(G)))
+    up = rot_about((8, 8, 8), "y", 90) if hammer else rot_about((8, 8, 8), "y", -90) @ rot_about((8, 8, 8), "z", 45)
+    q = model_quads(model, root @ up)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    q += arm_quads(True, np.array(k[1:4]), np.array([.42, -.80, .12]), gd(-1, 0, 0))
+    if hammer: q += arm_quads(False, gp(8, 7.6, 8), np.array([-.34, -.82, .02]), gd(1, 0, 0))
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -773,6 +799,12 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "melee":
+        shots = [("cuchilla guardia", melee("kinetic_blade", "slash", 0)), ("cuchilla arriba", melee("kinetic_blade", "slash", .14)),
+                 ("cuchilla tajo", melee("kinetic_blade", "slash", .38)), ("onda: tendida", melee("kinetic_blade", "wave", .16)),
+                 ("onda: barrido", melee("kinetic_blade", "wave", .33)), ("machete guardia", melee("scrap_machete", "slash", 0, grip_y=2.7)),
+                 ("martillo", melee("kinetic_hammer_3d", "hammer", 0, True)), ("martillo arriba", melee("kinetic_hammer_3d", "hammer", .24, True)),
+                 ("martillo golpe", melee("kinetic_hammer_3d", "hammer", .45, True))]
     if len(sys.argv) > 1 and sys.argv[1] == "cb":
         shots = [("reposo", cb()), ("tensando 40%", cb(draw=.4)), ("tensado", cb(draw=1)),
                  ("tensado + modulos", cb(draw=1, mods=7)), ("reposo + modulos", cb(mods=7)), ("suelta", cb(draw=.0, arrow=False)),

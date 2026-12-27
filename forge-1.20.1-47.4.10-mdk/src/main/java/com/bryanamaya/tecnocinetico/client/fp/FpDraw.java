@@ -69,6 +69,10 @@ public final class FpDraw {
             return rotate(px, py, pz, Axis.XP.rotationDegrees(deg));
         }
 
+        public Part rotY(float px, float py, float pz, float deg) {
+            return rotate(px, py, pz, Axis.YP.rotationDegrees(deg));
+        }
+
         public Part rotZ(float px, float py, float pz, float deg) {
             return rotate(px, py, pz, Axis.ZP.rotationDegrees(deg));
         }
@@ -106,9 +110,18 @@ public final class FpDraw {
         render(model, part, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
     }
 
-    private void render(ResourceLocation model, Part part, int light) {
+    /** Dibuja el modelo entero del objeto (con sus overrides) como una pieza más: armas cuerpo a cuerpo. */
+    public void renderItem(Part part) {
         var mc = Minecraft.getInstance();
-        var baked = mc.getModelManager().getModel(model);
+        render(mc.getItemRenderer().getModel(stack, player.level(), player, 0), part, light);
+    }
+
+    private void render(ResourceLocation model, Part part, int light) {
+        render(Minecraft.getInstance().getModelManager().getModel(model), part, light);
+    }
+
+    private void render(net.minecraft.client.resources.model.BakedModel baked, Part part, int light) {
+        var mc = Minecraft.getInstance();
         pose.pushPose();
         pose.mulPoseMatrix(root);                          // render() resta 0.5: los vértices quedan en root·(p/16 - 0.5)
         if (part != null) {
