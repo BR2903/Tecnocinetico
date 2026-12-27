@@ -138,6 +138,10 @@ public final class ThermalBeamRenderer {
         Vec3 up = right.cross(look).normalize();
         int side = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
         if (p == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            Vec3 drawn = ClientWeaponEffects.capturedMuzzle(p.getMainHandItem().getItem());   // la boca del modelo en la mano
+            if (drawn != null) {
+                return drawn;
+            }
             float aim = GunAnimState.aim(partial);
             return eye.add(look.scale(0.95)).add(right.scale(0.24 * side * (1 - aim))).add(up.scale(-0.2 + 0.08 * aim));
         }

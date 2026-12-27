@@ -81,6 +81,19 @@ public final class ClientWeaponEffects {
         capturedLevel = mc.level; capturedItem = stack.getItem(); captureTick = mc.level.getGameTime();
     }
 
+    /**
+     * Boca del arma del jugador local en el mundo, capturada al dibujarla en primera persona (armas animadas por piezas),
+     * o null si no hay una reciente de ese objeto. La usa el rayo de la Lanza Térmica.
+     */
+    public static Vec3 capturedMuzzle(Item item) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || cameraOffset == null || capturedLevel != mc.level || capturedItem != item
+                || mc.level.getGameTime() - captureTick > 2 || !mc.options.getCameraType().isFirstPerson()) {
+            return null;
+        }
+        return mc.gameRenderer.getMainCamera().getPosition().add(cameraOffset);
+    }
+
     public static void receive(WeaponEffectPacket packet) {
         Minecraft mc = Minecraft.getInstance();
         var level = mc.level;

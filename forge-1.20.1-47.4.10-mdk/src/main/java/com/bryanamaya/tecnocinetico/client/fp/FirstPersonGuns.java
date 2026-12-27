@@ -56,7 +56,10 @@ public final class FirstPersonGuns {
             Map.entry(ModItems.COMPOUND_BOW::get, new CompoundBowFp()),
             Map.entry(ModItems.KINETIC_BLADE::get, MeleeFp.blade(2.6F)),
             Map.entry(ModItems.SCRAP_MACHETE::get, MeleeFp.blade(2.7F)),
-            Map.entry(ModItems.KINETIC_HAMMER::get, MeleeFp.hammer()));
+            Map.entry(ModItems.KINETIC_HAMMER::get, MeleeFp.hammer()),
+            Map.entry(ModItems.CHAINSAW::get, PoweredToolFp.chainsaw()),
+            Map.entry(ModItems.COMBUSTION_DRILL::get, PoweredToolFp.drill()),
+            Map.entry(ModItems.THERMAL_LANCE::get, PoweredToolFp.lance()));
 
     private FirstPersonGuns() {}
 

@@ -116,18 +116,28 @@ public final class FpDraw {
         render(mc.getItemRenderer().getModel(stack, player.level(), player, 0), part, light);
     }
 
+    /** Dibuja otro objeto (un depósito, una célula) en el espacio del arma: lo que la mano trae al recargar. */
+    public void renderItem(ItemStack other, Part part) {
+        var mc = Minecraft.getInstance();
+        render(other, mc.getItemRenderer().getModel(other, player.level(), player, 0), part, light);
+    }
+
     private void render(ResourceLocation model, Part part, int light) {
         render(Minecraft.getInstance().getModelManager().getModel(model), part, light);
     }
 
     private void render(net.minecraft.client.resources.model.BakedModel baked, Part part, int light) {
+        render(stack, baked, part, light);
+    }
+
+    private void render(ItemStack what, net.minecraft.client.resources.model.BakedModel baked, Part part, int light) {
         var mc = Minecraft.getInstance();
         pose.pushPose();
         pose.mulPoseMatrix(root);                          // render() resta 0.5: los vértices quedan en root·(p/16 - 0.5)
         if (part != null) {
             pose.mulPoseMatrix(part.m);
         }
-        mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, baked);
+        mc.getItemRenderer().render(what, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, baked);
         pose.popPose();
     }
 

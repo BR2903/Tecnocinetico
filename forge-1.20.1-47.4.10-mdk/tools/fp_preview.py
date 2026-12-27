@@ -599,6 +599,39 @@ def melee(model, style, t=0., hammer=False, grip_y=2.6):
     return q
 
 
+TOOLS = {  # como PoweredToolFp.java: agarre, palma dcha., mano izq., palma izq., tapa, cadera, giro
+    "chainsaw": ((8, 10.85, 14.5), (0, -1, 0), (3.85, 13.2, 5.2), (1, 0, 0), (8.1, 15.8, 9.1), (.40, -.52, -.72), (-10, 28, -35)),
+    "combustion_drill": ((8, 9.6, 12.1), (-1, 0, 0), (6.4, 16.9, 3.1), (0, -1, 0), (5.4, 8.6, 7.3), (.36, -.52, -.74), (-14, 25, -10)),
+    "thermal_lance": ((8, 9.4, 12.4), (-1, 0, 0), (8, 8.3, -1.6), (0, 1, 0), (5.4, 7.6, 6.5), (.40, -.50, -.85), (0, 12, 0)),
+}
+
+
+def tool(name, reload=0., aim=0., sprint=0., hand=None, item=None, tilt=0.):
+    G, rp, F, lp, cap, hip, hrot = TOOLS[name]
+    G = np.array(G); aa = np.array([0, -.02, -.75]) + (G - np.array([8, 19.8, 10])) / 16
+    anchor = np.array(hip) + (aa - np.array(hip)) * aim
+    anchor = anchor + (np.array([.10, -.30, -.95]) - anchor) * reload
+    anchor = anchor + (np.array([.26, -.55, -.45]) - anchor) * sprint
+    rot = np.array(hrot) * (1 - aim)
+    rot = rot + (np.array([8, 45, 20]) - rot) * reload
+    rot = rot + (np.array([-25, 35, -10]) - rot) * sprint
+    root = T(*anchor) @ R("y", rot[1]) @ R("x", rot[0]) @ R("z", rot[2]) @ T(*(-cen(G)))
+    q = model_quads(name, root)
+    if item is not None:
+        if name == "thermal_lance":
+            pass                                   # la célula es un dibujo plano: la vista previa no lo pinta
+        else:
+            q += model_quads("fuel_canister", root @ T((item[0] - 8) / 16, (item[1] - 6) / 16, (item[2] - 8) / 16) @ rot_about((8, 6, 8), "z", -75 * tilt))
+        hand = (item[0] - .8, item[1], item[2])
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(*F) if hand is None else gp(*hand)
+    ls = np.array([-.34, -.82, .02]) + (np.array([-.50, -1.0, -.20]) - np.array([-.34, -.82, .02])) * reload
+    q += arm_quads(True, gp(*G), np.array([.42, -.80, .12]), gd(*rp))
+    q += arm_quads(False, left, ls, gd(*lp) if hand is None else gd(1, 0, 0))
+    return q
+
+
 def pump(aim=0., reload=0., sprint=0., pumpv=0., t=None, p=None, mods=0, ammo=3):
     GR = np.array([8, 11.0, 11.2]); SI = np.array([8, 14.1, 6.0])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -799,6 +832,13 @@ if __name__ == "__main__":
                       (dict(a=(.38, -.56, -.30), y=8, p=2), [-.15, -1.1, .2])):
             lab = "%s y%d" % (h["a"], h["y"])
             shots += [(lab, mg(hip=h, ls=ls)), (lab + " giro", mg(hip=h, ls=ls, mods=7, ang=30)), (lab + " grande", mg(hip=h, ls=ls, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "tools":
+        def ab(n): c = TOOLS[n][4]; return (c[0] - .5, c[1] + 3, c[2]) if n == "chainsaw" else (c[0] - 3, c[1] + 1.5, c[2])
+        shots = [("motosierra", tool("chainsaw")), ("motosierra reposta", tool("chainsaw", 1, item=ab("chainsaw"), tilt=1)),
+                 ("motosierra corre", tool("chainsaw", sprint=1)),
+                 ("taladro", tool("combustion_drill")), ("taladro reposta", tool("combustion_drill", 1, item=ab("combustion_drill"), tilt=1)),
+                 ("lanza", tool("thermal_lance")), ("lanza apunta", tool("thermal_lance", aim=1)),
+                 ("lanza recarga", tool("thermal_lance", 1, item=ab("thermal_lance"))), ("lanza corre", tool("thermal_lance", sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "melee":
         shots = [("cuchilla guardia", melee("kinetic_blade", "slash", 0)), ("cuchilla arriba", melee("kinetic_blade", "slash", .14)),
                  ("cuchilla tajo", melee("kinetic_blade", "slash", .38)), ("onda: tendida", melee("kinetic_blade", "wave", .16)),
