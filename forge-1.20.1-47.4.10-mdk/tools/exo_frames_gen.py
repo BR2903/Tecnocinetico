@@ -5,8 +5,8 @@ python tools/exo_frames_gen.py [hoja.png]      (desde forge-1.20.1-47.4.10-mdk)
 Reutiliza las piezas de armor3d_gen.py (mismo formato y mismas coordenadas: y hacia abajo, frente -z). Escribe
 armor_models/exo_frame_<clase>_mk<n>.json y textures/entity/exo_frame/<clase>_mk<n>.png (+ _glow, solo las luces);
 no van en models/armor/3d porque esa carpeta entra entera en el atlas de bloques. Los dibuja client/GearLayer. "Ranuras" del JSON (no son las de una armadura):
-  chest = siempre visible; head = mochila de la espalda (se oculta con un gadget de espalda);
-  feet = pies (se ocultan con un gadget de pies).
+  chest = cuerpo, brazos y piernas (cada parte se oculta con su pieza de armadura); head = mochila de la espalda
+  (visible también con armadura; se oculta con un gadget de espalda o élitros); feet = pies (botas o gadget de pies).
 Colores: acero oscuro y latón; batería ámbar (electricidad); color de clase: Tirador oliva, Combatiente naranja,
 Ingeniero amarillo, Explorador caqui. Mk II añade placas de inercita; Mk III, refuerzos de nulita. Sin cian.
 Con [hoja.png] dibuja las 12 variantes de frente y de espaldas.
@@ -65,8 +65,9 @@ def frame(cls, mk):
     if cls != "engineer":
         w = 2 + 2 * (mk > 1)
         K((-w / 2, 2.0, 3.2), (w, 5, 2), "batt", 0.0, back="batt")
-        K((-w / 2, 1.4, 3.2), (w, 1, 2), "dark", 0.15)
-        K((-w / 2, 6.6, 3.2), (w, 1, 2), "dark", 0.15)
+        band = "dark" if light else "c"                                               # franjas de clase: se ven con armadura
+        K((-w / 2, 1.4, 3.2), (w, 1, 2), band, 0.15)
+        K((-w / 2, 6.6, 3.2), (w, 1, 2), band, 0.15)
         K((-0.5, 3.0, 4.5), (1, 1 + mk, 1), "glow")
     # ---------------------------------------------------------------- por clase
     if cls == "shooter":
@@ -212,7 +213,7 @@ def main():
 
 
 def with_armor(out):
-    """Con la armadura Militar Mk II encima: marco siempre visible (arriba) y solo donde no hay armadura (abajo)."""
+    """Con la armadura Militar Mk II encima: solo se ve la mochila."""
     from render_zbuffer import render
     armor = a3.combat(2)
     for c in armor.slots.values():
@@ -220,7 +221,7 @@ def with_armor(out):
     ac = [c for sl in armor.slots.values() for c in sl]
     a3.pack(ac)
     am = a3.preview_model(armor, ac)
-    sheet = Image.new("RGB", (8 * 230, 2 * 400), (58, 62, 70))
+    sheet = Image.new("RGB", (8 * 230, 400), (58, 62, 70))
     for i, cls in enumerate(CLASSES):
         s = frame(cls, 2)
         cubes = write(s, cls, 2)
@@ -232,12 +233,12 @@ def with_armor(out):
         for e in back["elements"]:
             for f in e["faces"].values():
                 f["texture"] = "#1"
-        for row, els in enumerate((fm["elements"][6:], back["elements"][6:])):
+        for row, els in enumerate((back["elements"][6:],)):
             m = {"textures": {**am["textures"], "1": fm["textures"]["0"]}, "elements": am["elements"] + els}
             for b, yaw in enumerate(VIEWS):
                 im = render(m, yaw, 12, SCALE, 400).crop((85, 0, 315, 400))
                 sheet.paste(im, ((i * 2 + b) * 230, row * 400))
-            ImageDraw.Draw(sheet).text((i * 460 + 8, row * 400 + 4), f"{'B' if row else 'A'}: {ES[cls]} Mk II", fill="white", font_size=20)
+            ImageDraw.Draw(sheet).text((i * 460 + 8, row * 400 + 4), f"{ES[cls]} Mk II", fill="white", font_size=20)
     sheet.save(out)
 
 

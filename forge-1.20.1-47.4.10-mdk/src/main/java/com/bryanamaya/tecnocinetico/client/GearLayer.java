@@ -20,13 +20,14 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Dibuja sobre el jugador los gadgets que lleva en el Equipo Táctico: visor en la cara, jetpack en la espalda
- * (con las piezas de su nivel) y propulsores en los tobillos. También el marco del exoesqueleto, distinto por clase y tier,
- * siempre visible (también con armadura; decisión del usuario). Las lentes y toberas brillan (capa _glow).
+ * (con las piezas de su nivel) y propulsores en los tobillos. También el marco del exoesqueleto, distinto por clase y tier:
+ * la armadura tapa la parte que cubre y la mochila se ve siempre (decisión del usuario). Las lentes y toberas brillan (capa _glow).
  * El equipo de otros jugadores llega con WornGadgetsPacket.
  */
 public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -100,8 +101,9 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     }
 
     /**
-     * Marco del exoesqueleto (modelos de tools/exo_frames_gen.py). La mochila se oculta con un gadget de espalda o unos
-     * élitros, y los pies con un gadget de pies. Las luces solo brillan si el marco tiene batería.
+     * Marco del exoesqueleto (modelos de tools/exo_frames_gen.py). Cada pieza de armadura oculta lo que tapa: pechera,
+     * torso y brazos; pantalones, piernas; botas (o un gadget de pies), pies. La mochila solo se oculta con un gadget de
+     * espalda o unos élitros. Las luces solo brillan si el marco tiene batería.
      */
     private void drawFrame(PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player, ItemStack frame,
                            boolean hideBack, boolean hideFeet, int light, int overlay) {
@@ -112,9 +114,12 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + ".png");
         ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/exo_frame/" + id + "_glow.png");
         hideBack |= player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem;
+        boolean chest = armored(player, EquipmentSlot.CHEST), legs = armored(player, EquipmentSlot.LEGS);
+        hideFeet |= armored(player, EquipmentSlot.FEET);
         boolean lit = ExoFrameItem.energy(frame) > 0, slim = "slim".equals(player.getModelName());
         for (EquipmentSlot part : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.FEET}) {
-            if (part == EquipmentSlot.HEAD && hideBack || part == EquipmentSlot.FEET && hideFeet) {
+            if (part == EquipmentSlot.HEAD && hideBack || part == EquipmentSlot.FEET && hideFeet
+                    || part == EquipmentSlot.CHEST && chest && legs) {
                 continue;
             }
             HumanoidModel<LivingEntity> m = Armor3DModels.get("exo_frame_" + id, part);
@@ -131,6 +136,10 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 m.rightArm.xScale *= 0.8F;
                 m.leftArm.xScale *= 0.8F;
             }
+            if (part == EquipmentSlot.CHEST) {
+                m.body.visible = m.rightArm.visible = m.leftArm.visible = !chest;
+                m.rightLeg.visible = m.leftLeg.visible = !legs;
+            }
             ModelPart[] bones = {m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(tex));
             for (ModelPart b : bones) {
@@ -143,6 +152,10 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 }
             }
         }
+    }
+
+    private static boolean armored(AbstractClientPlayer player, EquipmentSlot slot) {
+        return player.getItemBySlot(slot).getItem() instanceof ArmorItem;
     }
 
     /**
