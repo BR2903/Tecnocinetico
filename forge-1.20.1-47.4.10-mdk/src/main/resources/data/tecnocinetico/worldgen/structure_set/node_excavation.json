@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "tecnocinetico:node_excavation",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "distance": 15,
+    "spread": 1,
+    "count": 1,
+    "preferred_biomes": "#minecraft:is_nether",
+    "salt": 91307011
+  }
+}

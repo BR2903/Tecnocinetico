@@ -24,11 +24,11 @@ public final class MapCatalog {
 
     static {
         // Overworld del mod
-        mod("ai_installation", 0xFF4FD8, Level.OVERWORLD);
-        mod("data_center", 0xC04CFF, Level.OVERWORLD);
-        mod("relay_antenna", 0xB070FF, Level.OVERWORLD);
+        mod("ai_installation", 0xFF4FD8, Level.OVERWORLD, "node_production");
+        mod("data_center", 0xC04CFF, Level.OVERWORLD, "node_data");
+        mod("relay_antenna", 0xB070FF, Level.OVERWORLD, "node_relay");
         mod("swarm_hive", 0x73EB96, Level.OVERWORLD);
-        mod("swarm_laboratory", 0x4FC77A, Level.OVERWORLD);
+        mod("swarm_laboratory", 0x4FC77A, Level.OVERWORLD, "node_farm");
         mod("abandoned_factory", 0xC8843C, Level.OVERWORLD);
         mod("survivor_settlement", 0x5FA8FF, Level.OVERWORLD);
         mod("survivor_bunker", 0x8CA0B8, Level.OVERWORLD);
@@ -46,8 +46,8 @@ public final class MapCatalog {
         vanilla("desert_pyramid", 0xE8D48A, Level.OVERWORLD, "desert_pyramid");
         vanilla("jungle_pyramid", 0x6A9A40, Level.OVERWORLD, "jungle_pyramid");
         // Nether
-        mod("abyss_foundry", 0xFF4F11, Level.NETHER);
-        mod("slag_excavation", 0xFFA525, Level.NETHER);
+        mod("abyss_foundry", 0xFF4F11, Level.NETHER, "node_foundry");
+        mod("slag_excavation", 0xFFA525, Level.NETHER, "node_excavation");
         mod("cooling_depot", 0x6AB4E0, Level.NETHER);
         mod("infernal_watchpost", 0xF5A72A, Level.NETHER);
         vanilla("fortress", 0x5A2028, Level.NETHER, "fortress");
@@ -61,8 +61,14 @@ public final class MapCatalog {
 
     private MapCatalog() {}
 
-    private static void mod(String key, int color, ResourceKey<Level> dim) {
-        ALL.add(new Entry(key, color, dim, List.of(ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, key))));
+    /** {@code node}: su copia principal de la red del Capataz, que es otra estructura pero el mismo sitio. */
+    private static void mod(String key, int color, ResourceKey<Level> dim, String... node) {
+        List<ResourceLocation> list = new ArrayList<>();
+        list.add(ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, key));
+        for (String id : node) {
+            list.add(ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, id));
+        }
+        ALL.add(new Entry(key, color, dim, List.copyOf(list)));
     }
 
     private static void vanilla(String key, int color, ResourceKey<Level> dim, String... ids) {

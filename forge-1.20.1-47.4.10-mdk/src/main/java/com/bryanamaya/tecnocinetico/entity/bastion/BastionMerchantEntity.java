@@ -79,12 +79,11 @@ public class BastionMerchantEntity extends AbstractVillager implements BastionMe
     /** Mapas del cartógrafo: estructura (etiqueta), rango mínimo y precio. */
     private record MapDeal(String tag, Rank min, int emeralds) {}
 
-    /** El último ("network_nodes") lleva al nodo vivo más cercano de la red del Capataz: lo vende a cualquiera (el precio sí depende del rango). */
+    /** Los dos últimos llevan ("network_nodes" en el Overworld, "nether_nodes" en el Nether) al nodo vivo más cercano de la red del Capataz: lo vende a cualquiera (el precio sí depende del rango). */
     private static final MapDeal[] MAPS = {new MapDeal("on_raider_maps", Rank.REPUDIATED, 6), new MapDeal("on_corral_maps", Rank.ALLY, 8),
-            new MapDeal("network_nodes", Rank.REPUDIATED, 12)};
-    /** Nodo al que apunta el mapa de nodos guardado (si cae, se hace otro). */
-    @Nullable
-    private String nodeMapKey;
+            new MapDeal("network_nodes", Rank.REPUDIATED, 12), new MapDeal("nether_nodes", Rank.REPUDIATED, 16)};
+    /** Nodo al que apunta cada mapa de nodos guardado (si cae, se hace otro). */
+    private final String[] nodeMapKey = new String[MAPS.length];
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(BastionMerchantEntity.class, EntityDataSerializers.INT);
 
     private int[] uses = new int[0];
@@ -237,24 +236,34 @@ public class BastionMerchantEntity extends AbstractVillager implements BastionMe
         }
     }
 
+    /** Mapa de su dimensión con una X en el nodo. */
+    public static ItemStack nodeMap(ServerLevel level, com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Node n) {
+        BlockPos pos = n.center();
+        ItemStack map = MapItem.create(level, pos.getX(), pos.getZ(), (byte) 3, true, true);
+        MapItem.renderBiomePreviewMap(level, map);
+        MapItemSavedData.addTargetDecoration(map, pos, "+", MapDecoration.Type.RED_X);
+        return map;
+    }
+
     private ItemStack map(int m) {
-        if (MAPS[m].tag().equals("network_nodes") && level() instanceof ServerLevel sl) {
+        boolean nether = MAPS[m].tag().equals("nether_nodes");
+        if ((nether || MAPS[m].tag().equals("network_nodes")) && level() instanceof ServerLevel sl) {
             var nodes = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(sl.getServer());
-            boolean stale = maps[m] == null || nodes.stream().anyMatch(n -> n.destroyed() && n.key().equals(nodeMapKey));
+            boolean stale = maps[m] == null || nodes.stream().anyMatch(n -> n.destroyed() && n.key().equals(nodeMapKey[m]));
             if (stale) {
-                var n = sl.dimension() == net.minecraft.world.level.Level.OVERWORLD
-                        ? com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nearestAlive(sl.getServer(), blockPosition()) : null;
+                var dim = nether ? net.minecraft.world.level.Level.NETHER : net.minecraft.world.level.Level.OVERWORLD;
+                ServerLevel target = sl.getServer().getLevel(dim);
+                BlockPos from = nether ? new BlockPos(getBlockX() / 8, 64, getBlockZ() / 8) : blockPosition();      // por dónde saldría el portal
+                var n = sl.dimension() == net.minecraft.world.level.Level.OVERWORLD && target != null
+                        ? com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nearestAlive(sl.getServer(), dim, from) : null;
                 if (n == null) {
                     maps[m] = ItemStack.EMPTY;
                 } else {
-                    BlockPos pos = n.center();
-                    ItemStack map = MapItem.create(sl, pos.getX(), pos.getZ(), (byte) 3, true, true);
-                    MapItem.renderBiomePreviewMap(sl, map);
-                    MapItemSavedData.addTargetDecoration(map, pos, "+", MapDecoration.Type.RED_X);
-                    map.setHoverName(Component.translatable("item.tecnocinetico.map.network_nodes",
+                    ItemStack map = nodeMap(target, n);
+                    map.setHoverName(Component.translatable("item.tecnocinetico.map." + MAPS[m].tag(),
                             Component.translatable("network.tecnocinetico.type." + n.type().id)));
                     maps[m] = map;
-                    nodeMapKey = n.key();
+                    nodeMapKey[m] = n.key();
                 }
             }
             return maps[m];

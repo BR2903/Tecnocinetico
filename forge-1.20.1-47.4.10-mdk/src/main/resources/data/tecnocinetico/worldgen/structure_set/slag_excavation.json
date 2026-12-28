@@ -9,6 +9,10 @@
     "type": "minecraft:random_spread",
     "spacing": 40,
     "separation": 14,
-    "salt": 84126011
+    "salt": 84126011,
+    "exclusion_zone": {
+      "other_set": "tecnocinetico:node_excavation",
+      "chunk_count": 7
+    }
   }
 }

@@ -1402,3 +1402,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Modelo: placas, hombros y aleta de cada segmento desaparecen por grupos y dejan ver la herida al rojo (`BARE` en `slag_devourer_rig.py`); postura de escucha.
 - Arte y cofres: `tools/nether_arena_gen.py`. GameTests: `devourerHuntsByNoise` (excavación real, tres placas desde tres sitios), `arenaControlsWorkSneaking`; `roads` ya no depende de la posición de la prueba.
 - Sin probar en el juego: oído con jugadores reales, el clic con arma, sonidos, animación de la broca y equilibrio.
+
+## 2026-12-27 — Claude — Nether: dos nodos de la red del Capataz (8 en total)
+- `CapatazNetwork.Type` tiene ahora dimensión: `node_foundry` (Fundidor) y `node_excavation` (Devorador) en el Nether, en anillos (~350-670 y ~650-1270 bloques de Nether desde 0,0). Caen al morir su jefe en esa arena; las copias normales no cuentan. Los servidores echan chispas y se apagan.
+- **Nunca se pierden por el terreno:** con `node: true`, `InfernalSiteStructure` busca caverna hasta 48 bloques alrededor y, si no hay, excava a Y 48. Las instalaciones normales se apartan 7 chunks (una zona de exclusión por conjunto, el máximo de Minecraft: fundición y depósito del nodo de la forja; excavación y puesto del de extracción). En un mundo con esa zona del Nether ya generada, el nodo cuenta como perdido, igual que en el Overworld.
+- Se distinguen por los servidores del Capataz: dos filas de 4 a los lados del horno en la fundición; una fila arriba, junto a la consola, en la excavación.
+- Cartógrafo: mapa nuevo "a un nodo del Nether" (16 esmeraldas), el más cercano a donde saldría el portal.
+- Los nodos no salían en el mapa de muñeca (tampoco los del Overworld): `MapCatalog` los reconoce como su instalación.
+- `/tecnocapataz red` marca los del Nether. GameTest `netherNodesGenerateAndFall`; 145 pasan.

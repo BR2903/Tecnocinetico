@@ -38,19 +38,23 @@ import java.util.Set;
  * (anillos concéntricos, como las fortalezas: {@code worldgen/structure_set/node_*}). Tres los guarda un jefe
  * (Instalación de la IA → Araña de Asedio, Antena → Vigía de la Red, Laboratorio → Matriarca) y se destruyen al
  * matarlo allí; tres Centros de Datos no tienen jefe y se destruyen rompiendo su Núcleo de la Red. Lo destruido no
- * vuelve. El estado es del servidor entero (multijugador: progreso común) y lo usará la pelea final.
+ * vuelve. Otros dos están en el <b>Nether</b> (2026-12-27): la Fundición y la Excavación principales, que guardan el
+ * Fundidor y el Devorador. El estado es del servidor entero (multijugador: progreso común) y lo usará la pelea final.
  * Si un nodo no llegó a generarse (p. ej. cayó en el mar), al cargar su chunk cuenta como perdido.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class CapatazNetwork {
 
     public enum Type {
-        PRODUCTION("node_production"), RELAY("node_relay"), FARM("node_farm"), DATA("node_data");
+        PRODUCTION("node_production", Level.OVERWORLD), RELAY("node_relay", Level.OVERWORLD), FARM("node_farm", Level.OVERWORLD),
+        DATA("node_data", Level.OVERWORLD), FOUNDRY("node_foundry", Level.NETHER), EXCAVATION("node_excavation", Level.NETHER);
 
         public final String id;
+        public final ResourceKey<Level> dimension;
 
-        Type(String id) {
+        Type(String id, ResourceKey<Level> dimension) {
             this.id = id;
+            this.dimension = dimension;
         }
 
         public ResourceKey<Structure> structure() {
@@ -108,18 +112,18 @@ public final class CapatazNetwork {
         return server.overworld().getDataStorage().computeIfAbsent(Data::load, Data::new, "tecnocinetico_capataz_network");
     }
 
-    /** Todos los nodos principales del Overworld (posiciones fijas por semilla) con su estado. */
+    /** Todos los nodos principales (posiciones fijas por semilla, en su dimensión) con su estado. */
     public static List<Node> nodes(MinecraftServer server) {
-        ServerLevel ow = server.overworld();
         Data d = data(server);
         List<Node> out = new ArrayList<>();
-        var sets = ow.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        var sets = server.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
         for (Type t : Type.values()) {
             StructureSet set = sets.get(t.set());
-            if (set == null || !(set.placement() instanceof ConcentricRingsStructurePlacement rings)) {
+            ServerLevel level = server.getLevel(t.dimension);
+            if (level == null || set == null || !(set.placement() instanceof ConcentricRingsStructurePlacement rings)) {
                 continue;
             }
-            List<ChunkPos> pos = ow.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
+            List<ChunkPos> pos = level.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
             if (pos == null) {
                 continue;
             }
@@ -139,14 +143,14 @@ public final class CapatazNetwork {
         return (int) nodes(server).stream().filter(n -> n.type() == type && !n.destroyed()).count();
     }
 
-    /** El nodo vivo más cercano (para los mapas del cartógrafo); null si no queda ninguno. */
+    /** El nodo vivo más cercano en esa dimensión (para los mapas del cartógrafo); null si no queda ninguno. */
     @Nullable
-    public static Node nearestAlive(MinecraftServer server, BlockPos from) {
+    public static Node nearestAlive(MinecraftServer server, ResourceKey<Level> dimension, BlockPos from) {
         Node best = null;
         double bd = Double.MAX_VALUE;
         for (Node n : nodes(server)) {
             double dist = n.center().distSqr(from);
-            if (!n.destroyed() && dist < bd) {
+            if (!n.destroyed() && n.type().dimension == dimension && dist < bd) {
                 bd = dist;
                 best = n;
             }
@@ -155,11 +159,11 @@ public final class CapatazNetwork {
     }
 
     /**
-     * Destruye el nodo de ese tipo que esté cerca de {@code pos} (en el Overworld). Devuelve true si había uno vivo.
+     * Destruye el nodo de ese tipo que esté cerca de {@code pos} (en su dimensión). Devuelve true si había uno vivo.
      * El Capataz lo comenta a todos los jugadores, con menos seguridad cuantos menos le quedan.
      */
     public static boolean destroyNear(ServerLevel level, BlockPos pos, Type type, @Nullable ServerPlayer by) {
-        if (level.dimension() != Level.OVERWORLD) {
+        if (level.dimension() != type.dimension) {
             return false;
         }
         for (Node n : nodes(level.getServer())) {
@@ -177,8 +181,8 @@ public final class CapatazNetwork {
             return;
         }
         d.setDirty();
-        int left = alive(server);
-        String line = lost ? "network.lost" : left == 0 ? "network.none" : left <= 2 ? "network.few" : left <= 4 ? "network.some" : "network.first";
+        int left = alive(server), down = nodes(server).size() - left;
+        String line = lost ? "network.lost" : left == 0 ? "network.none" : left <= 2 ? "network.few" : down > 1 ? "network.some" : "network.first";
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             CapatazVoice.say(p, line, String.valueOf(left));
             p.sendSystemMessage(Component.translatable("message.tecnocinetico.network_node_down",
@@ -202,19 +206,38 @@ public final class CapatazNetwork {
     @SubscribeEvent
     public static void bossDied(LivingDeathEvent event) {
         LivingEntity e = event.getEntity();
-        if (event.isCanceled() || !(e.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
+        if (event.isCanceled() || !(e.level() instanceof ServerLevel level)) {
             return;
         }
         Type t = e instanceof com.bryanamaya.tecnocinetico.entity.boss.SiegeSpiderEntity ? Type.PRODUCTION
                 : e instanceof com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity g
-                ? (g.getType() == com.bryanamaya.tecnocinetico.entity.ModEntities.NETWORK_WATCHER.get() ? Type.RELAY : Type.FARM) : null;
-        if (t == null) {
+                ? (g.getType() == com.bryanamaya.tecnocinetico.entity.ModEntities.NETWORK_WATCHER.get() ? Type.RELAY : Type.FARM)
+                : e instanceof com.bryanamaya.tecnocinetico.nether.AbyssFoundryEntity ? Type.FOUNDRY
+                : e instanceof com.bryanamaya.tecnocinetico.nether.SlagDevourerEntity ? Type.EXCAVATION : null;
+        if (t == null || level.dimension() != t.dimension) {
             return;
         }
+        BlockPos at = e instanceof com.bryanamaya.tecnocinetico.nether.NetherBossEntity n ? n.arena() : e.blockPosition();
         // Solo cuenta si cayó dentro de la estructura principal de ese nodo (no en una copia normal).
-        var start = level.structureManager().getStructureWithPieceAt(e.blockPosition(), t.structure());
-        if (start.isValid()) {
-            destroyNear(level, e.blockPosition(), t, event.getSource().getEntity() instanceof ServerPlayer p ? p : null);
+        var start = level.structureManager().getStructureWithPieceAt(at, t.structure());
+        if (start.isValid() && destroyNear(level, at, t, event.getSource().getEntity() instanceof ServerPlayer p ? p : null) && t.dimension == Level.NETHER) {
+            shutDown(level, start.getBoundingBox());
+        }
+    }
+
+    /** Los servidores del Capataz de esa arena se apagan: chispas y humo. */
+    private static void shutDown(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox bb) {
+        boolean first = true;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            if (!level.getBlockState(p).is(com.bryanamaya.tecnocinetico.block.ModBlocks.SERVER_RACK.get())) {
+                continue;
+            }
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 25, 0.6, 0.6, 0.6, 0.1);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.02);
+            if (first) {
+                first = false;
+                level.playSound(null, p, net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.BLOCKS, 4.0F, 0.6F);
+            }
         }
     }
 
@@ -225,14 +248,14 @@ public final class CapatazNetwork {
         if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 400 != 0) {
             return;
         }
-        ServerLevel ow = event.getServer().overworld();
-        var structures = ow.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var structures = event.getServer().registryAccess().registryOrThrow(Registries.STRUCTURE);
         for (Node n : nodes(event.getServer())) {
-            if (n.destroyed() || !ow.hasChunk(n.chunk().x, n.chunk().z)) {
+            ServerLevel level = event.getServer().getLevel(n.type().dimension);
+            if (n.destroyed() || level == null || !level.hasChunk(n.chunk().x, n.chunk().z)) {
                 continue;
             }
             Structure s = structures.get(n.type().structure());
-            var chunk = ow.getChunk(n.chunk().x, n.chunk().z, ChunkStatus.FULL, false);
+            var chunk = level.getChunk(n.chunk().x, n.chunk().z, ChunkStatus.FULL, false);
             if (s != null && chunk != null) {
                 var start = chunk.getStartForStructure(s);
                 if (start == null || !start.isValid()) {
@@ -252,7 +275,7 @@ public final class CapatazNetwork {
                     src.sendSuccess(() -> Component.translatable("message.tecnocinetico.network_status", alive(src.getServer()), list.size()), false);
                     for (Node n : list) {
                         BlockPos c = n.center();
-                        src.sendSuccess(() -> Component.literal((n.destroyed() ? "  ✗ " : "  ● ") + c.getX() + ", " + c.getZ() + "  ")
+                        src.sendSuccess(() -> Component.literal((n.destroyed() ? "  ✗ " : "  ● ") + (n.type().dimension == Level.NETHER ? "Nether " : "") + c.getX() + ", " + c.getZ() + "  ")
                                 .append(Component.translatable("network.tecnocinetico.type." + n.type().id))
                                 .withStyle(n.destroyed() ? ChatFormatting.DARK_GRAY : ChatFormatting.RED), false);
                     }

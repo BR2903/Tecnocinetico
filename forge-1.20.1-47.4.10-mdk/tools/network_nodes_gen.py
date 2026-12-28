@@ -30,8 +30,31 @@ NODES = [  # id, tipo, extra, paso, adaptación, distance, count, spread, prefer
     ("node_farm", "overworld_site", {"site": 3, "node": True}, "underground_structures", "none", 27, 1, 1, LAND),
 ]
 
+NETHER = [  # id, site (InfernalSiteStructure), distance, estructuras normales que se apartan (una zona de exclusión cada una)
+    ("node_foundry", 0, 8, ["abyss_foundry", "cooling_depot"]),
+    ("node_excavation", 1, 15, ["slag_excavation", "infernal_watchpost"]),
+]
+
+
+def nether():
+    """Dos nodos en el Nether: ~350-670 y ~650-1270 bloques de Nether desde (0, 0). Se generan siempre (node: true)."""
+    for i, (name, site, dist, apart) in enumerate(NETHER):
+        write(DATA / NS / "worldgen/structure" / f"{name}.json", {
+            "type": rl("infernal_site"), "biomes": "#minecraft:is_nether", "step": "surface_structures",
+            "spawn_overrides": {}, "terrain_adaptation": "none", "site": site, "node": True})
+        write(DATA / NS / "worldgen/structure_set" / f"{name}.json", {
+            "structures": [{"structure": rl(name), "weight": 1}],
+            "placement": {"type": "minecraft:concentric_rings", "distance": dist, "spread": 1, "count": 1,
+                          "preferred_biomes": "#minecraft:is_nether", "salt": 91307010 + i}})
+        for other in apart:
+            path = DATA / NS / "worldgen/structure_set" / f"{other}.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["placement"]["exclusion_zone"] = {"other_set": rl(name), "chunk_count": 7}
+            write(path, data)
+
 
 def main():
+    nether()
     for i, (name, stype, extra, step, adapt, dist, count, spread, pref) in enumerate(NODES):
         biome_tag(name, ANY)
         biome_tag(name + "_preferred", pref)

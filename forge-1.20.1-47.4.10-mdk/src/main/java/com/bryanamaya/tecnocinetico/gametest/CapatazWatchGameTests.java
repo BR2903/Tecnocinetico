@@ -127,12 +127,67 @@ public class CapatazWatchGameTests {
         h.succeed();
     }
 
+    /**
+     * Los dos nodos del Nether: al generarse su chunk de verdad están en su sitio con los servidores del Capataz, caen al
+     * morir allí su jefe (no en una copia normal) y se generan en cualquier chunk, haya caverna o no.
+     */
+    @GameTest(template = "empty", batch = "nodos_nether", timeoutTicks = 400)
+    public static void netherNodesGenerateAndFall(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        var registry = nether.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        for (var type : java.util.List.of(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.FOUNDRY, com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.EXCAVATION)) {
+            var node = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(server).stream().filter(n -> n.type() == type).findFirst().orElseThrow();
+            com.bryanamaya.tecnocinetico.lore.CapatazNetwork.data(server).destroyedForTests().remove(node.key());
+            var structure = registry.get(type.structure());
+            // 60 chunks cualquiera: siempre encuentra sitio
+            var biome = structure.biomes().stream().findFirst().orElseThrow();
+            long t0 = System.nanoTime();
+            for (int i = 0; i < 60; i++) {
+                var start = structure.generate(nether.registryAccess(), nether.getChunkSource().getGenerator(), new net.minecraft.world.level.biome.FixedBiomeSource(biome),
+                        nether.getChunkSource().randomState(), nether.getStructureManager(), nether.getSeed(), new net.minecraft.world.level.ChunkPos(300 + i * 7, -400 + i * 13),
+                        0, nether, x -> true);
+                h.assertTrue(start.isValid(), type + " no encuentra sitio en el chunk " + start.getChunkPos());
+            }
+            com.bryanamaya.tecnocinetico.Tecnocinetico.LOGGER.info("[GameTest] {}: 60 sitios en {} ms", type, (System.nanoTime() - t0) / 1_000_000);
+            // generación real del chunk del nodo y los de su pieza
+            var start = nether.getChunk(node.chunk().x, node.chunk().z).getStartForStructure(structure);
+            h.assertTrue(start != null && start.isValid(), type + " no se generó en su chunk " + node.chunk());
+            var bb = start.getBoundingBox();
+            int racks = 0;
+            for (int x = bb.minX(); x <= bb.maxX() + 15; x += 16) for (int z = bb.minZ(); z <= bb.maxZ() + 15; z += 16) nether.getChunk(x >> 4, z >> 4);
+            BlockPos console = null;
+            for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+                if (nether.getBlockState(p).is(com.bryanamaya.tecnocinetico.block.ModBlocks.SERVER_RACK.get())) racks++;
+                if (nether.getBlockState(p).is(com.bryanamaya.tecnocinetico.block.ModBlocks.CORE_CONSOLE.get())) console = p.immutable();
+            }
+            h.assertTrue(racks >= 8 && console != null, type + " en " + bb + ": " + racks + " servidores, consola " + console);
+            // su jefe: lejos no cuenta; en su arena, sí
+            var boss = type == com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.FOUNDRY ? com.bryanamaya.tecnocinetico.nether.NetherEntities.FOUNDRY.get().create(nether)
+                    : com.bryanamaya.tecnocinetico.nether.NetherEntities.DEVOURER.get().create(nether);
+            int before = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
+            var src = nether.damageSources().generic();
+            boss.moveTo(bb.minX() - 60, bb.minY() + 12, bb.minZ() - 60);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(boss, src));
+            h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server) == before, type + " cae con un jefe muerto fuera de su arena");
+            boss.moveTo(bb.minX() + 15.5, console.getY(), bb.minZ() + 15.5);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDeathEvent(boss, src));
+            h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server) == before - 1, type + " no cae al morir su jefe");
+            com.bryanamaya.tecnocinetico.lore.CapatazNetwork.data(server).destroyedForTests().remove(node.key());
+            // mapa: el del cartógrafo apunta a él y es del Nether
+            var map = net.minecraft.world.item.MapItem.getSavedData(com.bryanamaya.tecnocinetico.entity.bastion.BastionMerchantEntity.nodeMap(nether, node), nether);
+            h.assertTrue(map != null && map.dimension == net.minecraft.world.level.Level.NETHER, "El mapa del nodo no es del Nether");
+            h.assertTrue(com.bryanamaya.tecnocinetico.map.MapCatalog.byStructure(type.structure().location()) != null, type + " no sale en el mapa de muñeca");
+        }
+        h.succeed();
+    }
+
     /** La red tiene sus nodos principales fijos y destruir uno lo quita para siempre (y solo cerca de su posición). */
     @GameTest(template = "empty")
     public static void capatazNetworkNodesFallForGood(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var nodes = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(server);
-        h.assertTrue(nodes.size() == 6, "La red debería tener 6 nodos principales y tiene " + nodes.size());
+        h.assertTrue(nodes.size() == 8, "La red debería tener 8 nodos principales y tiene " + nodes.size());
         var data = nodes.stream().filter(n -> n.type() == com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA && !n.destroyed()).findFirst().orElseThrow();
         int before = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
         var ow = server.overworld();

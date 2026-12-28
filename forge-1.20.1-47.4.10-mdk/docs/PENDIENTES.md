@@ -115,4 +115,4 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 ## Cambios del Nether (usuario, 2026-12-27) — por partes
 - [x] Fundidor del Abismo: coraza al rojo y válvulas. Pendiente de que lo pruebe el usuario (daño con la coraza, duración de la grieta, recarga).
 - [x] Devorador de Escoria: ciego, caza por ruido, con perforadora, pisones y placas. Pendiente de que lo pruebe el usuario.
-- [ ] 2 nodos de la red en el Nether (fundición y excavación principales, posición fija).
+- [x] 2 nodos de la red en el Nether (fundición y excavación principales, posición fija). Pendiente de que lo pruebe el usuario.

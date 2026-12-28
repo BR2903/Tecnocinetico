@@ -46,6 +46,7 @@ public class InfernalSitePiece extends StructurePiece {
     private static final ResourceLocation LOOT = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "chests/infernal_supplies");
     private final int ox, oy, oz, site;
     private final long seed;
+    private final boolean node;
 
     /** Lado de cada instalación. */
     public static int size(int site) {
@@ -56,7 +57,7 @@ public class InfernalSitePiece extends StructurePiece {
         return site == InfernalSiteStructure.WATCHPOST ? 20 : site == InfernalSiteStructure.FOUNDRY || site == InfernalSiteStructure.EXCAVATION ? 18 : 12;
     }
 
-    public InfernalSitePiece(BlockPos origin, int site, long seed) {
+    public InfernalSitePiece(BlockPos origin, int site, long seed, boolean node) {
         super(ModStructures.INFERNAL_PIECE.get(), 0, new BoundingBox(origin.getX(), origin.getY() - (site == InfernalSiteStructure.EXCAVATION ? 10 : 6), origin.getZ(),
                 origin.getX() + size(site) - 1, origin.getY() + height(site), origin.getZ() + size(site) - 1));
         this.ox = origin.getX();
@@ -64,6 +65,7 @@ public class InfernalSitePiece extends StructurePiece {
         this.oz = origin.getZ();
         this.site = site;
         this.seed = seed;
+        this.node = node;
         setOrientation(null);
     }
 
@@ -74,6 +76,7 @@ public class InfernalSitePiece extends StructurePiece {
         this.oz = tag.getInt("Z");
         this.site = tag.getInt("Site");
         this.seed = tag.getLong("Seed");
+        this.node = tag.getBoolean("Node");
         setOrientation(null);
     }
 
@@ -84,6 +87,7 @@ public class InfernalSitePiece extends StructurePiece {
         tag.putInt("Z", oz);
         tag.putInt("Site", site);
         tag.putLong("Seed", seed);
+        tag.putBoolean("Node", node);
     }
 
     // ------------------------------------------------------------------ utilidades
@@ -216,6 +220,10 @@ public class InfernalSitePiece extends StructurePiece {
         fill(level, box, 14, 2, 2, 16, 5, 2, Blocks.MAGMA_BLOCK);                        // boca del horno
         put(level, box, 15, 8, 1, Blocks.POLISHED_BLACKSTONE_BRICKS);
         fill(level, box, 13, 8, 1, 17, 8, 1, ModWorldBlocks.CARBONIZED_PLATE.get());
+        if (node) {                                                  // nodo principal: los servidores del Capataz, a los lados del horno
+            racks(level, box, 7, 1, 1, Direction.SOUTH);
+            racks(level, box, 20, 1, 1, Direction.SOUTH);
+        }
         // cofres: dos en las esquinas del fondo, uno junto a la puerta
         chest(level, box, 2, 1, 2, Direction.SOUTH);
         chest(level, box, n - 2, 1, 2, Direction.SOUTH);
@@ -291,6 +299,11 @@ public class InfernalSitePiece extends StructurePiece {
         chest(level, box, 21, -depth + 1, 9, Direction.WEST);
         chest(level, box, 9, -depth + 1, 21, Direction.EAST);
         chest(level, box, 19, 1, n - 1, Direction.NORTH, "chests/excavation_supplies");       // con el último parte de turno
+        if (node) {                                                  // nodo principal: los servidores, arriba junto a la consola
+            fill(level, box, 6, 0, n - 1, 9, 0, n - 1, ModWorldBlocks.INFERNAL_CASING.get());
+            fill(level, box, 6, 1, n, 9, 1, n, Blocks.AIR);
+            racks(level, box, 6, 1, n - 1, Direction.SOUTH);
+        }
         // consola arriba, junto a la boca de la rampa; el jefe sale del centro del fondo
         BlockPos console = pos(11, 1, n - 1);
         put(level, box, 11, 0, n - 1, ModWorldBlocks.INFERNAL_CASING.get());
@@ -306,6 +319,18 @@ public class InfernalSitePiece extends StructurePiece {
                 }
                 c.setSeal(seal);
             }
+        }
+    }
+
+    /** Cuatro servidores de la red en fila (hacia +x), de 2 de alto, con blindaje y cable encima. */
+    private void racks(WorldGenLevel level, BoundingBox box, int x, int y, int z, Direction front) {
+        var rack = com.bryanamaya.tecnocinetico.block.ModBlocks.SERVER_RACK.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, front);
+        for (int i = 0; i < 4; i++) {
+            put(level, box, x + i, y, z, rack);
+            put(level, box, x + i, y + 1, z, rack);
+            put(level, box, x + i, y + 2, z, com.bryanamaya.tecnocinetico.block.ModBlocks.NETWORK_PLATING.get());
+            put(level, box, x + i, y + 3, z, com.bryanamaya.tecnocinetico.block.ModBlocks.DATA_CABLE.get());
         }
     }
 

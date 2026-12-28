@@ -149,7 +149,7 @@ public class FoundryGameTests {
         var level = helper.getLevel();
         BlockPos o = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight() - 20);
         // la excavación de verdad (gradas, rampa, torre, cofres), sin las máquinas: como las generadas antes
-        var piece = new com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSitePiece(o, com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSiteStructure.EXCAVATION, 7L);
+        var piece = new com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSitePiece(o, com.bryanamaya.tecnocinetico.worldgen.structure.InfernalSiteStructure.EXCAVATION, 7L, false);
         var bb = piece.getBoundingBox();
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), bb, new net.minecraft.world.level.ChunkPos(o), o);
         for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {

@@ -147,6 +147,11 @@ public abstract class NetherBossEntity extends Monster {
         toughness = Math.min(3.0F, 1.0F + 0.5F * Math.max(0, players - 1));
     }
 
+    /** Centro de su arena (donde despertó); con el huevo, donde esté. */
+    public BlockPos arena() {
+        return home != null ? home : blockPosition();
+    }
+
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
