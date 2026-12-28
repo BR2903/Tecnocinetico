@@ -24,6 +24,67 @@ public class RecipeBalanceGameTests {
         h.assertTrue(out.is(result) && out.getCount() == count, "La receta " + id + " da " + out);
     }
 
+    /** La Lona Remendada sirve igual que el cuero: en la mesa (también mezclada), en la Prensa y para la armadura de cuero. */
+    @GameTest(template = "empty")
+    public static void canvasWorksAsLeather(GameTestHelper helper) {
+        var canvas = new net.minecraft.world.item.ItemStack(ModItems.PATCHED_CANVAS.get());
+        var leather = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER);
+        var scrap = new net.minecraft.world.item.ItemStack(ModItems.SCRAP_METAL.get());
+        var air = net.minecraft.world.item.ItemStack.EMPTY;
+        for (var second : java.util.List.of(canvas, leather)) {
+            helper.assertTrue(craft(helper, scrap, second, scrap, scrap, air, scrap, canvas, air, second).is(ModItems.SCRAP_LEGGINGS.get()), "Las perneras de chatarra no aceptan lona con " + second);
+            var inv = new net.minecraftforge.items.ItemStackHandler(3);
+            inv.setStackInSlot(0, second.copy());
+            inv.setStackInSlot(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STRING));
+            inv.setStackInSlot(2, new net.minecraft.world.item.ItemStack(ModItems.CINETRITE_SHARD.get()));
+            helper.assertTrue(PressRecipes.isIngredient(second, true) && PressRecipes.findResult(inv, 3, true).is(ModItems.BALLISTIC_FABRIC.get()), "La Prensa no hace Tela Balística con " + second);
+        }
+        var two = craft(helper, leather, air, air, air, air, air, air, air, air);
+        helper.assertTrue(two.is(ModItems.PATCHED_CANVAS.get()) && two.getCount() == 2, "1 cuero no da 2 lonas: " + two);
+        helper.assertTrue(craft(helper, canvas, air, canvas, canvas, air, canvas, air, air, air).is(net.minecraft.world.item.Items.LEATHER_BOOTS), "Las botas de cuero no se cosen con lona");
+        // botín: con muchas tiradas sale lona de cada uno
+        var level = helper.getLevel();
+        for (String id : java.util.List.of("corrupted", "corrupted_gunner", "corrupted_drowned", "bandit", "bandit_chief")) {
+            var table = level.getServer().getLootData().getLootTable(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.bryanamaya.tecnocinetico.Tecnocinetico.MOD_ID, "entities/" + id));
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, pig)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, helper.absolutePos(net.minecraft.core.BlockPos.ZERO).getCenter())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().generic())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            int n = 0;
+            for (int i = 0; i < 400; i++) {
+                for (var s : table.getRandomItems(params)) {
+                    if (s.is(ModItems.PATCHED_CANVAS.get())) n += s.getCount();
+                }
+            }
+            double each = n / 400.0, want = id.equals("bandit") ? 0.9 : id.equals("bandit_chief") ? 4.0 : 0.35;
+            helper.assertTrue(Math.abs(each - want) < 0.25 * Math.max(1, want / 2), id + " suelta " + each + " lonas de media (se esperaban " + want + ")");
+        }
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.item.ItemStack craft(GameTestHelper helper, net.minecraft.world.item.ItemStack... grid) {
+        var menu = new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) {
+            @Override
+            public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player p, int i) {
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player p) {
+                return true;
+            }
+        };
+        var inv = new net.minecraft.world.inventory.TransientCraftingContainer(menu, 3, 3);
+        for (int i = 0; i < 9; i++) {
+            inv.setItem(i, grid[i].copy());
+        }
+        var level = helper.getLevel();
+        return level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, inv, level)
+                .map(r -> r.assemble(inv, level.registryAccess())).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
     @GameTest(template = "empty")
     public static void progressionRecipes(GameTestHelper h) {
         expect(h, "resistor_330_ohm", ModItems.RESISTOR_330_OHM.get(), 4);                 // el Cargador de Celdas ya se puede hacer

@@ -10,7 +10,7 @@
       "item": "tecnocinetico:scrap_metal"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     }
   },
   "result": {

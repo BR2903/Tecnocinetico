@@ -59,8 +59,8 @@ public final class PressRecipes {
                             new ItemStack(ModItems.KINETIC_SERVO.get()), true),
                     // Recargar una Célula de Impulso vacía
                     new Recipe(List.of(ModItems.EMPTY_PULSE_CELL.get()), new ItemStack(ModItems.PULSE_CELL.get()), true),
-                    // Tela Balística
-                    new Recipe(List.of(Items.LEATHER, Items.STRING, ModItems.CINETRITE_SHARD.get()),
+                    // Tela Balística (la lona vale también como cuero: ver matches)
+                    new Recipe(List.of(ModItems.PATCHED_CANVAS.get(), Items.STRING, ModItems.CINETRITE_SHARD.get()),
                             new ItemStack(ModItems.BALLISTIC_FABRIC.get(), 2), true));
         }
         return recipes;
@@ -84,7 +84,7 @@ public final class PressRecipes {
 
     /** ¿Este objeto se usa en alguna receta de prensa? Evita que se metan objetos inútiles (p. ej. el martillo). */
     public static boolean isIngredient(ItemStack stack, boolean powered) {
-        return all().stream().anyMatch(r -> (powered || !r.powered()) && r.inputs().contains(stack.getItem()));
+        return all().stream().anyMatch(r -> (powered || !r.powered()) && r.inputs().stream().anyMatch(i -> matches(i, stack)));
     }
 
     /** Consume 1 unidad de cada hueco de entrada ocupado. */
@@ -96,9 +96,14 @@ public final class PressRecipes {
         }
     }
 
+    /** ¿Vale este objeto como ese ingrediente? Donde se pide lona, también cuero. */
+    public static boolean matches(Item wanted, ItemStack stack) {
+        return stack.is(wanted) || wanted == ModItems.PATCHED_CANVAS.get() && stack.is(ModItems.CANVAS_OR_LEATHER);
+    }
+
     private static boolean has(IItemHandler inv, int inputSlots, Item target) {
         for (int i = 0; i < inputSlots; i++) {
-            if (inv.getStackInSlot(i).is(target)) {
+            if (matches(target, inv.getStackInSlot(i))) {
                 return true;
             }
         }

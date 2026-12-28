@@ -44,7 +44,9 @@ def main():
         {"rolls": 1, "entries": [{"type": "minecraft:empty", "weight": 2}, item("scrap_metal", 3, 1, 3)]},
         {"rolls": 1, "conditions": killed(0.4, 0.05), "entries": [
             item("standard_round", 3, 1, 4), item("shotgun_shell", 2, 1, 3), item("rifle_round", 1, 1, 2),
-            item("minecraft:bread", 2), item("minecraft:leather", 1)]}])
+            item("minecraft:bread", 2)]},
+        {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance_with_looting", "chance": 0.6, "looting_multiplier": 0.1}],
+         "entries": [item("patched_canvas", 1, 1, 2)]}])
     entity_loot("bandit_chief", [
         {"rolls": 1, "entries": [item("scrap_metal", 1, 6, 12)]},
         {"rolls": 1, "entries": [item("kinetic_round", 1, 6, 12)]},
@@ -53,7 +55,8 @@ def main():
             item("module_optic", 1), item("module_extended_mag", 1), item("module_inercita_barrel", 1),
             item("module_quick_reload", 1), item("module_choke", 1), item("module_scope", 1)]},
         {"rolls": 1, "conditions": killed(0.3, 0.05), "entries": [item("pump_shotgun", 1)]},
-        {"rolls": 1, "conditions": killed(0.1, 0.03), "entries": [item("core_processor", 1)]}])
+        {"rolls": 1, "conditions": killed(0.1, 0.03), "entries": [item("core_processor", 1)]},
+        {"rolls": 1, "entries": [item("patched_canvas", 1, 3, 5)]}])
     # 1: Corral del Capataz (la sala de comercio de la IA: aldeanos en celdas)
     structure("capataz_corral", "wasteland_site", LAND, {"site": 1}, 34, 12, 74123001, adaptation="beard_thin",
               avoid="survivor_settlement")

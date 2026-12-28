@@ -7,7 +7,7 @@
   ],
   "key": {
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     },
     "C": {
       "item": "tecnocinetico:cinetrite_ingot"

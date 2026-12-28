@@ -127,6 +127,12 @@ public class ModItems {
     /** Chatarra: sale de los Montones de Chatarra; se funde en pepitas de hierro (reciclaje). */
     public static final RegistryObject<Item> SCRAP_METAL = ITEMS.register("scrap_metal",
             () -> new Item(new Item.Properties()));
+    /** Lona Remendada: sustituye al cuero en las recetas del mod; la sueltan los de Lote y los Saqueadores. */
+    public static final RegistryObject<Item> PATCHED_CANVAS = ITEMS.register("patched_canvas",
+            () -> new Item(new Item.Properties()));
+    /** Lona o cuero, lo que haya. */
+    public static final net.minecraft.tags.TagKey<Item> CANVAS_OR_LEATHER = net.minecraft.tags.ItemTags.create(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "canvas_or_leather"));
 
     // --- MÓDULOS DE MEJORA DE ARMAS ---
     public static final RegistryObject<Item> MODULE_OPTIC = module(WeaponModule.OPTIC);

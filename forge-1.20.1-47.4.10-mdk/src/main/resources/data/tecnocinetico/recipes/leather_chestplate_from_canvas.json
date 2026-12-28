@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X X",
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "tecnocinetico:patched_canvas"
+    }
+  },
+  "result": {
+    "item": "minecraft:leather_chestplate"
+  }
+}

@@ -10,7 +10,7 @@
       "item": "tecnocinetico:ballistic_fabric"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     }
   },
   "result": {

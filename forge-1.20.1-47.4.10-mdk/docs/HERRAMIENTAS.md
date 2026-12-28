@@ -367,3 +367,6 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 ## Arenas del Nether
 - `python tools/coolant_valve_gen.py`: válvula de refrigerante.
 - `python tools/nether_arena_gen.py`: tubería, cuadro y broca de la perforadora, pisón y los cofres con los partes escritos.
+
+## Lona Remendada
+- `python tools/patched_canvas_gen.py`: textura, modelo, recetas y etiqueta `canvas_or_leather`.

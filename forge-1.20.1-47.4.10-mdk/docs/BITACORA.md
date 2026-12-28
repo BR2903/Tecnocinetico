@@ -1410,3 +1410,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Cartógrafo: mapa nuevo "a un nodo del Nether" (16 esmeraldas), el más cercano a donde saldría el portal.
 - Los nodos no salían en el mapa de muñeca (tampoco los del Overworld): `MapCatalog` los reconoce como su instalación.
 - `/tecnocapataz red` marca los del Nether. GameTest `netherNodesGenerateAndFall`; 145 pasan.
+
+## 2026-12-27 — Claude — Lona Remendada (sustituto del cuero)
+- Pedido del usuario: que nadie tenga que buscar vacas para la armadura. `patched_canvas`: la sueltan Zombi, Tirador y Ahogado de Lote (35 %, 1), Saqueador (60 %, 1-2; ya no suelta cuero) y Cabecilla (3-5 siempre). 1 cuero = 2 lonas; no se vuelve a convertir en cuero.
+- Etiqueta `tecnocinetico:canvas_or_leather`: la usan las 16 recetas que pedían cuero y la Tela Balística de la Prensa (`PressRecipes.matches`). **En recetas nuevas, usar esta etiqueta y no `minecraft:leather`.**
+- Con lona se cose también la armadura de cuero de Minecraft, porque el traje antirradiación pide sus cuatro piezas (24 cueros).
+- `tools/patched_canvas_gen.py` (textura, modelo, recetas y etiqueta). Guía y JEI al día. GameTest `canvasWorksAsLeather`; 146 pasan.

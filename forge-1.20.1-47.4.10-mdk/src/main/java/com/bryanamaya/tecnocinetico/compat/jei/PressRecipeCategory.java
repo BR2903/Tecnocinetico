@@ -65,7 +65,9 @@ public class PressRecipeCategory implements IRecipeCategory<PressRecipes.Recipe>
     public void setRecipe(IRecipeLayoutBuilder builder, PressRecipes.Recipe recipe, IFocusGroup focuses) {
         int x = 4;
         for (Item input : recipe.inputs()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, x + 1, 9).addItemStack(new ItemStack(input));
+            builder.addSlot(RecipeIngredientRole.INPUT, x + 1, 9).addIngredients(input == com.bryanamaya.tecnocinetico.item.ModItems.PATCHED_CANVAS.get()
+                    ? net.minecraft.world.item.crafting.Ingredient.of(com.bryanamaya.tecnocinetico.item.ModItems.CANVAS_OR_LEATHER)
+                    : net.minecraft.world.item.crafting.Ingredient.of(input));
             x += 20;
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, 113, 9).addItemStack(recipe.output());

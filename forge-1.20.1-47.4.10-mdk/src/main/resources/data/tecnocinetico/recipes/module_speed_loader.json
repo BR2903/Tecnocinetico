@@ -9,7 +9,7 @@
       "item": "minecraft:iron_nugget"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     }
   },
   "result": {

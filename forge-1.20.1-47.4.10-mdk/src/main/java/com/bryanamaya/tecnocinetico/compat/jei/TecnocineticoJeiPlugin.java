@@ -118,6 +118,8 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(new ItemStack(ModItems.THRUSTER_ELYTRA.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.thruster_elytra_info"));
         // titanio y uranio: solo en la Cámara de Reacción; el uranio es radiactivo
+        registration.addIngredientInfo(new ItemStack(ModItems.PATCHED_CANVAS.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.tecnocinetico.patched_canvas_info"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.RAW_TITANIUM.get()), new ItemStack(ModItems.TITANIUM_DUST.get()),
                         new ItemStack(ModBlocks.TITANIUM_ORE.get()), new ItemStack(ModBlocks.DEEPSLATE_TITANIUM_ORE.get())),
                 VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.titanium_info"));

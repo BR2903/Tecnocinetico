@@ -10,7 +10,7 @@
       "item": "tecnocinetico:inercita_ingot"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     },
     "B": {
       "item": "minecraft:chest"

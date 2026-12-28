@@ -11,7 +11,7 @@
       "item": "tecnocinetico:inercita_plate"
     },
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     },
     "C": {
       "item": "tecnocinetico:crude_kinetic_coupler"

@@ -21,7 +21,7 @@ BASE = {
     # vanilla
     'minecraft:raw_iron': 1, 'minecraft:raw_copper': 0.4, 'minecraft:raw_gold': 2, 'minecraft:coal': 0.15, 'minecraft:charcoal': 0.15,
     'minecraft:redstone': 0.3, 'minecraft:redstone_block': 2.7, 'minecraft:diamond': 8, 'minecraft:ender_pearl': 3,
-    'minecraft:blaze_powder': 1.5, 'minecraft:lapis_lazuli': 0.3, 'minecraft:leather': 0.5, 'minecraft:string': 0.2,
+    'minecraft:blaze_powder': 1.5, 'minecraft:lapis_lazuli': 0.3, 'minecraft:leather': 0.5, 'tecnocinetico:patched_canvas': 0.25, 'minecraft:string': 0.2,
     'minecraft:paper': 0.05, 'minecraft:book': 0.3, 'minecraft:glass': 0.05, 'minecraft:glass_pane': 0.02, 'minecraft:tinted_glass': 1,
     'minecraft:sand': 0.02, 'minecraft:clay_ball': 0.05, 'minecraft:cobblestone': 0.01, 'minecraft:andesite': 0.01,
     'minecraft:blackstone': 0.02, 'minecraft:smooth_stone': 0.02, 'minecraft:stone_slab': 0.01, 'minecraft:cobbled_deepslate_slab': 0.01,

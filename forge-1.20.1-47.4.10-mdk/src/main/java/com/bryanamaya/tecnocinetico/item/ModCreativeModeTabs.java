@@ -351,6 +351,7 @@ public class ModCreativeModeTabs {
                     .displayItems((params, out) -> {
                         // tier 1
                         out.accept(ModItems.SCRAP_METAL.get());
+                        out.accept(ModItems.PATCHED_CANVAS.get());
                         out.accept(ModBlocks.CINETRITE_ORE.get());
                         out.accept(ModBlocks.DEEPSLATE_CINETRITE_ORE.get());
                         out.accept(ModItems.RAW_CINETRITE.get());

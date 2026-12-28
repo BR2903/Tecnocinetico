@@ -8,7 +8,7 @@
   ],
   "key": {
     "L": {
-      "item": "minecraft:leather"
+      "tag": "tecnocinetico:canvas_or_leather"
     },
     "G": {
       "item": "minecraft:glass_pane"
