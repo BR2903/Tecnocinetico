@@ -1266,7 +1266,7 @@
   "advancements.tecnocinetico.guide.power.title": "Hágase la corriente",
   "advancements.tecnocinetico.guide.power.description": "Consigue una fuente de energía: un alternador de Crafts & Additions o un Generador de Combustible.",
   "guide.tecnocinetico.power.where": "El alternador de Create Crafts & Additions convierte la rotación de Create en FE. El Generador de Combustible quema gasolina.",
-  "guide.tecnocinetico.power.use": "Todas las máquinas automáticas del mod funcionan con FE (no con rotación). Conéctalas con cables de Crafts & Additions.",
+  "guide.tecnocinetico.power.use": "Todas las máquinas automáticas del mod funcionan con FE (no con rotación). Pegadas al generador reciben la energía solas. De lejos: un Conector sobre el generador, otro sobre la máquina y clic derecho en los dos con un Carrete de cobre.",
   "advancements.tecnocinetico.guide.auto_press.title": "Prensa automática",
   "advancements.tecnocinetico.guide.auto_press.description": "Construye la Prensa Cinética Automática.",
   "guide.tecnocinetico.auto_press.where": "Mesa de trabajo: 3 inercita + Prensa de Ensamblaje + acoplador.",

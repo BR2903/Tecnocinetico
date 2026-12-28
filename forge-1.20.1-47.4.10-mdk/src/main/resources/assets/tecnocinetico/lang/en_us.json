@@ -1266,7 +1266,7 @@
   "advancements.tecnocinetico.guide.power.title": "Let there be current",
   "advancements.tecnocinetico.guide.power.description": "Get a power source: a Crafts & Additions alternator or a Fuel Generator.",
   "guide.tecnocinetico.power.where": "Create Crafts & Additions' alternator turns Create rotation into FE. The Fuel Generator burns gasoline.",
-  "guide.tecnocinetico.power.use": "Every automatic machine in the mod runs on FE (not rotation). Wire them with Crafts & Additions connectors.",
+  "guide.tecnocinetico.power.use": "Every automatic machine in the mod runs on FE (not rotation). Touching the generator they get power on their own. From afar: a Connector on the generator, another on the machine, and right-click both with a Copper Spool.",
   "advancements.tecnocinetico.guide.auto_press.title": "Automatic press",
   "advancements.tecnocinetico.guide.auto_press.description": "Build the Automatic Kinetic Press.",
   "guide.tecnocinetico.auto_press.where": "Crafting table: 3 inercita + Assembly Press + coupler.",

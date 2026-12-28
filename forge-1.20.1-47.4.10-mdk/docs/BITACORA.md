@@ -1420,3 +1420,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-28 — Claude — El Laboratorio Químico ya no pide un soporte para pociones
 - Aviso del usuario: es una máquina del Overworld y el soporte lleva una vara de blaze (Nether). Ahora pide un frasco de cristal. Revisadas las demás recetas con objetos del Nether: las otras son de etapas del Nether o del End (el satélite). El azufre sale del carbón en el Refinador.
 - `progressionRecipes` comprueba que no vuelva; 146 pasan.
+
+## 2026-12-28 — Claude — El Generador de Combustible no servía con los conectores de Crafts & Additions
+- El usuario preguntó cómo pasar la energía. El generador mostraba a los cables su batería normal (solo recibe), así que el conector se colocaba en modo Empujar y no aceptaba nada. Ahora enseña una vista de solo salida, como el reactor.
+- Los conectores puestos antes conservan el modo equivocado: romper y volver a poner, o dos clics con la llave de Create.
+- GameTest `fuelGeneratorFeedsWires` con los conectores y el carrete reales; 147 pasan. La guía explica cómo conectar.

@@ -196,6 +196,49 @@ public class OilGameTests {
         helper.succeed();
     }
 
+    /**
+     * Con los conectores y el carrete de Crafts & Additions, colocados como lo hace un jugador: el del generador se pone solo a
+     * tirar y el de la máquina a empujar, y la energía llega por el alambre.
+     */
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void fuelGeneratorFeedsWires(GameTestHelper helper) {
+        var items = net.minecraftforge.registries.ForgeRegistries.ITEMS;
+        var connector = items.getValue(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createaddition", "connector"));
+        var spool = items.getValue(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createaddition", "copper_spool"));
+        if (connector == null || connector == Items.AIR || spool == null || spool == Items.AIR) {
+            helper.succeed();                                                        // sin Crafts & Additions no hay nada que probar
+            return;
+        }
+        BlockPos gen = new BlockPos(0, 2, 1), lab = new BlockPos(2, 2, 1);
+        helper.setBlock(gen, ModBlocks.FUEL_GENERATOR.get());
+        helper.setBlock(lab, ModBlocks.CHEMICAL_LAB.get());
+        var g = (com.bryanamaya.tecnocinetico.machine.FuelGeneratorBlockEntity) helper.getBlockEntity(gen);
+        var l = (ElectricMachineBlockEntity) helper.getBlockEntity(lab);
+        g.getItems().insertItem(0, new ItemStack(ModItems.FUEL_CANISTER.get()), false);
+        var player = helper.makeMockPlayer();
+        helper.runAfterDelay(5, () -> {
+            useOnTop(helper, player, new ItemStack(connector), gen);
+            useOnTop(helper, player, new ItemStack(connector), lab);
+            String a = helper.getBlockState(gen.above()).toString(), b = helper.getBlockState(lab.above()).toString();
+            helper.assertTrue(a.contains("mode=pull"), "El conector del generador no tira: " + a);
+            helper.assertTrue(b.contains("mode=push"), "El conector de la máquina no empuja: " + b);
+            ItemStack wire = new ItemStack(spool);
+            useOnTop(helper, player, wire, gen.above());
+            useOnTop(helper, player, wire, lab.above());
+        });
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(l.getEnergy().getEnergyStored() > 10_000, "No llega energía por el alambre: " + l.getEnergy().getEnergyStored());
+            helper.succeed();
+        });
+    }
+
+    private static void useOnTop(GameTestHelper helper, net.minecraft.world.entity.player.Player player, ItemStack stack, BlockPos rel) {
+        BlockPos p = helper.absolutePos(rel);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(p.getCenter().add(0, 0.5, 0), net.minecraft.core.Direction.UP, p, false)));
+    }
+
     /** Generador de Combustible: quema gasolina, da energía y la empuja a una máquina pegada; un Depósito llena 250 mB. */
     @GameTest(template = "empty", timeoutTicks = 120)
     public static void fuelGeneratorPowers(GameTestHelper helper) {

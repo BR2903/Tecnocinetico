@@ -10,11 +10,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Generador de Combustible: paso intermedio entre el alternador de Create y el Reactor de Fisión. Quema lo que tenga en
@@ -32,6 +36,43 @@ public class FuelGeneratorBlockEntity extends TankMachineBlockEntity {
     public static final int GASOLINE_FE = 400, KINETIC_FE = 1200, TICKS_PER_MB = 4, PUSH_PER_TICK = 2_000;
     public static final int CANISTER_MB = 250, CELL_MB = 500;
     private int burnTicks;
+    /**
+     * Lo que ven los cables: solo se puede SACAR energía. Los conectores de Crafts & Additions eligen su modo al colocarlos
+     * según canExtract/canReceive; con la batería normal (solo recibe) se ponían a meter energía en el generador.
+     */
+    private final IEnergyStorage outputView = new IEnergyStorage() {
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            int e = Math.max(0, Math.min(maxExtract, energy.getEnergyStored()));
+            return simulate ? e : energy.drain(e);
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return true;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return false;
+        }
+    };
+    private LazyOptional<IEnergyStorage> lazyPower = LazyOptional.empty();
     /** FE/t que da ahora (para la interfaz y la luz). */
     private int output;
 
@@ -111,6 +152,23 @@ public class FuelGeneratorBlockEntity extends TankMachineBlockEntity {
                 energy.drain(sent);
             });
         }
+    }
+
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        return cap == ForgeCapabilities.ENERGY ? lazyPower.cast() : super.getCapability(cap, side);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        lazyPower = LazyOptional.of(() -> outputView);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        lazyPower.invalidate();
     }
 
     public int output() {
