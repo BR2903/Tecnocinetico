@@ -564,7 +564,7 @@ def main():
                                                        "M": "tecnocinetico:precision_mechanism", "R": "minecraft:redstone_block",
                                                        "L": "tecnocinetico:lead_block", "C": "tecnocinetico:crude_kinetic_coupler"},
            "tecnocinetico:reaction_chamber")
-    shaped("chemical_lab", ["TBT", "PCP", "TST"], {"T": "tecnocinetico:tin_ingot", "B": "minecraft:brewing_stand",
+    shaped("chemical_lab", ["TBT", "PCP", "TST"], {"T": "tecnocinetico:tin_ingot", "B": "minecraft:glass_bottle",
                                                    "P": "tecnocinetico:inercita_plate", "C": "minecraft:cauldron",
                                                    "S": "tecnocinetico:kinetic_servo"}, "tecnocinetico:chemical_lab")
     # el titanio ya no se funde: borrar recetas viejas de horno

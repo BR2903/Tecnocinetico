@@ -98,6 +98,9 @@ public class RecipeBalanceGameTests {
         var rifle = h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "rifle_round")).orElseThrow();
         h.assertTrue(rifle.getIngredients().stream().noneMatch(i -> i.test(new net.minecraft.world.item.ItemStack(ModItems.CINETRITE_SHARD.get()))),
                 "La bala de rifle aún pide cinetrita");
+        var lab = h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "chemical_lab")).orElseThrow();
+        h.assertTrue(lab.getIngredients().stream().noneMatch(i -> i.test(new net.minecraft.world.item.ItemStack(Items.BREWING_STAND))),
+                "El Laboratorio Químico es del Overworld: no puede pedir un soporte para pociones (vara de blaze)");
         boolean coupler = PressRecipes.all().stream().anyMatch(r -> r.output().is(ModItems.CRUDE_KINETIC_COUPLER.get()) && r.output().getCount() == 2);
         h.assertTrue(coupler, "El Acoplador no sale de 2 en 2");
         h.succeed();

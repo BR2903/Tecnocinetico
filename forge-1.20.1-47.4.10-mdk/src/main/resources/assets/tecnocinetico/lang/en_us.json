@@ -1289,7 +1289,7 @@
   "guide.tecnocinetico.refiner.use": "Grinds 1 ore into 2 dusts (sometimes with a byproduct, like titanium from iron). Smelt the dusts.",
   "advancements.tecnocinetico.guide.lab.title": "Survival chemistry",
   "advancements.tecnocinetico.guide.lab.description": "Build the Chemical Lab.",
-  "guide.tecnocinetico.lab.where": "Crafting table: 4 tin + brewing stand + 2 plates + cauldron + servo.",
+  "guide.tecnocinetico.lab.where": "Crafting table: 4 tin + glass bottle + 2 plates + cauldron + servo.",
   "guide.tecnocinetico.lab.use": "With Sulfuric Acid it gets 3 dusts per ore. It also makes coolant, gunpowder, kinetic fuel and incendiary plasma.",
   "advancements.tecnocinetico.guide.ammo_fabricator.title": "Logistics",
   "advancements.tecnocinetico.guide.ammo_fabricator.description": "Build the Ammo Fabricator or the Cell Charger.",

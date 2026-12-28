@@ -1416,3 +1416,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Etiqueta `tecnocinetico:canvas_or_leather`: la usan las 16 recetas que pedían cuero y la Tela Balística de la Prensa (`PressRecipes.matches`). **En recetas nuevas, usar esta etiqueta y no `minecraft:leather`.**
 - Con lona se cose también la armadura de cuero de Minecraft, porque el traje antirradiación pide sus cuatro piezas (24 cueros).
 - `tools/patched_canvas_gen.py` (textura, modelo, recetas y etiqueta). Guía y JEI al día. GameTest `canvasWorksAsLeather`; 146 pasan.
+
+## 2026-12-28 — Claude — El Laboratorio Químico ya no pide un soporte para pociones
+- Aviso del usuario: es una máquina del Overworld y el soporte lleva una vara de blaze (Nether). Ahora pide un frasco de cristal. Revisadas las demás recetas con objetos del Nether: las otras son de etapas del Nether o del End (el satélite). El azufre sale del carbón en el Refinador.
+- `progressionRecipes` comprueba que no vuelva; 146 pasan.
