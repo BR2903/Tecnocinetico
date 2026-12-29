@@ -130,6 +130,9 @@ public class CoreConsoleBlockEntity extends BlockEntity {
         active = false;
         beaten = true;
         setChanged();
+        if (level instanceof ServerLevel server) {
+            com.bryanamaya.tecnocinetico.rules.BossChests.bossDefeated(server, worldPosition, guardian);
+        }
     }
 
     /** Combate abandonado: se abre la salida y se puede reintentar. */

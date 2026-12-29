@@ -1470,3 +1470,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Premios:** 55 % suministros corrientes; 45 % nada y una burla (en el regalo, un papel en la caja). Fuera módulos, procesadores, gadgets, diamantes y la Guía de Enjambre, que estaba en el regalo contra lo acordado en DISENO.
 - **Cofres de jefe:** el Vigía y la Matriarca usaban la tabla genérica (pan, cobre, chatarra). Ahora Araña, Vigía, Matriarca, Fundición y Excavación traen siempre un módulo, materiales de su nivel y casi siempre Procesador; el Centro de Datos, un escalón menos. Solo cambian los cofres que nadie haya abierto.
 - Todas esas tablas las escribe `tools/boss_loot_gen.py` (los otros generadores ya no las tocan).
+
+## 2026-12-29 — Claude — Cofres de jefe cerrados hasta que muere
+- `rules/BossChests`: los cofres principales de la Araña, el Vigía, la Matriarca, la Fundición y la Excavación no se abren, rompen ni vuelan hasta que cae su jefe (lo dice su consola). El botín sale del cofre mientras tanto, así que tolvas y Create no lo sacan. Vale para mundos ya creados y jefes ya vencidos; sin consola, se abren.
+- Los demás cofres de esos sitios (salas de la Instalación, suministros infernales, archivos) siguen abiertos.
+- Lámina `build/minerales_actuales.png` con mena, bruto y lingote de los 8 minerales, zinc de Create y hierro; pendiente de que el usuario diga cómo los quiere.

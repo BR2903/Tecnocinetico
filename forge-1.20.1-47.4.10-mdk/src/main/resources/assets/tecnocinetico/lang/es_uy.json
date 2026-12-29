@@ -351,6 +351,8 @@
   "block.tecnocinetico.core_barrier": "Barrera del Capataz",
   "message.tecnocinetico.console_wake": "El guardián de la instalación despierta...",
   "message.tecnocinetico.console_active": "El guardián ya está despierto.",
+  "message.tecnocinetico.boss_chest_locked": "Cerrado: ábrelo cuando caiga %s",
+  "message.tecnocinetico.boss_chest_open": "Se han abierto los cofres del jefe.",
   "message.tecnocinetico.console_beaten": "La consola está apagada: el guardián ya cayó.",
   "subtitles.tecnocinetico.siege_spider.roar": "Araña de Asedio ruge",
   "subtitles.tecnocinetico.siege_spider.step": "Pisadas pesadas",

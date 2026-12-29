@@ -211,6 +211,13 @@ public class CapatazWatchGameTests {
                 if (nether.getBlockState(p).is(com.bryanamaya.tecnocinetico.block.ModBlocks.CORE_CONSOLE.get())) console = p.immutable();
             }
             h.assertTrue(racks >= 8 && console != null, type + " en " + bb + ": " + racks + " servidores, consola " + console);
+            // el cofre principal, generado de verdad, está cerrado mientras viva el jefe
+            BlockPos locked = null;
+            for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+                var be = nether.getBlockState(p).is(net.minecraft.world.level.block.Blocks.CHEST) ? nether.getBlockEntity(p) : null;
+                if (be != null && be.getPersistentData().contains("TecnoBossLoot")) locked = p.immutable();
+            }
+            h.assertTrue(locked != null && com.bryanamaya.tecnocinetico.rules.BossChests.locked(nether, locked), type + ": su cofre principal no está cerrado: " + locked);
             // su jefe: lejos no cuenta; en su arena, sí
             var boss = type == com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.FOUNDRY ? com.bryanamaya.tecnocinetico.nether.NetherEntities.FOUNDRY.get().create(nether)
                     : com.bryanamaya.tecnocinetico.nether.NetherEntities.DEVOURER.get().create(nether);

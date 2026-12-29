@@ -241,3 +241,5 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 
 
 - `compat/CreateDataPack`: paquete de datos obligatorio por encima de los mods (`resources/datapacks/create_overrides`). Para sustituir una receta de Create hay que ponerla ahí; en `data/create` del mod gana la de Create.
+
+- `rules/BossChests`: cofres de jefe cerrados hasta que su `CoreConsoleBlockEntity` está vencida. Otro sitio con jefe: añadir su tabla y su guardián a `GUARDIANS`.
