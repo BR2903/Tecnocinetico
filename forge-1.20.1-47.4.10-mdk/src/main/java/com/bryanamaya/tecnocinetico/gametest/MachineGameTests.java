@@ -399,7 +399,8 @@ public class MachineGameTests {
                 long optics = r.getIngredients().stream().filter(i -> i.test(new ItemStack(optic))).count();
                 helper.assertTrue(optics == 4, "El Ensamblador debería pedir 4 Ópticas y pide " + optics);
             }
-            if (out.is(ModItems.INDUSTRIAL_ASSEMBLER_KIT.get()) || out.is(ModItems.SATELLITE.get())) {
+            if (out.is(ModItems.INDUSTRIAL_ASSEMBLER_KIT.get()) || out.is(ModItems.SATELLITE.get())
+                    || out.is(ModItems.WRIST_MAP.get())) {
                 helper.assertTrue(r.getIngredients().stream().noneMatch(i -> i.test(titanium)), r.getId() + " no debería pedir titanio");
             }
         }

@@ -1523,6 +1523,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Objeto nuevo **Óptica Térmica** (`thermal_optic`, arte en `tools/thermal_optic_gen.py`): solo la suelta el Centinela de Ceniza (50 % a manos de un jugador). Con el Ensamblador Industrial ya se puede fabricar.
 - **Ensamblador Industrial**: 4 Ópticas + placa + 2 mecanismos + Ensamblador de Armas + procesador (antes 4 titanio y un pistón).
 - **Cámara de Reacción**: sin receta de mesa; solo en el Ensamblador Industrial (1 Óptica, 400 FE/t para que baste un generador de gasolina).
-- **Satélite**: 3 placas de inercita en vez de titanio. El Reloj sigue pidiendo 1 titanio (también sale en cofres de jefes del Overworld).
+- **Satélite**: 3 placas de inercita en vez de titanio. **Reloj de Navegación**: placa de inercita en vez de titanio (se puede usar el mapa antes del Nether).
 - Guía reordenada: Guardianes (procesador, Ensamblador de Armas, jefes) → Nether → Arsenal (industrial, titanio, tier 3, caza) → End.
 - Prueba `MachineGameTests.titaniumComesAfterTheNether`: comprueba que no haya círculos.
