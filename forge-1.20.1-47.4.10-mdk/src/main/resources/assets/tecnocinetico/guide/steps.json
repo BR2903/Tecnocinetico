@@ -405,6 +405,18 @@
           ]
         },
         {
+          "id": "uranium_cell",
+          "icon": "tecnocinetico:uranium_cell",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:uranium_cell",
+            "tecnocinetico:raw_uranium",
+            "tecnocinetico:uranium_ingot",
+            "tecnocinetico:bio_scanner",
+            "tecnocinetico:aqua_propulsor"
+          ]
+        },
+        {
           "id": "hazmat",
           "icon": "tecnocinetico:hazmat_helmet",
           "recipe": true,

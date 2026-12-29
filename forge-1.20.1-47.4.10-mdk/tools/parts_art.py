@@ -135,11 +135,35 @@ PIEZO_PAL = {"o": (86, 46, 24), "c": (176, 100, 56), "C": (214, 140, 84), "w": (
              "k": (90, 225, 245), "R": (200, 40, 34), "K": (30, 30, 32)}
 
 
+# Pila de Uranio: cilindro de plomo con tapas, ventana verde (pastilla dentro) y franja amarilla de aviso
+URANIUM_CELL = [
+    "................",
+    "......oooo......",
+    ".....otTTso.....",
+    "....oooooooo....",
+    "...oLlllmmdko...",
+    "...olllmmmdko...",
+    "...oyYyYyYyyo...",
+    "...olokkkkoko...",
+    "...olkGgguklo...",
+    "...olkGgguklo...",
+    "...olkggUuklo...",
+    "...olokkkkoko...",
+    "...oyYyYyYyyo...",
+    "...olllmmmdko...",
+    "....oddddkko....",
+    ".....oooooo.....",
+]
+URANIUM_CELL_PAL = {"o": (30, 33, 43), "L": (163, 174, 196), "l": (113, 123, 146), "m": (91, 98, 114), "d": (69, 75, 90), "k": (43, 48, 60),
+                    "t": (185, 197, 210), "T": (240, 246, 250), "s": (108, 120, 136), "y": (214, 168, 44), "Y": (60, 50, 26),
+                    "G": (220, 247, 176), "g": (169, 221, 108), "U": (124, 184, 74), "u": (85, 140, 54)}
+
+
 def main():
     for name, img in (("raw_cinetrite", draw(RAW_CINETRITE, RAW_CINETRITE_PAL)),
                       ("cinetrite_ingot", draw(CINETRITE_CRYSTAL, CINETRITE_CRYSTAL_PAL)),   # id antiguo; es el Cristal de Cinetrita
                       ("cinetrite_shard", draw(SHARD, SHARD_PAL)), ("resistor_330_ohm", resistor_img()),
-                      ("piezo_transducer", draw(PIEZO, PIEZO_PAL))):
+                      ("piezo_transducer", draw(PIEZO, PIEZO_PAL)), ("uranium_cell", draw(URANIUM_CELL, URANIUM_CELL_PAL))):
         img.save(A / f"textures/item/{name}.png")
         (A / f"models/item/{name}.json").write_text(json.dumps(
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"tecnocinetico:item/{name}"}}, indent=2) + "\n", encoding="utf-8")

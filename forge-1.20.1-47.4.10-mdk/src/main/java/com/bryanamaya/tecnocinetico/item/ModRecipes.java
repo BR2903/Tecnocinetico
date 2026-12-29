@@ -19,6 +19,10 @@ public final class ModRecipes {
     public static final RegistryObject<RecipeSerializer<MagazineLoadingRecipe>> MAGAZINE_LOADING =
             SERIALIZERS.register("magazine_loading", () -> new SimpleCraftingRecipeSerializer<>(MagazineLoadingRecipe::new));
 
+    /** Gadget + Pila de Uranio → gadget que no se gasta. */
+    public static final RegistryObject<RecipeSerializer<com.bryanamaya.tecnocinetico.gear.GearRecipes.UraniumCell>> URANIUM_CELL =
+            SERIALIZERS.register("uranium_cell",
+                    () -> new SimpleCraftingRecipeSerializer<>(com.bryanamaya.tecnocinetico.gear.GearRecipes.UraniumCell::new));
     /** Gadget + su recarga → gadget cargado. */
     public static final RegistryObject<RecipeSerializer<com.bryanamaya.tecnocinetico.gear.GearRecipes.Recharge>> GADGET_RECHARGE =
             SERIALIZERS.register("gadget_recharge",

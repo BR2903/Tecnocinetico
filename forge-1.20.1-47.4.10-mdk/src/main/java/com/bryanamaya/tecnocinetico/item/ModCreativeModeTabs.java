@@ -74,6 +74,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.POWER_SERVOS.get());
                         out.accept(ModItems.NIGHT_VISION_VISOR.get());
                         out.accept(ModItems.VISOR_BATTERY.get());
+                        out.accept(ModItems.URANIUM_CELL.get());
                         out.accept(ModItems.AQUA_PROPULSOR.get());
                         out.accept(ModItems.PROPULSOR_CELL.get());
                         out.accept(ModItems.DASH_THRUSTER.get());

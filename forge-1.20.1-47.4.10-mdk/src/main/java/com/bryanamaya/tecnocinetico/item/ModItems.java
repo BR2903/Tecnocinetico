@@ -391,6 +391,15 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.gear.JetpackItem(new Item.Properties()));
     public static final RegistryObject<Item> AQUA_PROPULSOR = ITEMS.register("aqua_propulsor",
             () -> new com.bryanamaya.tecnocinetico.gear.GadgetItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.FEET, 1200, "tooltip.tecnocinetico.aqua_propulsor", new Item.Properties()));
+    /** Pila de Uranio: se monta en la mesa en un gadget que gasta encendido y deja de gastarse (GadgetItem.acceptsUraniumCell). Va blindada con plomo: no irradia. */
+    public static final RegistryObject<Item> URANIUM_CELL = ITEMS.register("uranium_cell", () -> new Item(new Item.Properties()) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level,
+                                    java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+            tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.tecnocinetico.uranium_cell").withStyle(net.minecraft.ChatFormatting.GRAY));
+            tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.tecnocinetico.uranium_cell_safe").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        }
+    });
     // Recargas de cada gadget y kits de mejora del jetpack
     public static final RegistryObject<Item> VISOR_BATTERY = ITEMS.register("visor_battery",
             () -> new com.bryanamaya.tecnocinetico.gear.RechargeItem(() -> NIGHT_VISION_VISOR.get(), new Item.Properties()));

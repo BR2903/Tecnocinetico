@@ -1,5 +1,6 @@
 package com.bryanamaya.tecnocinetico.gear;
 
+import com.bryanamaya.tecnocinetico.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -31,13 +32,33 @@ public class GadgetItem extends Item {
         return slot;
     }
 
+    /** NBT del gadget que lleva dentro una Pila de Uranio: su batería no se gasta nunca. */
+    private static final String URANIUM_CELL = "UraniumCell";
+
+    /** Gadgets que admiten la Pila de Uranio (los que gastan mientras están encendidos; no los de moverse por el aire). */
+    public static boolean acceptsUraniumCell(ItemStack s) {
+        return s.is(ModItems.NIGHT_VISION_VISOR.get()) || s.is(ModItems.BIO_SCANNER.get()) || s.is(ModItems.AQUA_PROPULSOR.get());
+    }
+
+    public static boolean hasUraniumCell(ItemStack s) {
+        return s.getTag() != null && s.getTag().getBoolean(URANIUM_CELL);
+    }
+
+    /** Copia del gadget con la pila puesta y la carga llena. */
+    public static ItemStack withUraniumCell(ItemStack s) {
+        ItemStack out = s.copyWithCount(1);
+        out.setDamageValue(0);
+        out.getOrCreateTag().putBoolean(URANIUM_CELL, true);
+        return out;
+    }
+
     public static boolean hasCharge(ItemStack s) {
         return !s.isEmpty() && s.getDamageValue() < s.getMaxDamage() - 1;
     }
 
     /** Gasta batería sin romper el objeto. */
     public static void drain(ItemStack s, int amount) {
-        if (!s.isEmpty()) {
+        if (!s.isEmpty() && !hasUraniumCell(s)) {
             s.setDamageValue(Math.min(s.getMaxDamage() - 1, s.getDamageValue() + amount));
         }
     }
@@ -67,6 +88,11 @@ public class GadgetItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(effectKey).withStyle(ChatFormatting.GRAY));
+        if (hasUraniumCell(stack)) {
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.uranium_cell_inside").withStyle(ChatFormatting.GREEN));
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.gadget_slot." + TacticalGear.slotName(slot)).withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
         int pct = Math.round(100.0F * (stack.getMaxDamage() - 1 - stack.getDamageValue()) / (stack.getMaxDamage() - 1));
         boolean fuel = GadgetFuel.usesFuel(this);
         tooltip.add(Component.translatable(fuel ? "tooltip.tecnocinetico.fuel_level" : "tooltip.tecnocinetico.battery", pct)

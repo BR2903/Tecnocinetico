@@ -79,6 +79,47 @@ public final class GearRecipes {
         }
     }
 
+    /** Visor, Bioescáner o Propulsor Acuático + Pila de Uranio = el mismo gadget, que ya no se gasta (conserva su NBT). */
+    public static class UraniumCell extends CustomRecipe {
+        public UraniumCell(ResourceLocation id, CraftingBookCategory cat) {
+            super(id, cat);
+        }
+
+        private static ItemStack gadget(CraftingContainer inv) {
+            ItemStack[] p = pair(inv);
+            if (p == null) {
+                return ItemStack.EMPTY;
+            }
+            for (int k = 0; k < 2; k++) {
+                if (p[1 - k].is(ModItems.URANIUM_CELL.get()) && GadgetItem.acceptsUraniumCell(p[k]) && !GadgetItem.hasUraniumCell(p[k])) {
+                    return p[k];
+                }
+            }
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean matches(CraftingContainer inv, Level level) {
+            return !gadget(inv).isEmpty();
+        }
+
+        @Override
+        public ItemStack assemble(CraftingContainer inv, RegistryAccess access) {
+            ItemStack g = gadget(inv);
+            return g.isEmpty() ? ItemStack.EMPTY : GadgetItem.withUraniumCell(g);
+        }
+
+        @Override
+        public boolean canCraftInDimensions(int w, int h) {
+            return w * h >= 2;
+        }
+
+        @Override
+        public RecipeSerializer<?> getSerializer() {
+            return ModRecipes.URANIUM_CELL.get();
+        }
+    }
+
     /** Gadget del Nether Mk I + Componente de Forja Abisal = Mk II (conserva la batería que tenía). */
     public static class NetherGadgetUpgrade extends CustomRecipe {
         public NetherGadgetUpgrade(ResourceLocation id, CraftingBookCategory cat) {

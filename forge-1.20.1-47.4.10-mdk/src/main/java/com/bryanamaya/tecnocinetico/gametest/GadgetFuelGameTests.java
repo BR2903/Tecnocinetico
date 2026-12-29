@@ -2,6 +2,7 @@ package com.bryanamaya.tecnocinetico.gametest;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.gear.GadgetFuel;
+import com.bryanamaya.tecnocinetico.gear.GadgetItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import net.minecraft.gametest.framework.GameTest;
@@ -60,6 +61,35 @@ public class GadgetFuelGameTests {
         g.items().setStackInSlot(TacticalGear.FACE, visor);
         p.getInventory().add(new ItemStack(ModItems.VISOR_BATTERY.get()));
         helper.assertTrue(!GadgetFuel.autoRefuel(p, g, TacticalGear.FACE), "El visor no es de combustible");
+        helper.succeed();
+    }
+
+    /** Pila de Uranio: el gadget se llena, conserva su nombre, no se gasta y no admite otra; no vale para el jetpack. No irradia. */
+    @GameTest(template = "empty")
+    public static void uraniumCellNeverRunsOut(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ItemStack cell = new ItemStack(ModItems.URANIUM_CELL.get());
+        for (var item : java.util.List.of(ModItems.NIGHT_VISION_VISOR, ModItems.BIO_SCANNER, ModItems.AQUA_PROPULSOR)) {
+            ItemStack worn = new ItemStack(item.get());
+            worn.setDamageValue(worn.getMaxDamage() - 1);
+            worn.setHoverName(net.minecraft.network.chat.Component.literal("Mio"));
+            var grid = com.bryanamaya.tecnocinetico.item.SpecialRecipeDisplays.grid(java.util.List.of(cell, worn));
+            var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, level);
+            helper.assertTrue(recipe.isPresent(), "La mesa no acepta la pila: " + item.getId());
+            ItemStack out = recipe.get().assemble(grid, level.registryAccess());
+            GadgetItem.drain(out, 5000);
+            helper.assertTrue(out.getDamageValue() == 0 && GadgetItem.hasCharge(out), "Se sigue gastando: " + item.getId());
+            helper.assertTrue(out.getHoverName().getString().equals("Mio"), "Pierde los datos del gadget");
+            var again = com.bryanamaya.tecnocinetico.item.SpecialRecipeDisplays.grid(java.util.List.of(cell, out));
+            helper.assertTrue(level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, again, level).isEmpty(), "Admite dos pilas");
+        }
+        var jet = com.bryanamaya.tecnocinetico.item.SpecialRecipeDisplays.grid(java.util.List.of(cell, new ItemStack(ModItems.JETPACK.get())));
+        helper.assertTrue(level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, jet, level).isEmpty(), "El jetpack no la admite");
+        Player p = helper.makeMockPlayer();
+        p.getInventory().clearContent();
+        float before = com.bryanamaya.tecnocinetico.effect.RadiationEvents.exposure(p);
+        p.getInventory().add(cell.copyWithCount(16));
+        helper.assertTrue(com.bryanamaya.tecnocinetico.effect.RadiationEvents.exposure(p) == before, "La pila no debería irradiar");
         helper.succeed();
     }
 }

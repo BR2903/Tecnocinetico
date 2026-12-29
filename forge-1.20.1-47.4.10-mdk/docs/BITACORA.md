@@ -1494,3 +1494,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - El usuario vio que no tenía sentido fundir con un palo un metal del Nether. Fuera sus cuatro recetas de horno y alto horno (en bruto y polvo); ahora Laboratorio Químico con 250 mB de refrigerante por lingote (`MachineRecipes.LAB`). Moler sigue dando 2 polvos y el ácido 3.
 - Guía actualizada y prueba nueva `piroxiteNeedsCoolantNotFire`. La nulita tampoco se funde (pedido a continuación): Cámara de Reacción, frecuencia 2 e intensidad 8 (polvo: 2 y 5); prueba `nulliteNeedsReactionChamber`. La descripción de ambos minerales dice cómo se procesan.
 - El Lingote de uranio pasa a llamarse **Pastilla de Uranio** (usuario), como su dibujo; el id `uranium_ingot` no cambia.
+
+## 2026-12-29 — Claude — Pila de Uranio y reloj sin línea de batería
+- El Reloj de Navegación nunca gastó batería, pero su descripción enseñaba "Batería: 100 %": quitada (`WristMapItem`).
+- **Pila de Uranio** (`uranium_cell`: 2 Pastillas de Uranio + 4 plomo + 2 titanio + transductor). En la mesa con el Visor, el Bioescáner o el Propulsor Acuático (`GearRecipes.UraniumCell`), el gadget queda lleno y no se gasta más (NBT `UraniumCell`, `GadgetItem.drain`/`acceptsUraniumCell`). Una por gadget; ni jetpack ni impulsor. No irradia. Paso de guía y prueba `uraniumCellNeverRunsOut`.

@@ -28,6 +28,15 @@ public class WristMapItem extends GadgetItem {
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
+    /** Sin la línea de batería de los demás gadgets: el reloj no gasta. */
+    @Override
+    public void appendHoverText(ItemStack stack, @javax.annotation.Nullable Level level, java.util.List<net.minecraft.network.chat.Component> tooltip,
+                                net.minecraft.world.item.TooltipFlag flag) {
+        tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.tecnocinetico.wrist_map").withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.tecnocinetico.gadget_slot." + TacticalGear.slotName(slot()))
+                .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+    }
+
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return false;

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/titanium",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:uranium_cell"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.uranium_cell.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.uranium_cell.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:uranium_cell"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

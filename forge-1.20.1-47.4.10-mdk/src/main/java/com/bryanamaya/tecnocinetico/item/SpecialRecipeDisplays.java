@@ -48,6 +48,10 @@ public final class SpecialRecipeDisplays {
             JetpackItem.setLevel(pack, level);
             add(out, jet, "jetpack_mk" + (level + 1), List.of(pack, new ItemStack((level == 1 ? ModItems.JETPACK_KIT_2 : ModItems.JETPACK_KIT_3).get())));
         }
+        CustomRecipe uranium = new GearRecipes.UraniumCell(id("uranium_cell_install"), CraftingBookCategory.EQUIPMENT);
+        for (var gadget : List.of(ModItems.NIGHT_VISION_VISOR, ModItems.BIO_SCANNER, ModItems.AQUA_PROPULSOR)) {
+            add(out, uranium, "uranium_cell_" + gadget.getId().getPath(), List.of(new ItemStack(gadget.get()), new ItemStack(ModItems.URANIUM_CELL.get())));
+        }
         for (Item item : ForgeRegistries.ITEMS.getValues()) {
             String name = ForgeRegistries.ITEMS.getKey(item).getPath();
             if (item instanceof NetherGadgetItem) {
