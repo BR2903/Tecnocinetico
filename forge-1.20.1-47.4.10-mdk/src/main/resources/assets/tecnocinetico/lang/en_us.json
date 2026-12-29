@@ -1231,7 +1231,7 @@
   "guide.tecnocinetico.bow.use": "Your first ranged weapon: full draw in 0.7 s and harder hits than a normal bow, silent, with arrows you can pick up. They glance off the AI's machines (half damage). The Revolver, Pipe Shotgun and Bolt Rifle come next.",
   "advancements.tecnocinetico.guide.first_gun.title": "Gunpowder again",
   "advancements.tecnocinetico.guide.first_gun.description": "Craft a Revolver, a Pipe Shotgun or a Bolt Rifle.",
-  "guide.tecnocinetico.first_gun.where": "Crafting table. Barrel: 2 iron + nugget. Firing Mechanism: 2 iron + 2 nuggets + copper (makes 2). The Pipe Shotgun needs neither: 3 iron + tripwire hook + 3 dead planks.",
+  "guide.tecnocinetico.first_gun.where": "Crafting table. Barrel: 2 iron + nugget. Firing Mechanism: 2 iron + 2 nuggets + copper (makes 2). The Pipe Shotgun needs neither: 3 iron + tripwire hook + 3 planks of any wood.",
   "guide.tecnocinetico.first_gun.use": "Tier 1 firearms: left click fires, right click aims, R reloads. Revolver, short and quick; shotgun, up close; rifle, at range (uses stripper clips: 3 iron nuggets, makes 2).",
   "advancements.tecnocinetico.guide.ammo.title": "A round for every enemy",
   "advancements.tecnocinetico.guide.ammo.description": "Craft kinetic ammo.",

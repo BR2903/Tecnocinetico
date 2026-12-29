@@ -1231,7 +1231,7 @@
   "guide.tecnocinetico.bow.use": "Tu primera arma a distancia: se tensa en 0,7 s y pega más que un arco normal, sin ruido y con flechas que se recuperan. Pero rebotan en las máquinas de la IA (mitad de daño). Luego llegan el Revólver, la Escopeta de Caño y el Rifle de Cerrojo.",
   "advancements.tecnocinetico.guide.first_gun.title": "Pólvora otra vez",
   "advancements.tecnocinetico.guide.first_gun.description": "Fabrica un Revólver, una Escopeta de Caño o un Rifle de Cerrojo.",
-  "guide.tecnocinetico.first_gun.where": "Mesa de trabajo. Cañón: 2 hierro + pepita. Mecanismo de Disparo: 2 hierro + 2 pepitas + cobre (salen 2). La Escopeta de Caño no los pide: 3 hierro + gancho de cuerda + 3 tablones muertos.",
+  "guide.tecnocinetico.first_gun.where": "Mesa de trabajo. Cañón: 2 hierro + pepita. Mecanismo de Disparo: 2 hierro + 2 pepitas + cobre (salen 2). La Escopeta de Caño no los pide: 3 hierro + gancho de cuerda + 3 tablones de cualquier madera.",
   "guide.tecnocinetico.first_gun.use": "Las armas de fuego de tier 1: clic izquierdo dispara, derecho apunta, R recarga. Revólver, corto y rápido; escopeta, de cerca; rifle, de lejos (usa peines: 3 pepitas de hierro, salen 2).",
   "advancements.tecnocinetico.guide.ammo.title": "Una bala para cada enemigo",
   "advancements.tecnocinetico.guide.ammo.description": "Fabrica munición cinética.",
