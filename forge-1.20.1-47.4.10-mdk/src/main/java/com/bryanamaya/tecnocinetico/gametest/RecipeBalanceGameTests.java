@@ -145,12 +145,18 @@ public class RecipeBalanceGameTests {
         h.assertTrue(found >= guns.size(), "Faltan recetas de armas: " + found);
         // munición industrial de Create (el mod Create está en el entorno de pruebas)
         for (String id : new String[]{"create/standard_round", "create/kinetic_round", "create/rifle_round", "create/kinetic_rifle_round",
-                "create/shotgun_shell", "create/kinetic_shotgun_shell", "create/gunpowder_mixing", "create/sulfur_from_coal_milling"}) {
+                "create/shotgun_shell", "create/kinetic_shotgun_shell", "create/gunpowder_mixing"}) {
             var r = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id));
             h.assertTrue(r.isPresent(), "No cargó la receta de Create " + id);
             String type = String.valueOf(net.minecraftforge.registries.ForgeRegistries.RECIPE_TYPES.getKey(r.get().getType()));
             h.assertTrue(type.startsWith("create:"), id + " no es de Create: " + type);
         }
+        // moler carbón: una sola receta (Create trae la suya, con tinte negro, y ganaba) y da azufre
+        var milling = level.getRecipeManager().getRecipes().stream()
+                .filter(r -> "create:milling".equals(String.valueOf(net.minecraftforge.registries.ForgeRegistries.RECIPE_TYPES.getKey(r.getType()))))
+                .filter(r -> r.getIngredients().stream().anyMatch(i -> i.test(new net.minecraft.world.item.ItemStack(Items.COAL)))).toList();
+        h.assertTrue(milling.size() == 1 && milling.get(0).getResultItem(level.registryAccess()).is(ModItems.SULFUR_DUST.get()),
+                "Moler carbón no da azufre: " + milling.stream().map(r -> r.getId() + " -> " + r.getResultItem(level.registryAccess())).toList());
         var round = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "create/standard_round")).orElseThrow();
         var out = round.getResultItem(level.registryAccess());
         h.assertTrue(out.is(ModItems.STANDARD_ROUND.get()) && out.getCount() == 3, "El montaje de Create da " + out);

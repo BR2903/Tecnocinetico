@@ -1430,3 +1430,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Pedido del usuario: el Rifle de Cerrojo solo aceptaba tablones de madera muerta. Ahora `#minecraft:planks`; la Escopeta de Caño tenía lo mismo.
 - Los seis cubos de líquidos usan `forge:fluid_container` con `forge:item/bucket` (el cubo de Minecraft y la textura del líquido dentro). Fuera los dibujos propios y las partes de `petroleum_art.py` / `igneous_plasma_art.py` que los hacían. Un líquido nuevo solo necesita ese modelo.
 - 147 pruebas pasan. No visto en el juego.
+
+## 2026-12-28 — Claude — Moler carbón da azufre de verdad
+- El usuario metió carbón en el molino de Create y salió tinte negro: Create trae `milling/coal` con el mismo ingrediente y ganaba siempre. La nuestra se borra y se **sustituye la de Create** (`datapacks/create_overrides/.../milling/coal.json`): azufre (+25 % otro), tinte negro y 10 % de tinte gris. Va en un paquete de datos propio y obligatorio (`compat/CreateDataPack`): puesta en los datos normales del mod seguía ganando la de Create, incluso cargando después.
+- La prueba comprueba que solo hay una receta de moler carbón y que da azufre.

@@ -19,6 +19,13 @@
     {
       "item": "tecnocinetico:sulfur_dust",
       "chance": 0.25
+    },
+    {
+      "item": "minecraft:black_dye"
+    },
+    {
+      "item": "minecraft:gray_dye",
+      "chance": 0.1
     }
   ]
 }

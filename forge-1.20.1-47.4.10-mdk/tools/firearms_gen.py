@@ -221,10 +221,14 @@ def create_recipes():
                                      "ingredients": [{"tag": "minecraft:coals"}, ing("sulfur_dust"), ing("sulfur_dust"),
                                                      {"item": "minecraft:bone_meal"}],
                                      "results": [{"item": "minecraft:gunpowder", "count": 6}]})
-    jw(C / "sulfur_from_coal_milling.json", {"conditions": cond(), "type": "create:milling",
-                                             "ingredients": [{"item": "minecraft:coal"}], "processingTime": 150,
-                                             "results": [{"item": T + "sulfur_dust"},
-                                                         {"item": T + "sulfur_dust", "chance": 0.25}]})
+    # Sustituye a la de Create (carbón -> tinte negro): con dos recetas para el mismo objeto ganaba siempre la suya.
+    # Va en un paquete aparte por encima de los mods (compat/CreateDataPack).
+    mill = MOD / "datapacks/create_overrides/data/create/recipes/milling"
+    mill.mkdir(parents=True, exist_ok=True)
+    jw(mill / "coal.json", {"conditions": cond(), "type": "create:milling",
+                            "ingredients": [{"item": "minecraft:coal"}], "processingTime": 150,
+                            "results": [{"item": T + "sulfur_dust"}, {"item": T + "sulfur_dust", "chance": 0.25},
+                                        {"item": "minecraft:black_dye"}, {"item": "minecraft:gray_dye", "chance": 0.1}]})
 
 
 # ------------------------------------------------------------------ nombres

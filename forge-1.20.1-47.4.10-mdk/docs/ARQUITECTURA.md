@@ -237,3 +237,5 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 - `GuideData`: lee `steps.json` y el progreso de los logros del cliente (`ClientAdvancements.progress`, público por access transformer). `ObjectivesScreen`: la terminal (tecla O, pestaña "Objetivos" de `GearTabs`). JEI: `JeiBridge.addGuideInfo` (páginas de información) y `showRecipes` (solo se llama si JEI está cargado).
 - El paso del satélite es `impossible`: lo concede `MapEvents.deploy`.
 
+
+- `compat/CreateDataPack`: paquete de datos obligatorio por encima de los mods (`resources/datapacks/create_overrides`). Para sustituir una receta de Create hay que ponerla ahí; en `data/create` del mod gana la de Create.
