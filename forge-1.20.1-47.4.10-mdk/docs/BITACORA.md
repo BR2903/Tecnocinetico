@@ -1513,3 +1513,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Zonas de golpe con `DredgerPart` (multiparte de Forge, 4 por brazo + boca y popa). `DredgerPose` calcula las poses en cliente y servidor. El Rifle de Riel, la Lanza Térmica y las balas cinéticas también cortan brazos.
 - El tirón del remolino y del agarre lo aplica cada cliente a su jugador; el daño lo decide el servidor.
 - Arte: `tools/dredger_rig.py`, `dredger_gen.py`, `preview_dredger.py`. Pruebas: `DredgerGameTests` (0,05 ms por tick).
+
+## 2026-12-29 — Claude — El mapa puede buscar otra estructura
+- Botón **Otra** junto a «Buscar» en el Reloj de Navegación: da la siguiente más cercana, sin repetir las ya enseñadas ni aquella en la que está el jugador (`MapEvents.locate(p, key, other)`; lo enseñado va en sus datos persistentes y se olvida al cambiar de tipo, alejarse 256 bloques o acabarse). Búsqueda propia con tope de 1 s porque la de Minecraft no puede excluir.
+- Clic izquierdo en una estructura del mapa: pasa a ser el objetivo. El resultado de la búsqueda se lee ahora dentro del mapa (antes el aviso quedaba tapado).
+- Prueba `MapGameTests.otherStructureIsNeverTheSame`.

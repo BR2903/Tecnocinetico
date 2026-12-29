@@ -55,7 +55,7 @@ public final class MapPackets {
 
     /** Cliente -> servidor: crear o borrar un marcador, encender o apagar su rayo (para quien lo pide), o buscar una estructura. */
     public record Action(int op, String text, int x, int y, int z, int color, boolean shared, UUID id) {
-        public static final int ADD = 0, REMOVE = 1, LOCATE = 2, BEAM = 3;
+        public static final int ADD = 0, REMOVE = 1, LOCATE = 2, BEAM = 3, LOCATE_OTHER = 4;
 
         public static Action add(String name, int x, int y, int z, int color, boolean shared) {
             return new Action(ADD, name, x, y, z, color, shared, new UUID(0, 0));
@@ -72,6 +72,11 @@ public final class MapPackets {
 
         public static Action locate(String key) {
             return new Action(LOCATE, key, 0, 0, 0, 0, false, new UUID(0, 0));
+        }
+
+        /** La siguiente más cercana, sin repetir las que ya enseñó ni la del sitio donde estás. */
+        public static Action locateOther(String key) {
+            return new Action(LOCATE_OTHER, key, 0, 0, 0, 0, false, new UUID(0, 0));
         }
 
         public static void encode(Action m, FriendlyByteBuf b) {

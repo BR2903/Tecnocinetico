@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.client.map;
 
 import com.bryanamaya.tecnocinetico.map.MapCatalog;
+import com.bryanamaya.tecnocinetico.map.MapEvents;
 import com.bryanamaya.tecnocinetico.map.MapPackets;
 import com.bryanamaya.tecnocinetico.map.NavigationData;
 import com.bryanamaya.tecnocinetico.network.ModNetwork;
@@ -55,6 +56,15 @@ public class WristMapScreen extends Screen {
     private EditBox nameBox;
     private final List<net.minecraft.client.gui.components.AbstractWidget> editorWidgets = new ArrayList<>();
     private int markerScroll;
+    private Button searchButton, otherButton;
+    /** Hasta cuándo está ocupado el satélite, y el aviso de la última búsqueda (los del chat quedan tapados por el mapa). */
+    private long busyUntil, noticeTime;
+    private boolean searchedOther;
+    @Nullable
+    private Component notice;
+    /** Estructura sobre la que se pulsó: al soltar sin arrastrar queda como objetivo. */
+    @Nullable
+    private NavigationData.Found pressed;
     /** Marcador con el primer clic de borrar dado, y cuándo. */
     @Nullable
     private UUID deleting;
@@ -156,11 +166,9 @@ public class WristMapScreen extends Screen {
                 b -> entry = Math.floorMod(entry - 1, Math.max(1, entries.size()))));
         addRenderableWidget(button(width - PAD - 14, TOP + 16, 14, 14, Component.literal(">"),
                 b -> entry = Math.floorMod(entry + 1, Math.max(1, entries.size()))));
-        addRenderableWidget(button(px + 2, TOP + 34, PANEL - PAD - 2, 16, Component.translatable("map.tecnocinetico.search_button"), b -> {
-            if (!entries.isEmpty()) {
-                ModNetwork.CHANNEL.sendToServer(MapPackets.Action.locate(entries.get(entry).key()));
-            }
-        }));
+        searchButton = addRenderableWidget(button(px + 2, TOP + 34, 70, 16, Component.translatable("map.tecnocinetico.search_button"), b -> search(false)));
+        otherButton = addRenderableWidget(button(px + 74, TOP + 34, PANEL - PAD - 74, 16, Component.translatable("map.tecnocinetico.other_button"), b -> search(true)));
+        otherButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("map.tecnocinetico.other_button.tip")));
         addRenderableWidget(button(px + 2, TOP + 54, 62, 16, Component.translatable("map.tecnocinetico.center"), b -> {
             cx = player().getX();
             cz = player().getZ();
@@ -251,13 +259,47 @@ public class WristMapScreen extends Screen {
         closeEditor();
     }
 
+    private void search(boolean other) {
+        if (!entries.isEmpty() && now() >= busyUntil) {
+            searchedOther = other;
+            busyUntil = now() + (other ? MapEvents.OTHER_COOLDOWN : MapEvents.LOCATE_COOLDOWN) * 50L + 250;
+            notice = null;
+            ModNetwork.CHANNEL.sendToServer(other ? MapPackets.Action.locateOther(entries.get(entry).key()) : MapPackets.Action.locate(entries.get(entry).key()));
+        }
+    }
+
     public void onLocated(MapPackets.LocateResult r) {
+        MapCatalog.Entry e = MapCatalog.byKey(r.key());
+        Component name = e == null ? Component.empty() : Component.translatable(e.langKey());
         if (r.found()) {
             cx = r.x();
             cz = r.z();
-            target = new NavigationData.Found(r.key(), dimId(), r.x(), r.z());
-            targetTime = now();
+            aim(new NavigationData.Found(r.key(), dimId(), r.x(), r.z()));
+        } else {
+            notice = Component.translatable(searchedOther ? "map.tecnocinetico.locate.no_other" : "map.tecnocinetico.locate.none", name);
+            noticeTime = now();
         }
+    }
+
+    /** Fija una estructura como objetivo y dice cuál es y a cuánto está. */
+    private void aim(NavigationData.Found f) {
+        target = f;
+        targetTime = now();
+        MapCatalog.Entry e = MapCatalog.byKey(f.key());
+        if (e != null) {
+            notice = Component.translatable(e.langKey()).append(" · ").append(distance(f.x(), f.z()));
+            noticeTime = now();
+        }
+    }
+
+    @Nullable
+    private NavigationData.Found foundAt(double mx, double my) {
+        for (NavigationData.Found f : ClientMapState.found) {
+            if (f.dim().equals(dimId()) && Math.abs(mx - toScreenX(f.x() + 0.5)) <= 6 && Math.abs(my - toScreenY(f.z() + 0.5)) <= 6) {
+                return f;
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ dibujo: utilidades
@@ -306,6 +348,8 @@ public class WristMapScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        boolean busy = now() < busyUntil;
+        searchButton.active = otherButton.active = !busy && !entries.isEmpty();
         g.fill(0, 0, width, height, BG);
         renderHeader(g);
         renderMap(g, mouseX, mouseY);
@@ -521,6 +565,13 @@ public class WristMapScreen extends Screen {
             String coords = "X " + (int) Math.floor(toWorldX(mouseX)) + "   Z " + (int) Math.floor(toWorldZ(mouseY));
             g.drawString(font, coords, (x0 + x1 - font.width(coords)) / 2, y1 + 7, TEXT, false);
         }
+        if (notice != null && now() - noticeTime < 6000) {
+            String text = font.plainSubstrByWidth(notice.getString(), x1 - x0 - 40);
+            int nw = font.width(text) / 2 + 6, nx = (x0 + x1) / 2, ny = y1 - 30;
+            g.fill(nx - nw, ny, nx + nw, ny + 14, 0xE00C0F12);
+            outline(g, nx - nw, ny, nx + nw, ny + 14, AMBER_DIM);
+            g.drawString(font, text, nx - nw + 6, ny + 3, AMBER, false);
+        }
         String z = "ZOOM ×" + (s < 1 ? String.valueOf(s) : String.valueOf((int) s));
         g.drawString(font, z, x1 - font.width(z), y1 + 7, AMBER_DIM, false);
         if (hover != null && !editing) {
@@ -662,6 +713,7 @@ public class WristMapScreen extends Screen {
                 return true;
             }
             dragging = button == 0;
+            pressed = button == 0 && markerAt(mx, my) == null ? foundAt(mx, my) : null;
             return true;
         }
         // lista de marcadores: clic = centrar en él
@@ -695,6 +747,10 @@ public class WristMapScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         dragging = false;
+        if (pressed != null && button == 0 && pressed == foundAt(mx, my)) {
+            aim(pressed);                                                             // clic en una estructura: esa es el objetivo
+        }
+        pressed = null;
         return super.mouseReleased(mx, my, button);
     }
 
@@ -703,6 +759,9 @@ public class WristMapScreen extends Screen {
         if (dragging && !editing) {
             cx -= dx / scale();
             cz -= dy / scale();
+            if (Math.abs(dx) + Math.abs(dy) > 1.5) {
+                pressed = null;
+            }
             return true;
         }
         return super.mouseDragged(mx, my, button, dx, dy);

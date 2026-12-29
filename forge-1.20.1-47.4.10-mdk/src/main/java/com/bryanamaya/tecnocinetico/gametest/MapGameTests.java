@@ -103,6 +103,53 @@ public class MapGameTests {
         h.succeed();
     }
 
+    /** "Otra": estando en una estructura salta a la siguiente, sin repetir, y cada vez que se pulsa va a una distinta. */
+    @GameTest(template = "empty", batch = "reloj_navegacion", timeoutTicks = 400)
+    public static void otherStructureIsNeverTheSame(GameTestHelper h) {
+        ServerLevel end = h.getLevel().getServer().getLevel(Level.END);
+        NavigationData data = NavigationData.get(end.getServer());
+        data.reset();
+        data.deploy("test");
+        BlockPos first = MapEvents.find(end, MapCatalog.byKey("end_city"), new BlockPos(3000, 64, 3000)).orElseThrow();
+        FakePlayer p = player(end, "viajera");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WRIST_MAP.get()));
+        p.moveTo(first.getX() + 5, 64, first.getZ() + 5);                            // dentro de la primera
+        MapEvents.action(p, MapPackets.Action.locate("end_city"));
+        boolean same = data.found().size() == 1 && data.found().get(0).x() == first.getX();
+        long worst = 0;
+        for (int i = 0; i < 4; i++) {
+            p.getPersistentData().remove("TecnoNextLocate");                          // sin esperar entre búsquedas
+            long t0 = System.nanoTime();
+            MapEvents.action(p, MapPackets.Action.locateOther("end_city"));
+            worst = Math.max(worst, (System.nanoTime() - t0) / 1_000_000);
+        }
+        var found = java.util.List.copyOf(data.found());
+        var spots = new java.util.HashSet<String>();
+        double before = 0;
+        boolean sorted = true;
+        for (var f : found) {
+            spots.add(f.x() + "," + f.z());
+            double d = Math.hypot(f.x() - p.getX(), f.z() - p.getZ());
+            sorted &= d >= before - 1;
+            before = d;
+        }
+        // sin pulsar antes "Buscar" también salta la del sitio donde está
+        data.reset();
+        data.deploy("test");
+        p.getPersistentData().remove("TecnoMapShown");
+        p.getPersistentData().remove("TecnoNextLocate");
+        MapEvents.action(p, MapPackets.Action.locateOther("end_city"));
+        boolean direct = data.found().size() == 1 && data.found().get(0).x() == found.get(1).x() && data.found().get(0).z() == found.get(1).z();
+        data.reset();
+        Tecnocinetico.LOGGER.info("[Mapa] otra estructura: la peor tardó {} ms; {}", worst, found);
+        h.assertTrue(same, "Buscar ya no da la más cercana");
+        h.assertTrue(spots.size() == 5, "Repite estructuras: " + found);
+        h.assertTrue(sorted, "No van de la más cercana a la más lejana: " + found);
+        h.assertTrue(direct, "Sin buscar antes da la misma en la que está");
+        h.assertTrue(worst < 1500, "Tarda demasiado: " + worst + " ms");
+        h.succeed();
+    }
+
     /** El satélite localiza el Puerto de Lanzamiento en el End y no repite estructuras ya apuntadas. */
     @GameTest(template = "empty", batch = "reloj_navegacion", timeoutTicks = 200)
     public static void satelliteLocatesStructures(GameTestHelper h) {
