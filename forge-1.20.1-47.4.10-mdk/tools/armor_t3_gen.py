@@ -295,28 +295,6 @@ PIRO_RAMP = [(20, 8, 6), (90, 24, 12), (190, 60, 20), (250, 140, 40), (255, 220,
 NULL_RAMP = [(30, 20, 50), (90, 70, 140), (170, 150, 220), (225, 218, 248), (255, 255, 255)]
 
 
-def ore_overlay(seed, core, mid, edge):
-    """Capa 16x16 de cristales (transparente donde se ve la piedra)."""
-    r = random.Random(seed)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for (cx, cy) in ((4, 4), (11, 6), (6, 11), (12, 12)):
-        cx += r.randint(-1, 1)
-        cy += r.randint(-1, 1)
-        size = r.choice((1, 2))
-        pts = [(cx + dx, cy + dy) for dx in range(-size, size + 1) for dy in range(-size, size + 1) if abs(dx) + abs(dy) <= size]
-        for (x, y) in pts:
-            if 0 <= x < 16 and 0 <= y < 16:
-                img.putpixel((x, y), (*mid, 255))
-        for (x, y) in pts:                                                 # borde oscuro
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if 0 <= nx < 16 and 0 <= ny < 16 and img.getpixel((nx, ny))[3] == 0:
-                    img.putpixel((nx, ny), (*edge, 255))
-        img.putpixel((cx, cy), (*core, 255))
-        if 0 <= cx - 1 < 16 and 0 <= cy - 1 < 16:
-            img.putpixel((cx - 1, cy - 1), (*core, 255))
-    return img
-
-
 SETS = {"core": core, "piroxite": piroxite, "nullite": nullite}
 
 if __name__ == "__main__":
@@ -330,13 +308,7 @@ if __name__ == "__main__":
             img = icon(ICONS[f"scrap_{piece}"], ICON_PALETTES[sid])
             img.save(ASSETS / f"item/{sid}_{piece}.png")
             icons.append(img)
-    mats = {}
-    for name, src, ramp in (("raw_piroxite", "raw_inercita", PIRO_RAMP), ("piroxite_ingot", "inercita_ingot", PIRO_RAMP),
-                            ("raw_nullite", "raw_inercita", NULL_RAMP), ("nullite_ingot", "inercita_ingot", NULL_RAMP)):
-        mats[name] = recolor(ASSETS / f"item/{src}.png", ramp)
-        mats[name].save(ASSETS / f"item/{name}.png")
-    ore_overlay(3, HEAT[2], HEAT[1], (90, 20, 10)).save(ASSETS / "block/piroxite_ore_overlay.png")
-    ore_overlay(5, NULL[3], VIOLET[2], VIOLET[0]).save(ASSETS / "block/nullite_ore_overlay.png")
+    # menas, mineral en bruto y lingotes: tools/ores_gen.py y tools/metal_items_gen.py
     if len(sys.argv) > 1:
-        preview(layers, icons + [m.resize((32, 32)) for m in mats.values()], sys.argv[1])
+        preview(layers, icons, sys.argv[1])
     print("ok: armaduras tier 3")

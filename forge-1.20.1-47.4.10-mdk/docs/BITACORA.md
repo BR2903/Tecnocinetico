@@ -1483,3 +1483,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-29 — Claude — La cinetrita se talla, no se funde
 - Es un cristal (lo señaló el usuario): 1 en bruto → 1 Cristal en el Cortapiedras o con el papel de lija de Create. Fuera las recetas de horno y alto horno de la cinetrita en bruto; el polvo sí se cuece (se funde y recristaliza), así que moler sigue duplicando.
 - Textura nueva de la Cinetrita en Bruto (`tools/parts_art.py`), elegida por el usuario entre dos. El Cristal se queda como estaba (vio cuatro alternativas y prefirió el actual).
+
+## 2026-12-29 — Claude — Mineral en bruto y lingotes con dibujo propio; menas de piroxita y nulita
+- Elegidos uno a uno por el usuario, con el hierro y el zinc al lado (`tools/metal_items_gen.py`): inercita, estaño, plomo, titanio, uranio, piroxita y nulita. En bruto: cada uno con su forma. Lingotes con la forma del de hierro, salvo el titanio (bloque alto) y el uranio (pastilla de combustible).
+- Los lingotes con forma vanilla y las pepitas se recolorean al cargar con paletas (`paletted_permutations` en `assets/minecraft/atlases/blocks.json`, `textures/palette/`), sin copiar la textura. Se borra `client/MetalColors` (el teñido de antes) y los `piroxite_ingot.png`/`nullite_ingot.png` que no usaba nadie. `check_models.py` comprueba también las paletas.
+- Titanio de lila a blanco azulado: lingote, en bruto, pepita, mena, bloque y polvo. Bloque y polvo de estaño, a crema.
+- Menas nuevas: piroxita (grietas de lava) y nulita (esquirlas), en `tools/ores_gen.py`. `armor_t3_gen.py` ya no dibuja menas ni lingotes.

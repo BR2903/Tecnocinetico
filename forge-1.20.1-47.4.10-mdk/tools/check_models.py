@@ -13,11 +13,17 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/tecnocinetico"
 import json as _json
 _ATLAS_DIRS = ["block/", "item/"]
+_PALETTED, _MISSING = [], []
 _atlas = ASSETS.parent / "minecraft" / "atlases" / "blocks.json"     # el atlas se amplía en el espacio minecraft
 if _atlas.exists():
     for src in _json.loads(_atlas.read_text(encoding="utf-8")).get("sources", []):
         if src.get("type") == "directory":
             _ATLAS_DIRS.append(src["source"].rstrip("/") + "/")
+        elif src.get("type") == "paletted_permutations":          # texturas recoloreadas al cargar: textura_sufijo
+            _PALETTED += [(t, f"{t}_{k}") for t in src["textures"] for k in src["permutations"]]
+            for p in [src["palette_key"], *src["permutations"].values()]:
+                if p.startswith("tecnocinetico:") and not (ASSETS / "textures" / (p.split(":", 1)[1] + ".png")).exists():
+                    _MISSING.append(f"atlases/blocks.json: falta la paleta {p}")
 
 
 def in_atlas(path):
@@ -25,7 +31,7 @@ def in_atlas(path):
     return any(path.startswith(d) for d in _ATLAS_DIRS)
 
 
-problems = []
+problems = list(_MISSING)
 for path in sorted((ASSETS / "models").rglob("*.json")):
     rel = path.relative_to(ASSETS)
     try:
@@ -47,6 +53,8 @@ for path in sorted((ASSETS / "models").rglob("*.json")):
             elif not in_atlas(tex.split(":", 1)[1]):
                 problems.append(f"{rel}: la textura {tex} no está en el atlas de bloques/objetos (se vería morada y negra; "
                                 f"añade su carpeta a atlases/blocks.json)")
+        elif isinstance(tex, str) and any(tex.startswith(b + "_") for b, _ in _PALETTED) and tex not in [t for _, t in _PALETTED]:
+            problems.append(f"{rel}: la textura recoloreada {tex} no está en atlases/blocks.json")
     for ov in m.get("overrides", []):
         target = ov.get("model", "")
         if target.startswith("tecnocinetico:") and not (ASSETS / "models" / (target.split(":", 1)[1] + ".json")).exists():

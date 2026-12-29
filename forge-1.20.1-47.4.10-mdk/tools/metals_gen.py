@@ -41,8 +41,8 @@ def tag_add(path, values):
 # =================================================================== paletas (oscuro -> brillante)
 RAMPS = {
     "lead": [(22, 24, 34), (52, 56, 74), (88, 94, 118), (132, 140, 166), (190, 198, 220)],          # gris azulado mate
-    "tin": [(40, 40, 40), (98, 100, 98), (160, 164, 160), (212, 216, 210), (248, 250, 244)],         # plata clara
-    "titanium": [(26, 26, 34), (70, 72, 88), (128, 128, 150), (186, 182, 206), (236, 232, 250)],    # gris frío con brillo violáceo
+    "tin": [(44, 41, 35), (95, 91, 80), (150, 144, 128), (208, 203, 188), (251, 250, 242)],         # crema claro
+    "titanium": [(33, 38, 46), (75, 85, 99), (128, 142, 158), (185, 197, 210), (240, 246, 250)],    # blanco azulado
     "uranium": [(14, 26, 10), (40, 74, 26), (90, 150, 40), (160, 220, 70), (225, 255, 160)],        # pecblenda verde que brilla
     "iron": [(40, 34, 30), (110, 100, 94), (170, 160, 152), (214, 206, 198), (245, 240, 236)],
     "gold": [(70, 40, 6), (160, 110, 20), (225, 175, 40), (250, 220, 90), (255, 248, 190)],
@@ -322,7 +322,7 @@ def block_item(name):
 
 
 def vanilla_tinted(name, vanilla):
-    """Modelo con la textura vanilla (capa 0 = tintindex 0): el color lo pone client/MetalColors."""
+    """Modelo con la textura vanilla (capa 0 = tintindex 0): metal_items_gen lo sustituye al final por el dibujo y la paleta de cada metal."""
     jw(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"minecraft:item/{vanilla}"}})
 
 
@@ -429,7 +429,7 @@ def main():
     pickaxe, stone, iron = [], [], []
     for name, cfg in METALS.items():
         ramp = RAMPS[name]
-        # lingote, pepita y en bruto: la textura de hierro vanilla teñida (client/MetalColors), forma idéntica
+        # lingote, pepita y en bruto: provisional; el dibujo y la paleta los pone metal_items_gen al final
         for it, vanilla in ((f"raw_{name}", "raw_iron"), (f"{name}_ingot", "iron_ingot"), (f"{name}_nugget", "iron_nugget")):
             (T / f"item/{it}.png").unlink(missing_ok=True)
             vanilla_tinted(it, vanilla)
@@ -514,3 +514,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import metal_items_gen                                                     # en bruto y lingotes con dibujo propio
+    metal_items_gen.main()

@@ -4,6 +4,35 @@
       "type": "directory",
       "source": "models/armor/3d",
       "prefix": "models/armor/3d/"
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/iron_ingot"
+      ],
+      "palette_key": "tecnocinetico:palette/iron_ingot",
+      "permutations": {
+        "inercita": "tecnocinetico:palette/inercita",
+        "tin": "tecnocinetico:palette/tin",
+        "lead": "tecnocinetico:palette/lead",
+        "titanium": "tecnocinetico:palette/titanium",
+        "uranium": "tecnocinetico:palette/uranium",
+        "piroxite": "tecnocinetico:palette/piroxite",
+        "nullite": "tecnocinetico:palette/nullite"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/iron_nugget"
+      ],
+      "palette_key": "tecnocinetico:palette/iron_nugget",
+      "permutations": {
+        "tin": "tecnocinetico:palette/tin_nugget",
+        "lead": "tecnocinetico:palette/lead_nugget",
+        "titanium": "tecnocinetico:palette/titanium_nugget",
+        "uranium": "tecnocinetico:palette/uranium_nugget"
+      }
     }
   ]
 }
