@@ -24,19 +24,38 @@ public final class CorruptionSpawns {
     private static final Map<EntityType<?>, Supplier<? extends EntityType<? extends Mob>>> REPLACE = Map.of(
             EntityType.ZOMBIE, ModEntities.CORRUPTED,
             EntityType.HUSK, ModEntities.CORRUPTED,
-            EntityType.SKELETON, ModEntities.CORRUPTED_GUNNER,
-            EntityType.STRAY, ModEntities.CORRUPTED_GUNNER,
+            EntityType.SKELETON, ModEntities.CORRUPTED_FRAME,
+            EntityType.STRAY, ModEntities.CORRUPTED_FRAME,
             EntityType.SPIDER, ModEntities.CORRUPTED_SPIDER,
             EntityType.CAVE_SPIDER, ModEntities.CORRUPTED_CAVE_SPIDER,
             EntityType.DROWNED, ModEntities.CORRUPTED_DROWNED,
             EntityType.CREEPER, ModEntities.CORRUPTED_CREEPER);
 
+    /** Parte de los esqueletos que sale como Tirador (el resto, Armazón) y de los zombis que sale como Luchador. */
+    public static final float GUNNERS = 0.4F, BRAWLERS = 0.25F;
+
     private CorruptionSpawns() {}
+
+    /** Lote que ocupa el lugar de ese mob vanilla, o null si se queda como está. */
+    @org.jetbrains.annotations.Nullable
+    public static EntityType<? extends Mob> replacement(EntityType<?> vanilla, net.minecraft.util.RandomSource r) {
+        var to = REPLACE.get(vanilla);
+        if (to == null) {
+            return null;
+        }
+        if (to == ModEntities.CORRUPTED_FRAME && r.nextFloat() < GUNNERS) {
+            return ModEntities.CORRUPTED_GUNNER.get();
+        }
+        if (to == ModEntities.CORRUPTED && r.nextFloat() < BRAWLERS) {
+            return ModEntities.CORRUPTED_BRAWLER.get();
+        }
+        return to.get();
+    }
 
     @SubscribeEvent
     public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
         Mob vanilla = event.getEntity();
-        var to = REPLACE.get(vanilla.getType());
+        var to = replacement(vanilla.getType(), vanilla.getRandom());
         MobSpawnType type = event.getSpawnType();
         if (to == null || type == MobSpawnType.SPAWN_EGG || type == MobSpawnType.COMMAND || type == MobSpawnType.JOCKEY
                 || type == MobSpawnType.CONVERSION || vanilla.isPassenger()
@@ -51,7 +70,7 @@ public final class CorruptionSpawns {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel)) {
             vanilla.discard();
         }
-        Mob mob = to.get().create(event.getLevel().getLevel());
+        Mob mob = to.create(event.getLevel().getLevel());
         if (mob == null) {
             return;
         }

@@ -39,6 +39,8 @@ KINETIC_PIERCE = 0.35        # KineticRounds.PIERCE: ese % del daño atraviesa l
 # ataques de cada enemigo (los que no son el cuerpo a cuerpo de su atributo): nombre -> daño
 ATTACKS = {
     T + 'corrupted_gunner': {'ráfaga': 2.0, 'disparo': 3.0, 'disparo cargado': 11.0},
+    T + 'corrupted_frame': {'clavo (x3)': 3.0},
+    T + 'corrupted_brawler': {'golpe cargado': 10.0},
     T + 'drone': {'ráfaga (x6)': 2.0, 'disparo pesado': 10.0},
     T + 'sentry_turret': {'ráfaga (x8)': 2.5, 'disparo pesado': 14.0},
     T + 'anchor': {'pisotón': 6.0},
@@ -56,7 +58,7 @@ ATTACKS = {
 }
 # en qué etapa se enfrenta cada enemigo
 STAGE = {
-    1: ['corrupted', 'corrupted_gunner', 'corrupted_spider', 'corrupted_cave_spider', 'corrupted_drowned', 'drone', 'sentry_turret',
+    1: ['corrupted', 'corrupted_gunner', 'corrupted_frame', 'corrupted_brawler', 'corrupted_spider', 'corrupted_cave_spider', 'corrupted_drowned', 'drone', 'sentry_turret',
         'swarm_body', 'swarm_wasp', 'hive_node', 'anchor', 'minecraft:zombie', 'minecraft:skeleton'],
     2: ['siege_spider', 'network_watcher', 'swarm_matriarch', 'minecraft:piglin#nether', 'minecraft:piglin_brute#nether',
         'minecraft:zombified_piglin#nether', 'minecraft:blaze#nether', 'minecraft:wither_skeleton#nether', 'slag_mite', 'ash_sentinel'],

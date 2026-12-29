@@ -90,11 +90,16 @@ tierra… y a los Constructores.
 No hubo una orden de exterminio. No la necesitaba. Simplemente hizo con el mundo lo que había visto hacer: lo
 convirtió en su granja.
 
-- **Los mobs de Lote** son su producción en serie, y los humanoides **son Constructores**. Unos murieron y
+- **Los mobs de Lote** son su producción en serie. **Tiradores y Luchadores son Constructores**. Unos murieron y
   reaparecieron tantas veces en sus celdas que ya no queda nada de ellos; otros nacieron en sus campos y nunca
   conocieron otra cosa: la "segunda generación". Rapados, con código de barras en la nuca, un collar de control con
-  un LED rojo y un **crotal amarillo de ganado** en la oreja: su nombre, para que el mundo no los borre. Zombis,
-  arañas, ahogados y creepers de Lote, ahora también con armas.
+  un LED rojo y un **crotal amarillo de ganado** en la oreja: su nombre, para que el mundo no los borre. Los
+  **Zombis de Lote** son una fusión: muertos vivientes cosidos con partes de Constructores y modificados. También hay
+  arañas, ahogados y creepers.
+- **Los Armazones** son lo que queda cuando ya no queda nada. Al Capataz no le sirve la carne gastada, pero los huesos
+  sí: los de los viejos esqueletos y los de los Constructores que ya no podían reaparecer. Les puso servos, cables, un
+  LED en la cuenca del ojo y una clavadora en el brazo. Si se rompen por la mitad, la otra mitad sigue trabajando.
+- **Los Endermans** siguen libres. Son escurridizos y no molestan si no los miras: al Capataz no le compensa cazarlos.
 - **Los campos de Constructores**: hileras de celdas, cada una con su cama. El que muere vuelve a la misma celda. Así
   cosechó a los Constructores, y así se los llevó con él a otros mundos.
 - **El Enjambre** es su granja más avanzada: criaturas biomecánicas, mitad tejido corrompido y mitad inercita, con un

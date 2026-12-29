@@ -151,7 +151,7 @@ public final class CapatazAdaptation {
         if (ranged > 0) {
             modifier(m, Attributes.ARMOR, ARMOR, ranged * 3.0D);
             tag.putInt("AdaptRanged", ranged);
-            if (ranged >= 2 && m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            if (ranged >= 2 && wears(m) && m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 wear(m, EquipmentSlot.HEAD, new ItemStack(ModItems.SCRAP_HELMET.get()));
                 wear(m, EquipmentSlot.CHEST, new ItemStack(ModItems.SCRAP_CHESTPLATE.get()));
             }
@@ -161,7 +161,7 @@ public final class CapatazAdaptation {
             modifier(m, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, 0.3D * melee);
             m.setHealth(m.getMaxHealth());
             tag.putInt("AdaptMelee", melee);
-            if (melee >= 2 && m.getMainHandItem().isEmpty() && m.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+            if (melee >= 2 && wears(m) && m.getMainHandItem().isEmpty() && m.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
                 wear(m, EquipmentSlot.MAINHAND, new ItemStack(ModItems.SCRAP_MACHETE.get()));
             }
         }
@@ -178,6 +178,10 @@ public final class CapatazAdaptation {
                 sl.addFreshEntity(drone);
             }
         }
+    }
+
+    private static boolean wears(Mob m) {
+        return !(m instanceof com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSkin s) || s.wearsScrap();
     }
 
     private static void modifier(Mob m, net.minecraft.world.entity.ai.attributes.Attribute attr, UUID id, double amount) {

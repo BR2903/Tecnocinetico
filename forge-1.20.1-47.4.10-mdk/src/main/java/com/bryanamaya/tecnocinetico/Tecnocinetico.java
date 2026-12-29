@@ -89,6 +89,8 @@ public class Tecnocinetico {
             event.put(ModEntities.ANCHOR.get(), com.bryanamaya.tecnocinetico.entity.custom.AnchorEntity.createAttributes().build());
             event.put(ModEntities.CORRUPTED.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedEntity.createAttributes().build());
             event.put(ModEntities.CORRUPTED_GUNNER.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedGunnerEntity.createAttributes().build());
+            event.put(ModEntities.CORRUPTED_FRAME.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedFrameEntity.createAttributes().build());
+            event.put(ModEntities.CORRUPTED_BRAWLER.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity.createAttributes().build());
             event.put(ModEntities.BANDIT.get(), com.bryanamaya.tecnocinetico.entity.bandit.BanditEntity.createAttributes().build());
             event.put(ModEntities.BANDIT_CHIEF.get(), com.bryanamaya.tecnocinetico.entity.bandit.BanditChiefEntity.createAttributes().build());
             event.put(ModEntities.CORRUPTED_SPIDER.get(), com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSpiderEntity.createAttributes().build());
@@ -325,6 +327,7 @@ public class Tecnocinetico {
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SwarmWaspModel.LAYER,
                     com.bryanamaya.tecnocinetico.entity.client.SwarmWaspModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanModel::createLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.CorruptedFrameRenderer.LAYER, com.bryanamaya.tecnocinetico.entity.client.FrameLayers::create);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.BanditModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.BanditModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.AnchorModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.AnchorModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.CoreFighterModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.CoreFighterModel::createLayer);
@@ -397,6 +400,9 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.ANCHOR.get(), com.bryanamaya.tecnocinetico.entity.client.AnchorRenderer::new);
             event.registerEntityRenderer(ModEntities.CORRUPTED.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanRenderer::new);
             event.registerEntityRenderer(ModEntities.CORRUPTED_GUNNER.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanRenderer::new);
+            event.registerEntityRenderer(ModEntities.CORRUPTED_FRAME.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedFrameRenderer::new);
+            event.registerEntityRenderer(ModEntities.CORRUPTED_BRAWLER.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedHumanRenderer::new);
+            event.registerEntityRenderer(ModEntities.NAIL.get(), com.bryanamaya.tecnocinetico.entity.client.CorruptedFrameRenderer.Nail::new);
             event.registerEntityRenderer(ModEntities.BANDIT.get(), com.bryanamaya.tecnocinetico.entity.client.BanditRenderer::new);
             event.registerEntityRenderer(ModEntities.BANDIT_CHIEF.get(), ctx -> (net.minecraft.client.renderer.entity.EntityRenderer) new com.bryanamaya.tecnocinetico.entity.client.BanditRenderer(ctx));
             event.registerEntityRenderer(ModEntities.CORRUPTED_SPIDER.get(), ctx -> new com.bryanamaya.tecnocinetico.entity.client.CorruptedSpiderRenderer(ctx, 1.15F));

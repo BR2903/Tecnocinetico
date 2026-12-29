@@ -1448,3 +1448,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Horno Eléctrico** (`machine/ElectricFurnaceBlockEntity`): recetas del horno normal; 160 ticks y 6400 FE por objeto. Hasta 3 Bobinas (110/70/40 ticks) y 3 Aislantes (4800/3200/1920 FE). Da experiencia al vaciarlo a mano.
 - **Huesos:** los Lotes sustituyen a los esqueletos del Overworld y ninguno daba huesos. Tirador 0-2, Zombi 25 %. Las lonas y los huesos de esas tablas NO están en `world_structures_gen.py`: si se ejecuta, hay que volver a poner las lonas a mano y pasar `fuel_containers_gen.py`.
 - `tools/fuel_containers_gen.py`, `tools/electric_furnace_gen.py`. GameTests `FuelContainerGameTests`. No visto en el juego.
+
+## 2026-12-29 — Claude — Armazón y Luchador de Lote; Enderman con el diseño del End en todos los mundos
+- **Armazón** (`corrupted_frame`, hereda de `Skeleton`): 60 % de los esqueletos/strays del Overworld (el 40 % sigue siendo Tirador). 18 de vida; 3 clavos (`NailEntity`, 3 de daño, esquivables) con aviso. Al caer, 35 % de las veces pierde las piernas y sigue con 8 de vida (`die` lo intercepta una sola vez; explosiones y `/kill` no). Suelta 1-3 huesos.
+- **Luchador** (`corrupted_brawler`): 25 % de los zombis/husks. Puños (32 de vida, golpe cargado de 10 con 18 ticks de aviso, baja escudos) o escudo (26 de vida, el escudo aguanta 24 de daño de frente; al atacar se abre 14 ticks).
+- También en la cacería del Capataz y en el Corral. `CorruptedSkin.wearsScrap()` evita que la adaptación les ponga chatarra encima del modelo.
+- Los huesos del Tirador bajan a 25 %. Botín: `tools/lote_loot_gen.py`. Modelos: `lote_gen.py` (Luchadores) y `lote_frame_gen.py` (Armazón y clavo).
+- **Enderman:** el modelo del End se usa en todas partes; vida y comportamiento de fuera del End no cambian.
+- GameTests `LoteGameTests`. No visto en el juego.

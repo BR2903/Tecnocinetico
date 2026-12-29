@@ -229,7 +229,7 @@ public class FuelContainerGameTests {
     @GameTest(template = "empty")
     public static void batchesDropBones(GameTestHelper h) {
         var level = h.getLevel();
-        for (String id : new String[]{"corrupted_gunner", "corrupted"}) {
+        for (String id : new String[]{"corrupted_frame", "corrupted_gunner", "corrupted"}) {
             var table = level.getServer().getLootData().getLootTable(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "entities/" + id));
             var params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, EntityType.PIG.create(level))
                     .withParameter(LootContextParams.ORIGIN, h.absolutePos(BlockPos.ZERO).getCenter())
@@ -240,7 +240,7 @@ public class FuelContainerGameTests {
                     n += s.is(Items.BONE) ? s.getCount() : 0;
                 }
             }
-            double each = n / 600.0, want = id.equals("corrupted") ? 0.25 : 1.0;
+            double each = n / 600.0, want = id.equals("corrupted_frame") ? 2.0 : 0.25;
             h.assertTrue(Math.abs(each - want) < 0.15, id + " suelta " + each + " huesos de media (se esperaban " + want + ")");
         }
         h.succeed();

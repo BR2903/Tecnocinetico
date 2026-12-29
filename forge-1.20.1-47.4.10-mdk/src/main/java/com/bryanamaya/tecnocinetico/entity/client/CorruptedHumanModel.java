@@ -36,16 +36,46 @@ public class CorruptedHumanModel<T extends Monster> extends PlayerModel<T> {
         return LoteLayers.lote();
     }
 
+    /** Puños en guardia y golpe cargado (brazo atrás y arriba); con escudo, lo lleva delante del cuerpo. */
+    private void brawler(com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity b, float age) {
+        boolean hitting = attackTime > 0;
+        if (b.isGuard()) {
+            if (b.hasShield() && b.isAggressive() && !hitting) {
+                leftArm.xRot = -0.95F;
+                leftArm.yRot = 0.75F;
+                leftArm.zRot = 0;
+            }
+            return;
+        }
+        if (b.isAggressive() && !hitting) {
+            rightArm.xRot = -1.0F + Mth.sin(age * 0.12F) * 0.06F;
+            leftArm.xRot = -1.0F - Mth.sin(age * 0.12F) * 0.06F;
+            rightArm.yRot = -0.25F;
+            leftArm.yRot = 0.25F;
+        }
+        float c = b.charge(age - b.tickCount);
+        if (c > 0) {
+            float k = 1 - (1 - c) * (1 - c);
+            rightArm.xRot = Mth.lerp(k, rightArm.xRot, -2.9F);
+            rightArm.zRot = Mth.lerp(k, rightArm.zRot, 0.35F);
+            body.yRot = 0.3F * k;
+        }
+    }
+
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         super.setupAnim(e, limbSwing, limbSwingAmount, age, netHeadYaw, headPitch);
         String skin = e instanceof com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSkin s ? s.skinName() : "wanderer";
         var visible = LoteLayers.VISIBLE.getOrDefault(skin, LoteLayers.VISIBLE.get("wanderer"));
         for (int i = 0; i < optional.length; i++) {
-            optional[i].visible = visible.contains(LoteLayers.OPTIONAL[i][1]);
+            String part = LoteLayers.OPTIONAL[i][1];
+            optional[i].visible = visible.contains(part) && (!part.equals("g_shield")
+                    || e instanceof com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity b && b.hasShield());
         }
         boolean armed = !e.getMainHandItem().isEmpty();
-        if (e instanceof CorruptedGunnerEntity && armed && e.isAggressive()) {
+        if (e instanceof com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity b) {
+            brawler(b, age);
+        } else if (e instanceof CorruptedGunnerEntity && armed && e.isAggressive()) {
             if (e.getMainHandItem().getItem() instanceof LongGunItem) {
                 AnimationUtils.animateCrossbowHold(rightArm, leftArm, head, true);       // a dos manos
             } else {

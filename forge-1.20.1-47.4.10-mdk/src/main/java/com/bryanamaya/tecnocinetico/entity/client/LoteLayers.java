@@ -51,7 +51,18 @@ public final class LoteLayers {
             {"head", "d_weed1"},
             {"right_arm", "d_weed2"},
             {"left_arm", "d_weed3"},
-            {"body", "d_weed4"}
+            {"body", "d_weed4"},
+            {"head", "b_mask"},
+            {"body", "b_pack"},
+            {"right_arm", "b_pad0"},
+            {"right_arm", "b_fist0"},
+            {"left_arm", "b_pad1"},
+            {"left_arm", "b_fist1"},
+            {"head", "g_helm"},
+            {"body", "g_vest"},
+            {"body", "g_plate"},
+            {"left_arm", "g_shield"},
+            {"right_arm", "g_pad"}
     };
 
     /** Piezas visibles en cada variante (nombre de la piel). */
@@ -61,7 +72,9 @@ public final class LoteLayers {
             "crystal", java.util.Set.of("collar", "ear_tag", "p_arm", "p_faceplate", "p_ribs", "p_shoulder", "spine_port"),
             "raider", java.util.Set.of("collar", "ear_tag", "r_bandolier", "r_coat_l", "r_coat_r", "r_hood", "r_hood_back", "r_hood_l", "r_hood_r", "r_mask", "r_pad", "spine_port"),
             "soldier", java.util.Set.of("collar", "ear_tag", "s_helmet", "s_knee0", "s_knee1", "s_pad0", "s_pad1", "s_vest", "s_visor", "spine_port"),
-            "drowned", java.util.Set.of("collar", "d_hose", "d_mask", "d_tank0", "d_tank1", "d_weed0", "d_weed1", "d_weed2", "d_weed3", "d_weed4", "ear_tag"));
+            "drowned", java.util.Set.of("collar", "d_hose", "d_mask", "d_tank0", "d_tank1", "d_weed0", "d_weed1", "d_weed2", "d_weed3", "d_weed4", "ear_tag"),
+            "breaker", java.util.Set.of("b_fist0", "b_fist1", "b_mask", "b_pack", "b_pad0", "b_pad1", "collar", "ear_tag"),
+            "guard", java.util.Set.of("collar", "ear_tag", "g_helm", "g_pad", "g_plate", "g_shield", "g_vest", "spine_port"));
 
     public static LayerDefinition lote() {
         var mesh = net.minecraft.client.model.PlayerModel.createMesh(CubeDeformation.NONE, false);
@@ -112,6 +125,17 @@ public final class LoteLayers {
         var d_weed2 = right_arm.addOrReplaceChild("d_weed2", CubeListBuilder.create().texOffs(64, 96).addBox(-0.400000F, -2.500000F, -0.200000F, 0.800000F, 5.000000F, 0.400000F), PartPose.offsetAndRotation(-3.200000F, 2.500000F, 0.800000F, 0.000000F, 0.000000F, 0.000000F));
         var d_weed3 = left_arm.addOrReplaceChild("d_weed3", CubeListBuilder.create().texOffs(64, 96).addBox(-0.400000F, -2.000000F, -0.200000F, 0.800000F, 4.000000F, 0.400000F), PartPose.offsetAndRotation(3.200000F, 4.000000F, -1.000000F, 0.000000F, 0.000000F, 0.000000F));
         var d_weed4 = body.addOrReplaceChild("d_weed4", CubeListBuilder.create().texOffs(64, 96).addBox(-0.400000F, -2.000000F, -0.200000F, 0.800000F, 4.000000F, 0.400000F), PartPose.offsetAndRotation(-3.200000F, 9.500000F, -2.300000F, 0.000000F, 0.000000F, 0.000000F));
+        var b_mask = head.addOrReplaceChild("b_mask", CubeListBuilder.create().texOffs(64, 32).addBox(-4.300000F, -3.800000F, -0.600000F, 8.600000F, 7.600000F, 1.200000F).texOffs(0, 64).addBox(-3.200000F, -2.000000F, -1.000000F, 6.400000F, 2.200000F, 0.600000F).texOffs(96, 64).addBox(-2.400000F, -1.200000F, -1.200000F, 4.800000F, 0.600000F, 0.400000F).texOffs(64, 32).addBox(-2.600000F, 2.800000F, -0.900000F, 5.200000F, 1.800000F, 1.400000F).texOffs(64, 96).addBox(-4.700000F, -2.400000F, 0.400000F, 9.400000F, 1.200000F, 8.400000F), PartPose.offsetAndRotation(0.000000F, -3.600000F, -4.600000F, 0.000000F, 0.000000F, 0.000000F));
+        var b_pack = body.addOrReplaceChild("b_pack", CubeListBuilder.create().texOffs(64, 0).addBox(-3.300000F, -3.500000F, -1.600000F, 6.600000F, 7.000000F, 3.200000F).texOffs(64, 64).addBox(-3.000000F, -1.000000F, 1.600000F, 6.000000F, 1.000000F, 0.300000F).texOffs(96, 64).addBox(-0.700000F, 1.000000F, 1.600000F, 1.400000F, 1.400000F, 0.400000F).texOffs(0, 64).addBox(-3.000000F, -5.000000F, -0.800000F, 1.600000F, 2.000000F, 1.600000F).texOffs(0, 64).addBox(1.400000F, -5.000000F, -0.800000F, 1.600000F, 2.000000F, 1.600000F), PartPose.offsetAndRotation(0.000000F, 5.000000F, 3.700000F, 0.000000F, 0.000000F, 0.000000F));
+        var b_pad0 = right_arm.addOrReplaceChild("b_pad0", CubeListBuilder.create().texOffs(64, 0).addBox(-2.500000F, -1.200000F, -2.700000F, 5.000000F, 2.400000F, 5.400000F).texOffs(64, 64).addBox(-2.600000F, 0.400000F, -2.800000F, 5.200000F, 0.700000F, 5.600000F), PartPose.offsetAndRotation(-1.300000F, -2.000000F, 0.000000F, 0.000000F, 0.000000F, -0.150000F));
+        var b_fist0 = right_arm.addOrReplaceChild("b_fist0", CubeListBuilder.create().texOffs(64, 0).addBox(-2.800000F, -2.500000F, -2.900000F, 5.600000F, 5.000000F, 5.800000F).texOffs(0, 64).addBox(-3.000000F, -2.900000F, -3.000000F, 6.000000F, 1.000000F, 6.000000F).texOffs(64, 64).addBox(-2.900000F, 0.200000F, -3.000000F, 5.800000F, 0.800000F, 6.000000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, -2.300000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, -0.600000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, 1.100000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(-2.900000F, -7.600000F, -2.000000F, 1.000000F, 5.400000F, 1.000000F).texOffs(0, 64).addBox(-2.900000F, -7.600000F, 1.000000F, 1.000000F, 5.400000F, 1.000000F).texOffs(96, 64).addBox(-3.150000F, -1.200000F, -0.600000F, 0.500000F, 1.200000F, 1.200000F), PartPose.offsetAndRotation(-1.000000F, 8.600000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
+        var b_pad1 = left_arm.addOrReplaceChild("b_pad1", CubeListBuilder.create().texOffs(64, 0).addBox(-2.500000F, -1.200000F, -2.700000F, 5.000000F, 2.400000F, 5.400000F).texOffs(64, 64).addBox(-2.600000F, 0.400000F, -2.800000F, 5.200000F, 0.700000F, 5.600000F), PartPose.offsetAndRotation(1.300000F, -2.000000F, 0.000000F, 0.000000F, 0.000000F, 0.150000F));
+        var b_fist1 = left_arm.addOrReplaceChild("b_fist1", CubeListBuilder.create().texOffs(64, 0).addBox(-2.800000F, -2.500000F, -2.900000F, 5.600000F, 5.000000F, 5.800000F).texOffs(0, 64).addBox(-3.000000F, -2.900000F, -3.000000F, 6.000000F, 1.000000F, 6.000000F).texOffs(64, 64).addBox(-2.900000F, 0.200000F, -3.000000F, 5.800000F, 0.800000F, 6.000000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, -2.300000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, -0.600000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(-2.300000F, 2.400000F, 1.100000F, 4.600000F, 1.400000F, 1.200000F).texOffs(0, 64).addBox(1.900000F, -7.600000F, -2.000000F, 1.000000F, 5.400000F, 1.000000F).texOffs(0, 64).addBox(1.900000F, -7.600000F, 1.000000F, 1.000000F, 5.400000F, 1.000000F).texOffs(96, 64).addBox(2.650000F, -1.200000F, -0.600000F, 0.500000F, 1.200000F, 1.200000F), PartPose.offsetAndRotation(1.000000F, 8.600000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
+        var g_helm = head.addOrReplaceChild("g_helm", CubeListBuilder.create().texOffs(64, 0).addBox(-4.500000F, -1.100000F, -4.500000F, 9.000000F, 2.200000F, 9.000000F).texOffs(64, 0).addBox(-4.700000F, 0.800000F, -0.600000F, 9.400000F, 3.600000F, 5.400000F).texOffs(0, 64).addBox(-3.000000F, 1.000000F, -5.000000F, 0.800000F, 6.200000F, 0.600000F).texOffs(0, 64).addBox(-0.400000F, 1.000000F, -5.000000F, 0.800000F, 6.200000F, 0.600000F).texOffs(0, 64).addBox(2.200000F, 1.000000F, -5.000000F, 0.800000F, 6.200000F, 0.600000F).texOffs(0, 64).addBox(-3.800000F, 6.400000F, -5.100000F, 7.600000F, 0.800000F, 0.700000F), PartPose.offsetAndRotation(0.000000F, -7.800000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
+        var g_vest = body.addOrReplaceChild("g_vest", CubeListBuilder.create().texOffs(64, 96).addBox(-4.500000F, -2.500000F, -2.600000F, 9.000000F, 5.000000F, 5.200000F), PartPose.offsetAndRotation(0.000000F, 4.500000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
+        var g_plate = body.addOrReplaceChild("g_plate", CubeListBuilder.create().texOffs(64, 0).addBox(-3.000000F, -2.300000F, -0.400000F, 6.000000F, 4.600000F, 0.800000F), PartPose.offsetAndRotation(0.000000F, 4.400000F, -2.800000F, 0.000000F, 0.000000F, 0.000000F));
+        var g_shield = left_arm.addOrReplaceChild("g_shield", CubeListBuilder.create().texOffs(64, 0).addBox(0.000000F, -8.000000F, -5.000000F, 1.000000F, 17.000000F, 10.000000F).texOffs(64, 64).addBox(0.900000F, -5.000000F, -4.000000F, 0.500000F, 5.000000F, 8.000000F).texOffs(0, 64).addBox(-0.300000F, -8.300000F, -5.300000F, 1.700000F, 17.600000F, 1.000000F).texOffs(0, 64).addBox(-0.300000F, -8.300000F, 4.300000F, 1.700000F, 17.600000F, 1.000000F).texOffs(96, 64).addBox(1.000000F, 4.000000F, -0.800000F, 0.600000F, 1.600000F, 1.600000F), PartPose.offsetAndRotation(3.600000F, 5.000000F, -0.600000F, 0.000000F, 0.000000F, 0.000000F));
+        var g_pad = right_arm.addOrReplaceChild("g_pad", CubeListBuilder.create().texOffs(64, 0).addBox(-2.500000F, -1.000000F, -2.700000F, 5.000000F, 2.000000F, 5.400000F), PartPose.offsetAndRotation(-1.200000F, -2.200000F, 0.000000F, 0.000000F, 0.000000F, -0.150000F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 }

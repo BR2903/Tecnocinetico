@@ -87,11 +87,9 @@ def main():
 
     # los Lotes sustituyen a los esqueletos en el Overworld: sin esto no había huesos
     loot = RES / "data/tecnocinetico/loot_tables/entities"
-    looting = {"function": "minecraft:looting_enchant", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}
-    bones = {"corrupted_gunner": {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "weight": 1, "functions": [
-                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}}, looting]}]},
-             "corrupted": {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance_with_looting", "chance": 0.25, "looting_multiplier": 0.1}],
-                           "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "weight": 1}]}}
+    rare = {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance_with_looting", "chance": 0.25, "looting_multiplier": 0.1}],
+            "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "weight": 1}]}
+    bones = {"corrupted_gunner": rare, "corrupted": rare}                     # los Armazones dan más (lote_loot_gen.py)
     for mob, pool in bones.items():
         d = json.loads((loot / f"{mob}.json").read_text(encoding="utf-8"))
         d["pools"] = [p for p in d["pools"] if p["entries"][0].get("name") != "minecraft:bone"] + [pool]

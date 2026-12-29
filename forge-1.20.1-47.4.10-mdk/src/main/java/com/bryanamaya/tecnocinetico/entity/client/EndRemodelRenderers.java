@@ -50,7 +50,7 @@ public final class EndRemodelRenderers {
         return ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/end_remodel/" + name + ".png");
     }
 
-    /** El aspecto corrupto se usa solo en el End. */
+    /** El Shulker usa el aspecto corrupto solo en el End. */
     public static boolean inEnd(Entity e) {
         return e.level() != null && e.level().dimension() == Level.END || com.bryanamaya.tecnocinetico.entity.MobVariants.is(e, com.bryanamaya.tecnocinetico.entity.MobVariants.END);
     }
@@ -69,33 +69,20 @@ public final class EndRemodelRenderers {
 
     // ------------------------------------------------------------------ enderman
 
-    /** Enderman: los ojos vanilla solo fuera del End; dentro, el brillo magenta de sus ojos y líneas de datos. */
+    /** Enderman: el diseño del mod en todos los mundos (usuario, 2026-12-29). Solo el aspecto: fuera del End sigue siendo neutral. */
     public static final class Endermen extends EndermanRenderer {
-        private final EndermanModel<EnderMan> vanilla, remodel;
-        private final ResourceLocation texture = tex("enderman");
+        private static final ResourceLocation TEXTURE = tex("enderman");
 
         Endermen(EntityRendererProvider.Context ctx) {
             super(ctx);
-            this.vanilla = model;
-            this.remodel = new EndermanModel<>(ctx.bakeLayer(ENDERMAN));
-            layers.replaceAll(l -> l instanceof EnderEyesLayer<?> eyes ? new OutsideEnd<>(this, castEyes(eyes)) : l);
+            this.model = new EndermanModel<>(ctx.bakeLayer(ENDERMAN));
+            layers.removeIf(l -> l instanceof EnderEyesLayer<?>);
             addLayer(new Glow<>(this, GlowMask.eyes(tex("enderman_glow")), e -> e.isCreepy() ? 1.0F : 0.75F));
-        }
-
-        @SuppressWarnings("unchecked")
-        private static RenderLayer<EnderMan, EndermanModel<EnderMan>> castEyes(EnderEyesLayer<?> eyes) {
-            return (RenderLayer<EnderMan, EndermanModel<EnderMan>>) (RenderLayer<?, ?>) eyes;
-        }
-
-        @Override
-        public void render(EnderMan e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            model = inEnd(e) ? remodel : vanilla;                             // antes de que el vanilla marque carrying/creepy
-            super.render(e, yaw, partial, pose, buffers, light);
         }
 
         @Override
         public ResourceLocation getTextureLocation(EnderMan e) {
-            return inEnd(e) ? texture : super.getTextureLocation(e);
+            return TEXTURE;
         }
     }
 
@@ -156,7 +143,7 @@ public final class EndRemodelRenderers {
 
     // ------------------------------------------------------------------ capas
 
-    /** Capa emisiva solo dentro del End. */
+    /** Capa emisiva del enderman. */
     private static final class Glow<T extends EnderMan, M extends EndermanModel<T>> extends RenderLayer<T, M> {
         private final RenderType type;
         private final java.util.function.Function<T, Float> brightness;
@@ -170,29 +157,11 @@ public final class EndRemodelRenderers {
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float swing, float amount, float partial,
                            float age, float yaw, float pitch) {
-            if (!inEnd(e) || e.isInvisible()) {
+            if (e.isInvisible()) {
                 return;
             }
             float b = brightness.apply(e);
             GlowMask.render(getParentModel(), type, pose, buffers, b, b, b, 1.0F);
-        }
-    }
-
-    /** Envuelve una capa vanilla para que solo se dibuje fuera del End. */
-    private static final class OutsideEnd<T extends EnderMan, M extends EndermanModel<T>> extends RenderLayer<T, M> {
-        private final RenderLayer<T, M> inner;
-
-        OutsideEnd(RenderLayerParent<T, M> parent, RenderLayer<T, M> inner) {
-            super(parent);
-            this.inner = inner;
-        }
-
-        @Override
-        public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float swing, float amount, float partial,
-                           float age, float yaw, float pitch) {
-            if (!inEnd(e)) {
-                inner.render(pose, buffers, light, e, swing, amount, partial, age, yaw, pitch);
-            }
         }
     }
 }

@@ -102,6 +102,23 @@ public class ModEntities {
                     .sized(0.6f, 1.95f)
                     .clientTrackingRange(8)
                     .build("corrupted_gunner"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedFrameEntity>> CORRUPTED_FRAME =
+            ENTITY_TYPES.register("corrupted_frame", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedFrameEntity>of(com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedFrameEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(8)
+                    .build("corrupted_frame"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity>> CORRUPTED_BRAWLER =
+            ENTITY_TYPES.register("corrupted_brawler", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity>of(com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedBrawlerEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(8)
+                    .build("corrupted_brawler"));
+    /** Clavo de la clavadora del Armazón. */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.corrupted.NailEntity>> NAIL =
+            ENTITY_TYPES.register("nail", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.corrupted.NailEntity>of(com.bryanamaya.tecnocinetico.entity.corrupted.NailEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .build("nail"));
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSpiderEntity>> CORRUPTED_SPIDER =
             ENTITY_TYPES.register("corrupted_spider", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSpiderEntity>of(com.bryanamaya.tecnocinetico.entity.corrupted.CorruptedSpiderEntity::new, MobCategory.MONSTER)
                     .sized(1.6f, 1.0f)

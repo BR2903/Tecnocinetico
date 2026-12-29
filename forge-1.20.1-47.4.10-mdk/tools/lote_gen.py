@@ -1,7 +1,7 @@
 """Humanoides de Lote (zombis, tiradores y ahogados fabricados por el Capataz): pieles, relieve, capa Java y vista previa.
 
 Salida:
-  textures/entity/remodel/corrupted/{wanderer,worker,crystal,raider,soldier,drowned}.png (+ _glow.png)
+  textures/entity/remodel/corrupted/{wanderer,worker,crystal,raider,soldier,drowned,breaker,guard}.png (+ _glow.png)
       atlas 128x128: piel de jugador 64x64 arriba a la izquierda + materiales del relieve (propios de cada variante)
   src/main/java/.../entity/client/LoteLayers.java   (malla del modelo y qué piezas lleva cada variante)
   build/lote/lote.png                                (vista previa, frente y espalda)
@@ -409,8 +409,55 @@ def drowned():
     return s
 
 
+def breaker():
+    """A: mono de trabajo sucio, careta de soldar y puños hidráulicos."""
+    s = LSkin(83)
+    lote_head(s, mask_mouth=True)
+    denim, leather = ramp_of((62, 72, 92)), ramp_of((104, 74, 48))
+
+    def body(face, x, y, w, h):
+        if face == "bottom":
+            return denim[0]
+        if face == "front" and 1 <= x <= 6 and y >= 2:
+            if y == 2 or x in (1, 6):
+                return leather[0]
+            return leather[2] if (x * 5 + y * 3) % 11 == 0 else leather[1]   # delantal de cuero
+        if face == "back" and x in (2, 5) and y < 8:
+            return leather[1]
+        if face == "back" and y == 8:
+            return leather[0]
+        return shade(denim, face, x, y, w, h, s.r, .12)
+    s.put(BODY, body)
+    number(s, BODY, "back", 1, 3, (206, 206, 200))
+    for a in (R_ARM, L_ARM):
+        sleeved_arm(s, a, denim, ASH, 5, s.r)
+    legs(s, denim, s.r, boot_rows=4, knee=[(60, 44, 30), (84, 62, 42)])
+    return s
+
+
+def guard():
+    """B: sudadera, casco y escudo hechos con una señal y chatarra; machete en la mano."""
+    s = LSkin(97)
+    lote_head(s)
+    wool, pants = ramp_of((112, 52, 44)), ramp_of((64, 60, 54))
+
+    def body(face, x, y, w, h):
+        if face == "bottom":
+            return wool[0]
+        if y >= 10:
+            return (44, 38, 34)
+        if face == "front" and 2 <= x <= 5 and 7 <= y <= 9:
+            return wool[0] if y == 7 else wool[1]
+        return shade(wool, face, x, y, w, h, s.r, .16)
+    s.put(BODY, body)
+    sleeved_arm(s, R_ARM, wool, ASH, 8, s.r)
+    sleeved_arm(s, L_ARM, wool, ASH, 9, s.r, glove=[(36, 34, 34), (52, 50, 48)])
+    legs(s, pants, s.r, boot_rows=3)
+    return s
+
+
 SKINS = {"wanderer": wanderer, "worker": worker, "crystal": crystal, "raider": raider, "soldier": soldier,
-         "drowned": drowned}
+         "drowned": drowned, "breaker": breaker, "guard": guard}
 
 # material principal y de acento de cada variante (para el relieve)
 MATS = {
@@ -420,6 +467,8 @@ MATS = {
     "raider": {"main": (66, 50, 40), "accent": (92, 70, 46), "kind": "leather"},
     "soldier": {"main": (82, 88, 80), "accent": (66, 70, 64), "kind": "canvas"},
     "drowned": {"main": (34, 42, 46), "accent": (46, 92, 56), "kind": "weed"},
+    "breaker": {"main": (92, 96, 100), "accent": (104, 74, 48), "kind": "leather"},
+    "guard": {"main": (96, 88, 74), "accent": (84, 60, 40), "kind": "leather"},
 }
 
 
@@ -604,6 +653,43 @@ def rig():
                                          ("right_arm", (-3.2, 2.5, 0.8), 5), ("left_arm", (3.2, 4, -1), 4),
                                          ("body", (-3.2, 9.5, -2.3), 4))):
         panel(r, f"d_weed{i}", parent, at, (0.8, h, 0.4), material="l_accent")
+    # --- luchador de puños: careta de soldar, compresor a la espalda, hombreras y puños hidráulicos
+    mask = panel(r, "b_mask", "head", (0, -3.6, -4.6), (8.6, 7.6, 1.2), material="l_main")
+    r.cube(mask, "l_dark", (-3.2, -2, -1), (6.4, 2.2, .6))
+    r.cube(mask, "l_led", (-2.4, -1.2, -1.2), (4.8, .6, .4))              # rendija LED
+    r.cube(mask, "l_main", (-2.6, 2.8, -.9), (5.2, 1.8, 1.4))
+    r.cube(mask, "l_accent", (-4.7, -2.4, .4), (9.4, 1.2, 8.4))           # correa
+    comp = panel(r, "b_pack", "body", (0, 5, 3.7), (6.6, 7, 3.2), material="l_steel")
+    r.cube(comp, "l_tag", (-3, -1, 1.6), (6, 1, .3))
+    r.cube(comp, "l_led", (-.7, 1, 1.6), (1.4, 1.4, .4))
+    for s in (-1, 1):
+        r.cube(comp, "l_dark", (s * 2.2 - .8, -5, -.8), (1.6, 2, 1.6))
+    for i, (n, s) in enumerate((("right_arm", -1), ("left_arm", 1))):
+        pad = panel(r, f"b_pad{i}", n, (s * 1.3, -2, 0), (5, 2.4, 5.4), (0, 0, s * .15), "l_steel")
+        r.cube(pad, "l_tag", (-2.6, .4, -2.8), (5.2, .7, 5.6))
+        fist = panel(r, f"b_fist{i}", n, (s, 8.6, 0), (5.6, 5, 5.8), material="l_steel")
+        r.cube(fist, "l_dark", (-3, -2.9, -3), (6, 1, 6))
+        r.cube(fist, "l_tag", (-2.9, .2, -3), (5.8, .8, 6))
+        for z in (-2.3, -.6, 1.1):
+            r.cube(fist, "l_dark", (-2.3, 2.4, z), (4.6, 1.4, 1.2))       # nudillos
+        for z in (-1.5, 1.5):
+            r.cube(fist, "l_dark", (s * 2.4 - .5, -7.6, z - .5), (1, 5.4, 1))   # pistones
+        r.cube(fist, "l_led", (s * 2.9 - .25, -1.2, -.6), (.5, 1.2, 1.2))
+    # --- luchador de escudo: casco con rejilla, peto, escudo de chapa (desaparece al romperse) y hombrera
+    grid = panel(r, "g_helm", "head", (0, -7.8, 0), (9, 2.2, 9), material="l_steel")
+    r.cube(grid, "l_steel", (-4.7, .8, -.6), (9.4, 3.6, 5.4))
+    for x in (-2.6, 0, 2.6):
+        r.cube(grid, "l_dark", (x - .4, 1, -5), (.8, 6.2, .6))
+    r.cube(grid, "l_dark", (-3.8, 6.4, -5.1), (7.6, .8, .7))
+    panel(r, "g_vest", "body", (0, 4.5, 0), (9, 5, 5.2), material="l_accent")
+    panel(r, "g_plate", "body", (0, 4.4, -2.8), (6, 4.6, .8), material="l_steel")
+    shield = r.part("g_shield", "left_arm", (3.6, 5, -.6))
+    r.cube(shield, "l_steel", (0, -8, -5), (1, 17, 10))
+    r.cube(shield, "l_tag", (.9, -5, -4), (.5, 5, 8))                     # trozo de señal amarilla
+    for z in (-5.3, 4.3):
+        r.cube(shield, "l_dark", (-.3, -8.3, z), (1.7, 17.6, 1))
+    r.cube(shield, "l_led", (1, 4, -.8), (.6, 1.6, 1.6))
+    panel(r, "g_pad", "right_arm", (-1.2, -2.2, 0), (5, 2, 5.4), (0, 0, -.15), "l_steel")
     return r
 
 
@@ -616,6 +702,8 @@ VISIBLE = {
     "soldier": COMMON | {"s_helmet", "s_visor", "s_vest", "s_pad0", "s_pad1", "s_knee0", "s_knee1"},
     "drowned": (COMMON - {"spine_port"}) | {"d_mask", "d_tank0", "d_tank1", "d_hose", "d_weed0", "d_weed1",
                                             "d_weed2", "d_weed3", "d_weed4"},
+    "breaker": (COMMON - {"spine_port"}) | {"b_mask", "b_pack", "b_pad0", "b_pad1", "b_fist0", "b_fist1"},
+    "guard": COMMON | {"g_helm", "g_vest", "g_plate", "g_shield", "g_pad"},
 }
 
 
@@ -715,7 +803,7 @@ def flattened(name):
 
 
 LABELS = {"wanderer": "Zombi de Lote", "worker": "Zombi obrero", "crystal": "Prototipo", "raider": "Tirador saqueador",
-          "soldier": "Tirador soldado", "drowned": "Ahogado de Lote"}
+          "soldier": "Tirador soldado", "drowned": "Ahogado de Lote", "breaker": "Luchador (puños)", "guard": "Luchador (escudo)"}
 
 
 def sheet(names):
@@ -743,7 +831,7 @@ def sheet(names):
             tile.paste(pic, ((220 - pic.width) // 2, 40 + (300 - pic.height) // 2))
             ImageDraw.Draw(tile).text((10, 8), LABELS[name] + (" (espalda)" if yaw == 25 else ""), font=font, fill="#dbe4e5")
             tiles.append(tile)
-    out = Image.new("RGB", (220 * 6, 350 * 2), (34, 39, 45))
+    out = Image.new("RGB", (220 * 6, 350 * ((len(tiles) + 5) // 6)), (34, 39, 45))
     for i, t in enumerate(tiles):
         out.paste(t, ((i % 6) * 220, (i // 6) * 350))
     OUT.mkdir(parents=True, exist_ok=True)

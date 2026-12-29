@@ -227,7 +227,8 @@ public final class CapatazGames {
             }
             int roll = r.nextInt(10);
             EntityType<? extends Mob> type = water ? ModEntities.CORRUPTED_DROWNED.get()
-                    : roll < 5 ? ModEntities.CORRUPTED.get() : roll < 7 ? ModEntities.CORRUPTED_GUNNER.get()
+                    : roll < 3 ? ModEntities.CORRUPTED.get() : roll < 5 ? ModEntities.CORRUPTED_BRAWLER.get()
+                    : roll < 6 ? ModEntities.CORRUPTED_GUNNER.get() : roll < 7 ? ModEntities.CORRUPTED_FRAME.get()
                     : roll < 9 ? ModEntities.CORRUPTED_SPIDER.get() : ModEntities.CORRUPTED_CREEPER.get();
             Mob m = type.create(level);
             if (m == null) {

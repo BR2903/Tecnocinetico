@@ -118,6 +118,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.SPECTATOR_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_GUNNER_SPAWN_EGG.get());
+                        out.accept(ModItems.CORRUPTED_FRAME_SPAWN_EGG.get());
+                        out.accept(ModItems.CORRUPTED_BRAWLER_SPAWN_EGG.get());
                         out.accept(ModItems.BANDIT_SPAWN_EGG.get());
                         out.accept(ModItems.BANDIT_CHIEF_SPAWN_EGG.get());
                         out.accept(ModItems.CORRUPTED_SPIDER_SPAWN_EGG.get());

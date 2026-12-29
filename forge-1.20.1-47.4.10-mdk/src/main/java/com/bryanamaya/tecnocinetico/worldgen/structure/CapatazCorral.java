@@ -204,7 +204,10 @@ public final class CapatazCorral {
 
     private static void guards(WastelandSitePiece.Ctx c) {
         net.minecraft.core.BlockPos home = c.pos(20, 1, MID);
-        for (double[] p : new double[][]{{12.5, 16.5}, {27.5, 20.5}, {20.5, 15.5}, {16.5, 20.5}}) {
+        for (double[] p : new double[][]{{12.5, 16.5}, {27.5, 20.5}}) {
+            c.spawn(ModEntities.CORRUPTED_BRAWLER.get(), p[0], 1, p[1], m -> m.restrictTo(home, 14));
+        }
+        for (double[] p : new double[][]{{20.5, 15.5}, {16.5, 20.5}}) {
             c.spawn(ModEntities.CORRUPTED.get(), p[0], 1, p[1], m -> m.restrictTo(home, 14));
         }
         for (double[] p : new double[][]{{9.5, 6.5}, {31.5, 30.5}}) {
