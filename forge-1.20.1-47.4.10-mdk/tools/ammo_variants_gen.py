@@ -47,6 +47,7 @@ VARIANTS = [
     ("guided_rocket", "kinetic_rocket", lambda c: shift(c, CYAN, 0.7, 1.05) if is_red(c) else c),        # ojiva de cinetrita
     ("guided_rocket", "seeker_rocket", lambda c: shift(c, PURPLE, 0.6, 1.1) if is_red(c) else c),        # ojiva con buscador
     ("kinetic_rifle_round", "seeker_rifle_round", lambda c: shift(c, PURPLE, 0.75, 1.05) if is_cyan(c) else c),
+    ("dash_thruster", "blink_thruster", lambda c: shift(c, PURPLE, 0.6, 1.1) if is_cyan(c) else shift(c, PURPLE, 0.22, 1.25)),   # carcasa de nulita
     ("fuel_canister", "kinetic_fuel_canister", lambda c: shift(c, CYAN, 0.55, 0.75) if is_red(c) else c),  # depósito teñido
 ]
 

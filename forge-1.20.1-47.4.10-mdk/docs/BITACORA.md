@@ -1456,3 +1456,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Los huesos del Tirador bajan a 25 %. Botín: `tools/lote_loot_gen.py`. Modelos: `lote_gen.py` (Luchadores) y `lote_frame_gen.py` (Armazón y clavo).
 - **Enderman:** el modelo del End se usa en todas partes; vida y comportamiento de fuera del End no cambian.
 - GameTests `LoteGameTests`. No visto en el juego.
+
+## 2026-12-29 — Claude — Nulita: habilidad con la Z, pasiva sin teletransporte e Impulsor de Nulita
+- **Pasiva:** 15 % de que un ataque no haga nada, con sonido y partículas pero sin mover al jugador; +10 % de velocidad con el conjunto.
+- **Z (Desfase):** 15 s sin que ningún ataque haga efecto; el golpe teletransporta 3-6 bloques como mucho una vez por segundo, a suelo firme, sin lava ni paredes en medio. 90 s de enfriamiento desde que acaba. Indicador junto a la barra rápida. No protege del vacío, caídas, fuego ni hambre. Morir reinicia el enfriamiento.
+- **Impulsor de Nulita** (`blink_thruster`): 6 bloques, 1,5 s, sin batería (el Cargador no lo acepta); el EMP sí lo apaga.
+- GameTests `NulliteGameTests`. No visto en el juego.
+- `hackedMachineHurtsItsKindForThePlayer` fallaba a veces: el segundo dron podía caer en un chunk vecino inactivo (el servidor de pruebas elige sitio al azar); ahora van los dos en el mismo.
+- Un `FakePlayer` conserva los 60 ticks de invulnerabilidad de recién aparecido (no los gasta): en pruebas de daño hay que quitárselos (ver `NulliteGameTests.onPlatform`).

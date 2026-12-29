@@ -27,7 +27,7 @@ public final class DashClient {
         if (now < lastDash) {                                                   // otro mundo con el reloj por detrás
             lastDash = -100;
         }
-        if (now - lastDash < DashEvents.COOLDOWN || DashEvents.thruster(p).isEmpty()) {
+        if (DashEvents.thruster(p).isEmpty() || now - lastDash < DashEvents.cooldown(DashEvents.thruster(p))) {
             return;
         }
         lastDash = now;
@@ -39,13 +39,17 @@ public final class DashClient {
             Vec3 f = Vec3.directionFromRotation(0, p.getYRot()), l = Vec3.directionFromRotation(0, p.getYRot() - 90.0F);
             dir = f.scale(fwd).add(l.scale(side)).normalize();
         }
+        if (DashEvents.isBlink(DashEvents.thruster(p))) {
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.DashPacket((float) dir.x, (float) dir.z));   // teletransporta el servidor
+            return;
+        }
         Vec3 v = p.getDeltaMovement();
         double up = p.onGround() ? 0.22 : Math.max(v.y, 0.08);
         p.setDeltaMovement(dir.x * 1.15, up, dir.z * 1.15);
         for (int i = 0; i < 10; i++) {
             p.level().addParticle(ParticleTypes.CLOUD, p.getX() - dir.x * i * 0.15, p.getY() + 0.3, p.getZ() - dir.z * i * 0.15, 0, 0.01, 0);
         }
-        ModNetwork.CHANNEL.sendToServer(new ModNetwork.DashPacket());
+        ModNetwork.CHANNEL.sendToServer(new ModNetwork.DashPacket((float) dir.x, (float) dir.z));
     }
 
     public static void reset() {
@@ -57,6 +61,6 @@ public final class DashClient {
         if (p.level().getGameTime() < lastDash) {
             return 0.0F;
         }
-        return Math.max(0.0F, 1.0F - (p.level().getGameTime() - lastDash) / (float) DashEvents.COOLDOWN);
+        return Math.max(0.0F, 1.0F - (p.level().getGameTime() - lastDash) / (float) DashEvents.cooldown(DashEvents.thruster(p)));
     }
 }

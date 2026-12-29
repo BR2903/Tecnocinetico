@@ -89,7 +89,8 @@ public class NetworkHackGameTests {
         var a = ModEntities.DRONE.get().create(level);
         var b = ModEntities.DRONE.get().create(level);
         a.moveTo(base.x, base.y, base.z, 0, 0);
-        b.moveTo(base.x + 4, base.y, base.z, 0, 0);
+        // el servidor de pruebas elige un sitio al azar: los dos en el mismo chunk, que el vecino puede no estar activo
+        b.moveTo(base.x + ((net.minecraft.util.Mth.floor(base.x) & 15) < 11 ? 4 : -4), base.y, base.z, 0, 0);
         a.setNoAi(true);
         b.setNoAi(true);
         level.addFreshEntity(a);
@@ -97,6 +98,7 @@ public class NetworkHackGameTests {
         try {
             NetworkHack.hack(level, a, p);
             float before = b.getHealth();
+            h.assertTrue(level.getEntity(b.getId()) == b, "El segundo dron no está en un chunk activo");
             com.bryanamaya.tecnocinetico.entity.custom.CoreShots.fire(a, a.getEyePosition(), b.getBoundingBox().getCenter().subtract(a.getEyePosition()),
                     16, 5.0F, 0.0, com.bryanamaya.tecnocinetico.entity.custom.DroneEntity.class, true);
             h.assertTrue(b.getHealth() < before, "El dron hackeado no daña a otro dron");

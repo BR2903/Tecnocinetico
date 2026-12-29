@@ -204,6 +204,7 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 
 ## End
 - `end/EndMobEvents`: mobs vanilla del End corruptos (atributos guardados en NBT `EndCorrupted`/`EndOriginal*` y restaurados fuera del End; salto de desfase del enderman y ráfaga del shulker con el reloj de `NetherMobEvents.clock`).
+- `item/armor/ArmorAbilities`: habilidad de armadura con tecla (Z): tiempos en los datos persistentes del jugador, `LivingAttackEvent` con prioridad baja, `ArmorAbilityPacket` / `ArmorAbilityStatePacket` y `client/ArmorAbilityHud`. Para otra armadura: ampliar `hasAbility` y `activate`. `gear/BlinkThrusterItem` + `DashEvents.blink`: Impulsor de Nulita (lo mueve el servidor).
 - `entity/client/EndRemodelRenderers` + `EndRemodelLayers` (Codex): aspecto corrupto solo en el End. `client/GlitchParticle`: partícula `data_glitch`.
 - `end/EndArena` (pelea del Dragón modificado: torres rotas, despertar, ataques, botín) + `EndArenaData` (SavedData) + `EndRelayTurretEntity` (renderizador `entity/client/EndRelayTurretRenderer`). Accede a `EndDragonFight.dragonEvent/dragonKilled/dragonUUID` por el access transformer `META-INF/accesstransformer.cfg`.
 - `end/EndEntities` (registro propio, atributos y reglas de aparición: solo End y a ≥ 600 bloques del centro; biomas en `forge/biome_modifier/end_spawns.json`). `DataSpecterEntity` (intangible en `PHASED`) con `DataSpecterRenderer` (translúcido; el núcleo se dibuja opaco aparte). Modelo de Codex `DataSpecterModel`.

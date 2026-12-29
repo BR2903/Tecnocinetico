@@ -51,6 +51,10 @@ public final class ModNetwork {
                 ScanResultPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(30, StealthStatePacket.class, (m, b) -> b.writeBoolean(m.on()), b -> new StealthStatePacket(b.readBoolean()),
                 StealthStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(31, ArmorAbilityPacket.class, (m, b) -> {}, b -> new ArmorAbilityPacket(), ArmorAbilityPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(32, ArmorAbilityStatePacket.class, (m, b) -> { b.writeVarInt(m.active()); b.writeVarInt(m.ready()); },
+                b -> new ArmorAbilityStatePacket(b.readVarInt(), b.readVarInt()), ArmorAbilityStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(7, SyncGearPacket.class, (m, b) -> b.writeNbt(m.tag()), b -> new SyncGearPacket(b.readNbt()),
                 SyncGearPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(8, WornGadgetsPacket.class, WornGadgetsPacket::encode, WornGadgetsPacket::decode,
@@ -97,7 +101,8 @@ public final class ModNetwork {
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(19, LanceFirePacket.class, (m, b) -> b.writeBoolean(m.on()), b -> new LanceFirePacket(b.readBoolean()),
                 LanceFirePacket::handle, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(13, DashPacket.class, (m, b) -> {}, b -> new DashPacket(), DashPacket::handle,
+        CHANNEL.registerMessage(13, DashPacket.class, (m, b) -> { b.writeFloat(m.dx()); b.writeFloat(m.dz()); },
+                b -> new DashPacket(b.readFloat(), b.readFloat()), DashPacket::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
     }
 
@@ -372,12 +377,12 @@ public final class ModNetwork {
     }
 
     /** Cliente -> servidor: el jugador usó el Impulsor de Esquiva (el impulso ya lo aplicó su cliente). */
-    public record DashPacket() {
+    public record DashPacket(float dx, float dz) {
         public static void handle(DashPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p != null) {
-                    com.bryanamaya.tecnocinetico.gear.DashEvents.serverDash(p);
+                    com.bryanamaya.tecnocinetico.gear.DashEvents.serverDash(p, msg.dx, msg.dz);
                 }
             });
             ctx.get().setPacketHandled(true);
@@ -495,6 +500,28 @@ public final class ModNetwork {
         public static void handle(StealthStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
                     () -> () -> com.bryanamaya.tecnocinetico.client.ExoModuleClient.setStealth(msg.on)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Cliente -> servidor: tecla de habilidad de la armadura (Z). */
+    public record ArmorAbilityPacket() {
+        public static void handle(ArmorAbilityPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p != null) {
+                    com.bryanamaya.tecnocinetico.item.armor.ArmorAbilities.activate(p);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: ticks que quedan de la habilidad de armadura y hasta poder repetirla (indicador). */
+    public record ArmorAbilityStatePacket(int active, int ready) {
+        public static void handle(ArmorAbilityStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.bryanamaya.tecnocinetico.client.ArmorAbilityHud.set(msg.active, msg.ready)));
             ctx.get().setPacketHandled(true);
         }
     }

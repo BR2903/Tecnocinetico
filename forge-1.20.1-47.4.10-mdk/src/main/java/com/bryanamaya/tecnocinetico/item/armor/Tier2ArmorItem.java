@@ -41,8 +41,8 @@ import java.util.function.Supplier;
  * Tier 3 (Ensamblador; protección de netherita, una por dimensión):
  * - CORE (Overworld, Procesador del Núcleo): escudo de 4 corazones que se recarga tras 8 s sin recibir daño.
  * - PIROXITE (Nether): inmune al fuego y la lava; quien te golpea cuerpo a cuerpo arde.
- * - NULLITE (End): 15 % de esquivar un golpe "desfasándose" unos bloques; los enderman no se enfadan; las perlas
- *   de ender no hacen daño.
+ * - NULLITE (End): 15 % de que un ataque no haga nada, +10 % de velocidad; los enderman no se enfadan; las perlas de
+ *   ender no hacen daño. Tecla Z: Desfase (ver {@link ArmorAbilities}).
  */
 public class Tier2ArmorItem extends ArmorItem {
 
@@ -226,6 +226,10 @@ public class Tier2ArmorItem extends ArmorItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.tecnocinetico." + kind.id + "_set").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tooltip.tecnocinetico." + kind.id + "_set_bonus").withStyle(ChatFormatting.GRAY));
+        if (kind == Kind.NULLITE) {
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.nullite_ability", Component.keybind("key.tecnocinetico.armor_ability"))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         if (kind == Kind.PIROXITE) {
             tooltip.add(Component.translatable("tooltip.tecnocinetico.piroxite_heat").withStyle(ChatFormatting.GRAY));
         }

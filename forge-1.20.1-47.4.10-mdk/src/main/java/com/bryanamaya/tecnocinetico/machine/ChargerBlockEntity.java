@@ -49,7 +49,7 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return stack.is(ModItems.EMPTY_PULSE_CELL.get()) || stack.getItem() instanceof GadgetItem
+        return stack.is(ModItems.EMPTY_PULSE_CELL.get()) || stack.getItem() instanceof GadgetItem && !(stack.getItem() instanceof com.bryanamaya.tecnocinetico.gear.BlinkThrusterItem)
                 || stack.getMaxStackSize() == 1                                  // una pila de baterías compartiría la carga: 1 paga, todas se llenan
                 && stack.getCapability(ForgeCapabilities.ENERGY).map(IEnergyStorage::canReceive).orElse(false);
     }

@@ -35,6 +35,9 @@ public final class ModKeyBindings {
     /** Campo de Sigilo (Explorador). */
     public static final KeyMapping EXO_STEALTH = new KeyMapping("key.tecnocinetico.exo_stealth", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.tecnocinetico");
+    /** Habilidad de la armadura puesta (conjunto completo). */
+    public static final KeyMapping ARMOR_ABILITY = new KeyMapping("key.tecnocinetico.armor_ability", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.tecnocinetico");
     public static final KeyMapping VISOR = new KeyMapping("key.tecnocinetico.visor", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.tecnocinetico");
 
@@ -63,6 +66,7 @@ public final class ModKeyBindings {
             event.register(OBJECTIVES);
             event.register(EXO_ABILITY);
             event.register(EXO_STEALTH);
+            event.register(ARMOR_ABILITY);
         }
     }
 

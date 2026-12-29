@@ -153,7 +153,7 @@ public class MachineRecipeCategory implements IRecipeCategory<MachineRecipeCateg
         out.add(new Entry(List.of(new ItemStack(ModItems.EMPTY_PULSE_CELL.get())), new ItemStack(ModItems.PULSE_CELL.get()), ItemStack.EMPTY, 0.0F,
                 time(ChargerBlockEntity.CELL_TICKS, ChargerBlockEntity.CELL_PER_TICK), Component.empty()));
         for (Item item : ForgeRegistries.ITEMS.getValues()) {                     // gadgets del Equipo Táctico
-            if (item instanceof GadgetItem) {
+            if (item instanceof GadgetItem && !(item instanceof com.bryanamaya.tecnocinetico.gear.BlinkThrusterItem)) {
                 ItemStack empty = new ItemStack(item);
                 empty.setDamageValue(empty.getMaxDamage() - 1);
                 out.add(new Entry(List.of(empty), new ItemStack(item), ItemStack.EMPTY, 0.0F,

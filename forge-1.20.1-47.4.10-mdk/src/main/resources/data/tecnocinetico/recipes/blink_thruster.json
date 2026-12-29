@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NPN",
+    "NDN"
+  ],
+  "key": {
+    "N": {
+      "item": "tecnocinetico:nullite_ingot"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    },
+    "D": {
+      "item": "tecnocinetico:dash_thruster"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:blink_thruster",
+    "count": 1
+  }
+}

@@ -637,6 +637,8 @@ public class ModItems {
     public static final RegistryObject<Item> DASH_THRUSTER = ITEMS.register("dash_thruster",
             () -> new com.bryanamaya.tecnocinetico.gear.GadgetItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.BELT, 900,
                     "tooltip.tecnocinetico.dash_thruster", new Item.Properties()));
+    public static final RegistryObject<Item> BLINK_THRUSTER = ITEMS.register("blink_thruster",
+            () -> new com.bryanamaya.tecnocinetico.gear.BlinkThrusterItem(new Item.Properties()));
     public static final RegistryObject<Item> DASH_CELL = ITEMS.register("dash_cell",
             () -> new com.bryanamaya.tecnocinetico.gear.RechargeItem(() -> DASH_THRUSTER.get(), new Item.Properties()));
     // ---------------------------------------------------------------- armaduras de combate (sin habilidades: resistencia y movilidad)

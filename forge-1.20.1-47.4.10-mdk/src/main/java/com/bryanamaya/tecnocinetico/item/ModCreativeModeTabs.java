@@ -77,6 +77,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.AQUA_PROPULSOR.get());
                         out.accept(ModItems.PROPULSOR_CELL.get());
                         out.accept(ModItems.DASH_THRUSTER.get());
+                        out.accept(ModItems.BLINK_THRUSTER.get());
                         out.accept(ModItems.DASH_CELL.get());
                         out.accept(ModItems.THERMAL_COOLER.get());
                         out.accept(ModItems.COOLANT_PACK.get());

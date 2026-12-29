@@ -34,6 +34,7 @@ public final class Tier2ArmorEvents {
     public static final float EXO_MAX_CHARGE = 20.0F, EXO_LEAP_COST = 6.0F;
     private static final String TAG_CHARGE = "TecnoExoCharge", TAG_LEAP = "TecnoExoLeap";
     private static final UUID TACTICAL_SPEED = UUID.fromString("0c1d7e52-8f3a-4b2e-b6a1-2d9e4f7a5c10");
+    private static final UUID NULLITE_SPEED = UUID.fromString("0c1d7e52-8f3a-4b2e-b6a1-2d9e4f7a5c11");
 
     private Tier2ArmorEvents() {}
 
@@ -125,7 +126,7 @@ public final class Tier2ArmorEvents {
     private static final String TAG_CORE_HURT = "TecnoCoreHurt";
     public static final float CORE_SHIELD = 8.0F;
 
-    /** Piroxita: inmune al fuego. Nulita: esquiva por desfase y perlas sin daño. (Antes de que el golpe cuente.) */
+    /** Piroxita: inmune al fuego. Nulita: perlas sin daño (el desfase está en ArmorAbilities). (Antes de que el golpe cuente.) */
     @SubscribeEvent
     public static void onAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
         LivingEntity e = event.getEntity();
@@ -140,24 +141,6 @@ public final class Tier2ArmorEvents {
         }
         if (src.getDirectEntity() instanceof net.minecraft.world.entity.projectile.ThrownEnderpearl) {
             event.setCanceled(true);
-            return;
-        }
-        if (src.getEntity() != null && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && e.getRandom().nextFloat() < 0.15F) {
-            for (int i = 0; i < 12; i++) {                                     // desfase: aparece unos bloques más allá
-                double x = e.getX() + (e.getRandom().nextDouble() - 0.5) * 8.0;
-                double y = e.getY() + e.getRandom().nextInt(5) - 2;
-                double z = e.getZ() + (e.getRandom().nextDouble() - 0.5) * 8.0;
-                Vec3 from = e.position();
-                if (e.randomTeleport(x, y, z, true)) {
-                    if (e.level() instanceof ServerLevel server) {
-                        server.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, from.x, from.y + 1, from.z,
-                                30, 0.3, 0.6, 0.3, 0.05);
-                    }
-                    e.level().playSound(null, from.x, from.y, from.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.4F);
-                    event.setCanceled(true);
-                    return;
-                }
-            }
         }
     }
 
@@ -198,7 +181,7 @@ public final class Tier2ArmorEvents {
         }
     }
 
-    /** Táctica: +15 % de velocidad con el set completo (modificador temporal). */
+    /** Táctica (+15 %) y Nulita (+10 %) de velocidad con el set completo (modificador temporal). */
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide || event.player.tickCount % 10 != 0) {
@@ -215,13 +198,16 @@ public final class Tier2ArmorEvents {
         if (speed == null) {
             return;
         }
-        boolean want = Tier2ArmorItem.hasFullSet(p, Kind.TACTICAL);
-        boolean has = speed.getModifier(TACTICAL_SPEED) != null;
+        bonus(speed, TACTICAL_SPEED, "Armadura táctica", 0.15D, Tier2ArmorItem.hasFullSet(p, Kind.TACTICAL));
+        bonus(speed, NULLITE_SPEED, "Armadura de nulita", 0.10D, Tier2ArmorItem.hasFullSet(p, Kind.NULLITE));
+    }
+
+    private static void bonus(AttributeInstance speed, UUID id, String name, double amount, boolean want) {
+        boolean has = speed.getModifier(id) != null;
         if (want && !has) {
-            speed.addTransientModifier(new AttributeModifier(TACTICAL_SPEED, "Armadura táctica", 0.15D,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+            speed.addTransientModifier(new AttributeModifier(id, name, amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
         } else if (!want && has) {
-            speed.removeModifier(TACTICAL_SPEED);
+            speed.removeModifier(id);
         }
     }
 }
