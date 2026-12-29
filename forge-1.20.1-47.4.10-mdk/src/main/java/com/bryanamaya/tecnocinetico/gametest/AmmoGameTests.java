@@ -180,6 +180,46 @@ public class AmmoGameTests {
         helper.succeed();
     }
 
+    /**
+     * Subfusil con Cargador Ampliado: cada paquete vale 6 balas. 20 paquetes y el cargador vacío: con R entran 18 y se gastan
+     * 3; en la mesa, 1 paquete da 6 y 3 dan 18; al recargar el arma pasan las 18.
+     */
+    @GameTest(template = "empty")
+    public static void smgMagazineCountsPacks(GameTestHelper helper) {
+        for (var round : java.util.List.of(ModItems.KINETIC_ROUND.get(), ModItems.STANDARD_ROUND.get())) {
+            Player player = helper.makeMockPlayer();
+            var inv = player.getInventory();
+            inv.clearContent();
+            inv.setItem(0, new ItemStack(ModItems.EXTENDED_MAGAZINE.get()));
+            inv.setItem(9, new ItemStack(round, 20));
+            int put = MagazineItem.fillFromInventory(player, inv.getItem(0), false);
+            helper.assertTrue(put == 18 && MagazineItem.getRounds(inv.getItem(0)) == 18 && inv.getItem(9).getCount() == 17,
+                    round + " con R: entraron " + put + ", quedan " + inv.getItem(9).getCount() + " paquetes");
+            for (int packs = 1; packs <= 3; packs++) {
+                var in = new java.util.ArrayList<ItemStack>();
+                in.add(new ItemStack(ModItems.EXTENDED_MAGAZINE.get()));
+                for (int i = 0; i < packs; i++) {
+                    in.add(new ItemStack(round, 5));
+                }
+                var grid = com.bryanamaya.tecnocinetico.item.SpecialRecipeDisplays.grid(in);
+                ItemStack out = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, helper.getLevel())
+                        .map(r -> r.assemble(grid, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+                helper.assertTrue(MagazineItem.getRounds(out) == 6 * packs, round + " en la mesa con " + packs + " paquetes: " + MagazineItem.getRounds(out) + " balas");
+            }
+            ItemStack smg = new ItemStack(ModItems.KINETIC_SMG.get());
+            inv.setItem(1, smg);
+            inv.selected = 1;
+            var gun = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) smg.getItem();
+            gun.startReload(player, smg);
+            for (int i = 0; i < 400 && com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.isLoading(smg); i++) {
+                smg.inventoryTick(helper.getLevel(), player, 1, true);
+            }
+            helper.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(smg) == 18, "El subfusil recibe "
+                    + com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(smg) + " balas de un cargador de 18");
+        }
+        helper.succeed();
+    }
+
     /** Módulos de armas largas: solo en su arma, incompatibilidades y efecto en las estadísticas. */
     @GameTest(template = "empty")
     public static void longGunModules(GameTestHelper helper) {
