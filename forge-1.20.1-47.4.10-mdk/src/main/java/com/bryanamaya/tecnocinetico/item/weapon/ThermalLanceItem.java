@@ -195,6 +195,8 @@ public class ThermalLanceItem extends Item {
                     if (l.hurt(WeaponDamage.energy(level, player), DAMAGE)) {
                         l.setSecondsOnFire(4);                                    // sin fuego amigo el golpe se anula: el fuego también
                     }
+                } else {
+                    e.hurt(WeaponDamage.energy(level, player), DAMAGE);                    // un brazo de la Draga
                 }
             }
         }
@@ -230,7 +232,7 @@ public class ThermalLanceItem extends Item {
         Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
         List<Entity> hits = new ArrayList<>();
         AABB area = new AABB(eye, end).inflate(1.0);
-        for (Entity e : level.getEntities(player, area, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator()
+        for (Entity e : level.getEntities(player, area, e -> (e instanceof LivingEntity && e.isAlive() || e instanceof com.bryanamaya.tecnocinetico.entity.boss.DredgerPart && e.isPickable()) && !e.isSpectator()
                 && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player))) {
             if (e.getBoundingBox().inflate(0.3).clip(eye, end).isPresent()) {
                 hits.add(e);

@@ -375,3 +375,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 - `tools/boss_loot_gen.py`: botín de los cofres de los sitios con jefe y premios de los juegos del Capataz.
 - `tools/ores_gen.py`: texturas de las menas del Overworld (mapas de 16x16 en texto; ahí se retoca cada dibujo).
 - `tools/metal_items_gen.py`: mineral en bruto, lingotes y pepitas (siluetas, tonos y paletas de cada metal). Para otro tono, cambia `PALETTES`/`INGOT_PALETTES`; `metals_gen.py` lo llama al final. `ores_gen.py` dibuja también las menas de piroxita y nulita (`OTHER`).
+
+## La Draga (`tools/dredger_rig.py`, `dredger_gen.py`, `preview_dredger.py`)
+- `python tools/dredger_gen.py`: genera `entity/client/DredgerModel.java` y `textures/entity/dredger{,_glow}.png` (128x128). La geometría está en `dredger_rig.py` (hombros y largo de los tramos deben coincidir con `entity/boss/DredgerPose.java`).
+- `python tools/preview_dredger.py`: `build/draga/comparativa.png`, 12 poses. Compila `DredgerPose.java` suelto (no depende de Minecraft) y usa sus ángulos: para cambiar una pose, edita esa clase y vuelve a ejecutarlo.

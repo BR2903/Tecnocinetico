@@ -1505,3 +1505,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Descartado por el usuario: motosierra y taladro ahogados. No se tocan granadas, cohetes, Lanza Térmica ni Cañón de Impulso.
 - **Arpón Neumático** (`harpoon_gun`, `HarpoonGunItem`, `HarpoonEntity`): un virote, 20 de daño en el agua y 12 fuera; daño completo a máquinas; el virote cae tras dar y se recoge. Diseño A elegido por el usuario, sin cable (por eso sin el carrete del dibujo). Animación propia (`HarpoonGunFp`), sin módulos. El proyectil usa la misma pieza 3D (`HarpoonRenderer`).
 - Paso de guía "Bajo el agua" y pruebas `WaterGameTests` (tanques de agua en el aire).
+
+## 2026-12-29 — Claude — La Draga, parte 1: el jefe
+- Jefe acuático **opcional** (sin nodo del Capataz), elegido por el usuario: calamar-submarino, pelea directa. Por ahora solo con huevo de aparición, **dentro del agua**; faltan el Astillero (parte 2) y los premios de verdad (parte 3). El botín actual es provisional.
+- `entity/boss/DredgerEntity` (sobre `NetherBossEntity`): 850 de vida. Barrido 16 (daña lo que toca el brazo; se esquiva subiendo o bajando), agarre (te lleva a la boca: 18; se suelta con 12 de daño al brazo), remolino 6 cada medio segundo en la boca, chatarra 14 (3 trozos, 5 enfadada) y mordisco 22.
+- **Brazos con vida propia** (45 cada uno): cortar uno le quita 50 de vida y la aturde 2,5 s (daño ×1,5). Con menos brazos va más rápido; sin brazos solo muerde, aspira y lanza chatarra. Los cortes se guardan.
+- Zonas de golpe con `DredgerPart` (multiparte de Forge, 4 por brazo + boca y popa). `DredgerPose` calcula las poses en cliente y servidor. El Rifle de Riel, la Lanza Térmica y las balas cinéticas también cortan brazos.
+- El tirón del remolino y del agarre lo aplica cada cliente a su jugador; el daño lo decide el servidor.
+- Arte: `tools/dredger_rig.py`, `dredger_gen.py`, `preview_dredger.py`. Pruebas: `DredgerGameTests` (0,05 ms por tick).

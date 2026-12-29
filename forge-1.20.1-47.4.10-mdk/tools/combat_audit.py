@@ -46,6 +46,7 @@ ATTACKS = {
     T + 'anchor': {'pisotón': 6.0},
     T + 'siege_spider': {'pisotón': 12.0, 'cañón': 18.0, 'metralla': 4.0},
     T + 'network_watcher': {'ráfaga (fase 1-3)': 16.0, 'bombardeo': 20.0, 'EMP': 18.0},
+    T + 'dredger': {'barrido': 16.0, 'mordisco': 22.0, 'agarre (bocado)': 18.0, 'chatarra': 14.0, 'remolino': 6.0},
     T + 'swarm_matriarch': {'golpe en área': 23.0},
     T + 'ash_sentinel': {'disparo': 9.0},
     T + 'abyss_foundry': {'sobrecalentamiento': 32.0, 'bola de escoria': 18.0},
@@ -60,7 +61,7 @@ ATTACKS = {
 STAGE = {
     1: ['corrupted', 'corrupted_gunner', 'corrupted_frame', 'corrupted_brawler', 'corrupted_spider', 'corrupted_cave_spider', 'corrupted_drowned', 'drone', 'sentry_turret',
         'swarm_body', 'swarm_wasp', 'hive_node', 'anchor', 'minecraft:zombie', 'minecraft:skeleton'],
-    2: ['siege_spider', 'network_watcher', 'swarm_matriarch', 'minecraft:piglin#nether', 'minecraft:piglin_brute#nether',
+    2: ['siege_spider', 'network_watcher', 'dredger', 'swarm_matriarch', 'minecraft:piglin#nether', 'minecraft:piglin_brute#nether',
         'minecraft:zombified_piglin#nether', 'minecraft:blaze#nether', 'minecraft:wither_skeleton#nether', 'slag_mite', 'ash_sentinel'],
     3: ['abyss_foundry', 'slag_devourer', 'minecraft:enderman#end', 'minecraft:shulker#end', 'minecraft:endermite#end', 'data_specter',
         'end_relay_turret', 'dragon'],

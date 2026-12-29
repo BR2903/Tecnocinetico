@@ -116,3 +116,8 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Fundidor del Abismo: coraza al rojo y válvulas. Pendiente de que lo pruebe el usuario (daño con la coraza, duración de la grieta, recarga).
 - [x] Devorador de Escoria: ciego, caza por ruido, con perforadora, pisones y placas. Pendiente de que lo pruebe el usuario.
 - [x] 2 nodos de la red en el Nether (fundición y excavación principales, posición fija). Pendiente de que lo pruebe el usuario.
+
+## La Draga (en curso)
+- [x] Parte 1: jefe, ataques, modelo y pruebas.
+- [ ] Parte 2: Astillero Sumergido en el Mar de Escombros Profundo, cofres bloqueados, campanas de buceo, mapa y guía.
+- [ ] Parte 3: Tanque de Oxígeno y mejora del arpón (dos virotes); quitar el botín provisional de `DredgerEntity.loot`.

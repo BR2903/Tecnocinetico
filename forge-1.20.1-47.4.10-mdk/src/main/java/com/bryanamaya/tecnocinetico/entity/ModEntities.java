@@ -187,6 +187,22 @@ public class ModEntities {
                     .updateInterval(10)
                     .build("harpoon"));
 
+    /** La Draga: jefe acuático opcional del Astillero Sumergido, y la chatarra que lanza. */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity>> DREDGER =
+            ENTITY_TYPES.register("dredger", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity::new, MobCategory.MONSTER)
+                    .sized(3.4f, 3.4f)
+                    .fireImmune()
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .build("dredger"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.DredgerScrapEntity>> DREDGER_SCRAP =
+            ENTITY_TYPES.register("dredger_scrap", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.DredgerScrapEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.boss.DredgerScrapEntity::new, MobCategory.MISC)
+                    .sized(0.9f, 0.9f)
+                    .clientTrackingRange(6)
+                    .updateInterval(4)
+                    .build("dredger_scrap"));
+
     // Caza del Núcleo (nave de fin de juego) y su misil
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>> CORE_FIGHTER =
             ENTITY_TYPES.register("core_fighter", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>of(com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity::new, MobCategory.MISC)

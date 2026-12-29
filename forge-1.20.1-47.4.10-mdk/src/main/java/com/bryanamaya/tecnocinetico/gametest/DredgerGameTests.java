@@ -1,0 +1,304 @@
+package com.bryanamaya.tecnocinetico.gametest;
+
+import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.entity.ModEntities;
+import com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity;
+import com.bryanamaya.tecnocinetico.entity.boss.DredgerPose;
+import com.bryanamaya.tecnocinetico.item.ModItems;
+import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/** La Draga en un tanque de agua en el aire: cada ataque pega a quien debe, los brazos se cortan y todo se guarda. */
+@GameTestHolder(Tecnocinetico.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class DredgerGameTests {
+
+    private static final int R = 13, H = 7;
+
+    /** Tanque de 27x15x27 lleno de agua; devuelve el centro. Cada prueba usa su altura y su lote (van de una en una). */
+    private static BlockPos tank(GameTestHelper h, boolean fill) {
+        BlockPos c = h.absolutePos(BlockPos.ZERO).atY(h.getLevel().getMaxBuildHeight() - 40);
+        BlockState water = Blocks.WATER.defaultBlockState(), glass = Blocks.GLASS.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+        for (int pass = fill ? 1 : 0; pass < 2; pass++) {                             // al vaciar: primero el agua, luego el cristal
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -H, -R), c.offset(R, H, R))) {
+                boolean wall = Math.abs(b.getX() - c.getX()) == R || Math.abs(b.getY() - c.getY()) == H || Math.abs(b.getZ() - c.getZ()) == R;
+                if (fill || wall == (pass == 1)) {
+                    h.getLevel().setBlock(b, fill ? wall ? glass : water : air, 2);
+                }
+            }
+        }
+        return c;
+    }
+
+    private static void clear(GameTestHelper h, BlockPos c, Entity... mine) {
+        for (Entity e : mine) {
+            e.discard();
+        }
+        h.getLevel().getEntitiesOfClass(Entity.class, new AABB(c).inflate(R + 1, H + 1, R + 1), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(Entity::discard);
+        tank(h, false);
+    }
+
+    private static DredgerEntity boss(GameTestHelper h, BlockPos c) {
+        DredgerEntity d = ModEntities.DREDGER.get().create(h.getLevel());
+        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);               // mira a +Z
+        h.getLevel().addFreshEntity(d);
+        return d;
+    }
+
+    private static FakePlayer player(GameTestHelper h, BlockPos c, String name, double dx, double dy, double dz) {
+        FakePlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), "[" + name + "]")) {
+            @Override
+            public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+                return false;
+            }
+        };
+        p.setGameMode(GameType.SURVIVAL);
+        try {                                                                        // sin la protección de recién aparecido
+            for (var f : net.minecraft.server.level.ServerPlayer.class.getDeclaredFields()) {
+                f.setAccessible(true);
+                if (f.getType() == int.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getInt(p) == 60) {
+                    f.setInt(p, 0);
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        p.moveTo(c.getX() + 0.5 + dx, c.getY() - 0.9 + dy, c.getZ() + 0.5 + dz, 180, 0);
+        h.getLevel().addNewPlayer(p);
+        p.baseTick();
+        return p;
+    }
+
+    /** Avanza a la Draga sola, sin esperar al mundo: así cada ataque se mide entero y siempre igual. */
+    private static void run(DredgerEntity d, int ticks, Runnable each) {
+        for (int i = 0; i < ticks; i++) {
+            d.tickCount++;
+            d.tick();
+            each.run();
+        }
+    }
+
+    @GameTest(template = "empty", batch = "draga_1")
+    public static void dredgerArmsCanBeCut(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        DredgerEntity d = boss(h, c);
+        FakePlayer p = player(h, c, "draga_corte", 0, 0, 4);
+        run(d, 3, () -> {});
+        // una bala de verdad en un brazo: gasta el brazo, no el cuerpo
+        var part = d.armPart(2, 1);
+        Vec3 at = part.getBoundingBox().getCenter();
+        p.moveTo(at.x, at.y - p.getEyeHeight(), at.z + 3, 180, 0);
+        ItemStack gun = new ItemStack(ModItems.BOLT_RIFLE.get());
+        gun.getOrCreateTag().putInt("Ammo", 5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        float full = d.getHealth();
+        ((LongGunItem) gun.getItem()).tryFire(p, true, 1.0F);
+        boolean bodySafe = d.getHealth() == full;
+        var src = p.damageSources().playerAttack(p);
+        part.hurt(src, DredgerEntity.ARM_HEALTH - 5);
+        boolean cutByBullet = d.armCut(2);                                           // la bala ya le había quitado más de 5
+        float afterCut = d.getHealth();
+        boolean stunned = d.exposed(), gone = !part.isPickable() && !part.hurt(src, 10);
+        // guardar y cargar
+        var tag = new net.minecraft.nbt.CompoundTag();
+        d.saveWithoutId(tag);
+        DredgerEntity copy = ModEntities.DREDGER.get().create(level);
+        copy.load(tag);
+        boolean saved = copy.armCut(2) && copy.armsLeft() == 5;
+        for (int i = 0; i < 6; i++) {
+            d.armPart(i, 0).hurt(src, 1000);
+        }
+        boolean none = d.armsLeft() == 0;
+        float left = d.getHealth();
+        run(d, 60, () -> {});
+        d.begin(level, DredgerPose.SWEEP, p);                                        // sin brazos no puede barrer
+        boolean bites = d.attack() == DredgerPose.BITE;
+        boolean ids = level.getEntityOrPart(d.getId() + 1) == d.getParts()[0];
+        // sin vida para otro corte: cortar la mata
+        DredgerEntity weak = boss(h, c);
+        weak.setHealth(20);
+        weak.armPart(0, 0).hurt(src, 1000);
+        boolean dies = weak.isDeadOrDying();
+        clear(h, c, d, weak, p);
+        h.assertTrue(dies, "Cortar el brazo con poca vida no la mata");
+        h.assertTrue(bodySafe && cutByBullet, "La bala no da en el brazo: cuerpo intacto " + bodySafe + ", brazo cortado " + cutByBullet);
+        h.assertTrue(Math.abs(full - afterCut - DredgerEntity.CUT_DAMAGE) < 0.1F && stunned, "Cortar un brazo: perdió " + (full - afterCut) + ", aturdida " + stunned);
+        h.assertTrue(gone, "El brazo cortado sigue recibiendo golpes");
+        h.assertTrue(saved, "Los brazos cortados no se guardan");
+        h.assertTrue(none && Math.abs(full - left - 6 * DredgerEntity.CUT_DAMAGE) < 0.1F, "Seis brazos: quedan " + d.armsLeft() + ", vida " + left);
+        h.assertTrue(bites, "Barre sin brazos");
+        h.assertTrue(ids, "Las zonas no tienen su número: los golpes a mano no llegarían");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "draga_2")
+    public static void dredgerSweepIsDodgedVertically(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        DredgerEntity d = boss(h, c);
+        FakePlayer p = player(h, c, "draga_barrido", 0, 0, 0.5), high = player(h, c, "draga_arriba", 0, 3.6, 0);
+        float[] lost = new float[2];
+        int hits = 0;
+        for (int n = 0; n < 6; n++) {
+            d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);
+            d.setDeltaMovement(Vec3.ZERO);
+            p.setHealth(20);
+            high.setHealth(20);
+            p.invulnerableTime = high.invulnerableTime = 0;
+            d.setTarget(p);
+            d.begin(level, DredgerPose.SWEEP, p);
+            int[] guard = {0};
+            while (d.attack() == DredgerPose.SWEEP && guard[0]++ < 60) {
+                run(d, 1, () -> {});
+            }
+            hits += p.getHealth() < 20 ? 1 : 0;
+            lost[0] = Math.max(lost[0], 20 - p.getHealth());
+            lost[1] = Math.max(lost[1], 20 - high.getHealth());
+        }
+        clear(h, c, d, p, high);
+        h.assertTrue(hits == 6, "El barrido da " + hits + " de 6 a quien se queda quieto");
+        h.assertTrue(lost[1] == 0, "El barrido da a quien sube: " + lost[1]);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "draga_3")
+    public static void dredgerGrabCanBeBroken(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        String[] log = {""};
+        float[] end = new float[1];
+        for (int n = 0; n < 2; n++) {                                                // 0: nadie ayuda; 1: un amigo le pega al brazo
+            DredgerEntity d = boss(h, c);
+            FakePlayer p = player(h, c, "draga_agarre" + n, 0, 0, 0.5), friend = player(h, c, "draga_amigo" + n, 0, 4, 6);
+            d.setTarget(p);
+            d.begin(level, DredgerPose.GRAB, p);
+            int guard = 0;
+            while (d.attack() == DredgerPose.GRAB && guard++ < 60) {
+                run(d, 1, () -> {});
+            }
+            boolean caught = d.attack() == DredgerPose.HOLD && d.held() == p;
+            log[0] += " agarra=" + caught;
+            if (n == 1 && caught) {
+                d.armPart(d.activeArm(), 2).hurt(friend.damageSources().playerAttack(friend), DredgerEntity.FREE_DAMAGE + 1);
+                log[0] += " suelta=" + (d.held() == null && d.attack() == 0);
+            } else {
+                for (int i = 0; i < 90 && d.attack() == DredgerPose.HOLD; i++) {
+                    p.invulnerableTime = 0;
+                    if (d.activeArm() >= 0) {
+                        Vec3 tip = d.tip(d.activeArm());                             // lo que hace el cliente del jugador
+                        p.setPos(tip.x, tip.y - 0.9, tip.z);
+                        end[0] = (float) tip.distanceTo(d.mouth());
+                    }
+                    if (p.getHealth() < 8) {
+                        p.setHealth(20);
+                        log[0] += " herido";
+                    }
+                    run(d, 1, () -> {});
+                }
+                log[0] += " muerde=" + (p.getHealth() < 8 || p.isDeadOrDying());
+            }
+            d.discard();
+            p.discard();
+            friend.discard();
+        }
+        clear(h, c);
+        h.assertTrue(log[0].equals(" agarra=true muerde=true agarra=true suelta=true") || log[0].equals(" agarra=true herido muerde=true agarra=true suelta=true"), "Agarre:" + log[0]);
+        h.assertTrue(end[0] < 2.6F, "La punta acaba lejos de la boca: " + end[0]);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "draga_4")
+    public static void dredgerWhirlScrapAndBite(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        DredgerEntity d = boss(h, c);
+        // mordisco: alcanza a quien se queda delante
+        FakePlayer p = player(h, c, "draga_boca", 0, 0, 0);
+        d.setTarget(p);
+        d.begin(level, DredgerPose.BITE, p);
+        run(d, 36, () -> {});
+        float bite = 20 - p.getHealth();
+        // remolino: hiere en la boca, no lejos
+        FakePlayer far = player(h, c, "draga_lejos", 6, 3, 10);
+        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);
+        d.setDeltaMovement(Vec3.ZERO);
+        p.setHealth(20);
+        p.revive();
+        d.begin(level, DredgerPose.WHIRL, p);
+        run(d, 60, () -> {
+            Vec3 m = d.mouth();
+            p.setPos(m.x, m.y - 0.9, m.z);
+            p.invulnerableTime = 0;
+        });
+        float whirl = 20 - p.getHealth(), away = 20 - far.getHealth();
+        run(d, 40, () -> {});
+        // chatarra: vuela despacio por el agua y llega
+        p.setHealth(20);
+        p.invulnerableTime = 0;
+        p.setPos(c.getX() + 0.5, c.getY() - 0.9, c.getZ() + 9.5);
+        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 7.5, 0, 0);
+        d.begin(level, DredgerPose.SCRAP, p);
+        run(d, 44, () -> {});
+        var flying = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.boss.DredgerScrapEntity.class, new AABB(c).inflate(R, H, R));
+        int thrown = flying.size();
+        for (int i = 0; i < 80; i++) {
+            flying.stream().filter(s -> !s.isRemoved()).forEach(Entity::tick);
+        }
+        float scrap = 20 - p.getHealth();                                           // el servidor de pruebas está en fácil: 14 -> 8
+        clear(h, c, d, p, far);
+        h.assertTrue(bite > 10, "El mordisco no llega: " + bite);
+        h.assertTrue(whirl >= 6 && away == 0, "Remolino: en la boca " + whirl + ", lejos " + away);
+        h.assertTrue(thrown == 3 && scrap >= 7, "Chatarra: " + thrown + " trozos, daño " + scrap);
+        h.succeed();
+    }
+
+    /** Suelta en el tanque de verdad: persigue, ataca y nunca se sale del agua ni se atasca en la pared. */
+    @GameTest(template = "empty", batch = "draga_5")
+    public static void dredgerFightsInsideTheWater(GameTestHelper h) {
+        BlockPos c = tank(h, true);
+        DredgerEntity d = boss(h, c);
+        d.setConsole(c.above(200));
+        FakePlayer p = player(h, c, "draga_pelea", 0, 0, 6);
+        java.util.Set<Integer> used = new java.util.TreeSet<>();
+        AABB box = new AABB(c).inflate(R - 1, H - 1, R - 1);
+        String[] bad = {null};
+        long t0 = System.nanoTime();
+        int[] n = {0};
+        run(d, 1600, () -> {
+            p.setHealth(20);
+            p.revive();
+            double a = n[0]++ * 0.01;
+            double r = n[0] / 400 % 2 == 0 ? 5 : 10;
+            p.setPos(c.getX() + 0.5 + Math.cos(a) * r, c.getY() + Math.sin(a * 0.7) * 4 - 0.9, c.getZ() + 0.5 + Math.sin(a) * r);
+            used.add(d.attack());
+            if (!box.inflate(0.6).contains(d.position()) || Double.isNaN(d.getX())) {
+                bad[0] = d.position().subtract(Vec3.atCenterOf(c)).toString();
+            }
+        });
+        double ms = (System.nanoTime() - t0) / 1e6 / 1600;
+        clear(h, c, d, p);
+        Tecnocinetico.LOGGER.info("[Draga] {} ms por tick, ataques {}", String.format("%.3f", ms), used);
+        h.assertTrue(bad[0] == null, "Se sale del agua: " + bad[0]);
+        h.assertTrue(used.containsAll(java.util.List.of(1, 2, 3, 4, 5)), "No usa todos los ataques: " + used);
+        h.assertTrue(ms < 2, "Muy pesada: " + ms + " ms por tick");
+        h.succeed();
+    }
+}

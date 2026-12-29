@@ -243,3 +243,6 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 - `compat/CreateDataPack`: paquete de datos obligatorio por encima de los mods (`resources/datapacks/create_overrides`). Para sustituir una receta de Create hay que ponerla ahí; en `data/create` del mod gana la de Create.
 
 - `rules/BossChests`: cofres de jefe cerrados hasta que su `CoreConsoleBlockEntity` está vencida. Otro sitio con jefe: añadir su tabla y su guardián a `GUARDIANS`.
+
+## La Draga (jefe acuático)
+- `entity/boss/DredgerEntity` extiende `NetherBossEntity` (consola `dredger` en `CoreConsoleBlockEntity`, barra, reinicio, botín por jugadores). `DredgerPose` = poses de los brazos en matemáticas puras, compartidas por servidor, modelo y vista previa. `DredgerPart` = zonas de golpe (brazo 0-5 o casco -1); los filtros `instanceof LivingEntity` de armas nuevas deben aceptar también `DredgerPart`. `DredgerScrapEntity` = chatarra. Renderers en `entity/client/Dredger*`.

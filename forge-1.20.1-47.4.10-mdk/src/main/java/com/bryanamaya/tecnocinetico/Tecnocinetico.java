@@ -76,6 +76,7 @@ public class Tecnocinetico {
 
         @SubscribeEvent
         public static void registerAttributes(EntityAttributeCreationEvent event) {
+            event.put(ModEntities.DREDGER.get(), com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity.attributes().build());
             event.put(ModEntities.NETWORK_WATCHER.get(), com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity.attributes(true).build());
             event.put(ModEntities.SWARM_MATRIARCH.get(), com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity.attributes(false).build());
             event.put(ModEntities.MATRIARCH_MINION.get(), com.bryanamaya.tecnocinetico.entity.boss.MatriarchMinionEntity.attributes().build());
@@ -332,6 +333,7 @@ public class Tecnocinetico {
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.CoreFighterModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.CoreFighterModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SiegeSpiderModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.SiegeSpiderModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.AbyssFoundryModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.AbyssFoundryModel::createBodyLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.DredgerModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.DredgerModel::createBodyLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SlagDevourerModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.SlagDevourerModel::createBodyLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.DroneModel.LAYER,
                     com.bryanamaya.tecnocinetico.entity.client.DroneModel::createLayer);
@@ -389,6 +391,8 @@ public class Tecnocinetico {
                             com.bryanamaya.tecnocinetico.entity.client.InfernalRenderer.SENTINEL, "ash_sentinel", 1.1F, 0.7F));
             event.registerEntityRenderer(ModEntities.KINETIC_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.SCRAP_ARROW.get(), com.bryanamaya.tecnocinetico.client.ScrapArrowRenderer::new);
+            event.registerEntityRenderer(ModEntities.DREDGER.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerRenderer::new);
+            event.registerEntityRenderer(ModEntities.DREDGER_SCRAP.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerScrapRenderer::new);
             event.registerEntityRenderer(ModEntities.HARPOON.get(), com.bryanamaya.tecnocinetico.client.HarpoonRenderer::new);
             event.registerEntityRenderer(ModEntities.CORE_FIGHTER.get(), com.bryanamaya.tecnocinetico.entity.client.CoreFighterRenderer::new);
             event.registerEntityRenderer(ModEntities.SHIP_MISSILE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);

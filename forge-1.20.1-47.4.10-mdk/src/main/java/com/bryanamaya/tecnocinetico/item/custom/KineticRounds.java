@@ -211,6 +211,11 @@ public final class KineticRounds {
 
     /** Impacto cinético: daño extra que atraviesa la armadura, empuje en la dirección del disparo y estallido cian. */
     public static void onHit(ServerLevel level, Player shooter, Entity target, float baseDamage, Vec3 dir) {
+        if (target instanceof com.bryanamaya.tecnocinetico.entity.boss.DredgerPart part) {   // brazo de la Draga: el mismo extra que a las máquinas
+            part.hurt(new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(KINETIC_IMPACT),
+                    shooter), baseDamage * (PIERCE + MACHINE_BONUS));
+            return;
+        }
         if (!(target instanceof LivingEntity living) || !living.isAlive()) {
             return;
         }

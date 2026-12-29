@@ -104,7 +104,7 @@ public class RailRifleItem extends LongGunItem {
         // enemigos en la línea, del más cercano al más lejano
         Vec3 fEnd = end;
         List<Entity> hits = level.getEntities(player, new AABB(eye, end).inflate(1.0D),
-                        e -> e instanceof LivingEntity && e.isPickable() && !e.isSpectator()
+                        e -> (e instanceof LivingEntity || e instanceof com.bryanamaya.tecnocinetico.entity.boss.DredgerPart) && e.isPickable() && !e.isSpectator()
                                 && e.getBoundingBox().inflate(0.3D).clip(eye, fEnd).isPresent())
                 .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(eye))).limit(rails ? 7 : MAX_PIERCE).toList();
         float dmg = damage(gun) * charge;

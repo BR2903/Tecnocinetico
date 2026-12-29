@@ -36,7 +36,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Base de los jefes del Nether (Fundidor del Abismo, Devorador de Escoria): lo que comparten.
+ * Base de los jefes del Nether (Fundidor del Abismo, Devorador de Escoria) y de la Draga: lo que comparten.
  * <ul>
  *   <li>Contrato con el modelo: {@link #attack()}, {@link #windup()} (0 = empieza el aviso, 1 = golpe),
  *       {@link #exposed()} (recibe {@link #exposedMultiplier()} de daño) y {@link #enraged()} (bajo el 50 %).</li>
@@ -64,7 +64,7 @@ public abstract class NetherBossEntity extends Monster {
     protected BlockPos console, home;
     private int lonely;
     /** Aguante por jugadores: el daño recibido se divide por esto (1 a 3). */
-    private float toughness = 1.0F;
+    protected float toughness = 1.0F;
     /** Jugadores que le hicieron daño (para repartir el botín). */
     private final Set<UUID> fighters = new HashSet<>();
     /** Bolas de escoria en vuelo: origen, destino, tick (negativo = aún no sale), daño, radio. */
@@ -321,10 +321,15 @@ public abstract class NetherBossEntity extends Monster {
             amount *= exposedMultiplier();
         }
         amount /= toughness;
+        fought(source);
+        return super.hurt(source, amount);
+    }
+
+    /** Apunta a quien le pega, para el reparto del botín. */
+    protected void fought(DamageSource source) {
         if (source.getEntity() instanceof Player p) {
             fighters.add(p.getUUID());
         }
-        return super.hurt(source, amount);
     }
 
     @Override

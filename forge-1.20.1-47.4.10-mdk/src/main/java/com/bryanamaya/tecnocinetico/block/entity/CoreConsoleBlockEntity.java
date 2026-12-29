@@ -84,6 +84,7 @@ public class CoreConsoleBlockEntity extends BlockEntity {
             case "swarm_matriarch" -> ModEntities.SWARM_MATRIARCH.get().create(server);
             case "abyss_foundry" -> com.bryanamaya.tecnocinetico.nether.NetherEntities.FOUNDRY.get().create(server);
             case "slag_devourer" -> com.bryanamaya.tecnocinetico.nether.NetherEntities.DEVOURER.get().create(server);
+            case "dredger" -> ModEntities.DREDGER.get().create(server);
             default -> ModEntities.SIEGE_SPIDER.get().create(server);
         };
         if (boss == null) {
