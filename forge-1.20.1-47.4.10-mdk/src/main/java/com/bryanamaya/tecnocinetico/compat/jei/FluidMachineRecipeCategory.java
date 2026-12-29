@@ -78,6 +78,8 @@ public class FluidMachineRecipeCategory implements IRecipeCategory<FluidMachineR
                             new FluidStack(ModFluids.GASOLINE.get(), RefineryBlockEntity.GASOLINE_PER_CYCLE * c),
                             MachineRecipeCategory.time(RefineryBlockEntity.TICKS * c, RefineryBlockEntity.PER_TICK), Component.empty()),
                     new Entry(new FluidStack(ModFluids.GASOLINE.get(), RefineryBlockEntity.CANISTER_MB), new ItemStack(Items.IRON_INGOT),
+                            new ItemStack(ModItems.FUEL_CANISTER.get()), dry, text("canning"), Component.empty()),
+                    new Entry(new FluidStack(ModFluids.GASOLINE.get(), RefineryBlockEntity.CANISTER_MB), new ItemStack(ModItems.EMPTY_FUEL_CANISTER.get()),
                             new ItemStack(ModItems.FUEL_CANISTER.get()), dry, text("canning"), Component.empty()));
         }
         if (t == GENERATOR) {
@@ -93,7 +95,8 @@ public class FluidMachineRecipeCategory implements IRecipeCategory<FluidMachineR
 
     private static Entry burn(FluidStack fluid, ItemStack item, int mb, int fePerTick) {
         int ticks = mb * FuelGeneratorBlockEntity.TICKS_PER_MB;
-        return new Entry(fluid, item, ItemStack.EMPTY, FluidStack.EMPTY,
+        var empty = com.bryanamaya.tecnocinetico.item.custom.FuelContainers.emptyOf(item.getItem());
+        return new Entry(fluid, item, empty == null ? ItemStack.EMPTY : new ItemStack(empty), FluidStack.EMPTY,
                 text("generates", fePerTick, ticks / 20), text("generates_total", String.format("%,d", (long) ticks * fePerTick)));
     }
 

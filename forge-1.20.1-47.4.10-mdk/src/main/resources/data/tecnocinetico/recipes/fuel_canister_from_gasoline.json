@@ -6,10 +6,16 @@
       "item": "tecnocinetico:gasoline_bucket"
     },
     {
-      "item": "minecraft:iron_ingot"
+      "item": "tecnocinetico:empty_fuel_canister"
     },
     {
-      "item": "minecraft:iron_ingot"
+      "item": "tecnocinetico:empty_fuel_canister"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_canister"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_canister"
     }
   ],
   "result": {

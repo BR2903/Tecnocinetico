@@ -19,6 +19,7 @@ BAR_BG = (36, 40, 48, 255)
 # id: (entradas, salidas (la primera grande), flecha)   = MachineKind
 KINDS = {
     "electric_refiner": ([(44, 35)], [(100, 35), (130, 35)], (68, 35)),
+    "electric_furnace": ([(44, 35), (14, 25), (14, 45)], [(104, 35)], (68, 35)),   # entrada, bobinas, aislante
     "cell_charger": ([(44, 35)], [(104, 35)], (68, 35)),
     "ammo_fabricator": ([(26, 35), (44, 35), (62, 35)], [(116, 35)], (85, 35)),
     "reaction_chamber": ([(30, 30)], [(86, 30), (112, 30)], (54, 30)),

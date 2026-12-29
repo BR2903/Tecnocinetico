@@ -29,6 +29,9 @@ public class ModCreativeModeTabs {
                         out.accept(ModBlocks.WEAPON_ASSEMBLER.get());
                         // máquinas eléctricas
                         out.accept(ModBlocks.ELECTRIC_REFINER.get());
+                        out.accept(ModBlocks.ELECTRIC_FURNACE.get());
+                        out.accept(ModItems.FURNACE_COIL.get());
+                        out.accept(ModItems.FURNACE_INSULATION.get());
                         out.accept(ModBlocks.CELL_CHARGER.get());
                         out.accept(ModBlocks.AMMO_FABRICATOR.get());
                         out.accept(ModItems.REACTION_CHAMBER_KIT.get());
@@ -323,6 +326,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.STRIPPER_CLIP.get());
                         out.accept(ModItems.SHORT_RIFLE_MAGAZINE.get());
                         // tier 2
+                        out.accept(ModItems.EMPTY_FUEL_CANISTER.get());
+                        out.accept(ModItems.IMPROVISED_FUEL.get());
                         out.accept(ModItems.FUEL_CANISTER.get());
                         out.accept(ModItems.KINETIC_FUEL_CANISTER.get());
                         out.accept(ModItems.RIFLE_BELT.get());
@@ -400,6 +405,7 @@ public class ModCreativeModeTabs {
                         out.accept(com.bryanamaya.tecnocinetico.fluid.ModFluids.GASOLINE.bucket.get());
                         out.accept(com.bryanamaya.tecnocinetico.fluid.ModFluids.KINETIC_FUEL.bucket.get());
                         out.accept(ModItems.TAR.get());
+                        out.accept(ModItems.EMPTY_FUEL_CELL.get());
                         out.accept(ModItems.KINETIC_FUEL_CELL.get());
                         out.accept(com.bryanamaya.tecnocinetico.fluid.ModFluids.IGNEOUS_PLASMA.bucket.get());
                         out.accept(ModItems.PLASMA_CELL.get());

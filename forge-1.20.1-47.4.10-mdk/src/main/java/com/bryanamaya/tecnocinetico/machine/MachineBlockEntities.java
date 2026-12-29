@@ -16,6 +16,8 @@ public final class MachineBlockEntities {
 
     public static final RegistryObject<BlockEntityType<RefinerBlockEntity>> REFINER = TYPES.register("electric_refiner",
             () -> BlockEntityType.Builder.of(RefinerBlockEntity::new, ModBlocks.ELECTRIC_REFINER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<ElectricFurnaceBlockEntity>> ELECTRIC_FURNACE = TYPES.register("electric_furnace",
+            () -> BlockEntityType.Builder.of(ElectricFurnaceBlockEntity::new, ModBlocks.ELECTRIC_FURNACE.get()).build(null));
     public static final RegistryObject<BlockEntityType<ChargerBlockEntity>> CHARGER = TYPES.register("cell_charger",
             () -> BlockEntityType.Builder.of(ChargerBlockEntity::new, ModBlocks.CELL_CHARGER.get()).build(null));
     public static final RegistryObject<BlockEntityType<AmmoFabricatorBlockEntity>> AMMO_FABRICATOR = TYPES.register("ammo_fabricator",

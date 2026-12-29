@@ -148,6 +148,10 @@ public class ModBlocks {
     public static final RegistryObject<Block> ELECTRIC_REFINER = registerBlock("electric_refiner",
             () -> new com.bryanamaya.tecnocinetico.machine.ElectricMachineBlock(com.bryanamaya.tecnocinetico.machine.MachineBlockEntities.REFINER,
                     com.bryanamaya.tecnocinetico.machine.RefinerBlockEntity::new));
+    /** Horno Eléctrico: cocina con energía; se mejora con Bobinas y Aislante. */
+    public static final RegistryObject<Block> ELECTRIC_FURNACE = registerBlock("electric_furnace",
+            () -> new com.bryanamaya.tecnocinetico.machine.ElectricMachineBlock(com.bryanamaya.tecnocinetico.machine.MachineBlockEntities.ELECTRIC_FURNACE,
+                    com.bryanamaya.tecnocinetico.machine.ElectricFurnaceBlockEntity::new));
     public static final RegistryObject<Block> CELL_CHARGER = registerBlock("cell_charger",
             () -> new com.bryanamaya.tecnocinetico.machine.ElectricMachineBlock(com.bryanamaya.tecnocinetico.machine.MachineBlockEntities.CHARGER,
                     com.bryanamaya.tecnocinetico.machine.ChargerBlockEntity::new));

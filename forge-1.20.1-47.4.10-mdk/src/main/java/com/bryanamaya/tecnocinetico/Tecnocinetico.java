@@ -139,6 +139,8 @@ public class Tecnocinetico {
                             || kind == com.bryanamaya.tecnocinetico.machine.MachineKind.OIL_PUMP
                             || kind == com.bryanamaya.tecnocinetico.machine.MachineKind.FUEL_GENERATOR) {
                         MenuScreens.register(ModMenus.machine(kind).get(), com.bryanamaya.tecnocinetico.client.ChemicalLabScreen::new);
+                    } else if (kind == com.bryanamaya.tecnocinetico.machine.MachineKind.ELECTRIC_FURNACE) {
+                        MenuScreens.register(ModMenus.machine(kind).get(), com.bryanamaya.tecnocinetico.client.ElectricFurnaceScreen::new);
                     } else if (kind == com.bryanamaya.tecnocinetico.machine.MachineKind.REACTION_CHAMBER) {
                         MenuScreens.register(ModMenus.machine(kind).get(), com.bryanamaya.tecnocinetico.client.ReactionChamberScreen::new);
                     } else {

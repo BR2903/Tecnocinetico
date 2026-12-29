@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:kinetic_fuel_bucket"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_cell"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:kinetic_fuel_cell",
+    "count": 1
+  }
+}

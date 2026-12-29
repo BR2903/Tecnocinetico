@@ -71,6 +71,7 @@
     "tecnocinetico:reactor_shell",
     "tecnocinetico:reaction_chamber_part",
     "tecnocinetico:industrial_assembler",
-    "tecnocinetico:network_node_core"
+    "tecnocinetico:network_node_core",
+    "tecnocinetico:electric_furnace"
   ]
 }

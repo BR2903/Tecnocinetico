@@ -19,6 +19,7 @@
     "tecnocinetico:fission_reactor",
     "tecnocinetico:network_plating",
     "tecnocinetico:server_rack",
-    "tecnocinetico:network_terminal"
+    "tecnocinetico:network_terminal",
+    "tecnocinetico:electric_furnace"
   ]
 }

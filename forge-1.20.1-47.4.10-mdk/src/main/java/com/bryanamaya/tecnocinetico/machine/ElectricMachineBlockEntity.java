@@ -96,6 +96,11 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
             }
 
             @Override
+            public int getSlotLimit(int slot) {
+                return slotLimit(slot);
+            }
+
+            @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 return !kind.isOutput(slot) && accepts(slot, stack);
             }
@@ -106,6 +111,15 @@ public abstract class ElectricMachineBlockEntity extends BlockEntity implements 
 
     /** ¿Se puede meter este objeto en este hueco de entrada? */
     protected abstract boolean accepts(int slot, ItemStack stack);
+
+    /** Objetos que caben en un hueco. */
+    protected int slotLimit(int slot) {
+        return 64;
+    }
+
+    /** Un jugador saca algo de la salida con la interfaz (servidor). */
+    public void onOutputTaken(Player player) {
+    }
 
     /** ¿Se ven/oyen los efectos de trabajo? Solo trabajando y con energía (el reactor: mientras genera). */
     protected boolean showsEffects(boolean working) {

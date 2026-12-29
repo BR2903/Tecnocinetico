@@ -84,7 +84,7 @@ public class AmmoPackItem extends Item {
         if (player.getAbilities().instabuild) {
             return want;
         }
-        int size = size(ammo), got = 0;
+        int size = size(ammo), got = 0, spent = 0;
         List<ItemStack> sources = TacticalGear.ammoSources(player);
         for (int pass = 0; pass < 2 && got < want; pass++) {               // 0: paquetes abiertos; 1: llenos
             for (ItemStack s : sources) {
@@ -96,6 +96,7 @@ public class AmmoPackItem extends Item {
                     got += use;
                     if (use == inTop) {
                         s.shrink(1);                                          // paquete gastado entero
+                        spent++;
                     } else if (s.getCount() == 1) {
                         s.getOrCreateTag().putInt(TAG_LEFT, inTop - use);     // queda abierto
                     } else {
@@ -107,6 +108,7 @@ public class AmmoPackItem extends Item {
                 }
             }
         }
+        FuelContainers.giveEmpties(player, ammo, spent);                          // el depósito vacío vuelve
         if (size > 0 && got > 0) {
             TacticalGear.of(player).ifPresent(TacticalGear::setChanged);
         }

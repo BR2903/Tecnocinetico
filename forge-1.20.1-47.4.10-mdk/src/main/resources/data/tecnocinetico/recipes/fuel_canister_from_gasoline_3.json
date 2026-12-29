@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:gasoline_bucket"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_canister"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_canister"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_canister"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:fuel_canister",
+    "count": 3
+  }
+}

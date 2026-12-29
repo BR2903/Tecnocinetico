@@ -681,10 +681,28 @@ public class ModItems {
     /** Brea: subproducto de la Refinería (asfalto). */
     public static final RegistryObject<Item> TAR = ITEMS.register("tar", () -> new Item(new Item.Properties()));
     /** Célula de Combustible Cinético: rinde como 3 Depósitos de Combustible. */
-    public static final RegistryObject<Item> KINETIC_FUEL_CELL = ITEMS.register("kinetic_fuel_cell", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> KINETIC_FUEL_CELL = ITEMS.register("kinetic_fuel_cell", () -> new com.bryanamaya.tecnocinetico.item.custom.FuelContainerItem(null, new Item.Properties().stacksTo(16)));
     /** Célula de Plasma Ígneo: munición de la Lanza Térmica. */
-    public static final RegistryObject<Item> PLASMA_CELL = ITEMS.register("plasma_cell", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
-    public static final RegistryObject<Item> FUEL_CANISTER = ITEMS.register("fuel_canister", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> PLASMA_CELL = ITEMS.register("plasma_cell", () -> new com.bryanamaya.tecnocinetico.item.custom.FuelContainerItem(null, new Item.Properties().stacksTo(16).fireResistant()));
+    public static final RegistryObject<Item> FUEL_CANISTER = ITEMS.register("fuel_canister", () -> new com.bryanamaya.tecnocinetico.item.custom.FuelContainerItem(null, new Item.Properties().stacksTo(16)));
+    /** Envases vacíos: quedan al gastar el combustible y se rellenan (FuelContainers). */
+    public static final RegistryObject<Item> EMPTY_FUEL_CANISTER = ITEMS.register("empty_fuel_canister",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.FuelContainerItem("empty_fuel_canister", new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> EMPTY_FUEL_CELL = ITEMS.register("empty_fuel_cell",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.FuelContainerItem("empty_fuel_cell", new Item.Properties().stacksTo(16)));
+    /** Combustible Improvisado: carbón + polvo de hueso. Arde 1,5 veces lo que el carbón y dos llenan un Depósito. */
+    public static final RegistryObject<Item> IMPROVISED_FUEL = ITEMS.register("improvised_fuel",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("improvised_fuel", new Item.Properties()) {
+                @Override
+                public int getBurnTime(net.minecraft.world.item.ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.item.crafting.RecipeType<?> type) {
+                    return 2_400;
+                }
+            });
+    /** Mejoras del Horno Eléctrico (hasta 3 de cada una). */
+    public static final RegistryObject<Item> FURNACE_COIL = ITEMS.register("furnace_coil",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("furnace_coil", new Item.Properties()));
+    public static final RegistryObject<Item> FURNACE_INSULATION = ITEMS.register("furnace_insulation",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("furnace_insulation", new Item.Properties()));
     /** Depósito de Combustible Cinético: llama con polvo de cinetrita (más daño, sobrecarga máquinas). */
     public static final RegistryObject<Item> KINETIC_FUEL_CANISTER = ITEMS.register("kinetic_fuel_canister",
             () -> new com.bryanamaya.tecnocinetico.item.custom.TooltipItem("kinetic_fuel_canister", new Item.Properties().stacksTo(16)));

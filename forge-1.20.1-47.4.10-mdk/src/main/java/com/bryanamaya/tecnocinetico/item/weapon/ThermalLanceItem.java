@@ -312,6 +312,7 @@ public class ThermalLanceItem extends Item {
                 cells++;
             }
         }
+        com.bryanamaya.tecnocinetico.item.custom.FuelContainers.giveEmpties(player, ModItems.PLASMA_CELL.get(), cells);
         com.bryanamaya.tecnocinetico.gear.TacticalGear.of(player).ifPresent(com.bryanamaya.tecnocinetico.gear.TacticalGear::setChanged);   // por si salió de las ranuras de munición
         player.level().playSound(null, player.blockPosition(), com.bryanamaya.tecnocinetico.sound.ModSounds.DRILL_REFUEL_END.get(),
                 SoundSource.PLAYERS, 0.8F, 1.3F);

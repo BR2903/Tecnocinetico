@@ -51,6 +51,12 @@ public class MachineMenu extends AbstractContainerMenu {
                 public boolean mayPlace(ItemStack stack) {
                     return false;
                 }
+
+                @Override
+                public void onTake(Player player, ItemStack stack) {
+                    super.onTake(player, stack);
+                    outputTaken(player);
+                }
             });
         }
         for (int row = 0; row < 3; row++) {
@@ -62,6 +68,14 @@ public class MachineMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, col, 8 + col * 18, 154));
         }
         addDataSlots(data);
+    }
+
+    private void outputTaken(Player player) {
+        access.execute((level, pos) -> {
+            if (level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity m) {
+                m.onOutputTaken(player);
+            }
+        });
     }
 
     public MachineKind kind() {
@@ -112,6 +126,9 @@ public class MachineMenu extends AbstractContainerMenu {
         if (index < machineSlots) {
             if (!moveItemStackTo(stack, invStart, invEnd, true)) {
                 return ItemStack.EMPTY;
+            }
+            if (kind.isOutput(index)) {
+                outputTaken(player);
             }
         } else if (moveItemStackTo(stack, 0, kind.inputs.length, false)) {
             // metido en la máquina

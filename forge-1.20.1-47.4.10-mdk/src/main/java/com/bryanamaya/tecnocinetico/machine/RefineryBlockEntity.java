@@ -17,7 +17,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 /**
  * Refinería: destila petróleo (tanque de entrada) en gasolina (tanque de salida). Cada ciclo de {@link #TICKS} ticks
  * gasta {@link #CRUDE_PER_CYCLE} mB de petróleo y da {@link #GASOLINE_PER_CYCLE} mB de gasolina; cada
- * {@link #CYCLES_PER_TAR} ciclos sale una Brea. Además envasa: un lingote de hierro en la entrada + {@link #CANISTER_MB}
+ * {@link #CYCLES_PER_TAR} ciclos sale una Brea. Además envasa: un Depósito vacío o un lingote de hierro en la entrada + {@link #CANISTER_MB}
  * mB de gasolina = un Depósito de Combustible.
  */
 public class RefineryBlockEntity extends TankMachineBlockEntity {
@@ -32,7 +32,7 @@ public class RefineryBlockEntity extends TankMachineBlockEntity {
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return stack.is(Items.IRON_INGOT);
+        return cans(stack);
     }
 
     @Override
@@ -55,9 +55,14 @@ public class RefineryBlockEntity extends TankMachineBlockEntity {
         return true;
     }
 
+    /** Se envasa en un Depósito vacío o en uno nuevo hecho con un lingote de hierro. */
+    private static boolean cans(ItemStack stack) {
+        return stack.is(ModItems.EMPTY_FUEL_CANISTER.get()) || stack.is(Items.IRON_INGOT);
+    }
+
     /** Envasado (sin gasto de energía): hierro + gasolina -> Depósito de Combustible. */
     private void canning() {
-        if (level.getGameTime() % 10 != 0 || !input(0).is(Items.IRON_INGOT) || output.getFluidAmount() < CANISTER_MB
+        if (level.getGameTime() % 10 != 0 || !cans(input(0)) || output.getFluidAmount() < CANISTER_MB
                 || output.getFluid().getFluid() != ModFluids.GASOLINE.get()) {
             return;
         }

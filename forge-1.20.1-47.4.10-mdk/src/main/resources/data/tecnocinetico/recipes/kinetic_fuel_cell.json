@@ -6,10 +6,10 @@
       "item": "tecnocinetico:kinetic_fuel_bucket"
     },
     {
-      "item": "minecraft:iron_ingot"
+      "item": "tecnocinetico:empty_fuel_cell"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "item": "tecnocinetico:empty_fuel_cell"
     }
   ],
   "result": {

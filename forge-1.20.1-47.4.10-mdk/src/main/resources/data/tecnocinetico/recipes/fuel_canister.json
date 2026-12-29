@@ -1,24 +1,19 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
+  "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:iron_ingot"
+      "item": "tecnocinetico:empty_fuel_canister"
     },
     {
-      "item": "minecraft:iron_ingot"
+      "item": "tecnocinetico:improvised_fuel"
     },
     {
-      "tag": "minecraft:coals"
-    },
-    {
-      "tag": "minecraft:coals"
-    },
-    {
-      "item": "minecraft:gunpowder"
+      "item": "tecnocinetico:improvised_fuel"
     }
   ],
   "result": {
-    "item": "tecnocinetico:fuel_canister"
+    "item": "tecnocinetico:fuel_canister",
+    "count": 1
   }
 }

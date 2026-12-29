@@ -143,6 +143,12 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.CORE_FIGHTER.get()), new ItemStack(ModItems.DIMENSIONAL_DRIVE.get()),
                 new ItemStack(ModItems.VECTOR_THRUSTER.get()), new ItemStack(ModItems.ADAPTIVE_FLIGHT_CORE.get())), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.core_fighter"));
+        registration.addIngredientInfo(List.of(new ItemStack(ModBlocks.ELECTRIC_FURNACE.get()), new ItemStack(ModItems.FURNACE_COIL.get()),
+                new ItemStack(ModItems.FURNACE_INSULATION.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.electric_furnace"));
+        registration.addIngredientInfo(List.of(new ItemStack(ModItems.EMPTY_FUEL_CANISTER.get()), new ItemStack(ModItems.EMPTY_FUEL_CELL.get()),
+                new ItemStack(ModItems.IMPROVISED_FUEL.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.fuel_containers"));
+        registration.addIngredientInfo(new ItemStack(net.minecraft.world.item.Items.BONE), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.tecnocinetico.bones"));
         registration.addIngredientInfo(new ItemStack(com.bryanamaya.tecnocinetico.block.ModBlocks.FUEL_GENERATOR.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.fuel_generator"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.STANDARD_ROUND.get()), new ItemStack(ModItems.KINETIC_ROUND.get())),
@@ -177,6 +183,8 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         var h = registration.getTransferHelper();
         machine(registration, MachineKind.REFINER, MachineRecipeCategory.REFINER);
+        itemsOnly(registration, h.createBasicRecipeTransferInfo(MachineMenu.class, ModMenus.machine(MachineKind.ELECTRIC_FURNACE).get(),
+                mezz.jei.api.constants.RecipeTypes.SMELTING, 0, 1, MachineKind.ELECTRIC_FURNACE.slots(), 36));
         machine(registration, MachineKind.CHARGER, MachineRecipeCategory.CHARGER);
         machine(registration, MachineKind.AMMO_FABRICATOR, MachineRecipeCategory.FABRICATOR);
         machine(registration, MachineKind.REACTION_CHAMBER, MachineRecipeCategory.REACTION);
@@ -229,6 +237,7 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.KINETIC_ASSEMBLY_PRESS.get()), PressRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.KINETIC_HAMMER.get()), PressRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.AUTO_KINETIC_PRESS.get()), PressRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ELECTRIC_FURNACE.get()), mezz.jei.api.constants.RecipeTypes.SMELTING);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.WEAPON_ASSEMBLER.get()), AssemblerRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CHEMICAL_LAB.get()), LabRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.INDUSTRIAL_ASSEMBLER_KIT.get()), AssemblyRecipeCategory.TYPE);

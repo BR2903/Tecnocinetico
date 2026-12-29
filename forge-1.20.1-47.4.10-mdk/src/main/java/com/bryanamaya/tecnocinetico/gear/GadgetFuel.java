@@ -95,11 +95,13 @@ public final class GadgetFuel {
             int amount = value(gadget.getItem(), s);
             if (amount > 0) {
                 add(gadget, amount);
+                ItemStack spent = s.copy();
                 if (!p.getAbilities().instabuild) {
                     s.shrink(1);
+                    com.bryanamaya.tecnocinetico.item.custom.FuelContainers.giveEmpties(p, spent.getItem(), 1);
                 }
                 g.setChanged();
-                p.displayClientMessage(Component.translatable("message.tecnocinetico.gadget_refueled", gadget.getHoverName(), s.getHoverName())
+                p.displayClientMessage(Component.translatable("message.tecnocinetico.gadget_refueled", gadget.getHoverName(), spent.getHoverName())
                         .withStyle(ChatFormatting.GOLD), true);
                 return true;
             }

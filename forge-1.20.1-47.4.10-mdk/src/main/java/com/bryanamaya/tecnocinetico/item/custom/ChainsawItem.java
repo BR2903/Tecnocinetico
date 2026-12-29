@@ -126,17 +126,20 @@ public class ChainsawItem extends Item {
             return;
         }
         int used = 0;
+        var spent = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
         for (ItemStack s : com.bryanamaya.tecnocinetico.gear.TacticalGear.ammoSources(player)) {                          // ranuras de munición y luego inventario
             if (TANK - fuel(saw) < FUEL_PER_CANISTER / 2) {
                 break;
             }
             int value = s.is(ModItems.FUEL_CANISTER.get()) ? FUEL_PER_CANISTER : s.is(ModItems.KINETIC_FUEL_CELL.get()) ? FUEL_PER_CANISTER * 3 : 0;
             while (value > 0 && !s.isEmpty() && TANK - fuel(saw) >= FUEL_PER_CANISTER / 2) {
+                spent.merge(s.getItem(), 1, Integer::sum);
                 s.shrink(1);
                 setFuel(saw, fuel(saw) + value);
                 used++;
             }
         }
+        spent.forEach((item, n) -> FuelContainers.giveEmpties(player, item, n));
         if (used > 0) {
             com.bryanamaya.tecnocinetico.gear.TacticalGear.of(player).ifPresent(com.bryanamaya.tecnocinetico.gear.TacticalGear::setChanged);   // por si salió de las ranuras de munición
             player.level().playSound(null, player.blockPosition(), com.bryanamaya.tecnocinetico.sound.ModSounds.DRILL_REFUEL_END.get(),

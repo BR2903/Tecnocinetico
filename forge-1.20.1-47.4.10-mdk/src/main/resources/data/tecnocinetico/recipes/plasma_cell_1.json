@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:igneous_plasma_bucket"
+    },
+    {
+      "item": "tecnocinetico:empty_fuel_cell"
+    }
+  ],
+  "result": {
+    "item": "tecnocinetico:plasma_cell",
+    "count": 1
+  }
+}

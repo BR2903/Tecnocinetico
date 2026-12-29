@@ -1441,3 +1441,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Modelo: segunda cúpula un escalón más alta detrás del piloto; lomo más corto (`CoreFighterModel`, `ship_texture.py`).
 - El clic con el que se sube ya no puede soltar un misil. En primera persona no se dibuja al compañero (la nave tampoco se dibuja desde dentro).
 - GameTests `ShipGameTests`. Sin probar en el juego con dos personas reales.
+
+## 2026-12-29 — Claude — Envases de combustible, Combustible Improvisado, Horno Eléctrico y huesos
+- **Envases** (pedido del usuario): al gastar un Depósito vuelve el `empty_fuel_canister`; las Células de Combustible Cinético y de Plasma dejan `empty_fuel_cell`. Todo pasa por `item/custom/FuelContainers` (`giveEmpties`, y capacidad de líquido lleno/vacío para máquinas y Create). Se rellenan con clic derecho en el inventario (`FuelContainerItem`), en la mesa (1-4 depósitos o 1-2 células por cubo) y en la Refinería. **Un consumo nuevo de combustible debe llamar a `giveEmpties`.**
+- **Combustible Improvisado**: carbón + polvo de hueso. 2 + Depósito Vacío = Depósito (sustituye a 2 hierro + 2 carbón + pólvora). También arde en hornos (2400 ticks).
+- **Horno Eléctrico** (`machine/ElectricFurnaceBlockEntity`): recetas del horno normal; 160 ticks y 6400 FE por objeto. Hasta 3 Bobinas (110/70/40 ticks) y 3 Aislantes (4800/3200/1920 FE). Da experiencia al vaciarlo a mano.
+- **Huesos:** los Lotes sustituyen a los esqueletos del Overworld y ninguno daba huesos. Tirador 0-2, Zombi 25 %. Las lonas y los huesos de esas tablas NO están en `world_structures_gen.py`: si se ejecuta, hay que volver a poner las lonas a mano y pasar `fuel_containers_gen.py`.
+- `tools/fuel_containers_gen.py`, `tools/electric_furnace_gen.py`. GameTests `FuelContainerGameTests`. No visto en el juego.

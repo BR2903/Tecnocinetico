@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "GLG",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "tecnocinetico:lead_ingot"
+    }
+  },
+  "result": {
+    "item": "tecnocinetico:furnace_insulation",
+    "count": 1
+  }
+}

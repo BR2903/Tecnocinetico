@@ -144,7 +144,9 @@ public class CombustionDrillItem extends Item {
                 break;
             }
             int value = can.is(ModItems.KINETIC_FUEL_CELL.get()) ? FUEL_PER_CANISTER * 3 : FUEL_PER_CANISTER;   // cinético: el triple
+            var spent = can.getItem();
             can.shrink(1);
+            FuelContainers.giveEmpties(player, spent, 1);
             setFuel(drill, fuel(drill) + value);
             used++;
         }

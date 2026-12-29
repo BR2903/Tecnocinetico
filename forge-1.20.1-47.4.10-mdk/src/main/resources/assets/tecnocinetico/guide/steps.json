@@ -291,6 +291,14 @@
           ]
         },
         {
+          "id": "electric_furnace",
+          "icon": "tecnocinetico:electric_furnace",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:electric_furnace"
+          ]
+        },
+        {
           "id": "lab",
           "icon": "tecnocinetico:chemical_lab",
           "recipe": true,

@@ -152,11 +152,13 @@ public class ThrusterElytraItem extends ElytraItem {
             int amount = GadgetFuel.value(ModItems.JETPACK.get(), s);
             if (amount > 0) {
                 setFuel(wings, amount == GadgetFuel.FULL ? MAX_FUEL : fuel(wings) + amount);
+                ItemStack spent = s.copy();
                 if (!p.getAbilities().instabuild) {
                     s.shrink(1);
+                    com.bryanamaya.tecnocinetico.item.custom.FuelContainers.giveEmpties(p, spent.getItem(), 1);
                 }
                 TacticalGear.of(p).ifPresent(TacticalGear::setChanged);
-                p.displayClientMessage(Component.translatable("message.tecnocinetico.gadget_refueled", wings.getHoverName(), s.getHoverName())
+                p.displayClientMessage(Component.translatable("message.tecnocinetico.gadget_refueled", wings.getHoverName(), spent.getHoverName())
                         .withStyle(ChatFormatting.GOLD), true);
                 return true;
             }

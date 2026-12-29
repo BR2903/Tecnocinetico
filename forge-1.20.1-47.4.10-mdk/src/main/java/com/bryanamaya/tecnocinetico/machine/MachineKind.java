@@ -7,6 +7,8 @@ package com.bryanamaya.tecnocinetico.machine;
 public enum MachineKind {
     /** Refinador Cinético: muele la mena en bruto y da 2 de polvo (+ subproducto con probabilidad). */
     REFINER("electric_refiner", new int[][]{{44, 35}}, new int[][]{{100, 35}, {130, 35}}, 68, 35, 20_000, 1_000),
+    /** Horno Eléctrico: hueco de cocinar + bobinas (velocidad) + aislante (ahorro). */
+    ELECTRIC_FURNACE("electric_furnace", new int[][]{{44, 35}, {14, 25}, {14, 45}}, new int[][]{{104, 35}}, 68, 35, 40_000, 1_000),
     /** Cargador de células: rellena células de impulso, gadgets y cualquier objeto con batería FE. */
     CHARGER("cell_charger", new int[][]{{44, 35}}, new int[][]{{104, 35}}, 68, 35, 40_000, 2_000),
     /** Fabricador de munición: hace munición en lote. */

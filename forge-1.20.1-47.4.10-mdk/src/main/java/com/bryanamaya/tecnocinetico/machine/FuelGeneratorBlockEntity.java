@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * </ul>
  * Gasta 1 mB cada {@link #TICKS_PER_MB} ticks (un cubo dura {@code 1000 x TICKS_PER_MB} ticks). Se llena con tuberías,
  * cubos (clic derecho) o metiendo en su hueco cubos, Depósitos de Combustible (250 mB de gasolina) o Células de
- * Combustible Cinético (500 mB); los cubos vacíos salen por el hueco de salida.
+ * Combustible Cinético (500 mB); los envases vacíos salen por el hueco de salida.
  */
 public class FuelGeneratorBlockEntity extends TankMachineBlockEntity {
 
@@ -89,8 +89,7 @@ public class FuelGeneratorBlockEntity extends TankMachineBlockEntity {
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return stack.is(ModItems.FUEL_CANISTER.get()) || stack.is(ModItems.KINETIC_FUEL_CELL.get())
-                || FluidUtil.getFluidContained(stack).map(fs -> power(fs.getFluid()) > 0).orElse(false);
+        return FluidUtil.getFluidContained(stack).map(fs -> power(fs.getFluid()) > 0).orElse(false);
     }
 
     @Override
@@ -112,19 +111,10 @@ public class FuelGeneratorBlockEntity extends TankMachineBlockEntity {
         return output > 0;
     }
 
-    /** Vacía en el tanque lo que haya en el hueco de entrada (cubos -> cubo vacío a la salida; latas y células se gastan). */
+    /** Vacía en el tanque lo que haya en el hueco de entrada (el cubo, depósito o célula vacío sale por la salida). */
     private void loadItem() {
         ItemStack in = input(0);
         if (in.isEmpty() || level.getGameTime() % 5 != 0) {
-            return;
-        }
-        FluidStack add = in.is(ModItems.FUEL_CANISTER.get()) ? new FluidStack(ModFluids.GASOLINE.get(), CANISTER_MB)
-                : in.is(ModItems.KINETIC_FUEL_CELL.get()) ? new FluidStack(ModFluids.KINETIC_FUEL.get(), CELL_MB) : FluidStack.EMPTY;
-        if (!add.isEmpty()) {
-            if (input.fill(add, IFluidHandler.FluidAction.SIMULATE) == add.getAmount()) {
-                input.fill(add, IFluidHandler.FluidAction.EXECUTE);
-                items.extractItem(0, 1, false);
-            }
             return;
         }
         var result = FluidUtil.tryEmptyContainer(in.copyWithCount(1), input, Integer.MAX_VALUE, null, false);
