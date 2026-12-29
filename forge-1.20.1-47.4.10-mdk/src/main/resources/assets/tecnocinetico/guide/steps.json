@@ -399,33 +399,6 @@
           ]
         },
         {
-          "id": "reaction_chamber",
-          "icon": "tecnocinetico:reaction_chamber",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:reaction_chamber"
-          ]
-        },
-        {
-          "id": "titanium",
-          "icon": "tecnocinetico:titanium_ingot",
-          "jei": [
-            "tecnocinetico:titanium_ingot"
-          ]
-        },
-        {
-          "id": "uranium_cell",
-          "icon": "tecnocinetico:uranium_cell",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:uranium_cell",
-            "tecnocinetico:raw_uranium",
-            "tecnocinetico:uranium_ingot",
-            "tecnocinetico:bio_scanner",
-            "tecnocinetico:aqua_propulsor"
-          ]
-        },
-        {
           "id": "hazmat",
           "icon": "tecnocinetico:hazmat_helmet",
           "recipe": true,
@@ -439,8 +412,8 @@
       ]
     },
     {
-      "id": "arsenal",
-      "icon": "tecnocinetico:weapon_assembler",
+      "id": "guardians",
+      "icon": "tecnocinetico:dimensional_drive",
       "steps": [
         {
           "id": "processor",
@@ -457,68 +430,6 @@
             "tecnocinetico:weapon_assembler"
           ]
         },
-        {
-          "id": "tier3_weapon",
-          "icon": "tecnocinetico:assault_rifle",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:assault_rifle",
-            "tecnocinetico:rail_rifle",
-            "tecnocinetico:grenade_launcher",
-            "tecnocinetico:rocket_launcher",
-            "tecnocinetico:pulse_cannon",
-            "tecnocinetico:arc_caster",
-            "tecnocinetico:minigun"
-          ]
-        },
-        {
-          "id": "core_armor",
-          "icon": "tecnocinetico:core_chestplate",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:core_helmet",
-            "tecnocinetico:core_chestplate",
-            "tecnocinetico:core_leggings",
-            "tecnocinetico:core_boots"
-          ]
-        },
-        {
-          "id": "swarm_core",
-          "icon": "tecnocinetico:swarm_core",
-          "jei": [
-            "tecnocinetico:swarm_core"
-          ]
-        },
-        {
-          "id": "industrial_assembler",
-          "icon": "tecnocinetico:industrial_assembler",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:industrial_assembler"
-          ]
-        },
-        {
-          "id": "drill",
-          "icon": "tecnocinetico:combustion_drill",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:combustion_drill"
-          ]
-        },
-        {
-          "id": "reactor",
-          "icon": "tecnocinetico:fission_reactor_kit",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:fission_reactor_kit"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "guardians",
-      "icon": "tecnocinetico:dimensional_drive",
-      "steps": [
         {
           "id": "bastion",
           "icon": "minecraft:emerald"
@@ -545,16 +456,15 @@
           ]
         },
         {
-          "id": "network_node",
-          "icon": "tecnocinetico:network_node_core"
+          "id": "swarm_core",
+          "icon": "tecnocinetico:swarm_core",
+          "jei": [
+            "tecnocinetico:swarm_core"
+          ]
         },
         {
-          "id": "fighter",
-          "icon": "tecnocinetico:core_fighter",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:core_fighter"
-          ]
+          "id": "network_node",
+          "icon": "tecnocinetico:network_node_core"
         }
       ]
     },
@@ -603,6 +513,13 @@
           ]
         },
         {
+          "id": "thermal_optic",
+          "icon": "tecnocinetico:thermal_optic",
+          "jei": [
+            "tecnocinetico:thermal_optic"
+          ]
+        },
+        {
           "id": "foundry",
           "icon": "tecnocinetico:nether_coupler",
           "jei": [
@@ -623,6 +540,96 @@
           "recipe": true,
           "jei": [
             "tecnocinetico:thermal_lance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arsenal",
+      "icon": "tecnocinetico:weapon_assembler",
+      "steps": [
+        {
+          "id": "industrial_assembler",
+          "icon": "tecnocinetico:industrial_assembler",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:industrial_assembler"
+          ]
+        },
+        {
+          "id": "reaction_chamber",
+          "icon": "tecnocinetico:reaction_chamber",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:reaction_chamber"
+          ]
+        },
+        {
+          "id": "titanium",
+          "icon": "tecnocinetico:titanium_ingot",
+          "jei": [
+            "tecnocinetico:titanium_ingot"
+          ]
+        },
+        {
+          "id": "uranium_cell",
+          "icon": "tecnocinetico:uranium_cell",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:uranium_cell",
+            "tecnocinetico:raw_uranium",
+            "tecnocinetico:uranium_ingot",
+            "tecnocinetico:bio_scanner",
+            "tecnocinetico:aqua_propulsor"
+          ]
+        },
+        {
+          "id": "tier3_weapon",
+          "icon": "tecnocinetico:assault_rifle",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:assault_rifle",
+            "tecnocinetico:rail_rifle",
+            "tecnocinetico:grenade_launcher",
+            "tecnocinetico:rocket_launcher",
+            "tecnocinetico:pulse_cannon",
+            "tecnocinetico:arc_caster",
+            "tecnocinetico:minigun"
+          ]
+        },
+        {
+          "id": "core_armor",
+          "icon": "tecnocinetico:core_chestplate",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:core_helmet",
+            "tecnocinetico:core_chestplate",
+            "tecnocinetico:core_leggings",
+            "tecnocinetico:core_boots"
+          ]
+        },
+        {
+          "id": "drill",
+          "icon": "tecnocinetico:combustion_drill",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:combustion_drill"
+          ]
+        },
+        {
+          "id": "reactor",
+          "icon": "tecnocinetico:fission_reactor_kit",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:fission_reactor_kit"
+          ]
+        },
+        {
+          "id": "fighter",
+          "icon": "tecnocinetico:core_fighter",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:core_fighter"
           ]
         }
       ]

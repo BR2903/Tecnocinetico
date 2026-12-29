@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/kinetic_fuel",
+  "parent": "tecnocinetico:guide/industrial_assembler",
   "display": {
     "icon": {
       "item": "tecnocinetico:reaction_chamber"

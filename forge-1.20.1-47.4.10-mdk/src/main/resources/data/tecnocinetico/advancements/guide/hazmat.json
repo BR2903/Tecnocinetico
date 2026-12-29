@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/uranium_cell",
+  "parent": "tecnocinetico:guide/kinetic_fuel",
   "display": {
     "icon": {
       "item": "tecnocinetico:hazmat_helmet"

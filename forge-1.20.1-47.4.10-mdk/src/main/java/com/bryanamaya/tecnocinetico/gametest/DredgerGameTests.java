@@ -282,7 +282,8 @@ public class DredgerGameTests {
         String[] bad = {null};
         long t0 = System.nanoTime();
         int[] n = {0};
-        run(d, 1600, () -> {
+        int ticks = 4800;                                                            // elige al azar: con 1600 a veces no tocaba uno
+        run(d, ticks, () -> {
             p.setHealth(20);
             p.revive();
             double a = n[0]++ * 0.01;
@@ -293,7 +294,7 @@ public class DredgerGameTests {
                 bad[0] = d.position().subtract(Vec3.atCenterOf(c)).toString();
             }
         });
-        double ms = (System.nanoTime() - t0) / 1e6 / 1600;
+        double ms = (System.nanoTime() - t0) / 1e6 / ticks;
         clear(h, c, d, p);
         Tecnocinetico.LOGGER.info("[Draga] {} ms por tick, ataques {}", String.format("%.3f", ms), used);
         h.assertTrue(bad[0] == null, "Se sale del agua: " + bad[0]);

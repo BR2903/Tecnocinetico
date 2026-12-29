@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/enter_nether",
+  "parent": "tecnocinetico:guide/industrial_assembler",
   "display": {
     "icon": {
       "item": "minecraft:end_stone"

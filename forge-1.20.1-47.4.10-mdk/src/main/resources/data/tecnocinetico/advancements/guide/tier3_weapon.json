@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/weapon_assembler",
+  "parent": "tecnocinetico:guide/uranium_cell",
   "display": {
     "icon": {
       "item": "tecnocinetico:assault_rifle"

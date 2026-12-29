@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "TPT",
+    "OPO",
     "MAM",
-    "TCT"
+    "OCO"
   ],
   "key": {
-    "T": {
-      "item": "tecnocinetico:titanium_ingot"
+    "O": {
+      "item": "tecnocinetico:thermal_optic"
     },
     "P": {
-      "item": "minecraft:piston"
+      "item": "tecnocinetico:inercita_plate"
     },
     "M": {
       "item": "tecnocinetico:precision_mechanism"

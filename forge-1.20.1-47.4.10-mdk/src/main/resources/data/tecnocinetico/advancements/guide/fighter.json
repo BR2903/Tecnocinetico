@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/network_node",
+  "parent": "tecnocinetico:guide/reactor",
   "display": {
     "icon": {
       "item": "tecnocinetico:core_fighter"

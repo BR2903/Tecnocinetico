@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/industrial_assembler",
+  "parent": "tecnocinetico:guide/core_armor",
   "display": {
     "icon": {
       "item": "tecnocinetico:combustion_drill"

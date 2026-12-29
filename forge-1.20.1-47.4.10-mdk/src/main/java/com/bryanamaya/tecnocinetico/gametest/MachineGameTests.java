@@ -7,6 +7,7 @@ import com.bryanamaya.tecnocinetico.machine.ElectricMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -379,5 +380,54 @@ public class MachineGameTests {
             helper.assertTrue(r != null && r.in().stream().anyMatch(i -> i.item().get() == ModItems.STANDARD_ROUND.get()),
                     "La Bala Cinética debería hacerse a partir de la normal");
         });
+    }
+
+    /** Progresión: Centinela de Ceniza -> Ensamblador Industrial -> Cámara de Reacción -> titanio, sin círculos. */
+    @GameTest(template = "empty", batch = "progresion")   // aparte: en el grupo general mueve de sitio a las demás y se pisan
+    public static void titaniumComesAfterTheNether(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var optic = ModItems.THERMAL_OPTIC.get();
+        var titanium = new ItemStack(ModItems.TITANIUM_INGOT.get());
+        var access = level.registryAccess();
+        int assembler = 0;
+        for (var r : level.getRecipeManager().getRecipes()) {
+            var out = r.getResultItem(access);
+            helper.assertTrue(!out.is(ModItems.REACTION_CHAMBER_KIT.get()), "La Cámara no debería hacerse en la mesa: " + r.getId());
+            helper.assertTrue(!out.is(optic), "La Óptica no debería tener receta de mesa: " + r.getId());
+            if (out.is(ModItems.INDUSTRIAL_ASSEMBLER_KIT.get())) {
+                assembler++;
+                long optics = r.getIngredients().stream().filter(i -> i.test(new ItemStack(optic))).count();
+                helper.assertTrue(optics == 4, "El Ensamblador debería pedir 4 Ópticas y pide " + optics);
+            }
+            if (out.is(ModItems.INDUSTRIAL_ASSEMBLER_KIT.get()) || out.is(ModItems.SATELLITE.get())) {
+                helper.assertTrue(r.getIngredients().stream().noneMatch(i -> i.test(titanium)), r.getId() + " no debería pedir titanio");
+            }
+        }
+        helper.assertTrue(assembler == 1, "Recetas del Ensamblador Industrial: " + assembler);
+        for (var kit : java.util.List.of(ModItems.REACTION_CHAMBER_KIT.get(), optic)) {
+            var a = com.bryanamaya.tecnocinetico.machine.MachineRecipes.ASSEMBLY.stream().filter(x -> x.out().get() == kit).findFirst().orElse(null);
+            helper.assertTrue(a != null, "Falta en el Ensamblador Industrial: " + kit);
+            helper.assertTrue(a.perTick() <= 400 && a.in().stream().noneMatch(i -> titanium.is(i.item().get())), "Imposible antes del titanio: " + kit);
+            var slots = a.in().stream().map(i -> new ItemStack(i.item().get(), i.count())).toList();
+            helper.assertTrue(com.bryanamaya.tecnocinetico.machine.MachineRecipes.assembly(slots) == a, "Otra receta se le adelanta: " + kit);
+        }
+        // botín: lo suelta el Centinela a un jugador, y nadie más
+        var player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var sentinel = com.bryanamaya.tecnocinetico.nether.NetherEntities.SENTINEL.get().create(level);
+        sentinel.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1, 2, 1)));
+        int got = 0;
+        for (int i = 0; i < 400; i++) {
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, sentinel)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, sentinel.position())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(player))
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER, player)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            var table = level.getServer().getLootData().getLootTable(sentinel.getLootTable());
+            got += table.getRandomItems(params).stream().filter(x -> x.is(optic)).count();
+        }
+        sentinel.discard();
+        helper.assertTrue(got > 130 && got < 270, "El Centinela debería soltarla la mitad de las veces: " + got + " de 400");
+        helper.succeed();
     }
 }

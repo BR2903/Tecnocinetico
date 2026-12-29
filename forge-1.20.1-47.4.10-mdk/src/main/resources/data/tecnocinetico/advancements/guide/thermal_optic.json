@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/piroxite_armor",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:thermal_optic"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.thermal_optic.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.thermal_optic.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:thermal_optic"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/processor",
+  "parent": "tecnocinetico:guide/weapon_assembler",
   "display": {
     "icon": {
       "item": "minecraft:emerald"

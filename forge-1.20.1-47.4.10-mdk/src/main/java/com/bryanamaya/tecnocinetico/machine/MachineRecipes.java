@@ -267,7 +267,16 @@ public final class MachineRecipes {
                     ModItems.DRILL_HEAD, 1, 600, 600),
             new Assembly(List.of(of(ModItems.TITANIUM_INGOT, 4), of(ModItems.PRECISION_MECHANISM, 2), of(ModItems.KINETIC_SERVO, 2),
                     of(v(Items.COPPER_INGOT), 8)),
-                    ModItems.COMBUSTION_ENGINE, 1, 600, 600));
+                    ModItems.COMBUSTION_ENGINE, 1, 600, 600),
+            // Cámara de Reacción: solo se hace aquí, así que el titanio llega después de pasar por el Nether. No puede pedir
+            // titanio ni más de 400 FE/t (lo que da un generador con gasolina): a estas alturas no hay reactor
+            new Assembly(List.of(of(ModItems.THERMAL_OPTIC, 1), of(ModItems.INERCITA_PLATE, 4), of(ModItems.PRECISION_MECHANISM, 2),
+                    of(blockItem(com.bryanamaya.tecnocinetico.block.ModBlocks.LEAD_BLOCK), 2), of(v(Items.TINTED_GLASS), 1),
+                    of(v(Items.REDSTONE_BLOCK), 1), of(ModItems.CRUDE_KINETIC_COUPLER, 1)),
+                    ModItems.REACTION_CHAMBER_KIT, 1, 600, 400),
+            // Óptica Térmica: la primera hay que quitársela a los Centinelas de Ceniza; con el Ensamblador ya se fabrica
+            new Assembly(List.of(of(v(Items.QUARTZ), 8), of(v(Items.BLAZE_ROD), 2), of(ModItems.SLAG_ALLOY, 4), of(ModItems.PRECISION_MECHANISM, 1)),
+                    ModItems.THERMAL_OPTIC, 1, 400, 400));
 
     public static boolean isAssemblyIngredient(ItemStack stack) {
         return ASSEMBLY.stream().anyMatch(a -> a.in().stream().anyMatch(i -> stack.is(i.item().get())));

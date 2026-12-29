@@ -441,6 +441,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.PIROXITE_INGOT.get());
                         out.accept(ModItems.SULFUR_DUST.get());                 // Nether: ácaros y centinelas
                         out.accept(ModItems.SLAG_ALLOY.get());
+                        out.accept(ModItems.THERMAL_OPTIC.get());
                         out.accept(ModBlocks.NULLITE_ORE.get());
                         out.accept(ModBlocks.CORRUPTED_END_STONE.get());
                         out.accept(ModBlocks.NETWORK_PLATING.get());

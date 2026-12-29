@@ -30,9 +30,9 @@ KITS = {
     '2 · Inercita y electricidad': [T + 'kinetic_pistol', T + 'kinetic_smg', T + 'semi_rifle', T + 'pump_shotgun', T + 'auto_kinetic_press', T + 'electric_refiner',
                                     T + 'chemical_lab', T + 'ammo_fabricator', T + 'cell_charger', T + 'jetpack', *armor('inercita'),
                                     *armor('combat_mk2')],
-    '3 · Núcleo y ensambladores': [T + 'assault_rifle', T + 'rail_rifle', T + 'weapon_assembler', T + 'reaction_chamber',
-                                   T + 'industrial_assembler'],
+    '3 · Ensamblador de Armas': [T + 'weapon_assembler'],
     '4 · Nether (piroxita)': [T + 'thermal_lance', T + 'refinery', T + 'oil_pump', *armor('piroxite'), *armor('refined_piroxite')],
+    '4b · Después del Nether (titanio y tier 3)': [T + 'industrial_assembler', T + 'reaction_chamber', T + 'assault_rifle', T + 'rail_rifle'],
     '5 · End (nulita; la Combate Mk III pide nulita y piroxita)': [*armor('combat_mk3'), T + 'network_intruder', T + 'satellite', T + 'wrist_map', *armor('nullite')],
     'Reactor de fisión (kit)': [T + 'fission_reactor_kit'],
 }

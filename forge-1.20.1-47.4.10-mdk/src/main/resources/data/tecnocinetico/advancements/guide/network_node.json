@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/matriarch",
+  "parent": "tecnocinetico:guide/swarm_core",
   "display": {
     "icon": {
       "item": "tecnocinetico:network_node_core"

@@ -1518,3 +1518,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Botón **Otra** junto a «Buscar» en el Reloj de Navegación: da la siguiente más cercana, sin repetir las ya enseñadas ni aquella en la que está el jugador (`MapEvents.locate(p, key, other)`; lo enseñado va en sus datos persistentes y se olvida al cambiar de tipo, alejarse 256 bloques o acabarse). Búsqueda propia con tope de 1 s porque la de Minecraft no puede excluir.
 - Clic izquierdo en una estructura del mapa: pasa a ser el objetivo. El resultado de la búsqueda se lee ahora dentro del mapa (antes el aviso quedaba tapado).
 - Prueba `MapGameTests.otherStructureIsNeverTheSame`.
+
+## 2026-12-29 — Claude — El titanio va después del Nether
+- Objeto nuevo **Óptica Térmica** (`thermal_optic`, arte en `tools/thermal_optic_gen.py`): solo la suelta el Centinela de Ceniza (50 % a manos de un jugador). Con el Ensamblador Industrial ya se puede fabricar.
+- **Ensamblador Industrial**: 4 Ópticas + placa + 2 mecanismos + Ensamblador de Armas + procesador (antes 4 titanio y un pistón).
+- **Cámara de Reacción**: sin receta de mesa; solo en el Ensamblador Industrial (1 Óptica, 400 FE/t para que baste un generador de gasolina).
+- **Satélite**: 3 placas de inercita en vez de titanio. El Reloj sigue pidiendo 1 titanio (también sale en cofres de jefes del Overworld).
+- Guía reordenada: Guardianes (procesador, Ensamblador de Armas, jefes) → Nether → Arsenal (industrial, titanio, tier 3, caza) → End.
+- Prueba `MachineGameTests.titaniumComesAfterTheNether`: comprueba que no haya círculos.

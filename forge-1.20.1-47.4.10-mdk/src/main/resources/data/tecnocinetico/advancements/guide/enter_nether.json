@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/bastion",
+  "parent": "tecnocinetico:guide/processor",
   "display": {
     "icon": {
       "item": "minecraft:netherrack"

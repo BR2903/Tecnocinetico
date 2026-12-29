@@ -290,6 +290,9 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.nether.NetherEntities.SENTINEL, 0x292C30, 0xF5A72A, new Item.Properties()));
     /** Azufre industrial (lo sueltan los ácaros) y Aleación de escoria (los centinelas): materiales del equipo del Nether. */
     public static final RegistryObject<Item> SULFUR_DUST = ITEMS.register("sulfur_dust", () -> new Item(new Item.Properties()));
+    /** Óptica Térmica: el ojo del Centinela de Ceniza (solo lo suelta él). Sin ella no hay Ensamblador Industrial; con él ya se fabrica. */
+    public static final RegistryObject<Item> THERMAL_OPTIC = ITEMS.register("thermal_optic",
+            () -> new Item(new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final RegistryObject<Item> SLAG_ALLOY = ITEMS.register("slag_alloy", () -> new Item(new Item.Properties().fireResistant()));
 
     public static final RegistryObject<Item> CORRUPTED_SPAWN_EGG = ITEMS.register("corrupted_spawn_egg",

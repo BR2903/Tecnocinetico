@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/core_armor",
+  "parent": "tecnocinetico:guide/matriarch",
   "display": {
     "icon": {
       "item": "tecnocinetico:swarm_core"

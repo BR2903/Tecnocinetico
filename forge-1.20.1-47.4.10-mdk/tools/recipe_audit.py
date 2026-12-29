@@ -48,7 +48,7 @@ BASE = {
     T + 'deepslate_titanium_ore': 3, T + 'uranium_ore': 4, T + 'deepslate_uranium_ore': 4,
     T + 'power_cable': 0.25, T + 'rubble': 0.02, T + 'scrap_pile': 0.1, T + 'street_lamp_bent': 0.1, T + 'street_lamp_head': 0.1,
     T + 'street_lamp_pole': 0.1, T + 'utility_crossarm': 0.05, T + 'utility_pole': 0.1, T + 'dead_log': 0.1, T + 'vitrified_sand': 0.05,
-    T + 'compacted_slag': 0.5, T + 'tar': 0.2, T + 'slag_alloy': 4, T + 'sulfur_dust': 0.5,
+    T + 'compacted_slag': 0.5, T + 'tar': 0.2, T + 'slag_alloy': 4, T + 'thermal_optic': 30, T + 'sulfur_dust': 0.5,
     # fluidos en cubo (lo que cuesta producirlos, aprox.)
     T + 'gasoline_bucket': 4, T + 'kinetic_fuel_bucket': 8, T + 'coolant_bucket': 4, T + 'igneous_plasma_bucket': 12,
     # botín de mobs y jefes (no se fabrican)
