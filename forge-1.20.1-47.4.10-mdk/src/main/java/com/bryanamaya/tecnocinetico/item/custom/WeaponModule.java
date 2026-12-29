@@ -116,8 +116,8 @@ public enum WeaponModule {
     BIG_AMMO_BOX("big_ammo_box", Family.MINIGUN),
     /** Camisa de Refrigeración: la ráfaga abre la mitad el grupo. */
     COOLING_JACKET("cooling_jacket", Family.MINIGUN),
-    /** Cargador Doble: segundo tubo en el arpón, 2 virotes cargados (antes 1). Solo lo suelta la Draga. */
-    TWIN_BOLT("twin_bolt", Family.HARPOON);
+    /** Carrete de Arrastre: el virote lleva cable y trae a quien le da. Solo lo suelta la Draga. */
+    HARPOON_REEL("harpoon_reel", Family.HARPOON);
 
     /** Tipo de arma al que pertenece cada módulo (los nuevos van al final; no se guardan). */
     public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW, ASSAULT, RAIL, GRENADE, PULSE, ARC, ROCKET, MINIGUN, HARPOON }
@@ -204,7 +204,7 @@ public enum WeaponModule {
 
     /**
      * ¿Lleva este módulo? Comprueba también la familia: hay más de 32 módulos y los bits se repiten entre armas distintas
-     * (el Cargador Doble del arpón comparte bit con el tambor del subfusil).
+     * (el Carrete de Arrastre del arpón comparte bit con el tambor del subfusil).
      */
     public static boolean has(ItemStack weapon, WeaponModule module) {
         return (getMask(weapon) & module.bit()) != 0 && module.appliesTo(weapon);

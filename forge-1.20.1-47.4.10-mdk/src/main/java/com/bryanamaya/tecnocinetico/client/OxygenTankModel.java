@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.resources.ResourceLocation;
 
-/** Tanque de Oxígeno puesto en la espalda (hueso del torso). GENERADO por tools/oxygen_tank_gen.py. */
+/** Tanque de Oxígeno puesto: "tank" en la espalda (hueso del torso) y "mouth", la boquilla (hueso de la cabeza). GENERADO por tools/oxygen_tank_gen.py. */
 public final class OxygenTankModel {
 
     public static final ModelLayerLocation LAYER =
@@ -31,6 +31,16 @@ public final class OxygenTankModel {
                 .texOffs(40, 4).addBox(-1F, -2F, 5F, 2, 2, 1)
                 .texOffs(30, 10).addBox(-4F, 2.5F, 2.7F, 8, 1, 4)
                 .texOffs(30, 10).addBox(-4F, 6.5F, 2.7F, 8, 1, 4),
+                PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("mouth", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-1.5F, -3F, -6F, 3, 2, 2)
+                .texOffs(12, 16).addBox(-1F, -3F, -7F, 2, 2, 1)
+                .texOffs(0, 21).addBox(-5.55F, -2.5F, -5.55F, 4, 1, 1)
+                .texOffs(0, 21).addBox(1.55F, -2.5F, -5.55F, 4, 1, 1)
+                .texOffs(20, 16).addBox(-5.55F, -2.5F, -4.55F, 1, 1, 9)
+                .texOffs(20, 16).addBox(4.55F, -2.5F, -4.55F, 1, 1, 9)
+                .texOffs(0, 24).addBox(-5.55F, -2.5F, 4.45F, 4, 1, 1)
+                .texOffs(0, 24).addBox(1.55F, -2.5F, 4.45F, 4, 1, 1),
                 PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 32);
     }

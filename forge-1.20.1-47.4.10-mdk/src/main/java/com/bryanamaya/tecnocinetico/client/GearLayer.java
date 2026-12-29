@@ -75,8 +75,14 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             if (back.is(ModItems.OXYGEN_TANK.get())) {
                 pose.pushPose();
                 m.body.translateAndRotate(pose);
-                oxygenTank.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(OxygenTankModel.TEXTURE)), light, overlay);
+                oxygenTank.getChild("tank").render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(OxygenTankModel.TEXTURE)), light, overlay);
                 pose.popPose();
+                if (!face.is(ModItems.ASH_FILTER.get())) {                                  // el filtro ya tapa la boca
+                    pose.pushPose();
+                    m.head.translateAndRotate(pose);
+                    oxygenTank.getChild("mouth").render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(OxygenTankModel.TEXTURE)), light, overlay);
+                    pose.popPose();
+                }
             }
             if (back.is(ModItems.JETPACK.get())) {
                 int lvl = JetpackItem.level(back);

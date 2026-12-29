@@ -7,6 +7,7 @@ import com.bryanamaya.tecnocinetico.entity.custom.DroneEntity;
 import com.bryanamaya.tecnocinetico.entity.custom.HarpoonEntity;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.item.custom.KineticRounds;
+import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
 import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import com.mojang.authlib.GameProfile;
@@ -220,6 +221,53 @@ public class WaterGameTests {
         h.assertTrue(lost[0] == 20 && Math.abs(lost[1] - 12) < 0.1F, "Daño del virote: agua " + lost[0] + ", tierra " + lost[1]);
         h.assertTrue(pickup, "El virote desaparece al dar");
         h.assertTrue(machine > 11, "El virote rebota en las máquinas: " + machine);
+        h.succeed();
+    }
+
+    /** Carrete de Arrastre: trae al mob hasta quien dispara; sin módulo no; a una torreta anclada tampoco; cambiar de arma suelta. */
+    @GameTest(template = "empty", batch = "arpon_carrete")
+    public static void harpoonReelDragsTheTarget(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos dry = tank(h, 102, Blocks.AIR), wet = tank(h, 110, Blocks.WATER);
+        double[] end = new double[5];
+        boolean free = true;
+        for (int i = 0; i < 5; i++) {                                 // 0 agua, 1 tierra, 2 sin módulo, 3 torreta, 4 cambia de arma
+            BlockPos c = i == 1 ? dry : wet;
+            FakePlayer p = shooter(level, c, "carrete", ModItems.HARPOON_GUN.get());
+            ItemStack gun = p.getMainHandItem();
+            gun.getOrCreateTag().putInt("Ammo", 1);
+            if (i != 2) {
+                WeaponModule.install(gun, WeaponModule.HARPOON_REEL);
+            }
+            Mob z = i == 3 ? ModEntities.SENTRY_TURRET.get().create(level) : target(level, c, i == 1 ? 8 : 14);
+            if (i == 3) {
+                z.moveTo(c.getX() + 8.5, c.getY() - 1, c.getZ() + 0.5);
+                level.addFreshEntity(z);
+            }
+            z.setNoAi(false);
+            z.goalSelector.removeAllGoals(g -> true);
+            z.targetSelector.removeAllGoals(g -> true);
+            ((LongGunItem) ModItems.HARPOON_GUN.get()).tryFire(p, true);
+            HarpoonEntity bolt = level.getEntitiesOfClass(HarpoonEntity.class, new AABB(c.offset(-3, -2, -2), c.offset(20, 3, 3))).get(0);
+            for (int t = 0; t < 70; t++) {
+                bolt.tick();
+                z.tick();
+                if (i == 4 && bolt.hooked() != null) {
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                }
+            }
+            end[i] = z.distanceTo(p);
+            free &= bolt.hooked() == null && !bolt.cabled() && bolt.pickup == AbstractArrow.Pickup.ALLOWED;
+            bolt.discard();
+            z.discard();
+            p.discard();
+        }
+        clear(h, dry);
+        clear(h, wet);
+        String all = java.util.Arrays.toString(end);
+        h.assertTrue(end[0] < 5 && end[1] < 5, "No arrastra (agua, tierra, sin módulo, torreta, suelta): " + all);
+        h.assertTrue(end[2] > 11 && end[3] > 6 && end[4] > 9, "Arrastra lo que no debe: " + all);
+        h.assertTrue(free, "El virote se queda enganchado");
         h.succeed();
     }
 }

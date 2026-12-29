@@ -34,6 +34,9 @@ public class HarpoonGunItem extends LongGunItem {
         Vec3 dir = player.getEyePosition().add(look.scale(24)).subtract(from);            // de la boca al centro de la mira
         boolean wet = WaterBallistics.inWater(level, from);
         HarpoonEntity h = new HarpoonEntity(level, player, damage(gun));
+        if (WeaponModule.has(gun, WeaponModule.HARPOON_REEL)) {
+            h.attachCable();
+        }
         h.setPos(from);
         h.shoot(dir.x, dir.y, dir.z, wet ? 2.8F : 2.2F, spread(gun, aiming));
         if (player.getAbilities().instabuild) {

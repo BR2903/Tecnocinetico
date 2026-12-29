@@ -1537,3 +1537,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Arreglo**: con más de 32 módulos los bits se repetían y un arma podía contar módulos de otra (la Caja de Munición Grande de la minigun valía también como cañón de rifle). `WeaponModule.has` comprueba ahora la familia; prueba `modulesDoNotLeakBetweenFamilies`.
 - `weapons_gen.py --solo=<modelo>` genera un único modelo sin tocar los demás.
 - Pruebas: `dredgerIsNotStunLocked`, `oxygenTankAndTwinBolt` y premio comprobado en la de su muerte.
+
+## 2026-12-29 — Claude — El arpón arrastra (en vez del Cargador Doble) y el tanque lleva boquilla
+- Pedido del usuario: nada de doble virote; la mejora del arpón debe atraer a los mobs. `twin_bolt` se sustituye por **Carrete de Arrastre** (`harpoon_reel`), también premio de la Draga.
+- El virote lleva cable (40 bloques). Si da a alguien que se pueda mover, lo trae hasta 2,6 bloques de quien dispara y se suelta; también si muere, a los 4 s o al cambiar de arma. No arrastra jefes ni máquinas ancladas (resistencia al empuje 1). A jugadores, solo si el fuego amigo está activado. Sin el módulo, el arpón sigue sin cable.
+- Cable visible para todos (`HarpoonRenderer`) y tambor que gira al soltar y recoger en primera persona.
+- **Tanque de Oxígeno**: boquilla con válvula amarilla y dos mangueras en la cabeza (se oculta con el Filtro de Ceniza, que ya tapa la boca) y burbujas al respirar bajo el agua.
+- Prueba `WaterGameTests.harpoonReelDragsTheTarget`.

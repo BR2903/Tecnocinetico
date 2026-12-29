@@ -781,12 +781,12 @@ public class DredgerEntity extends NetherBossEntity {
         return "message.tecnocinetico.dredger_defeated";
     }
 
-    /** Un Tanque de Oxígeno y un Cargador Doble por jugador que luchó; el resto, piezas y metal de los barcos. Sin titanio (va después del Nether). */
+    /** Un Tanque de Oxígeno y un Carrete de Arrastre por jugador que luchó; el resto, piezas y metal de los barcos. Sin titanio (va después del Nether). */
     @Override
     protected void loot(int players) {
         for (int i = 0; i < players; i++) {
             drop(new ItemStack(ModItems.OXYGEN_TANK.get()));
-            drop(new ItemStack(ModItems.MODULE_TWIN_BOLT.get()));
+            drop(new ItemStack(ModItems.MODULE_HARPOON_REEL.get()));
         }
         drop(new ItemStack(ModItems.CORE_PROCESSOR.get(), 1 + players));
         drop(new ItemStack(ModItems.KINETIC_SERVO.get(), 2 + 2 * players));

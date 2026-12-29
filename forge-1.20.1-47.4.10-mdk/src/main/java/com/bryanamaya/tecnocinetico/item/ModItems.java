@@ -191,7 +191,7 @@ public class ModItems {
     public static final RegistryObject<Item> MODULE_SPIN_MOTOR = module(WeaponModule.SPIN_MOTOR);
     public static final RegistryObject<Item> MODULE_BIG_AMMO_BOX = module(WeaponModule.BIG_AMMO_BOX);
     public static final RegistryObject<Item> MODULE_COOLING_JACKET = module(WeaponModule.COOLING_JACKET);
-    public static final RegistryObject<Item> MODULE_TWIN_BOLT = module(WeaponModule.TWIN_BOLT);
+    public static final RegistryObject<Item> MODULE_HARPOON_REEL = module(WeaponModule.HARPOON_REEL);
     /** Bala Cinética: la munición normal de la pistola (va dentro de un cargador). */
     /** Bala Normal (plomo, latón, pólvora): calibre de pistola, subfusil y revólver. Paquete de 6. */
     public static final RegistryObject<Item> STANDARD_ROUND = ITEMS.register("standard_round",
@@ -256,7 +256,7 @@ public class ModItems {
             case SPIN_MOTOR -> MODULE_SPIN_MOTOR.get();
             case BIG_AMMO_BOX -> MODULE_BIG_AMMO_BOX.get();
             case COOLING_JACKET -> MODULE_COOLING_JACKET.get();
-            case TWIN_BOLT -> MODULE_TWIN_BOLT.get();
+            case HARPOON_REEL -> MODULE_HARPOON_REEL.get();
         };
     }
 

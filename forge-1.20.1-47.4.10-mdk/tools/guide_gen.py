@@ -40,7 +40,7 @@ WEAPON_MODULES = """
     pin_sight stabilizer bipod heavy_barrel belt_box holo_sight compensator dual_mag quick_capacitors
     overcharge_coil reinforced_rails long_tube big_drum quick_drum wide_emitter focus_lens cell_regulator
     chain_coil ionizer discharge_capacitor twin_tube rocket_loader tracking_computer spin_motor
-    big_ammo_box cooling_jacket twin_bolt
+    big_ammo_box cooling_jacket harpoon_reel
 """.split()
 
 EXO_CLASSES = ("shooter", "melee", "explorer", "engineer")

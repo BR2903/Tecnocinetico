@@ -55,6 +55,10 @@ public class OxygenTankItem extends GadgetItem {
             if (p.tickCount % 20 == 0 && supplies(p, g) && !p.getAbilities().invulnerable
                     && !net.minecraft.world.effect.MobEffectUtil.hasWaterBreathing(p)) {
                 drain(tank, 1);
+                if (p.tickCount % 60 == 0 && p.level() instanceof net.minecraft.server.level.ServerLevel server) {   // suelta el aire por la boquilla
+                    var at = p.getEyePosition().add(p.getLookAngle().scale(0.4));
+                    server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, at.x, at.y - 0.15, at.z, 6, 0.08, 0.05, 0.08, 0.02);
+                }
                 g.setChanged();
             }
         } else if (tank.getDamageValue() > 0 && p.tickCount % 10 == 0) {

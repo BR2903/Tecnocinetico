@@ -927,7 +927,7 @@ def rocket_launcher():
 # ============================================================================ arpón neumático
 # Elegido por el usuario (2026-12-29, diseño A): cañón corto, botella de aire de cobre debajo, manómetro, culata de madera.
 # Sin carrete: el virote no lleva cable. El virote (pieza aparte) es también el modelo del proyectil en vuelo.
-HG = {"bore": (8.0, 12.8), "muzzle_z": -6.6, "bolt_z": (-15.5, 0.0), "twin": 2.1}
+HG = {"bore": (8.0, 12.8), "muzzle_z": -6.6, "bolt_z": (-15.5, 0.0), "drum": (12.4, 1.6)}
 
 
 def hg_frame():
@@ -960,26 +960,40 @@ def hg_bolt():
     return p
 
 
-def hg_twin():
-    """Cargador Doble: segundo tubo a la derecha, con su manguito de cobre a la botella."""
-    x, y = HG["bore"][0] + HG["twin"], HG["bore"][1]
-    p = octo(x, y, -6.45, 3.4, .8, "steel_dark", front="black") + octo(x, y, HG["muzzle_z"] + .05, -5.75, 1.0, "steel")
-    p += octo(x, y, 3.4, 4.2, .55, "brass")
-    p += [box(8.9, 12.45, z, 9.4, 13.15, z + .55, "steel") for z in (-3.2, 2.1)]          # bridas al cañón
-    return p + [box(8.85, 10.3, -1.4, 10.35, 10.8, -.9, "copper"), box(9.85, 10.8, -1.4, 10.35, 12.1, -.9, "copper")]
+def octx(cy, cz, x0, x1, r, mat):
+    """Como octo(), a lo largo de X."""
+    h = r * math.tan(math.pi / 8)
+    q = {"axis": "x", "angle": 45, "origin": [(x0 + x1) / 2, cy, cz]}
+    return [box(x0, cy - r, cz - h, x1, cy + r, cz + h, mat), box(x0 + .012, cy - h, cz - r, x1 - .012, cy + h, cz + r, mat),
+            box(x0 + .024, cy - r, cz - h, x1 - .024, cy + r, cz + h, mat, rot=q),
+            box(x0 + .036, cy - h, cz - r, x1 - .036, cy + h, cz + r, mat, rot=q)]
+
+
+def hg_reel():
+    """Carrete de Arrastre (parte fija): soporte al cañón, cable hasta la boca y su guía."""
+    y, z = HG["drum"]
+    return [box(6.75, y - .45, z - .5, 7.3, y + .45, z + .5, "steel"), box(6.35, 13.3, -6.2, 7.3, 13.9, -5.8, "brass"),
+            box(6.6, 13.5, -5.8, 6.75, 13.65, z, "steel_hi")]
+
+
+def hg_drum():
+    """Tambor del cable: gira sobre X al soltar y recoger."""
+    y, z = HG["drum"]
+    p = octx(y, z, 5.2, 5.5, 1.6, "steel") + octx(y, z, 5.5, 6.45, 1.2, "copper") + octx(y, z, 6.45, 6.75, 1.6, "steel")
+    return p + octx(y, z, 5.0, 5.2, .45, "brass") + [box(4.7, y + .75, z - .2, 5.2, y + 1.15, z + .2, "wood")]       # manivela
 
 
 def harpoon_gun():
-    parts = {"frame": hg_frame(), "bolt": hg_bolt(), "twin": hg_twin()}
+    parts = {"frame": hg_frame(), "bolt": hg_bolt(), "reel": hg_reel(), "drum": hg_drum()}
     for name, els in parts.items():
         model(f"fp/harpoon_gun_{name}", els, NONE_DISPLAY, group="harpoon_gun")
     model("harpoon_gun_empty", parts["frame"], GUN_DISPLAY, group="harpoon_gun")
-    model("harpoon_gun_twin", parts["frame"] + parts["twin"] + parts["bolt"], GUN_DISPLAY, group="harpoon_gun")
-    model("harpoon_gun_twin_empty", parts["frame"] + parts["twin"], GUN_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun_reel", parts["frame"] + parts["reel"] + parts["drum"] + parts["bolt"], GUN_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun_reel_empty", parts["frame"] + parts["reel"] + parts["drum"], GUN_DISPLAY, group="harpoon_gun")
     model("harpoon_gun", parts["frame"] + parts["bolt"], GUN_DISPLAY,
           [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_empty"},
-           {"predicate": {"tecnocinetico:modules": 1}, "model": "tecnocinetico:item/harpoon_gun_twin"},
-           {"predicate": {"tecnocinetico:modules": 1, "tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_twin_empty"}], group="harpoon_gun")
+           {"predicate": {"tecnocinetico:modules": 1}, "model": "tecnocinetico:item/harpoon_gun_reel"},
+           {"predicate": {"tecnocinetico:modules": 1, "tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_reel_empty"}], group="harpoon_gun")
 
 
 # ============================================================================ fusil de asalto

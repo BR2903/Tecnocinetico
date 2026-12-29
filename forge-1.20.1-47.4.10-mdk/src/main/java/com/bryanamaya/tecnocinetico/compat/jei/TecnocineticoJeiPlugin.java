@@ -147,7 +147,7 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
                 new ItemStack(ModItems.FURNACE_INSULATION.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.electric_furnace"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.EMPTY_FUEL_CANISTER.get()), new ItemStack(ModItems.EMPTY_FUEL_CELL.get()),
                 new ItemStack(ModItems.IMPROVISED_FUEL.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.fuel_containers"));
-        registration.addIngredientInfo(List.of(new ItemStack(ModItems.OXYGEN_TANK.get()), new ItemStack(ModItems.MODULE_TWIN_BOLT.get())),
+        registration.addIngredientInfo(List.of(new ItemStack(ModItems.OXYGEN_TANK.get()), new ItemStack(ModItems.MODULE_HARPOON_REEL.get())),
                 VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.dredger_loot"));
         registration.addIngredientInfo(new ItemStack(net.minecraft.world.item.Items.BONE), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.bones"));

@@ -825,7 +825,7 @@ def rocket(aim=0., reload=0., sprint=0., t=None, p=None, mods=0, ammo=1):
     return q
 
 
-def harpoon(aim=0., reload=0., sprint=0., t=None, p=None, ammo=1, twin=False):
+def harpoon(aim=0., reload=0., sprint=0., t=None, p=None, ammo=1, reel_on=False):
     GR = np.array([8, 10.0, 7.0]); SI = np.array([8, 14.6, 6.2])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
     anchor = np.array([.30, -.34, -.42]); aa = np.array([0, -.01, -.36]) + (GR - SI) / 16
@@ -839,15 +839,13 @@ def harpoon(aim=0., reload=0., sprint=0., t=None, p=None, ammo=1, twin=False):
     yaw += 5 * (1 - aim) * (1 - reload) * (1 - sprint)
     root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
     q = model_quads("fp/harpoon_gun_frame", root)
-    if ammo >= 1 and (p is None or twin): q += model_quads("fp/harpoon_gun_bolt", root)
-    if twin:
-        q += model_quads("fp/harpoon_gun_twin", root)
-        if ammo >= 2: q += model_quads("fp/harpoon_gun_bolt", root @ T(2.1 / 16, 0, 0))
+    if ammo >= 1 and (p is None): q += model_quads("fp/harpoon_gun_bolt", root)
+    if reel_on: q += model_quads("fp/harpoon_gun_reel", root) + model_quads("fp/harpoon_gun_drum", root)
     gp = lambda x, y, z: xf(root, cen((x, y, z)))
     gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
     left = gp(8, 9.5, -1.8); lpalm = gd(1, 0, 0)
     if p is not None:
-        pouch = np.array([-6.0, -8.0, 2.0]); front = np.array([2.1 * twin, 0, -7.2]); seat = np.array([2.1 * twin, 0, 0])
+        pouch = np.array([-6.0, -8.0, 2.0]); front = np.array([0, 0, -7.2]); seat = np.zeros(3)
         off = pouch + (front - pouch) * smooth(p / .45) if p < .45 else front + (seat - front) * smooth((p - .45) / .37)
         q += model_quads("fp/harpoon_gun_bolt", root @ T(*(off / 16)))
         c = np.array([8, 12.8, -6.0]) + off; left = gp(c[0] - .3, c[1] - .9, min(c[2], -7.6)); lpalm = gd(.7, .7, 0)
@@ -896,9 +894,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "harpoon":
         shots = [("cadera", harpoon()), ("apuntando", harpoon(aim=1)), ("disparo t=1", harpoon(t=1, ammo=0)), ("corriendo", harpoon(sprint=1)),
                  ("recarga p=.2", harpoon(reload=1, p=.2)), ("recarga p=.45", harpoon(reload=1, p=.45)), ("recarga p=.7", harpoon(reload=1, p=.7))]
-    if len(sys.argv) > 1 and sys.argv[1] == "harpoon_twin":
-        shots = [("cadera", harpoon(twin=True, ammo=2)), ("apuntando", harpoon(aim=1, twin=True, ammo=2)), ("queda uno", harpoon(t=1, twin=True, ammo=1)),
-                 ("recarga 2.o p=.45", harpoon(reload=1, p=.45, twin=True)), ("recarga 2.o p=.7", harpoon(reload=1, p=.7, twin=True))]
+    if len(sys.argv) > 1 and sys.argv[1] == "harpoon_reel":
+        shots = [("cadera", harpoon(reel_on=True)), ("apuntando", harpoon(aim=1, reel_on=True)), ("disparado", harpoon(t=1, reel_on=True, ammo=0)),
+                 ("recarga p=.45", harpoon(reload=1, p=.45, reel_on=True)), ("recarga p=.7", harpoon(reload=1, p=.7, reel_on=True))]
     if len(sys.argv) > 1 and sys.argv[1] == "rocket":
         shots = [("cadera", rocket()), ("apuntando", rocket(aim=1)), ("modulos", rocket(mods=7)),
                  ("disparo t=1", rocket(t=1, ammo=0)), ("corriendo", rocket(sprint=1)), ("recarga p=.2", rocket(reload=1, p=.2)),

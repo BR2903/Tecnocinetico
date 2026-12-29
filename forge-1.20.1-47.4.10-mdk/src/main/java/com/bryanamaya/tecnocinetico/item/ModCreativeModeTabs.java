@@ -249,7 +249,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.MODULE_SPIN_MOTOR.get());
                         out.accept(ModItems.MODULE_BIG_AMMO_BOX.get());
                         out.accept(ModItems.MODULE_COOLING_JACKET.get());
-                        out.accept(ModItems.MODULE_TWIN_BOLT.get());
+                        out.accept(ModItems.MODULE_HARPOON_REEL.get());
                         out.accept(ModItems.MODULE_SEEKER.get());
                     })
                     .build());

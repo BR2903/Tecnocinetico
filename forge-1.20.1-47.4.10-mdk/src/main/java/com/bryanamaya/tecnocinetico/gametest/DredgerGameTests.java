@@ -139,9 +139,9 @@ public class DredgerGameTests {
         boolean dies = weak.isDeadOrDying();
         var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(c).inflate(R, H, R));
         boolean prize = drops.stream().anyMatch(e -> e.getItem().is(ModItems.OXYGEN_TANK.get()))
-                && drops.stream().anyMatch(e -> e.getItem().is(ModItems.MODULE_TWIN_BOLT.get()));
+                && drops.stream().anyMatch(e -> e.getItem().is(ModItems.MODULE_HARPOON_REEL.get()));
         clear(h, c, d, weak, p);
-        h.assertTrue(prize, "No suelta el tanque y el cargador doble: " + drops.stream().map(e -> e.getItem().toString()).toList());
+        h.assertTrue(prize, "No suelta el tanque y el carrete: " + drops.stream().map(e -> e.getItem().toString()).toList());
         h.assertTrue(dies, "Cortar el brazo con poca vida no la mata");
         h.assertTrue(bodySafe && cutByBullet, "La bala no da en el brazo: cuerpo intacto " + bodySafe + ", brazo cortado " + cutByBullet);
         h.assertTrue(Math.abs(full - afterCut - DredgerEntity.CUT_DAMAGE) < 0.1F && stunned, "Cortar un brazo: perdió " + (full - afterCut) + ", aturdida " + stunned);
@@ -375,9 +375,9 @@ public class DredgerGameTests {
         h.succeed();
     }
 
-    /** Tanque de Oxígeno: con él no se gasta el aire, él sí; se llena fuera del agua. Y el arpón con Cargador Doble. */
+    /** Tanque de Oxígeno: con él no se gasta el aire, él sí; se llena fuera del agua. */
     @GameTest(template = "empty", batch = "draga_7")
-    public static void oxygenTankAndTwinBolt(GameTestHelper h) {
+    public static void oxygenTankGivesAir(GameTestHelper h) {
         BlockPos c = tank(h, true);
         FakePlayer p = player(h, c, "draga_tanque", 0, 0, 0);
         var g = com.bryanamaya.tecnocinetico.gear.TacticalGear.of(p).orElseThrow(IllegalStateException::new);
@@ -410,22 +410,12 @@ public class DredgerGameTests {
             com.bryanamaya.tecnocinetico.gear.GearEvents.serverTick(p, g);
         }
         int refilled = g.get(back).getDamageValue();
-        ItemStack gun = new ItemStack(ModItems.HARPOON_GUN.get());
-        LongGunItem item = (LongGunItem) gun.getItem();
-        int one = item.capacity(gun);
-        com.bryanamaya.tecnocinetico.item.custom.WeaponModule.install(gun, com.bryanamaya.tecnocinetico.item.custom.WeaponModule.TWIN_BOLT);
-        int two = item.capacity(gun);
-        gun.getOrCreateTag().putInt("Ammo", 2);
-        com.bryanamaya.tecnocinetico.item.custom.WeaponModule.setMask(gun, 0);
-        ItemStack over = item.ejectOverflow(gun);
         clear(h, c, p);
         h.assertTrue(needsFrame, "El tanque da aire sin exo");
         h.assertTrue(without == 80 && with == p.getMaxAirSupply(), "Aire: sin tanque " + without + ", con tanque " + with);
         h.assertTrue(used == 10, "En 10 s el tanque gastó " + used);
         h.assertTrue(empty == with - 20, "Vacío sigue dando aire: " + empty);
         h.assertTrue(refilled == 0, "No se llena fuera del agua: faltan " + refilled);
-        h.assertTrue(one == 1 && two == 2, "Cargador doble: " + one + " -> " + two);
-        h.assertTrue(over.is(ModItems.HARPOON_BOLT.get()) && over.getCount() == 1, "Al quitar el cargador se pierde el virote: " + over);
         h.succeed();
     }
 }
