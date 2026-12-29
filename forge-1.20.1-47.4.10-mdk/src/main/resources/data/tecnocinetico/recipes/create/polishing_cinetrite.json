@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sandpaper_polishing",
+  "ingredients": [
+    {
+      "item": "tecnocinetico:raw_cinetrite"
+    }
+  ],
+  "results": [
+    {
+      "item": "tecnocinetico:cinetrite_ingot"
+    }
+  ]
+}

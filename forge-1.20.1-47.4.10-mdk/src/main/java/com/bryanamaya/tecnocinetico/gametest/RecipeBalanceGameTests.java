@@ -64,6 +64,23 @@ public class RecipeBalanceGameTests {
         helper.succeed();
     }
 
+    /** La cinetrita es un cristal: en bruto se talla (Cortapiedras) y no se funde; el polvo sí. */
+    @GameTest(template = "empty")
+    public static void cinetriteIsCutNotSmelted(GameTestHelper h) {
+        var level = h.getLevel();
+        var recipes = level.getRecipeManager();
+        var raw = new net.minecraft.world.SimpleContainer(new net.minecraft.world.item.ItemStack(ModItems.RAW_CINETRITE.get()));
+        var dust = new net.minecraft.world.SimpleContainer(new net.minecraft.world.item.ItemStack(ModItems.CINETRITE_DUST.get()));
+        h.assertTrue(recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, raw, level).isEmpty()
+                && recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, raw, level).isEmpty(), "La cinetrita en bruto se sigue fundiendo");
+        h.assertTrue(recipes.getRecipesFor(net.minecraft.world.item.crafting.RecipeType.STONECUTTING, raw, level).stream()
+                .anyMatch(r -> r.getResultItem(level.registryAccess()).is(ModItems.CINETRITE_INGOT.get())), "El Cortapiedras no talla la cinetrita");
+        h.assertTrue(recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, dust, level).isPresent(), "El polvo ya no se cuece");
+        h.assertTrue(!net.minecraftforge.fml.ModList.get().isLoaded("create")
+                || recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tecnocinetico", "create/polishing_cinetrite")).isPresent(), "Falta la receta de la lija de Create");
+        h.succeed();
+    }
+
     private static net.minecraft.world.item.ItemStack craft(GameTestHelper helper, net.minecraft.world.item.ItemStack... grid) {
         var menu = new net.minecraft.world.inventory.AbstractContainerMenu(null, -1) {
             @Override

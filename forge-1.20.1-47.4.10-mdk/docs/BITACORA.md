@@ -1479,3 +1479,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-29 — Claude — Menas al estilo de Minecraft
 - Estaño, plomo, titanio, uranio e inercita: texturas nuevas dibujadas a mano (`tools/ores_gen.py`), sin contorno negro, con el borde del mismo color y una forma propia por metal; una capa para piedra y otra para pizarra. Cinetrita: mismo dibujo, en celeste.
 - `metals_gen.py` ya no dibuja las menas. Pendiente de lo que diga el usuario: piroxita, nulita, menas en bruto y lingotes.
+
+## 2026-12-29 — Claude — La cinetrita se talla, no se funde
+- Es un cristal (lo señaló el usuario): 1 en bruto → 1 Cristal en el Cortapiedras o con el papel de lija de Create. Fuera las recetas de horno y alto horno de la cinetrita en bruto; el polvo sí se cuece (se funde y recristaliza), así que moler sigue duplicando.
+- Textura nueva de la Cinetrita en Bruto (`tools/parts_art.py`), elegida por el usuario entre dos. El Cristal se queda como estaba (vio cuatro alternativas y prefirió el actual).

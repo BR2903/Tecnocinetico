@@ -41,26 +41,26 @@ SHARD = [
 ]
 SHARD_PAL = {"o": (14, 70, 86), "W": (230, 255, 255), "h": (150, 240, 252), "m": (70, 200, 228), "d": (34, 130, 160)}
 
-# cinetrita en bruto: trozo de roca con puntas de cristal cian saliendo (como una geoda partida)
+# cinetrita en bruto (elegida por el usuario, 2026-12-29): roca con cristales gruesos, borde de su mismo color, como en Minecraft
 RAW_CINETRITE = [
     "................",
-    "................",
-    "........o.......",
-    "...o...oWo......",
-    "..oWo..oWho..o..",
-    "..ohdo.oWhdooWo.",
-    "..ohdo.ohmdoohdo",
-    "..ohmdoohmdoohdo",
-    "..rohmdohmdohdr.",
-    ".rrRohmdmdohdRr.",
-    ".rRRRoddddoRRRr.",
-    ".rRgRRRoooRRgRr.",
-    ".rRRRgRRRRRRRRr.",
-    "..rrRRRRgRRRrr..",
-    "....rrrrrrrrr...",
-    "................",
+    "......OOO.......",
+    ".....O445O..OO..",
+    "....O44532OO45O.",
+    "....O43321O1432O",
+    "...OO43321O1321O",
+    "..O4O3221O24321O",
+    ".O452O21KO23211O",
+    ".O4321KgGKO211Ok",
+    ".O3221gGggKKKKgk",
+    ".OO21KggKgGGgKgk",
+    ".kKKggGgKKggggkk",
+    ".kgGggggkOOKggk.",
+    "..kkggKkO43Okk..",
+    "....kkkkO21Ok...",
+    ".........OO.....",
 ]
-RAW_CINETRITE_PAL = dict(SHARD_PAL, r=(38, 38, 44), R=(92, 92, 100), g=(128, 128, 138))
+RAW_CINETRITE_PAL = {"o": (22, 63, 87), "O": (34, 98, 127), "1": (43, 132, 166), "2": (63, 169, 204), "3": (104, 203, 228), "4": (158, 231, 244), "5": (226, 251, 255), "k": (61, 61, 66), "K": (90, 90, 94), "g": (119, 119, 122), "G": (148, 148, 150)}
 
 # cristal de cinetrita (procesado): cristal tallado, prisma hexagonal con dos puntas, facetas y destello
 CINETRITE_CRYSTAL = [
