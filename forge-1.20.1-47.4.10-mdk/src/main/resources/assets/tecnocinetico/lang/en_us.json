@@ -480,7 +480,7 @@
   "block.tecnocinetico.deepslate_uranium_ore": "Deepslate Uranium Ore",
   "block.tecnocinetico.uranium_block": "Block of Uranium",
   "item.tecnocinetico.raw_uranium": "Raw Uranium",
-  "item.tecnocinetico.uranium_ingot": "Uranium Ingot",
+  "item.tecnocinetico.uranium_ingot": "Uranium Pellet",
   "item.tecnocinetico.uranium_nugget": "Uranium Nugget",
   "block.tecnocinetico.reaction_chamber": "Reaction Chamber",
   "gui.tecnocinetico.reaction.frequency": "Frequency",

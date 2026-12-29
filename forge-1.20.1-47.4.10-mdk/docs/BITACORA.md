@@ -1493,3 +1493,4 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-29 — Claude — La piroxita se parte con frío, no se funde
 - El usuario vio que no tenía sentido fundir con un palo un metal del Nether. Fuera sus cuatro recetas de horno y alto horno (en bruto y polvo); ahora Laboratorio Químico con 250 mB de refrigerante por lingote (`MachineRecipes.LAB`). Moler sigue dando 2 polvos y el ácido 3.
 - Guía actualizada y prueba nueva `piroxiteNeedsCoolantNotFire`. La nulita tampoco se funde (pedido a continuación): Cámara de Reacción, frecuencia 2 e intensidad 8 (polvo: 2 y 5); prueba `nulliteNeedsReactionChamber`. La descripción de ambos minerales dice cómo se procesan.
+- El Lingote de uranio pasa a llamarse **Pastilla de Uranio** (usuario), como su dibujo; el id `uranium_ingot` no cambia.
