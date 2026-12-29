@@ -2,6 +2,7 @@ package com.bryanamaya.tecnocinetico.client.fp;
 
 import com.bryanamaya.tecnocinetico.client.ClientWeaponEffects;
 import com.bryanamaya.tecnocinetico.item.custom.GunAnimState;
+import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
 import com.mojang.math.Axis;
 import net.minecraft.resources.ResourceLocation;
@@ -18,11 +19,13 @@ import static com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.smooth;
  *   <li>Disparo: golpe seco y corto (aire, no pólvora); el virote desaparece de la boca (es la entidad).</li>
  *   <li>Recarga: el arma se cruza, la izquierda saca un virote del cinturón y lo mete por la boca hasta el fondo.</li>
  * </ul>
- * Sin módulos. Datos de HG en fp_guns_gen.py.
+ * Módulo Cargador Doble: segundo tubo a la derecha con su virote (se carga después y sale antes). Datos de HG en fp_guns_gen.py.
  */
 final class HarpoonGunFp implements FirstPersonGuns.Animator {
 
-    private static final ResourceLocation FRAME = FpDraw.part("harpoon_gun_frame"), BOLT = FpDraw.part("harpoon_gun_bolt");
+    private static final ResourceLocation FRAME = FpDraw.part("harpoon_gun_frame"), BOLT = FpDraw.part("harpoon_gun_bolt"), TWIN = FpDraw.part("harpoon_gun_twin");
+    /** Separación del segundo tubo (HG["twin"] en fp_guns_gen.py). */
+    private static final float TWIN_X = 2.1F;
 
     /** Punto por donde la mano coge el virote en el modelo. */
     private static final Vector3f BOLT_C = new Vector3f(8, 12.8F, -6.0F);
@@ -39,7 +42,7 @@ final class HarpoonGunFp implements FirstPersonGuns.Animator {
 
     @Override
     public List<ResourceLocation> models() {
-        return List.of(FRAME, BOLT);
+        return List.of(FRAME, BOLT, TWIN);
     }
 
     @Override
@@ -69,6 +72,12 @@ final class HarpoonGunFp implements FirstPersonGuns.Animator {
 
         // ---------------------------------------------------------------- piezas
         d.render(FRAME, null);
+        if (WeaponModule.has(d.stack, WeaponModule.TWIN_BOLT)) {
+            d.render(TWIN, null);
+            if (s.ammo >= 2) {
+                d.render(BOLT, new FpDraw.Part().move(TWIN_X, 0, 0));
+            }
+        }
         if (s.ammo >= 1) {
             d.render(BOLT, null);
         }
@@ -81,8 +90,9 @@ final class HarpoonGunFp implements FirstPersonGuns.Animator {
             float p = LongGunItem.loadProgress(d.stack, pt);
             float w = smooth((now - s.loadStart - 3) / 4);
             Vector3f pouch = new Vector3f(-6.0F, -8.0F, 2.0F);
-            Vector3f front = new Vector3f(0, 0, -7.2F);                     // la cola del virote, justo delante de la boca
-            Vector3f seat = new Vector3f(0, 0, 0);
+            float side = s.ammo >= 1 ? TWIN_X : 0;                          // el segundo va al otro tubo
+            Vector3f front = new Vector3f(side, 0, -7.2F);                     // la cola del virote, justo delante de la boca
+            Vector3f seat = new Vector3f(side, 0, 0);
             Vector3f off;
             boolean inHand = p < .82F;
             if (p < .45F) {
@@ -95,7 +105,7 @@ final class HarpoonGunFp implements FirstPersonGuns.Animator {
             if (inHand && w > 0) {
                 d.render(BOLT, new FpDraw.Part().move(off.x, off.y, off.z));
             } else if (p >= .82F) {                                          // ya dentro, hasta que cuente
-                d.render(BOLT, null);
+                d.render(BOLT, new FpDraw.Part().move(side, 0, 0));
             }
             Vector3f c = new Vector3f(BOLT_C).add(off);
             left.lerp(d.gunPoint(c.x - .3F, c.y - .9F, Math.min(c.z, -7.6F)), w);           // nunca dentro del cañón

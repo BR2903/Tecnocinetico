@@ -120,4 +120,4 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 ## La Draga (en curso)
 - [x] Parte 1: jefe, ataques, modelo y pruebas.
 - [ ] Parte 2: Astillero Sumergido en el Mar de Escombros Profundo, cofres bloqueados, campanas de buceo, mapa y guía.
-- [ ] Parte 3: Tanque de Oxígeno y mejora del arpón (dos virotes); quitar el botín provisional de `DredgerEntity.loot`.
+- [x] Parte 3 (adelantada): Tanque de Oxígeno, Cargador Doble del arpón y botín definitivo; pelea más difícil.

@@ -1526,3 +1526,14 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Satélite**: 3 placas de inercita en vez de titanio. **Reloj de Navegación**: placa de inercita en vez de titanio (se puede usar el mapa antes del Nether).
 - Guía reordenada: Guardianes (procesador, Ensamblador de Armas, jefes) → Nether → Arsenal (industrial, titanio, tier 3, caza) → End.
 - Prueba `MachineGameTests.titaniumComesAfterTheNether`: comprueba que no haya círculos.
+
+## 2026-12-29 — Claude — La Draga: más difícil y con premios de verdad
+- El usuario la encontró "bastante fácil". Causa: cortar brazos seguidos la dejaba aturdida casi sin parar y le quitaba mucha vida.
+- **Pelea** (`DredgerEntity`): vida 1000 (antes 850), brazos 75 (45), cada corte le quita 40 (50) y la aturde 1,5 s (2,5), con 6 s mínimos entre aturdimientos (`STUN_REST`); un corte sin aturdir solo interrumpe el ataque de ese brazo. Ataca antes (pausa de 26 ticks, antes 36) y nada más rápido. Daños: barrido 20, mordisco 27, aplastar 24, remolino 8, chatarra 17.
+- **Enfadada** (bajo la mitad): encadena dos barridos con brazos distintos y lanza chatarra en pleno remolino, que además sale cada 3 ataques. Todo conserva su aviso.
+- **Botín**: por jugador que luchó, 1 Tanque de Oxígeno y 1 Cargador Doble; además procesadores, servos, mecanismos, placas de inercita, diamantes, 16 virotes, chatarra, hierro y cobre. Experiencia 800.
+- **Tanque de Oxígeno** (`gear/OxygenTankItem`, espalda, necesita exo): 5 min de aire (`LivingBreatheEvent`); se llena solo fuera del agua en 30 s. Modelo propio (`OxygenTankModel`, generado por `tools/oxygen_tank_gen.py`, junto con el del inventario).
+- **Cargador Doble** (`twin_bolt`, primer módulo del arpón): segundo tubo con su virote, visible en primera persona y en el inventario.
+- **Arreglo**: con más de 32 módulos los bits se repetían y un arma podía contar módulos de otra (la Caja de Munición Grande de la minigun valía también como cañón de rifle). `WeaponModule.has` comprueba ahora la familia; prueba `modulesDoNotLeakBetweenFamilies`.
+- `weapons_gen.py --solo=<modelo>` genera un único modelo sin tocar los demás.
+- Pruebas: `dredgerIsNotStunLocked`, `oxygenTankAndTwinBolt` y premio comprobado en la de su muerte.

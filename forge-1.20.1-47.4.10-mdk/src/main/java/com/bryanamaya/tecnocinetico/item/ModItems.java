@@ -191,6 +191,7 @@ public class ModItems {
     public static final RegistryObject<Item> MODULE_SPIN_MOTOR = module(WeaponModule.SPIN_MOTOR);
     public static final RegistryObject<Item> MODULE_BIG_AMMO_BOX = module(WeaponModule.BIG_AMMO_BOX);
     public static final RegistryObject<Item> MODULE_COOLING_JACKET = module(WeaponModule.COOLING_JACKET);
+    public static final RegistryObject<Item> MODULE_TWIN_BOLT = module(WeaponModule.TWIN_BOLT);
     /** Bala Cinética: la munición normal de la pistola (va dentro de un cargador). */
     /** Bala Normal (plomo, latón, pólvora): calibre de pistola, subfusil y revólver. Paquete de 6. */
     public static final RegistryObject<Item> STANDARD_ROUND = ITEMS.register("standard_round",
@@ -255,6 +256,7 @@ public class ModItems {
             case SPIN_MOTOR -> MODULE_SPIN_MOTOR.get();
             case BIG_AMMO_BOX -> MODULE_BIG_AMMO_BOX.get();
             case COOLING_JACKET -> MODULE_COOLING_JACKET.get();
+            case TWIN_BOLT -> MODULE_TWIN_BOLT.get();
         };
     }
 
@@ -394,6 +396,9 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.gear.JetpackItem(new Item.Properties()));
     public static final RegistryObject<Item> AQUA_PROPULSOR = ITEMS.register("aqua_propulsor",
             () -> new com.bryanamaya.tecnocinetico.gear.GadgetItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.FEET, 1200, "tooltip.tecnocinetico.aqua_propulsor", new Item.Properties()));
+    /** Tanque de Oxígeno: aire bajo el agua; lo suelta la Draga. */
+    public static final RegistryObject<Item> OXYGEN_TANK = ITEMS.register("oxygen_tank",
+            () -> new com.bryanamaya.tecnocinetico.gear.OxygenTankItem(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Pila de Uranio: se monta en la mesa en un gadget que gasta encendido y deja de gastarse (GadgetItem.acceptsUraniumCell). Va blindada con plomo: no irradia. */
     public static final RegistryObject<Item> URANIUM_CELL = ITEMS.register("uranium_cell", () -> new Item(new Item.Properties()) {
         @Override

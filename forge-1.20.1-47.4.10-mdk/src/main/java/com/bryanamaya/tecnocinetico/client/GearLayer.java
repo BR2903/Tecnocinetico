@@ -36,10 +36,12 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "textures/entity/worn_gear_glow.png");
 
     private final WornGearModel model;
+    private final ModelPart oxygenTank;
 
     public GearLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, EntityModelSet models) {
         super(parent);
         this.model = new WornGearModel(models.bakeLayer(WornGearModel.LAYER));
+        this.oxygenTank = models.bakeLayer(OxygenTankModel.LAYER);
     }
 
     @Override
@@ -69,6 +71,12 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             }
             if (face.is(ModItems.NIGHT_VISION_VISOR.get())) {
                 draw(pose, buffers, m.head, model.visor, light, overlay);
+            }
+            if (back.is(ModItems.OXYGEN_TANK.get())) {
+                pose.pushPose();
+                m.body.translateAndRotate(pose);
+                oxygenTank.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(OxygenTankModel.TEXTURE)), light, overlay);
+                pose.popPose();
             }
             if (back.is(ModItems.JETPACK.get())) {
                 int lvl = JetpackItem.level(back);

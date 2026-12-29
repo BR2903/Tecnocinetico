@@ -161,7 +161,7 @@ public class LongGunItem extends Item {
     /** Balas que caben (el Cargador de Tambor y la Caja de Cinta Larga lo suben). */
     public int capacity(ItemStack s) {
         return has(s, WeaponModule.DRUM_MAG) ? 35 : has(s, WeaponModule.BELT_BOX) ? 100 : has(s, WeaponModule.DUAL_MAG) ? 50
-                : has(s, WeaponModule.BIG_DRUM) ? 6 : has(s, WeaponModule.TWIN_TUBE) ? 2 : has(s, WeaponModule.CELL_REGULATOR) ? 9
+                : has(s, WeaponModule.BIG_DRUM) ? 6 : has(s, WeaponModule.TWIN_TUBE) || has(s, WeaponModule.TWIN_BOLT) ? 2 : has(s, WeaponModule.CELL_REGULATOR) ? 9
                 : has(s, WeaponModule.BIG_AMMO_BOX) ? 300 : stats.capacity();
     }
 

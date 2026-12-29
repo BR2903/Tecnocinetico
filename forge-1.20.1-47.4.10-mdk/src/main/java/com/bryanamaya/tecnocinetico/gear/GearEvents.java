@@ -200,6 +200,7 @@ public final class GearEvents {
                 g.setChanged();
             }
         }
+        OxygenTankItem.serverTick(p, g);
         // Jetpack (espalda): el cliente avisa de que empuja; aquí batería, caída y efectos
         if (THRUSTING.contains(p.getUUID())) {
             ItemStack back = g.active(p, TacticalGear.BACK);

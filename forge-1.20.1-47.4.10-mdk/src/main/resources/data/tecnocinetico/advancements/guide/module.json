@@ -542,6 +542,18 @@
           }
         ]
       }
+    },
+    "has_44": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:module_twin_bolt"
+            ]
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -589,7 +601,8 @@
       "has_40",
       "has_41",
       "has_42",
-      "has_43"
+      "has_43",
+      "has_44"
     ]
   ]
 }

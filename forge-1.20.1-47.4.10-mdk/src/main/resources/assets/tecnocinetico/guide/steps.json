@@ -198,7 +198,8 @@
             "tecnocinetico:module_tracking_computer",
             "tecnocinetico:module_spin_motor",
             "tecnocinetico:module_big_ammo_box",
-            "tecnocinetico:module_cooling_jacket"
+            "tecnocinetico:module_cooling_jacket",
+            "tecnocinetico:module_twin_bolt"
           ]
         },
         {

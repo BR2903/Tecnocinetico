@@ -77,6 +77,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.URANIUM_CELL.get());
                         out.accept(ModItems.AQUA_PROPULSOR.get());
                         out.accept(ModItems.PROPULSOR_CELL.get());
+                        out.accept(ModItems.OXYGEN_TANK.get());
                         out.accept(ModItems.DASH_THRUSTER.get());
                         out.accept(ModItems.BLINK_THRUSTER.get());
                         out.accept(ModItems.DASH_CELL.get());
@@ -248,6 +249,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.MODULE_SPIN_MOTOR.get());
                         out.accept(ModItems.MODULE_BIG_AMMO_BOX.get());
                         out.accept(ModItems.MODULE_COOLING_JACKET.get());
+                        out.accept(ModItems.MODULE_TWIN_BOLT.get());
                         out.accept(ModItems.MODULE_SEEKER.get());
                     })
                     .build());

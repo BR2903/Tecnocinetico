@@ -342,6 +342,8 @@ public class Tecnocinetico {
                     com.bryanamaya.tecnocinetico.entity.client.EndRelayTurretModel::createBodyLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SentryTurretModel.LAYER,
                     com.bryanamaya.tecnocinetico.entity.client.SentryTurretModel::createLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.client.OxygenTankModel.LAYER,
+                    com.bryanamaya.tecnocinetico.client.OxygenTankModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.client.WornGearModel.LAYER,
                     com.bryanamaya.tecnocinetico.client.WornGearModel::createLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.SurvivorRenderer.LAYER,

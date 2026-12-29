@@ -279,6 +279,9 @@ MINIGUN_DISPLAY["firstperson_lefthand"] = {"translation": [-0.5, 5.5, -3]}
 def model(name, elements, display, overrides=None):
     group = max((g for g in GROUPS if name == g or name.startswith(g + "_")), key=len, default=name)
     weapon = group in GROUPS or group in EXTRA_WEAPONS
+    solo = [x[7:] for x in sys.argv if x.startswith("--solo=")]                  # --solo=module_x: genera solo ese modelo
+    if solo and name not in solo:
+        return
     if "--weapons-only" in sys.argv and not weapon:
         return
     gunkit.model(name, elements, display, overrides, group)
@@ -369,6 +372,8 @@ if __name__ == "__main__":
                                 el([7.3, 9.5, 8.4], [8.7, 9.9, 9.6], "copper")],
         "twin_tube": [el([6.9, 6.9, 2.0], [9.1, 9.1, 14.0], "olive", front="black"), el([6.7, 6.7, 2.0], [9.3, 9.3, 2.6], "steel"),
                       el([6.7, 6.7, 13.4], [9.3, 9.3, 14.0], "steel")],
+        "twin_bolt": [el([7.2, 7.2, 2.0], [8.8, 8.8, 13.0], "steel_dark", front="black"), el([7.0, 7.0, 1.6], [9.0, 9.0, 3.0], "steel"),
+                      el([7.4, 7.4, 13.0], [8.6, 8.6, 14.0], "brass"), el([8.8, 7.6, 7.0], [10.2, 8.2, 7.8], "copper")],
         "rocket_loader": [el([6.5, 7.0, 4.5], [9.5, 7.5, 11.5], "steel"), el([9.5, 7.5, 9.0], [10.0, 9.0, 10.6], "brass")],
         "tracking_computer": [el([6.8, 6.6, 6.6], [9.2, 9.4, 9.4], "steel_dark"), el([7.2, 7.0, 6.45], [8.8, 8.6, 6.6], "glass"),
                               el([8.6, 9.4, 8.6], [8.9, 12.0, 8.9], "steel_hi")],
@@ -392,7 +397,7 @@ if __name__ == "__main__":
     flat += ["inercita_plate", "precision_mechanism", "kinetic_servo", "ballistic_fabric"]          # tools/armor_t2_gen.py
     flat += ["core_processor"]                                                                       # tools/tier3_art.py
     for name in flat:
-        if "--weapons-only" in sys.argv:
+        if "--weapons-only" in sys.argv or any(x.startswith("--solo=") for x in sys.argv):
             continue
         (ROOT / "models/item" / f"{name}.json").write_text(json.dumps(
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"tecnocinetico:item/{name}"}}, indent=2), encoding="utf-8")

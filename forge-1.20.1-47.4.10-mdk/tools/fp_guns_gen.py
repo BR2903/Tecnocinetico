@@ -927,7 +927,7 @@ def rocket_launcher():
 # ============================================================================ arpón neumático
 # Elegido por el usuario (2026-12-29, diseño A): cañón corto, botella de aire de cobre debajo, manómetro, culata de madera.
 # Sin carrete: el virote no lleva cable. El virote (pieza aparte) es también el modelo del proyectil en vuelo.
-HG = {"bore": (8.0, 12.8), "muzzle_z": -6.6, "bolt_z": (-15.5, 0.0)}
+HG = {"bore": (8.0, 12.8), "muzzle_z": -6.6, "bolt_z": (-15.5, 0.0), "twin": 2.1}
 
 
 def hg_frame():
@@ -960,13 +960,26 @@ def hg_bolt():
     return p
 
 
+def hg_twin():
+    """Cargador Doble: segundo tubo a la derecha, con su manguito de cobre a la botella."""
+    x, y = HG["bore"][0] + HG["twin"], HG["bore"][1]
+    p = octo(x, y, -6.45, 3.4, .8, "steel_dark", front="black") + octo(x, y, HG["muzzle_z"] + .05, -5.75, 1.0, "steel")
+    p += octo(x, y, 3.4, 4.2, .55, "brass")
+    p += [box(8.9, 12.45, z, 9.4, 13.15, z + .55, "steel") for z in (-3.2, 2.1)]          # bridas al cañón
+    return p + [box(8.85, 10.3, -1.4, 10.35, 10.8, -.9, "copper"), box(9.85, 10.8, -1.4, 10.35, 12.1, -.9, "copper")]
+
+
 def harpoon_gun():
-    parts = {"frame": hg_frame(), "bolt": hg_bolt()}
+    parts = {"frame": hg_frame(), "bolt": hg_bolt(), "twin": hg_twin()}
     for name, els in parts.items():
         model(f"fp/harpoon_gun_{name}", els, NONE_DISPLAY, group="harpoon_gun")
     model("harpoon_gun_empty", parts["frame"], GUN_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun_twin", parts["frame"] + parts["twin"] + parts["bolt"], GUN_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun_twin_empty", parts["frame"] + parts["twin"], GUN_DISPLAY, group="harpoon_gun")
     model("harpoon_gun", parts["frame"] + parts["bolt"], GUN_DISPLAY,
-          [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_empty"}], group="harpoon_gun")
+          [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_empty"},
+           {"predicate": {"tecnocinetico:modules": 1}, "model": "tecnocinetico:item/harpoon_gun_twin"},
+           {"predicate": {"tecnocinetico:modules": 1, "tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_twin_empty"}], group="harpoon_gun")
 
 
 # ============================================================================ fusil de asalto

@@ -137,7 +137,11 @@ public class DredgerGameTests {
         weak.setHealth(20);
         weak.armPart(0, 0).hurt(src, 1000);
         boolean dies = weak.isDeadOrDying();
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(c).inflate(R, H, R));
+        boolean prize = drops.stream().anyMatch(e -> e.getItem().is(ModItems.OXYGEN_TANK.get()))
+                && drops.stream().anyMatch(e -> e.getItem().is(ModItems.MODULE_TWIN_BOLT.get()));
         clear(h, c, d, weak, p);
+        h.assertTrue(prize, "No suelta el tanque y el cargador doble: " + drops.stream().map(e -> e.getItem().toString()).toList());
         h.assertTrue(dies, "Cortar el brazo con poca vida no la mata");
         h.assertTrue(bodySafe && cutByBullet, "La bala no da en el brazo: cuerpo intacto " + bodySafe + ", brazo cortado " + cutByBullet);
         h.assertTrue(Math.abs(full - afterCut - DredgerEntity.CUT_DAMAGE) < 0.1F && stunned, "Cortar un brazo: perdió " + (full - afterCut) + ", aturdida " + stunned);
@@ -300,6 +304,128 @@ public class DredgerGameTests {
         h.assertTrue(bad[0] == null, "Se sale del agua: " + bad[0]);
         h.assertTrue(used.containsAll(java.util.List.of(1, 2, 3, 4, 5)), "No usa todos los ataques: " + used);
         h.assertTrue(ms < 2, "Muy pesada: " + ms + " ms por tick");
+        h.succeed();
+    }
+
+    /** Cortar brazos seguidos no la deja aturdida para siempre; enfadada encadena dos barridos. */
+    @GameTest(template = "empty", batch = "draga_6")
+    public static void dredgerIsNotStunLocked(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        DredgerEntity d = boss(h, c);
+        FakePlayer p = player(h, c, "draga_aturde", 0, 0, 5);
+        var src = p.damageSources().playerAttack(p);
+        d.setTarget(p);
+        int[] stunned = {0}, n = {0};
+        run(d, 100, () -> {                                                          // un brazo cada segundo
+            p.setHealth(20);
+            p.revive();
+            if (n[0]++ % 20 == 0) {
+                d.armPart(n[0] / 20, 0).hurt(src, 1000);
+            }
+            stunned[0] += d.exposed() ? 1 : 0;
+        });
+        int left = d.armsLeft();
+        DredgerEntity angry = boss(h, c);
+        d.discard();
+        angry.setTarget(p);
+        angry.setHealth(angry.getMaxHealth() * 0.4F);
+        run(angry, 2, () -> {});
+        angry.begin(level, DredgerPose.SWEEP, p);
+        java.util.List<Integer> arms = new java.util.ArrayList<>();
+        int[] prev = {0};
+        for (int i = 0; i < 90 && angry.attack() == DredgerPose.SWEEP; i++) {
+            if (angry.windup() < 0.1F && prev[0] != 1) {
+                arms.add(angry.activeArm());
+                prev[0] = 1;
+            } else if (angry.windup() > 0.5F) {
+                prev[0] = 2;
+            }
+            p.setHealth(20);
+            p.revive();
+            run(angry, 1, () -> {});
+        }
+        clear(h, c, angry, p);
+        h.assertTrue(left == 1, "Quedan " + left + " brazos");
+        h.assertTrue(stunned[0] > 20 && stunned[0] <= 31, "Aturdida " + stunned[0] + " de 100 ticks");
+        h.assertTrue(arms.size() == 2, "Enfadada debería barrer dos veces: " + arms);
+        h.succeed();
+    }
+
+    /** Cada módulo solo cuenta como él mismo en su arma, aunque su bit se repita en otra familia. */
+    @GameTest(template = "empty", batch = "draga_7")
+    public static void modulesDoNotLeakBetweenFamilies(GameTestHelper h) {
+        var all = com.bryanamaya.tecnocinetico.item.custom.WeaponModule.values();
+        for (var item : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
+            if (com.bryanamaya.tecnocinetico.item.custom.WeaponModule.familyOf(new ItemStack(item)) == null) {
+                continue;
+            }
+            for (var m : all) {
+                ItemStack gun = new ItemStack(item);
+                if (!m.appliesTo(gun)) {
+                    continue;
+                }
+                com.bryanamaya.tecnocinetico.item.custom.WeaponModule.install(gun, m);
+                for (var other : all) {
+                    h.assertTrue(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.has(gun, other) == (other == m),
+                            item + " con " + m + " cuenta como si llevara " + other);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    /** Tanque de Oxígeno: con él no se gasta el aire, él sí; se llena fuera del agua. Y el arpón con Cargador Doble. */
+    @GameTest(template = "empty", batch = "draga_7")
+    public static void oxygenTankAndTwinBolt(GameTestHelper h) {
+        BlockPos c = tank(h, true);
+        FakePlayer p = player(h, c, "draga_tanque", 0, 0, 0);
+        var g = com.bryanamaya.tecnocinetico.gear.TacticalGear.of(p).orElseThrow(IllegalStateException::new);
+        p.setAirSupply(100);
+        for (int i = 0; i < 20; i++) {
+            net.minecraftforge.common.ForgeHooks.onLivingBreathe(p, 1, 4);
+        }
+        int without = p.getAirSupply();
+        int back = com.bryanamaya.tecnocinetico.gear.TacticalGear.BACK;
+        g.items().setStackInSlot(back, new ItemStack(ModItems.OXYGEN_TANK.get()));
+        net.minecraftforge.common.ForgeHooks.onLivingBreathe(p, 1, 4);
+        boolean needsFrame = p.getAirSupply() == without - 1;                         // sin exo la espalda está cerrada
+        g.items().setStackInSlot(com.bryanamaya.tecnocinetico.gear.TacticalGear.FRAME,
+                ((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
+        for (int i = 1; i <= 200; i++) {
+            p.tickCount = i;
+            net.minecraftforge.common.ForgeHooks.onLivingBreathe(p, 1, 4);
+            com.bryanamaya.tecnocinetico.gear.GearEvents.serverTick(p, g);
+        }
+        int with = p.getAirSupply(), used = g.get(back).getDamageValue();
+        g.get(back).setDamageValue(g.get(back).getMaxDamage() - 1);                   // vacío: vuelve a faltar el aire
+        for (int i = 0; i < 20; i++) {
+            net.minecraftforge.common.ForgeHooks.onLivingBreathe(p, 1, 4);
+        }
+        int empty = p.getAirSupply();
+        p.setPos(c.getX() + 0.5, c.getY() + H + 5, c.getZ() + 0.5);
+        p.baseTick();
+        for (int i = 1; i <= 600; i++) {
+            p.tickCount = i;
+            com.bryanamaya.tecnocinetico.gear.GearEvents.serverTick(p, g);
+        }
+        int refilled = g.get(back).getDamageValue();
+        ItemStack gun = new ItemStack(ModItems.HARPOON_GUN.get());
+        LongGunItem item = (LongGunItem) gun.getItem();
+        int one = item.capacity(gun);
+        com.bryanamaya.tecnocinetico.item.custom.WeaponModule.install(gun, com.bryanamaya.tecnocinetico.item.custom.WeaponModule.TWIN_BOLT);
+        int two = item.capacity(gun);
+        gun.getOrCreateTag().putInt("Ammo", 2);
+        com.bryanamaya.tecnocinetico.item.custom.WeaponModule.setMask(gun, 0);
+        ItemStack over = item.ejectOverflow(gun);
+        clear(h, c, p);
+        h.assertTrue(needsFrame, "El tanque da aire sin exo");
+        h.assertTrue(without == 80 && with == p.getMaxAirSupply(), "Aire: sin tanque " + without + ", con tanque " + with);
+        h.assertTrue(used == 10, "En 10 s el tanque gastó " + used);
+        h.assertTrue(empty == with - 20, "Vacío sigue dando aire: " + empty);
+        h.assertTrue(refilled == 0, "No se llena fuera del agua: faltan " + refilled);
+        h.assertTrue(one == 1 && two == 2, "Cargador doble: " + one + " -> " + two);
+        h.assertTrue(over.is(ModItems.HARPOON_BOLT.get()) && over.getCount() == 1, "Al quitar el cargador se pierde el virote: " + over);
         h.succeed();
     }
 }

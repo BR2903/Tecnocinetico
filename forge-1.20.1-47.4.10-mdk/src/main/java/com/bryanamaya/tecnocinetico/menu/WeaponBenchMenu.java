@@ -79,6 +79,7 @@ public class WeaponBenchMenu extends AbstractContainerMenu {
             {150, 36},  // SPIN_MOTOR
             {66, 76},  // BIG_AMMO_BOX
             {93, 17},  // COOLING_JACKET
+            {150, 36},  // TWIN_BOLT
     };
     public static final int INVENTORY_Y = 108;
 
