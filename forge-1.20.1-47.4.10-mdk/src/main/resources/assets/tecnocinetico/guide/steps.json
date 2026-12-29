@@ -125,6 +125,15 @@
           ]
         },
         {
+          "id": "harpoon",
+          "icon": "tecnocinetico:harpoon_gun",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:harpoon_gun",
+            "tecnocinetico:harpoon_bolt"
+          ]
+        },
+        {
           "id": "grenades",
           "icon": "tecnocinetico:grenade",
           "recipe": true,

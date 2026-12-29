@@ -2,6 +2,7 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,6 +57,12 @@ public class RailRifleItem extends LongGunItem {
         return h >= 0 && h < 1.0F;
     }
 
+    /** El proyectil de riel apenas nota el agua: es el arma de fuego de largo alcance bajo el mar. */
+    @Override
+    protected WaterBallistics.Loss waterLoss(ItemStack gun) {
+        return WaterBallistics.RAIL;
+    }
+
     @Override
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
         charge = Math.max(MIN_CHARGE, Math.min(1.0F, charge));
@@ -88,6 +95,12 @@ public class RailRifleItem extends LongGunItem {
             Optional<Vec3> out = box.clip(from.add(dir.scale(2.0)), from);
             from = out.orElse(from).add(dir.scale(0.05));
         }
+        WaterBallistics.Loss loss = waterLoss(gun);
+        Vec3 wet = WaterBallistics.stop(level, eye, end, loss);
+        if (wet != end) {
+            end = wet;
+            stop = null;
+        }
         // enemigos en la línea, del más cercano al más lejano
         Vec3 fEnd = end;
         List<Entity> hits = level.getEntities(player, new AABB(eye, end).inflate(1.0D),
@@ -100,10 +113,11 @@ public class RailRifleItem extends LongGunItem {
                 continue;
             }
             t.invulnerableTime = 0;
+            float left = dmg * WaterBallistics.factor(level, eye, t.getBoundingBox().getCenter(), loss);
             boolean hurt = t.hurt(WeaponDamage.bullet(level, player),
-                    com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, dmg, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)));
+                    com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, left, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)));
             if (hurt && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof net.minecraft.server.level.ServerLevel server) {
-                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, dmg, dir);                         // impacto cinético
+                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, left, dir);                         // impacto cinético
             }
             t.push(dir.x * 0.6 * charge, 0.15, dir.z * 0.6 * charge);
             dmg *= 0.75F;

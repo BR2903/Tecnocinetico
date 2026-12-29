@@ -6,6 +6,7 @@ import com.bryanamaya.tecnocinetico.item.custom.MagazineItem;
 import com.bryanamaya.tecnocinetico.gear.TacticalGear;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -445,6 +446,10 @@ public class LongGunItem extends Item {
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
         }
+        WaterBallistics.Loss loss = waterLoss(gun);
+        Vec3 wet = WaterBallistics.stop(level, eye, end, loss);                // el agua frena la bala
+        boolean drowned = wet != end;
+        end = wet;
         Vec3 rayEnd = end;
         // Con Cañón Perforante la bala sigue tras el primer enemigo (hasta pierceCount más, cada uno -25 % de daño)
         int pierce = pierceCount(gun);
@@ -469,10 +474,11 @@ public class LongGunItem extends Item {
             }
             from = at;
             t.invulnerableTime = 0;
+            float left = dmg * WaterBallistics.factor(level, eye, at, loss);
             boolean hurt = t.hurt(WeaponDamage.bullet(level, player), kineticCapable()
-                    ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, dmg, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) : dmg);
+                    ? com.bryanamaya.tecnocinetico.item.custom.KineticRounds.bulletDamage(t, left, com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun)) : left);
             if (hurt && kineticCapable() && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) && level instanceof ServerLevel server) {
-                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, dmg, dir);   // impacto cinético
+                com.bryanamaya.tecnocinetico.item.custom.KineticRounds.onHit(server, player, t, left, dir);   // impacto cinético
             }
             if (flash && n == 0) {
                 player.playNotifySound(ModSounds.PISTOL_HIT.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
@@ -483,8 +489,14 @@ public class LongGunItem extends Item {
             end = rayEnd;                                                    // la traza atraviesa hasta el final
         }
         if (level instanceof ServerLevel server) {
-            effects(server, player, dir, end, hit == null || pierce > 0 ? block : null, aiming, flash);
+            effects(server, player, dir, end, !drowned && (hit == null || pierce > 0) ? block : null, aiming, flash);
         }
+    }
+
+    /** Cuánta agua aguantan las balas de esta arma: los perdigones muy poca; las cinéticas, el doble. */
+    protected WaterBallistics.Loss waterLoss(ItemStack gun) {
+        WaterBallistics.Loss loss = stats.pellets() > 1 ? WaterBallistics.SHOTGUN : WaterBallistics.BULLET;
+        return kineticCapable() && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun) ? loss.times(WaterBallistics.KINETIC) : loss;
     }
 
     protected static void effects(ServerLevel server, Player player, Vec3 dir, Vec3 end, @Nullable BlockHitResult block,
@@ -494,10 +506,15 @@ public class LongGunItem extends Item {
         boolean kinetic = gun.getItem() instanceof LongGunItem lg && lg.kineticCapable()
                 && com.bryanamaya.tecnocinetico.item.custom.KineticRounds.is(gun);
         if (player instanceof ServerPlayer sp) {
-            flash = flash && !suppressed(gun);                                 // silenciador: sin fogonazo
+            flash = flash && !suppressed(gun)                                  // silenciador: sin fogonazo
+                    && !WaterBallistics.inWater(server, player.getEyePosition());   // ni humo bajo el agua
             WeaponEffects.send(sp, gun, aiming, rail ? com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC
                     : kinetic ? com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.KINETIC
                     : com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.TRACER, end, flash);
+        }
+        WaterBallistics.bubbles(server, player.getEyePosition().add(dir.scale(1.2)), end);
+        if (block == null && WaterBallistics.inWater(server, end)) {
+            return;                                                            // se queda en el agua (o da a alguien dentro): sin chispas
         }
         // energía cian solo con cinetrita (riel o bala cinética); la bala corriente salta chispas de metal
         server.sendParticles(rail || kinetic ? ModParticles.KINETIC_SPARK.get() : ModParticles.BULLET_SPARK.get(),

@@ -1,5 +1,6 @@
 package com.bryanamaya.tecnocinetico.entity.ship;
 
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
 import com.bryanamaya.tecnocinetico.sound.ModSounds;
@@ -603,13 +604,16 @@ public class CoreFighterEntity extends Entity {
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
         }
+        var loss = WaterBallistics.CANNON;
+        end = WaterBallistics.stop(level(), from, end, loss);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level(), this, from, end, new AABB(from, end).inflate(1.0),
                 e -> e instanceof LivingEntity && e != pilot && !e.isSpectator() && !hasPassenger(e), 0.3F);
         if (hit != null) {
             end = hit.getEntity().getBoundingBox().clip(from, end).orElse(hit.getEntity().getBoundingBox().getCenter());
             hit.getEntity().invulnerableTime = 0;
-            hit.getEntity().hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level(), pilot), 6.0F);
+            hit.getEntity().hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level(), pilot), 6.0F * WaterBallistics.factor(level(), from, end, loss));
         }
+        WaterBallistics.bubbles(server, from, end);
         com.bryanamaya.tecnocinetico.util.ParticleShapes.line(server, ModParticles.KINETIC_TRACER.get(), from, end, (int) (end.distanceTo(from) * 2));
         server.sendParticles(ModParticles.KINETIC_SPARK.get(), end.x, end.y, end.z, 4, 0.05, 0.05, 0.05, 0.2);
         level().playSound(null, from.x, from.y, from.z, ModSounds.SHIP_CANNON.get(), SoundSource.PLAYERS, 1.2F,

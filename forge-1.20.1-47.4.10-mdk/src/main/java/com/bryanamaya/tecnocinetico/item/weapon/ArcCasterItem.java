@@ -3,6 +3,7 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
 
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +34,9 @@ public class ArcCasterItem extends PulseCannonItem {
 
     private static final double JUMP = 6.0D;
     private static final int CHAIN = 4;
+    /** Descarga en el agua: radio y parte del daño que recibe cada uno (y quien dispara, si está dentro). */
+    public static final double WATER_RADIUS = 8.0D;
+    public static final float WATER_SHOCK = 0.8F, SELF_SHOCK = 0.4F;
 
     public ArcCasterItem(Stats stats, Properties properties) {
         super(WeaponModule.Family.ARC, stats, properties);
@@ -50,6 +54,13 @@ public class ArcCasterItem extends PulseCannonItem {
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, new AABB(eye, end).inflate(1.0),
                 e -> e instanceof LivingEntity && !e.isSpectator() && e.isPickable() && !player.isPassengerOfSameVehicle(e) && !e.hasPassenger(player), 0.6F);
         Vec3 from = WeaponEffects.muzzle(player, gun, aiming);
+        // el rayo se descarga donde toca el agua (si disparas dentro, en ti)
+        Vec3 water = WaterBallistics.entry(level, eye, hit == null ? end : hit.getEntity().getBoundingBox().clip(eye, end).orElse(hit.getEntity().getBoundingBox().getCenter()));
+        if (water != null) {
+            WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, water, true);
+            discharge(level, player, water, damage(gun), List.of());
+            return;
+        }
         if (hit == null) {
             WeaponEffects.send(player, gun, aiming, com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.ARC, end, true);
             return;
@@ -72,10 +83,41 @@ public class ArcCasterItem extends PulseCannonItem {
                                     && chainTarget(player, e) && clearPath(level, fromF, e))
                     .stream().min(Comparator.comparingDouble(e -> e.getBoundingBox().getCenter().distanceToSqr(fromF))).orElse(null);
         }
+        for (Entity e : struck) {                                                 // un alcanzado con los pies en el agua también la electrifica
+            if (e.isInWater()) {
+                discharge(level, player, e.position().add(0, 0.2, 0), damage(gun), struck);
+                break;
+            }
+        }
         if (!struck.isEmpty()) {                                                  // chasquido en el último alcanzado
             Entity last = struck.get(struck.size() - 1);
             level.playSound(null, last.getX(), last.getY(), last.getZ(), com.bryanamaya.tecnocinetico.sound.ModSounds.ARC_FIRE.get(),
                     SoundSource.PLAYERS, 0.6F, 1.3F);
+        }
+    }
+
+    /**
+     * Descarga en el agua: hiere a TODO lo que esté metido a menos de {@link #WATER_RADIUS} bloques, sin distinguir
+     * (también a quien dispara; a otros jugadores, según la regla de fuego amigo).
+     */
+    private static void discharge(Level level, ServerPlayer player, Vec3 at, float damage, List<Entity> already) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, WATER_RADIUS * 2, WATER_RADIUS * 2, WATER_RADIUS * 2),
+                e -> e != player && e.isAlive() && !e.isSpectator() && e.isInWater() && !already.contains(e))) {
+            Vec3 body = e.getBoundingBox().getCenter();
+            if (body.distanceTo(at) > WATER_RADIUS || com.bryanamaya.tecnocinetico.rules.FriendlyFire.blocks(player, e)
+                    || !clearPath(level, at, e)) {
+                continue;
+            }
+            e.invulnerableTime = 0;
+            e.hurt(WeaponDamage.energy(level, player), damage * WATER_SHOCK);
+            bolt(level, at, body);
+        }
+        if (player.isInWater() && player.getBoundingBox().getCenter().distanceTo(at) <= WATER_RADIUS) {   // y a quien dispara
+            player.hurt(WeaponDamage.energy(level, null), damage * SELF_SHOCK);         // sin atacante: si no, con pvp=false no cuenta
+        }
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 40, WATER_RADIUS / 3, WATER_RADIUS / 5, WATER_RADIUS / 3, 0.2);
+            server.sendParticles(ParticleTypes.BUBBLE, at.x, at.y, at.z, 20, 0.6, 0.6, 0.6, 0.2);
         }
     }
 

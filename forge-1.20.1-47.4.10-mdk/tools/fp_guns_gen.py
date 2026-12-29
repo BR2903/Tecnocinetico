@@ -924,6 +924,51 @@ def rocket_launcher():
     model("rocket_launcher", parts["frame"] + parts["rocket"], GUN_DISPLAY, overrides, group="rocket_launcher")
 
 
+# ============================================================================ arpón neumático
+# Elegido por el usuario (2026-12-29, diseño A): cañón corto, botella de aire de cobre debajo, manómetro, culata de madera.
+# Sin carrete: el virote no lleva cable. El virote (pieza aparte) es también el modelo del proyectil en vuelo.
+HG = {"bore": (8.0, 12.8), "muzzle_z": -6.6, "bolt_z": (-15.5, 0.0)}
+
+
+def hg_frame():
+    x, y = HG["bore"]
+    p = octo(x, y, -6.5, 8.2, .85, "steel_dark", front="black") + octo(x, y, HG["muzzle_z"], -5.7, 1.02, "steel")
+    p += octo(x, 10.55, -5.2, 2.6, .95, "copper") + octo(x, 10.55, -5.9, -5.2, .6, "brass") + octo(x, 10.55, 2.6, 3.3, .6, "brass")
+    for z in (-4.4, 1.0):                                                        # abrazaderas de la botella
+        p.append(box(7.0, 10.0, z, 9.0, 13.5, z + .6, "steel"))
+    p += [box(7.2, 11.3, 2.8, 8.8, 13.8, 9.2, "steel_dark"), box(7.45, 13.8, 5.6, 8.55, 14.1, 6.8, "steel_dark"),
+          box(7.55, 14.1, 6.0, 7.8, 14.8, 6.4, "steel_dark"), box(8.2, 14.1, 6.0, 8.45, 14.8, 6.4, "steel_dark"),   # alza
+          box(7.93, 13.6, -6.2, 8.07, 14.6, -5.8, "steel_hi"),                    # punto de mira
+          box(5.9, 12.2, 4.4, 7.2, 13.6, 5.8, "brass"), box(5.85, 12.4, 4.6, 5.9, 13.4, 5.6, "ceramic"),   # manómetro
+          box(5.82, 12.85, 5.05, 5.86, 13.3, 5.15, "shell_red")]
+    g = {"axis": "x", "angle": -22.5, "origin": [8, 11.4, 6.4]}
+    p += [box(7.3, 7.6, 6.1, 8.7, 11.4, 7.8, "wood", rot=g), box(7.75, 9.6, 4.0, 8.25, 9.9, 6.2, "steel_dark"),
+          box(7.75, 9.6, 3.8, 8.25, 11.4, 4.1, "steel_dark"), box(7.84, 10.1, 4.8, 8.16, 11.4, 5.15, "steel_hi")]
+    p += [box(7.4, 11.4, 9.2, 8.6, 13.4, 15.6, "wood"), box(7.3, 9.6, 14.2, 8.7, 13.5, 16.4, "wood"),
+          box(7.25, 9.5, 16.4, 8.75, 13.6, 16.9, "rubber")]                       # culata y cantonera
+    return p
+
+
+def hg_bolt():
+    x, y = HG["bore"]
+    t, n = HG["bolt_z"]
+    p = octo(x, y, t, t + .8, .16, "steel_hi") + octo(x, y, t + .8, t + 1.9, .36, "steel_hi") + octo(x, y, t + 1.9, n, .24, "steel")
+    for s in (-1, 1):                                                            # aletas
+        a, b = (x, x + .22) if s > 0 else (x - .22, x)
+        p.append(box(a, y - .14, t + 1.7, b, y + .14, t + 4.3, "steel_hi", rot={"axis": "y", "angle": 22.5 * s, "origin": [x, y, t + 1.7]}))
+    p += octo(x, y, t + 5.0, t + 5.4, .4, "brass") + octo(x, y, n - .6, n, .36, "brass")
+    return p
+
+
+def harpoon_gun():
+    parts = {"frame": hg_frame(), "bolt": hg_bolt()}
+    for name, els in parts.items():
+        model(f"fp/harpoon_gun_{name}", els, NONE_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun_empty", parts["frame"], GUN_DISPLAY, group="harpoon_gun")
+    model("harpoon_gun", parts["frame"] + parts["bolt"], GUN_DISPLAY,
+          [{"predicate": {"tecnocinetico:reload": 1}, "model": "tecnocinetico:item/harpoon_gun_empty"}], group="harpoon_gun")
+
+
 # ============================================================================ fusil de asalto
 # Fusil de asalto moderno clásico (tier 3): cajón de dos piezas, raíl superior, guardamanos ventilado, palanca de carga
 # en T, punto de mira triangular y alza plegable (línea de mira y 14.95), culata telescópica. Módulos: 1 mira
@@ -2214,6 +2259,7 @@ if __name__ == "__main__":
     semi_rifle()
     kinetic_smg()
     rocket_launcher()
+    harpoon_gun()
     assault_rifle()
     kinetic_sniper()
     light_machine_gun()

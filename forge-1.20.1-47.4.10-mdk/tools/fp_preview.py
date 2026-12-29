@@ -825,6 +825,34 @@ def rocket(aim=0., reload=0., sprint=0., t=None, p=None, mods=0, ammo=1):
     return q
 
 
+def harpoon(aim=0., reload=0., sprint=0., t=None, p=None, ammo=1):
+    GR = np.array([8, 10.0, 7.0]); SI = np.array([8, 14.6, 6.2])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.30, -.34, -.42]); aa = np.array([0, -.01, -.36]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.66, -.40, -.78]) - anchor) * reload
+    anchor = anchor + (np.array([.24, -.46, -.36]) - anchor) * sprint
+    pitch = 8 * reload - 22 * sprint; yaw = 64 * reload + 38 * sprint; roll = 4 * reload - 12 * sprint
+    if t is not None and t < 20:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .5)) * 1.3
+        pitch += 4 * kick; anchor = anchor + np.array([0, .008 * kick, .06 * kick])
+    yaw += 5 * (1 - aim) * (1 - reload) * (1 - sprint)
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/harpoon_gun_frame", root)
+    if ammo >= 1 and p is None: q += model_quads("fp/harpoon_gun_bolt", root)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 9.5, -1.8); lpalm = gd(1, 0, 0)
+    if p is not None:
+        pouch = np.array([-6.0, -8.0, 2.0]); front = np.array([0, 0, -7.2]); seat = np.zeros(3)
+        off = pouch + (front - pouch) * smooth(p / .45) if p < .45 else front + (seat - front) * smooth((p - .45) / .37)
+        q += model_quads("fp/harpoon_gun_bolt", root @ T(*(off / 16)))
+        c = np.array([8, 12.8, -6.0]) + off; left = gp(c[0] - .3, c[1] - .9, min(c[2], -7.6)); lpalm = gd(.7, .7, 0)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, .0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.22, -1.10, -.30]) + (np.array([.12, -1.25, -.55]) - np.array([-.22, -1.10, -.30])) * reload, lpalm)
+    return q
+
+
 def assault(aim=0., reload=0., sprint=0., t=None, mag=(0, 0, 0), hand=None, oncatch=False, mods=0):
     GR = np.array([8, 9.6, 7.6]); SI = np.array([8, 15.6, .78]) if mods & 1 else np.array([8, 14.95, 6.6])
     sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
@@ -862,6 +890,9 @@ if __name__ == "__main__":
                  ("rafaga t=.5", assault(t=.5)), ("modulos", assault(mods=7)), ("recarga: saca", assault(reload=1, mag=(0, -3.4, .4), hand=MG + [0, -3.4, .4])),
                  ("recarga: cinturon", assault(reload=1, mag=(-3.5, -5, 6), hand=MG + [-3.5, -5, 6])), ("recarga: mete (dobles)", assault(reload=1, mag=(0, -1, .1), hand=MG + [0, -1, .1], mods=4)),
                  ("recarga: reten", assault(reload=1, hand=np.array([7.0, 11.65, 3.7]), oncatch=True))]
+    if len(sys.argv) > 1 and sys.argv[1] == "harpoon":
+        shots = [("cadera", harpoon()), ("apuntando", harpoon(aim=1)), ("disparo t=1", harpoon(t=1, ammo=0)), ("corriendo", harpoon(sprint=1)),
+                 ("recarga p=.2", harpoon(reload=1, p=.2)), ("recarga p=.45", harpoon(reload=1, p=.45)), ("recarga p=.7", harpoon(reload=1, p=.7))]
     if len(sys.argv) > 1 and sys.argv[1] == "rocket":
         shots = [("cadera", rocket()), ("apuntando", rocket(aim=1)), ("modulos", rocket(mods=7)),
                  ("disparo t=1", rocket(t=1, ammo=0)), ("corriendo", rocket(sprint=1)), ("recarga p=.2", rocket(reload=1, p=.2)),

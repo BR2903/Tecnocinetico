@@ -118,7 +118,7 @@ public enum WeaponModule {
     COOLING_JACKET("cooling_jacket", Family.MINIGUN);
 
     /** Tipo de arma al que pertenece cada módulo (los nuevos van al final; no se guardan). */
-    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW, ASSAULT, RAIL, GRENADE, PULSE, ARC, ROCKET, MINIGUN }
+    public enum Family { PISTOL, SHOTGUN, RIFLE, SMG, HEAVY, SNIPER, LMG, BOW, ASSAULT, RAIL, GRENADE, PULSE, ARC, ROCKET, MINIGUN, HARPOON }
 
     private static final String TAG = "Modules";
 

@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.entity.custom;
 
 import com.bryanamaya.tecnocinetico.particle.ModParticles;
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -47,15 +48,18 @@ public final class CoreShots {
         if (block.getType() != HitResult.Type.MISS) {
             end = block.getLocation();
         }
+        end = WaterBallistics.stop(shooter.level(), from, end, heavy ? WaterBallistics.CANNON : WaterBallistics.BULLET);   // el agua protege
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(shooter.level(), shooter, from, end, new AABB(from, end).inflate(1.0D),
                 e -> e instanceof LivingEntity && e != shooter && !e.isSpectator()
                         && (com.bryanamaya.tecnocinetico.end.NetworkHack.hacked(shooter) ? !com.bryanamaya.tecnocinetico.end.NetworkHack.hacked(e) : !ally.isInstance(e) && !shooter.isAlliedTo(e)),
                 heavy ? 0.35F : 0.15F);
         if (hit != null) {
             end = hit.getEntity().getBoundingBox().clip(from, end).orElse(hit.getEntity().getBoundingBox().getCenter());
-            hit.getEntity().hurt(shooter.damageSources().mobProjectile(shooter, shooter), damage);   // bala: proyectil
+            hit.getEntity().hurt(shooter.damageSources().mobProjectile(shooter, shooter),
+                    damage * WaterBallistics.factor(shooter.level(), from, end, heavy ? WaterBallistics.CANNON : WaterBallistics.BULLET));   // bala: proyectil
         }
         if (shooter.level() instanceof ServerLevel server) {
+            WaterBallistics.bubbles(server, from, end);
             // trazadora: UN paquete a quien ve al tirador (el cliente dibuja la línea); antes eran ~3 paquetes por bloque
             net.minecraft.world.item.Item held = shooter.getMainHandItem().getItem();
             com.bryanamaya.tecnocinetico.network.ModNetwork.CHANNEL.send(

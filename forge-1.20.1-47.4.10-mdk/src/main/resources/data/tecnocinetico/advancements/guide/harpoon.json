@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/ammo",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:harpoon_gun"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.harpoon.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.harpoon.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:harpoon_gun"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

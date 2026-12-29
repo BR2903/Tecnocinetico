@@ -1,5 +1,6 @@
 package com.bryanamaya.tecnocinetico.item.custom;
 
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import com.bryanamaya.tecnocinetico.client.PistolClientExtensions;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import net.minecraft.ChatFormatting;
@@ -315,9 +316,11 @@ public class KineticPistolItem extends Item {
         // la Guía de Enjambre amplía el cono de búsqueda de las Balas Perseguidoras
         LivingEntity seek = guided ? KineticRounds.seekTarget(level, player, eye, look, getRange(pistol),
                 WeaponModule.has(pistol, WeaponModule.SEEKER) ? GUIDED_CONE_DEG * 1.6 : GUIDED_CONE_DEG) : null;
-        if (seek != null) {
+        WaterBallistics.Loss loss = KineticRounds.is(pistol) || guided ? WaterBallistics.BULLET.times(WaterBallistics.KINETIC) : WaterBallistics.BULLET;
+        float seekLeft = seek == null ? 0 : WaterBallistics.factor(level, eye, seek.getBoundingBox().getCenter(), loss);
+        if (seekLeft > 0) {                                                     // (si el agua la para antes, va recta)
             Vec3 hit = seek.getBoundingBox().getCenter();
-            hitTarget(level, player, pistol, seek, look);
+            hitTarget(level, player, pistol, seek, look, seekLeft);
             if (level instanceof ServerLevel server) {
                 spawnShotEffects(server, player, hand, look, hit, null, aiming, true);
             }
@@ -330,6 +333,9 @@ public class KineticPistolItem extends Item {
         if (blockHit.getType() != HitResult.Type.MISS) {
             end = blockHit.getLocation();
         }
+        Vec3 wet = WaterBallistics.stop(level, eye, end, loss);                 // el agua frena la bala
+        boolean drowned = wet != end;
+        end = wet;
 
         AABB search = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0D);
         // Arma base: disparo recto, solo acierta si el rayo toca la caja real del objetivo.
@@ -339,21 +345,23 @@ public class KineticPistolItem extends Item {
         if (entityHit != null) {
             Entity target = entityHit.getEntity();
             end = impactPoint(target, eye, end);
-            hitTarget(level, player, pistol, target, look);
+            hitTarget(level, player, pistol, target, look, WaterBallistics.factor(level, eye, end, loss));
         }
 
         if (level instanceof ServerLevel server) {
-            spawnShotEffects(server, player, hand, look, end, entityHit == null ? blockHit : null, aiming, false);
+            spawnShotEffects(server, player, hand, look, end,
+                    drowned && entityHit == null ? BlockHitResult.miss(end, net.minecraft.core.Direction.UP, net.minecraft.core.BlockPos.containing(end))
+                            : entityHit == null ? blockHit : null, aiming, false);
         }
     }
 
-    private static void hitTarget(Level level, Player player, ItemStack pistol, Entity target, Vec3 dir) {
+    private static void hitTarget(Level level, Player player, ItemStack pistol, Entity target, Vec3 dir, float left) {
         // Sin esto, los disparos rápidos (cada 8 ticks) chocan con la invulnerabilidad de 10 ticks
         target.invulnerableTime = 0;
         boolean hurt = target.hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(level, player),
-                KineticRounds.bulletDamage(target, getShotDamage(pistol), KineticRounds.is(pistol)));
+                KineticRounds.bulletDamage(target, getShotDamage(pistol) * left, KineticRounds.is(pistol)));
         if (hurt && KineticRounds.is(pistol) && level instanceof ServerLevel server) {
-            KineticRounds.onHit(server, player, target, getShotDamage(pistol), dir);    // impacto cinético
+            KineticRounds.onHit(server, player, target, getShotDamage(pistol) * left, dir);    // impacto cinético
         }
         player.playNotifySound(ModSounds.PISTOL_HIT.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
 
@@ -377,12 +385,15 @@ public class KineticPistolItem extends Item {
                 .add(right.scale(side))
                 .add(0, aiming ? -0.06D : -0.08D, 0); // a la altura del cañón en primera persona
 
+        boolean underwater = WaterBallistics.inWater(server, player.getEyePosition());
+        WaterBallistics.bubbles(server, muzzle, end);
+
         if (!curved && !KineticRounds.is(player.getItemInHand(hand)) && player instanceof ServerPlayer sp) {
             // Bala Normal: fogonazo y trazador de bala corriente (como los rifles), sin energía cinética
             com.bryanamaya.tecnocinetico.network.ModNetwork.CHANNEL.send(
                     net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp),
                     new com.bryanamaya.tecnocinetico.network.WeaponEffectPacket(sp.getId(), net.minecraft.world.item.Item.getId(player.getItemInHand(hand).getItem()),
-                            com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.TRACER, true, muzzle, end));   // desde la boca de la pistola
+                            com.bryanamaya.tecnocinetico.network.WeaponEffectPacket.TRACER, !underwater, muzzle, end));   // desde la boca de la pistola
             boolean hit = blockHit == null || blockHit.getType() == HitResult.Type.BLOCK;
             if (hit) {
                 server.playSound(null, end.x, end.y, end.z, ModSounds.PISTOL_IMPACT.get(), SoundSource.PLAYERS, 0.8F, 0.8F);

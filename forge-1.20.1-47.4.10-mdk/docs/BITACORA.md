@@ -1498,3 +1498,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-29 — Claude — Pila de Uranio y reloj sin línea de batería
 - El Reloj de Navegación nunca gastó batería, pero su descripción enseñaba "Batería: 100 %": quitada (`WristMapItem`).
 - **Pila de Uranio** (`uranium_cell`: 2 Pastillas de Uranio + 4 plomo + 2 titanio + transductor). En la mesa con el Visor, el Bioescáner o el Propulsor Acuático (`GearRecipes.UraniumCell`), el gadget queda lleno y no se gasta más (NBT `UraniumCell`, `GadgetItem.drain`/`acceptsUraniumCell`). Una por gadget; ni jetpack ni impulsor. No irradia. Paso de guía y prueba `uraniumCellNeverRunsOut`.
+
+## 2026-12-29 — Claude — Combate bajo el agua y Arpón Neumático
+- **El agua frena las balas** (`rules/WaterBallistics`): cuenta el agua que cruza el disparo. Balas: daño completo hasta 6 bloques, se paran a los 16; perdigones 2 y 5; cinéticas, el doble; Rifle de Riel 20 y 120; cañón del Caza y tiros cargados de las máquinas 10 y 28. Vale para armas largas, pistola, riel, Caza y enemigos (`CoreShots`). Deja burbujas y sin fogonazo.
+- **Lanzallamas**: bajo el agua no enciende ni gasta. **Arco Voltaico**: donde el rayo toca el agua descarga a todo lo que haya dentro a 8 bloques (80 %) y a quien dispara (40 %); a otros jugadores solo con el fuego amigo activado.
+- Descartado por el usuario: motosierra y taladro ahogados. No se tocan granadas, cohetes, Lanza Térmica ni Cañón de Impulso.
+- **Arpón Neumático** (`harpoon_gun`, `HarpoonGunItem`, `HarpoonEntity`): un virote, 20 de daño en el agua y 12 fuera; daño completo a máquinas; el virote cae tras dar y se recoge. Diseño A elegido por el usuario, sin cable (por eso sin el carrete del dibujo). Animación propia (`HarpoonGunFp`), sin módulos. El proyectil usa la misma pieza 3D (`HarpoonRenderer`).
+- Paso de guía "Bajo el agua" y pruebas `WaterGameTests` (tanques de agua en el aire).

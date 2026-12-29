@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.item.weapon;
 
 import com.bryanamaya.tecnocinetico.item.custom.WeaponModule;
+import com.bryanamaya.tecnocinetico.rules.WaterBallistics;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,12 +41,31 @@ public class FlamethrowerItem extends LongGunItem {
         return player.getAbilities().instabuild || take(player) ? stats().capacity() - getAmmo(gun) : 0;
     }
 
+    /** Bajo el agua no enciende: solo burbujas, y no gasta combustible. */
+    @Override
+    protected boolean readyToFire(ServerPlayer player, ItemStack gun) {
+        Vec3 muzzle = player.getEyePosition().add(player.getLookAngle());
+        if (!WaterBallistics.inWater(player.level(), muzzle)) {
+            return true;
+        }
+        if (player.tickCount % 4 == 0) {
+            player.serverLevel().sendParticles(ParticleTypes.BUBBLE, muzzle.x, muzzle.y - 0.2, muzzle.z, 8, 0.15, 0.15, 0.15, 0.1);
+        }
+        if (player.tickCount % 12 == 0) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 0.7F);
+        }
+        return false;
+    }
+
     @Override
     protected void shoot(Level level, ServerPlayer player, ItemStack gun, boolean aiming, float charge) {
         Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
                 t -> t != player && t.isAlive() && !t.isSpectator())) {
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
+            if (WaterBallistics.water(level, eye, eye.add(to)) >= 1.0) {
+                continue;                                                      // el agua apaga el chorro
+            }
             if (to.length() > RANGE + 0.5 || to.normalize().dot(look) < CONE_COS) {
                 continue;
             }

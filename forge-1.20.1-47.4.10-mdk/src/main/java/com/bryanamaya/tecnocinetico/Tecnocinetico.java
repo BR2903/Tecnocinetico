@@ -196,7 +196,7 @@ public class Tecnocinetico {
                         ModItems.SEMI_RIFLE.get(), ModItems.KINETIC_SMG.get(), ModItems.RAIL_RIFLE.get(), ModItems.ASSAULT_RIFLE.get(),
                         ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.REVOLVER.get(), ModItems.FLAMETHROWER.get(),
                         ModItems.LIGHT_MACHINE_GUN.get(), ModItems.KINETIC_SNIPER.get(), ModItems.ROCKET_LAUNCHER.get(),
-                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get())) {
+                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.HARPOON_GUN.get())) {
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "modules"),
                             (stack, level, entity, seed) -> com.bryanamaya.tecnocinetico.item.custom.WeaponModule.localMask(stack));
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "reload"),
@@ -389,6 +389,7 @@ public class Tecnocinetico {
                             com.bryanamaya.tecnocinetico.entity.client.InfernalRenderer.SENTINEL, "ash_sentinel", 1.1F, 0.7F));
             event.registerEntityRenderer(ModEntities.KINETIC_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.SCRAP_ARROW.get(), com.bryanamaya.tecnocinetico.client.ScrapArrowRenderer::new);
+            event.registerEntityRenderer(ModEntities.HARPOON.get(), com.bryanamaya.tecnocinetico.client.HarpoonRenderer::new);
             event.registerEntityRenderer(ModEntities.CORE_FIGHTER.get(), com.bryanamaya.tecnocinetico.entity.client.CoreFighterRenderer::new);
             event.registerEntityRenderer(ModEntities.SHIP_MISSILE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.SIEGE_SPIDER.get(), com.bryanamaya.tecnocinetico.entity.client.SiegeSpiderRenderer::new);

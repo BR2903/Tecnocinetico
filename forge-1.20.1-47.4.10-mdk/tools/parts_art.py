@@ -159,11 +159,34 @@ URANIUM_CELL_PAL = {"o": (30, 33, 43), "L": (163, 174, 196), "l": (113, 123, 146
                     "G": (220, 247, 176), "g": (169, 221, 108), "U": (124, 184, 74), "u": (85, 140, 54)}
 
 
+# Virote de Arpón: punta con dos aletas, asta de acero y anillas de latón, en diagonal
+HARPOON_BOLT = [
+    "............ooo.",
+    "...........oWWo.",
+    "......ooooohWdo.",
+    "......ohhhWhdo..",
+    ".......oohWdho..",
+    "........oWdoho..",
+    ".......omdoooho.",
+    "......omdo..oho.",
+    ".....oybo....o..",
+    "....omdo........",
+    "...omdo.........",
+    "..omdo..........",
+    ".oybo...........",
+    ".obo............",
+    "..o.............",
+    "................",
+]
+HARPOON_BOLT_PAL = {"o": (34, 37, 46), "W": (240, 244, 248), "h": (196, 204, 214), "m": (150, 158, 172), "d": (98, 106, 122),
+                    "y": (226, 184, 88), "b": (160, 112, 44)}
+
+
 def main():
     for name, img in (("raw_cinetrite", draw(RAW_CINETRITE, RAW_CINETRITE_PAL)),
                       ("cinetrite_ingot", draw(CINETRITE_CRYSTAL, CINETRITE_CRYSTAL_PAL)),   # id antiguo; es el Cristal de Cinetrita
                       ("cinetrite_shard", draw(SHARD, SHARD_PAL)), ("resistor_330_ohm", resistor_img()),
-                      ("piezo_transducer", draw(PIEZO, PIEZO_PAL)), ("uranium_cell", draw(URANIUM_CELL, URANIUM_CELL_PAL))):
+                      ("piezo_transducer", draw(PIEZO, PIEZO_PAL)), ("harpoon_bolt", draw(HARPOON_BOLT, HARPOON_BOLT_PAL)), ("uranium_cell", draw(URANIUM_CELL, URANIUM_CELL_PAL))):
         img.save(A / f"textures/item/{name}.png")
         (A / f"models/item/{name}.json").write_text(json.dumps(
             {"parent": "minecraft:item/generated", "textures": {"layer0": f"tecnocinetico:item/{name}"}}, indent=2) + "\n", encoding="utf-8")

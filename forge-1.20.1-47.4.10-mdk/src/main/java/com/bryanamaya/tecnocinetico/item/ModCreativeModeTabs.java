@@ -171,6 +171,8 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.BOLT_RIFLE.get());
                         out.accept(ModItems.COMPOUND_BOW.get());
                         out.accept(ModItems.SCRAP_ARROW.get());
+                        out.accept(ModItems.HARPOON_GUN.get());
+                        out.accept(ModItems.HARPOON_BOLT.get());
                         out.accept(ModItems.SCRAP_MACHETE.get());
                         // tier 2
                         out.accept(ModItems.KINETIC_SMG.get());

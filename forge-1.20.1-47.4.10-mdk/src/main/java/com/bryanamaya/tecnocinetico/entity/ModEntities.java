@@ -178,6 +178,15 @@ public class ModEntities {
                     .updateInterval(20)
                     .build("scrap_arrow"));
 
+    /** Virote del Arpón Neumático. */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.HarpoonEntity>> HARPOON =
+            ENTITY_TYPES.register("harpoon", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.HarpoonEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.custom.HarpoonEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f)
+                    .clientTrackingRange(6)
+                    .updateInterval(10)
+                    .build("harpoon"));
+
     // Caza del Núcleo (nave de fin de juego) y su misil
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>> CORE_FIGHTER =
             ENTITY_TYPES.register("core_fighter", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>of(com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity::new, MobCategory.MISC)

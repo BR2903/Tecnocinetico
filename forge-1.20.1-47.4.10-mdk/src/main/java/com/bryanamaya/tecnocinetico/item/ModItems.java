@@ -512,6 +512,11 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem(com.bryanamaya.tecnocinetico.item.custom.WeaponModule.Family.RIFLE,
                     new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     5, () -> RIFLE_ROUND.get(), 1, 16.0F, 60.0D, 1.2F, 0.0F, 24, 14, 7.0F, 1.2F, 0.55F, 0.8F), new Item.Properties()));
+    /** Arpón Neumático: 1 virote, 20 de daño bajo el agua (12 fuera); va recto donde las balas se frenan. */
+    public static final RegistryObject<Item> HARPOON_BOLT = ITEMS.register("harpoon_bolt", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> HARPOON_GUN = ITEMS.register("harpoon_gun",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.HarpoonGunItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    1, () -> HARPOON_BOLT.get(), 1, 20.0F, 60.0D, 0.8F, 0.0F, 10, 28, 4.0F, 0.8F, 0.8F, 1.0F), new Item.Properties()));
     public static final RegistryObject<Item> SURVIVOR_SPAWN_EGG = ITEMS.register("survivor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.SURVIVOR, 0x5A5236, 0x3FC8D8, new Item.Properties()));
 
