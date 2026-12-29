@@ -40,7 +40,7 @@ public class CoreFighterModel extends EntityModel<CoreFighterEntity> {
                         .texOffs(0, 0).addBox(-6.0F, -7.0F, -28.0F, 12, 7, 50)                // fuselaje
                         .texOffs(0, 57).addBox(-4.0F, -5.0F, -40.0F, 8, 5, 12)                // morro
                         .texOffs(96, 85).addBox(-2.0F, -3.0F, -46.0F, 4, 3, 6)                // punta
-                        .texOffs(0, 77).addBox(-3.0F, -10.0F, -8.0F, 6, 3, 20)                // lomo
+                        .texOffs(0, 77).addBox(-3.0F, -10.0F, 2.0F, 6, 3, 10)                 // lomo
                         .texOffs(88, 100).addBox(6.5F, -3.0F, -24.0F, 1, 1, 10)               // cañón izq.
                         .texOffs(88, 100).addBox(-7.5F, -3.0F, -24.0F, 1, 1, 10)              // cañón der.
                         .texOffs(52, 77).addBox(-11.0F, -6.0F, 8.0F, 6, 6, 16)                // motor izq.
@@ -65,7 +65,8 @@ public class CoreFighterModel extends EntityModel<CoreFighterEntity> {
                         .texOffs(88, 57).mirror().addBox(-1.0F, -10.0F, 0.0F, 2, 10, 10),
                 PartPose.offsetAndRotation(-4.0F, -7.0F, 12.0F, 0.0F, 0.0F, -0.3F));
         root.addOrReplaceChild("glass", CubeListBuilder.create()
-                        .texOffs(0, 128).addBox(-4.0F, -12.0F, -24.0F, 8, 5, 14),             // cabina
+                        .texOffs(0, 128).addBox(-4.0F, -12.0F, -24.0F, 8, 5, 14)              // cabina: piloto
+                        .texOffs(0, 150).addBox(-4.0F, -13.0F, -10.0F, 8, 6, 12),             // cabina: artillero, un escalón más alta
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         PartDefinition gear = root.addOrReplaceChild("gear", CubeListBuilder.create(), PartPose.ZERO);
         float[][] legs = {{0, -26}, {7, 8}, {-7, 8}};

@@ -32,6 +32,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientShipHandler {
 
     private static boolean sentGuns, sentMissile;
+    /** Tras subir hay que soltar los botones: el mismo clic que te sube no puede lanzar un misil. */
+    private static boolean armed;
     private static long flashStart;
 
     private ClientShipHandler() {}
@@ -48,13 +50,16 @@ public final class ClientShipHandler {
         Minecraft mc = Minecraft.getInstance();
         CoreFighterEntity ship = ship(mc.player);
         boolean guns = false, missile = false;
+        armed = ship != null && (armed || !mc.options.keyAttack.isDown() && !mc.options.keyUse.isDown());
         if (ship != null) {
             boolean free = mc.screen == null;
-            ship.inForward = free ? mc.player.input.forwardImpulse : 0.0F;
-            ship.inUp = free && mc.player.input.jumping;
-            ship.inDown = free && mc.options.keySprint.isDown();
-            guns = free && mc.options.keyAttack.isDown();
-            missile = free && mc.options.keyUse.isDown();
+            boolean pilot = ship.getControllingPassenger() == mc.player;
+            ship.inForward = free && pilot ? mc.player.input.forwardImpulse : 0.0F;
+            ship.inUp = free && pilot && mc.player.input.jumping;
+            ship.inDown = free && pilot && mc.options.keySprint.isDown();
+            guns = free && armed && pilot && mc.options.keyAttack.isDown();
+            // el artillero solo tiene misiles: le valen los dos botones
+            missile = free && armed && ship.hasMissiles(mc.player) && (mc.options.keyUse.isDown() || !pilot && mc.options.keyAttack.isDown());
             if (ship.jumpTicks() >= CoreFighterEntity.JUMP_TICKS - 3 && System.currentTimeMillis() - flashStart > 3000) {
                 flashStart = System.currentTimeMillis();                          // destello del salto
             }
@@ -92,6 +97,11 @@ public final class ClientShipHandler {
         if (!(event.getEntity().getVehicle() instanceof CoreFighterEntity ship)) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getEntity() != mc.player && ship.hasPassenger(mc.player) && mc.options.getCameraType().isFirstPerson()) {
+            event.setCanceled(true);                                              // la nave no se dibuja desde dentro: el otro flotaría delante
+            return;
+        }
         float pt = event.getPartialTick();
         float yaw = Mth.rotLerp(pt, ship.yRotO, ship.getYRot());
         var pose = event.getPoseStack();
@@ -125,7 +135,7 @@ public final class ClientShipHandler {
         if (ship == null) {
             return;
         }
-        float f = 1.0F + 0.12F * (float) Math.min(1.0, ship.getDeltaMovement().length() / CoreFighterEntity.MAX_SPEED);
+        float f = 1.0F + 0.12F * (float) Math.min(1.0, ship.shownSpeed() / CoreFighterEntity.MAX_SPEED);
         if (ship.jumpTicks() > 0) {
             float k = ship.jumpTicks() / (float) CoreFighterEntity.JUMP_TICKS;
             f += 0.45F * k * k;
@@ -156,11 +166,11 @@ public final class ClientShipHandler {
         var font = mc.font;
         int y = h - 62;
         int hull = Math.round(ship.health() / CoreFighterEntity.MAX_HEALTH * 100);
-        int spd = (int) Math.round(ship.getDeltaMovement().length() * 20 * 3.6);  // km/h aproximados
+        int spd = (int) Math.round(ship.shownSpeed() * 20 * 3.6);  // km/h aproximados
         String miss = ship.missileCooldown() <= 0 ? "●" : "○";
         Component line = Component.translatable("hud.tecnocinetico.ship", hull, spd, miss);
         g.drawCenteredString(font, line, w / 2, y, hull > 30 ? 0x46E3F5 : 0xFF5A40);
-        LivingEntity target = ship.lockTargetCached(mc.player);
+        LivingEntity target = ship.hasMissiles(mc.player) ? ship.lockTargetCached(mc.player) : null;   // fija quien lleva los misiles
         if (target != null) {
             int dist = (int) target.distanceTo(mc.player);
             g.drawCenteredString(font, Component.translatable("hud.tecnocinetico.lock", target.getDisplayName(), dist)

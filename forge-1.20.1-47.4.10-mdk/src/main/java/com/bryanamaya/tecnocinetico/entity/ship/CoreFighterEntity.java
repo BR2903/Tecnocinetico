@@ -38,13 +38,18 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 
 import javax.annotation.Nullable;
 import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Caza del Núcleo: nave de fin de juego (tecnología robada a la IA). Vuelo "arcade de caza": la nave sigue a la
  * cámara del piloto con giro limitado, W acelera (hasta ~250 km/h), S frena (hasta quedarse flotando: despegue vertical), espacio
  * sube y Ctrl baja. Clic izquierdo: dos cañones cinéticos automáticos. Clic derecho: misil guiado que fija al
  * objetivo más centrado. J: menú del motor de salto entre dimensiones ({@link ShipJump}).
+ * <p>
+ * Dos plazas en tándem: el primero en subir pilota y el segundo es el artillero ({@link #gunner()}): mira a donde quiera,
+ * fija y lanza los misiles. Sin artillero, el piloto lo hace todo. Si el piloto se baja, el artillero toma los mandos.
  *
  * El movimiento lo calcula el cliente del piloto (como las barcas); el servidor dispara, recibe daño y salta.
  * Las entradas del piloto las escribe {@code client/ClientShipHandler} en cada tick.
@@ -84,6 +89,8 @@ public class CoreFighterEntity extends Entity {
     private ResourceKey<Level> jumpTo;
     @Nullable
     UUID pendingPilot;
+    @Nullable
+    UUID pendingGunner;
     int pendingTicks;
 
     public CoreFighterEntity(EntityType<? extends CoreFighterEntity> type, Level level) {
@@ -128,7 +135,37 @@ public class CoreFighterEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().isEmpty();
+        return getPassengers().isEmpty() || getPassengers().size() < SEATS && passenger instanceof Player;
+    }
+
+    public static final int SEATS = 2;
+
+    /** El de la plaza de atrás, o null. */
+    @Nullable
+    public Player gunner() {
+        return getPassengers().size() > 1 && getPassengers().get(1) instanceof Player p ? p : null;
+    }
+
+    /** ¿Lleva los misiles? El artillero o, si va solo, el piloto. */
+    public boolean hasMissiles(@Nullable Entity e) {
+        Player g = gunner();
+        return e != null && e == (g != null ? g : getControllingPassenger());
+    }
+
+    /** Botones de quien va a bordo (servidor): cada uno solo manda en sus armas. */
+    public void control(Player who, boolean guns, boolean missile) {
+        if (getControllingPassenger() == who) {
+            fireGuns = guns;
+        }
+        if (hasMissiles(who)) {
+            fireMissile = missile;
+        }
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        fireMissile = false;                                                         // los misiles pueden cambiar de manos
     }
 
     @Override
@@ -144,27 +181,45 @@ public class CoreFighterEntity extends Entity {
     /** Altura del asiento (donde apoya el piloto) sobre la base de la nave, distancia hacia el morro y pivote de giro. */
     public static final double SEAT_HEIGHT = 2.3D, SEAT_FORWARD = 1.06D * SCALE, PIVOT = 0.75D * SCALE;
 
-    /** Asiento en la cabina, siguiendo el cabeceo de la nave (gira alrededor del mismo pivote que el modelo). */
+    /** Plaza de atrás: detrás del piloto y un poco más alta (la cabina sube un escalón). */
+    public static final double REAR_SEAT_FORWARD = 0.3D * SCALE, REAR_SEAT_UP = 0.15D;
+
+    /** Asiento del piloto. */
     public Vec3 seat(float partialTick) {
+        return seat(partialTick, false);
+    }
+
+    /** Asiento en la cabina, siguiendo el cabeceo de la nave (gira alrededor del mismo pivote que el modelo). */
+    public Vec3 seat(float partialTick, boolean rear) {
         float pitch = Mth.lerp(partialTick, xRotO, getXRot()), yaw = Mth.rotLerp(partialTick, yRotO, getYRot());
         Vec3 fwd = Vec3.directionFromRotation(pitch, yaw), up = Vec3.directionFromRotation(pitch - 90.0F, yaw);
         Vec3 base = new Vec3(Mth.lerp(partialTick, xo, getX()), Mth.lerp(partialTick, yo, getY()), Mth.lerp(partialTick, zo, getZ()));
-        return base.add(0, PIVOT, 0).add(fwd.scale(SEAT_FORWARD)).add(up.scale(SEAT_HEIGHT - PIVOT));
+        return base.add(0, PIVOT, 0).add(fwd.scale(rear ? REAR_SEAT_FORWARD : SEAT_FORWARD))
+                .add(up.scale(SEAT_HEIGHT - PIVOT + (rear ? REAR_SEAT_UP : 0.0D)));
     }
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction move) {
-        Vec3 s = seat(1.0F);
+        boolean rear = getPassengers().indexOf(passenger) == 1;
+        Vec3 s = seat(1.0F, rear);
         move.accept(passenger, s.x, s.y - 0.55D, s.z);                             // los pies quedan 0,55 bajo el asiento
         if (passenger instanceof LivingEntity l) {
-            l.setYBodyRot(getYRot());                                                // el cuerpo mira al morro; la cabeza, libre
-            l.yBodyRotO = yRotO;
+            // el cuerpo mira al morro y la cabeza va libre; el asiento del artillero gira si mira muy atrás
+            float turn = Mth.wrapDegrees(l.getYRot() - getYRot());
+            float swivel = rear ? turn - Mth.clamp(turn, -70.0F, 70.0F) : 0.0F;
+            l.setYBodyRot(getYRot() + swivel);
+            l.yBodyRotO = yRotO + swivel;
         }
     }
 
     @Override
     protected void removePassenger(Entity passenger) {
+        boolean wasPilot = getFirstPassenger() == passenger;
         super.removePassenger(passenger);
+        fireMissile = false;
+        if (wasPilot) {
+            fireGuns = false;                                                      // si se baja el artillero, el piloto sigue disparando
+        }
         if (passenger instanceof LivingEntity l && !onGround()) {
             l.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0));  // saltar en el aire: paracaídas
         }
@@ -237,7 +292,7 @@ public class CoreFighterEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-        if (player.isSecondaryUseActive() || isVehicle()) {
+        if (player.isSecondaryUseActive() || !canAddPassenger(player)) {
             return InteractionResult.PASS;
         }
         if (!level().isClientSide) {
@@ -344,6 +399,12 @@ public class CoreFighterEntity extends Entity {
         if (isControlledByLocalInstance()) {
             lerpSteps = 0;
             syncPacketPositionCodec(getX(), getY(), getZ());
+            if (level().isClientSide && pilot != null && pilot == lastGunner) {       // el piloto se bajó: toma los mandos sin frenazo
+                pilot.setYRot(getYRot());
+                pilot.setXRot(getXRot());
+                speed = Mth.clamp(clientVelocity.dot(Vec3.directionFromRotation(getXRot(), getYRot())), 0.0D, MAX_SPEED);
+                setDeltaMovement(clientVelocity);
+            }
             fly(pilot);
             move(MoverType.SELF, getDeltaMovement());
         } else if (level().isClientSide) {
@@ -355,12 +416,24 @@ public class CoreFighterEntity extends Entity {
             }
         }
         if (level().isClientSide) {
+            lastGunner = gunner();
+            clientVelocity = clientVelocity.lerp(new Vec3(getX() - xo, getY() - yo, getZ() - zo), 0.4D);
             float yawRate = Mth.wrapDegrees(getYRot() - yRotO);
             roll = Mth.lerp(0.2F, roll, Mth.clamp(-yawRate * 6.0F, -50.0F, 50.0F));
             clientEffects();
         } else {
             serverTick(pilot);
         }
+    }
+
+    /** Velocidad vista en este cliente (suavizada): quien no pilota no recibe la del piloto. */
+    private Vec3 clientVelocity = Vec3.ZERO;
+    @Nullable
+    private Player lastGunner;
+
+    /** Velocidad para las pantallas, en bloques por tick (cliente). */
+    public double shownSpeed() {
+        return clientVelocity.length();
     }
 
     /** Vuelo arcade: sigue a la cámara del piloto, con empuje, frenada y ascenso/descenso. */
@@ -423,7 +496,9 @@ public class CoreFighterEntity extends Entity {
                 && !level().noCollision(this, getBoundingBox().move(lastMove.normalize().scale(0.6D)))) {
             float dmg = (float) (lastSpeedSeen * 14.0D);
             setHealth(health() - dmg);
-            pilot.hurt(damageSources().flyIntoWall(), dmg * 0.25F);
+            for (Entity rider : List.copyOf(getPassengers())) {
+                rider.hurt(damageSources().flyIntoWall(), dmg * 0.25F);
+            }
             playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 0.8F, 1.4F);
             if (health() <= 0) {
                 destroy();
@@ -446,7 +521,7 @@ public class CoreFighterEntity extends Entity {
                 gunCd = 2;
             }
             if (fireMissile && missileCooldown() <= 0) {
-                launchMissile(sp2);
+                launchMissile(gunner() instanceof ServerPlayer g ? g : sp2);
             }
         }
         if (pilot == null) {
@@ -465,19 +540,32 @@ public class CoreFighterEntity extends Entity {
                 return;
             }
         }
-        // volver a subir al piloto tras saltar
-        if (pendingPilot != null) {
-            Player p = level().getPlayerByUUID(pendingPilot);
-            if (p != null && p.distanceToSqr(this) < 64 && !p.isPassenger()) {
-                p.startRiding(this, true);
-                pendingPilot = null;
-            } else if (++pendingTicks > 200) {
-                pendingPilot = null;
-            }
-        }
+        remount(level()::getPlayerByUUID);
         if (getY() < level().getMinBuildHeight() - 10) {
             destroy();
         }
+    }
+
+    /** Tras saltar vuelven a subir: primero el piloto, para que cada uno recupere su plaza. */
+    public void remount(Function<UUID, Player> find) {
+        if (pendingPilot == null && pendingGunner == null) {
+            return;
+        }
+        pendingTicks++;
+        if (pendingPilot != null && board(find.apply(pendingPilot))) {
+            pendingPilot = null;
+        }
+        // al artillero no se le deja cayendo si el piloto tarda en cargar
+        if (pendingGunner != null && (pendingPilot == null || pendingTicks > 40) && board(find.apply(pendingGunner))) {
+            pendingGunner = null;
+        }
+        if (pendingTicks > 200) {
+            pendingPilot = pendingGunner = null;
+        }
+    }
+
+    private boolean board(@Nullable Player p) {
+        return p != null && p.distanceToSqr(this) < 64 && !p.isPassenger() && getPassengers().size() < SEATS && p.startRiding(this, true);
     }
 
     /** Pide el salto a otra dimensión (desde el menú del piloto). */
@@ -620,6 +708,9 @@ public class CoreFighterEntity extends Entity {
         if (tag.hasUUID("PendingPilot")) {
             pendingPilot = tag.getUUID("PendingPilot");
         }
+        if (tag.hasUUID("PendingGunner")) {
+            pendingGunner = tag.getUUID("PendingGunner");
+        }
     }
 
     @Override
@@ -629,6 +720,9 @@ public class CoreFighterEntity extends Entity {
         tag.putBoolean("EndDrive", endDrive());
         if (pendingPilot != null) {
             tag.putUUID("PendingPilot", pendingPilot);
+        }
+        if (pendingGunner != null) {
+            tag.putUUID("PendingGunner", pendingGunner);
         }
     }
 }

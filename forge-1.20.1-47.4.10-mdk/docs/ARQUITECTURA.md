@@ -137,7 +137,7 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 - `SiegeSpiderEntity` (fases, barra de jefe, ataques en `SiegeAttackGoal`) + `block/custom/CoreConsoleBlock`/`CoreBarrierBlock` y `block/entity/CoreConsoleBlockEntity` (despierta al jefe, sella/abre la arena). La arena la construye `AiInstallationPiece.arena`.
 
 ### Nave (`entity/ship/`)
-- `CoreFighterEntity` (vuelo en el cliente del piloto; armas, daño y salto en el servidor), `ShipMissileEntity`, `ShipJump` (destino seguro + `ITeleporter`). Cliente: `ClientShipHandler` (entradas, HUD, FOV, destello, motor), `ShipJumpScreen`, `entity/client/CoreFighterModel/Renderer`. Tecla J (= Equipo Táctico) abre el salto si vas en la nave.
+- `CoreFighterEntity` (dos plazas: el primer pasajero pilota, el segundo es `gunner()` y lleva los misiles, ver `control`/`hasMissiles`; vuelo en el cliente del piloto; armas, daño y salto en el servidor), `ShipMissileEntity`, `ShipJump` (destino seguro + `ITeleporter`). Cliente: `ClientShipHandler` (entradas, HUD, FOV, destello, motor), `ShipJumpScreen`, `entity/client/CoreFighterModel/Renderer`. Tecla J (= Equipo Táctico) abre el salto si vas en la nave.
 
 ### Munición (`item/custom/`)
 - `MagazineItem` (Cargador 6 / Ampliado 10; NBT `Rounds`, `Guided`), `MagazineLoadingRecipe` (receta especial registrada en `item/ModRecipes`), `GuidedRoundItem`. La pistola guarda `Mag`, `Ammo`, `GuidedAmmo` y durante la recarga `PendingMag`. R con un cargador en la mano → `FillMagazinePacket`.

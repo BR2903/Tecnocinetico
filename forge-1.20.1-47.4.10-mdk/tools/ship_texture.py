@@ -56,8 +56,8 @@ def build():
         else panels(f, x, y, w, h, 6))
     box(img, glow, 96, 85, 4, 3, 6, lambda f, x, y, w, h: ((CYAN[2], True) if f == "front" and (x, y) in ((1, 1), (2, 1))
                                                            else GRAPH[3] if y == 0 else GRAPH[2]))
-    # lomo 6x3x20: tomas de aire
-    box(img, glow, 0, 77, 6, 3, 20, lambda f, x, y, w, h: GRAPH[0] if f == "top" and 1 <= x <= w - 2 and y % 4 == 1
+    # lomo 6x3x10: tomas de aire
+    box(img, glow, 0, 77, 6, 3, 10, lambda f, x, y, w, h: GRAPH[0] if f == "top" and 1 <= x <= w - 2 and y % 4 == 1
         else panels(f, x, y, w, h, 5))
     # cañones 1x1x10: acero con boca negra
     box(img, glow, 88, 100, 1, 1, 10, lambda f, x, y, w, h: (8, 8, 10) if f == "front" else STEEL[3] if (x + y) % 3 else STEEL[2])
@@ -103,6 +103,7 @@ def build():
             return GRAPH[1]                                                  # montantes
         return GLASS[2] if y == 0 else GLASS[1] if (x + y) % 6 else GLASS[0]
     box(img, glow, 0, 128, 8, 5, 14, glass)
+    box(img, glow, 0, 150, 8, 6, 12, glass)                              # plaza del artillero
     # tren: pata y rueda
     box(img, glow, 122, 57, 1, 11, 1, lambda f, x, y, w, h: STEEL[2] if y % 4 else HAZARD[0])
     box(img, glow, 114, 57, 2, 2, 2, lambda f, x, y, w, h: STEEL[0])

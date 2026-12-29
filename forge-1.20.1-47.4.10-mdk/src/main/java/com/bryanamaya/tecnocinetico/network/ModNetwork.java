@@ -284,15 +284,13 @@ public final class ModNetwork {
         }
     }
 
-    /** Cliente -> servidor: el piloto del Caza del Núcleo pulsa/suelta los cañones o el misil. */
+    /** Cliente -> servidor: quien va en el Caza pulsa/suelta los cañones (piloto) o el misil (artillero, o piloto si va solo). */
     public record ShipControlPacket(boolean guns, boolean missile) {
         public static void handle(ShipControlPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
-                if (p != null && p.getVehicle() instanceof com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity ship
-                        && ship.getControllingPassenger() == p) {
-                    ship.fireGuns = msg.guns();
-                    ship.fireMissile = msg.missile();
+                if (p != null && p.getVehicle() instanceof com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity ship) {
+                    ship.control(p, msg.guns(), msg.missile());
                 }
             });
             ctx.get().setPacketHandled(true);

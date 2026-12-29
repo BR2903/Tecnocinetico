@@ -67,5 +67,6 @@ public class CoreFighterItem extends Item {
             tooltip.add(Component.translatable("tooltip.tecnocinetico.core_fighter_end").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         tooltip.add(Component.translatable("tooltip.tecnocinetico.core_fighter_keys").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.core_fighter_gunner").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -1434,3 +1434,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-28 — Claude — Moler carbón da azufre de verdad
 - El usuario metió carbón en el molino de Create y salió tinte negro: Create trae `milling/coal` con el mismo ingrediente y ganaba siempre. La nuestra se borra y se **sustituye la de Create** (`datapacks/create_overrides/.../milling/coal.json`): azufre (+25 % otro), tinte negro y 10 % de tinte gris. Va en un paquete de datos propio y obligatorio (`compat/CreateDataPack`): puesta en los datos normales del mod seguía ganando la de Create, incluso cargando después.
 - La prueba comprueba que solo hay una receta de moler carbón y que da azufre.
+
+## 2026-12-29 — Claude — Caza del Capataz de dos plazas
+- Pedido del usuario; eligió que el segundo sea **artillero de misiles**. El primero en subir pilota y dispara los cañones; el segundo va detrás, mira libre, fija y lanza los misiles (cualquier clic). Si el piloto va solo, lo hace todo. Si el piloto se baja, el artillero toma los mandos.
+- El salto entre dimensiones lleva a los dos y cada uno recupera su plaza (`remount`, `PendingGunner`). Solo el piloto abre el menú de salto. El choque daña a los dos. Si uno se desconecta en vuelo, se guarda con caída lenta.
+- Modelo: segunda cúpula un escalón más alta detrás del piloto; lomo más corto (`CoreFighterModel`, `ship_texture.py`).
+- El clic con el que se sube ya no puede soltar un misil. En primera persona no se dibuja al compañero (la nave tampoco se dibuja desde dentro).
+- GameTests `ShipGameTests`. Sin probar en el juego con dos personas reales.

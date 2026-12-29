@@ -112,7 +112,7 @@ public final class ShipJump {
         };
     }
 
-    /** Salta: nave y piloto aparecen en {@code dest}; el piloto vuelve a subir en cuanto llega. Devuelve la nave nueva. */
+    /** Salta: la nave y los que van a bordo aparecen en {@code dest} y vuelven a subir en cuanto llegan. Devuelve la nave nueva. */
     @Nullable
     public static Entity perform(CoreFighterEntity ship, ResourceKey<Level> dest) {
         if (!(ship.level() instanceof ServerLevel from)) {
@@ -126,16 +126,18 @@ public final class ShipJump {
         from.sendParticles(ParticleTypes.FLASH, ship.getX(), ship.getY() + CoreFighterEntity.PIVOT, ship.getZ(), 1, 0, 0, 0, 0);
         from.playSound(null, ship.getX(), ship.getY(), ship.getZ(), ModSounds.SHIP_JUMP.get(), SoundSource.PLAYERS, 3.0F, 1.0F);
         ServerPlayer pilot = ship.getControllingPassenger() instanceof ServerPlayer p ? p : null;
-        if (pilot != null) {
-            pilot.stopRiding();
-        }
+        ServerPlayer gunner = ship.gunner() instanceof ServerPlayer g ? g : null;
+        ship.ejectPassengers();
         Entity moved = ship.changeDimension(to, to(pos, ship.getYRot()));
-        if (pilot != null) {
-            pilot.changeDimension(to, to(pos.add(0, 0.5, 0), ship.getYRot()));
-            pilot.fallDistance = 0;
-            if (moved instanceof CoreFighterEntity s) {
-                s.pendingPilot = pilot.getUUID();
-                s.pendingTicks = 0;
+        if (moved instanceof CoreFighterEntity s) {
+            s.pendingPilot = pilot == null ? null : pilot.getUUID();
+            s.pendingGunner = gunner == null ? null : gunner.getUUID();
+            s.pendingTicks = 0;
+        }
+        for (ServerPlayer rider : new ServerPlayer[]{pilot, gunner}) {
+            if (rider != null) {
+                rider.changeDimension(to, to(pos.add(0, 0.5, 0), ship.getYRot()));
+                rider.fallDistance = 0;
             }
         }
         to.sendParticles(ParticleTypes.FLASH, pos.x, pos.y + CoreFighterEntity.PIVOT, pos.z, 1, 0, 0, 0, 0);

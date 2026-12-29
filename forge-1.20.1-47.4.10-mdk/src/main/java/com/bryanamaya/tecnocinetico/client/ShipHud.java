@@ -203,7 +203,8 @@ public final class ShipHud {
         g.drawString(font, "EMP", bx - 4, by0 + bh + 3, C_DIM, false);
 
         // objetivo fijado: recuadro proyectado sobre él
-        LivingEntity target = ship.lockTargetCached(mc.player);
+        boolean pilot = ship.getControllingPassenger() == mc.player, missiles = ship.hasMissiles(mc.player);
+        LivingEntity target = missiles ? ship.lockTargetCached(mc.player) : null;
         if (target != null) {
             Vec3 tp = target.getPosition(pt).add(0, target.getBbHeight() * 0.5, 0);
             float[] s = project(tp, w, h);
@@ -229,7 +230,7 @@ public final class ShipHud {
         g.fill(cx - 110, yb + 10, cx - 30, yb + 13, 0x55000000);
         g.fill(cx - 110, yb + 10, cx - 110 + Math.round(80 * hull / 100.0F), yb + 13, hullCol);
         boolean missile = ship.missileCooldown() <= 0;
-        g.drawString(font, Component.translatable(missile ? "hud.tecnocinetico.ship_missile_ready" : "hud.tecnocinetico.ship_missile_wait"),
+        g.drawString(font, Component.translatable(!missiles ? "hud.tecnocinetico.ship_missile_gunner" : missile ? "hud.tecnocinetico.ship_missile_ready" : "hud.tecnocinetico.ship_missile_wait"),
                 cx + 30, yb, missile ? C : C_DIM, false);
         int cd = Math.round(80 * (1 - ship.missileCooldown() / (float) CoreFighterEntity.MISSILE_COOLDOWN));
         g.fill(cx + 30, yb + 10, cx + 110, yb + 13, 0x55000000);
@@ -241,7 +242,7 @@ public final class ShipHud {
             g.fill(cx - bw / 2, cy + 41, cx - bw / 2 + filled, cy + 45, JUMP);
             g.drawCenteredString(font, Component.translatable("hud.tecnocinetico.jump"), cx, cy + 50, JUMP);
         } else {
-            g.drawCenteredString(font, Component.translatable("hud.tecnocinetico.ship_keys"), cx, h - 20, C_DIM);
+            g.drawCenteredString(font, Component.translatable(pilot ? "hud.tecnocinetico.ship_keys" : "hud.tecnocinetico.ship_keys_gunner"), cx, h - 20, C_DIM);
         }
     }
 

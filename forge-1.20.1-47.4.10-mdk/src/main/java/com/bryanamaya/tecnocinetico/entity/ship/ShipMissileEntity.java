@@ -47,6 +47,7 @@ public class ShipMissileEntity extends ThrowableItemProjectile {
     @Override
     protected boolean canHitEntity(Entity e) {
         return super.canHitEntity(e) && !(e instanceof CoreFighterEntity) && !(e instanceof ShipMissileEntity)
+                && !(getOwner() != null && getOwner().isPassengerOfSameVehicle(e))
                 && (getOwner() == null || !getOwner().isAlliedTo(e));
     }
 

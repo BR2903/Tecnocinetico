@@ -76,8 +76,12 @@ public final class ModKeyBindings {
             Minecraft mc = Minecraft.getInstance();
             while (GEAR.consumeClick()) {
                 if (mc.player != null && mc.screen == null) {
-                    if (mc.player.getVehicle() instanceof com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity) {
-                        mc.setScreen(new ShipJumpScreen());                    // en la nave: motor de salto
+                    if (mc.player.getVehicle() instanceof com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity ship) {
+                        if (ship.getControllingPassenger() == mc.player) {
+                            mc.setScreen(new ShipJumpScreen());                // en la nave: motor de salto
+                        } else {
+                            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico.ship_pilot_only"), true);
+                        }
                     } else {
                         ModNetwork.CHANNEL.sendToServer(new ModNetwork.OpenGearPacket());
                     }
