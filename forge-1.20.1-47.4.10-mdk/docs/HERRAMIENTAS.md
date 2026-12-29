@@ -373,3 +373,4 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 - `python tools/patched_canvas_gen.py`: textura, modelo, recetas y etiqueta `canvas_or_leather`.
 
 - `tools/boss_loot_gen.py`: botín de los cofres de los sitios con jefe y premios de los juegos del Capataz.
+- `tools/ores_gen.py`: texturas de las menas del Overworld (mapas de 16x16 en texto; ahí se retoca cada dibujo).

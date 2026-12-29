@@ -1475,3 +1475,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `rules/BossChests`: los cofres principales de la Araña, el Vigía, la Matriarca, la Fundición y la Excavación no se abren, rompen ni vuelan hasta que cae su jefe (lo dice su consola). El botín sale del cofre mientras tanto, así que tolvas y Create no lo sacan. Vale para mundos ya creados y jefes ya vencidos; sin consola, se abren.
 - Los demás cofres de esos sitios (salas de la Instalación, suministros infernales, archivos) siguen abiertos.
 - Lámina `build/minerales_actuales.png` con mena, bruto y lingote de los 8 minerales, zinc de Create y hierro; pendiente de que el usuario diga cómo los quiere.
+
+## 2026-12-29 — Claude — Menas al estilo de Minecraft
+- Estaño, plomo, titanio, uranio e inercita: texturas nuevas dibujadas a mano (`tools/ores_gen.py`), sin contorno negro, con el borde del mismo color y una forma propia por metal; una capa para piedra y otra para pizarra. Cinetrita: mismo dibujo, en celeste.
+- `metals_gen.py` ya no dibuja las menas. Pendiente de lo que diga el usuario: piroxita, nulita, menas en bruto y lingotes.
