@@ -64,7 +64,7 @@ public final class MachineRecipes {
                     ModItems.GRENADE, 3, 100, 30));
 
     /**
-     * Cámara de Reacción: cada receta resuena a una frecuencia y una intensidad (1-10). Titanio y uranio SOLO se
+     * Cámara de Reacción: cada receta resuena a una frecuencia y una intensidad (1-10). Titanio, uranio y nulita SOLO se
      * procesan aquí (no tienen receta de horno ni de Refinador).
      */
     public record React(Supplier<Item> in, Supplier<Item> out, int count, Supplier<Item> extra, float chance,
@@ -82,6 +82,9 @@ public final class MachineRecipes {
             new React(ModItems.RAW_URANIUM, ModItems.URANIUM_INGOT, 1, ModItems.URANIUM_NUGGET, 0.25F, 7, 5, 200, 300),
             new React(block(com.bryanamaya.tecnocinetico.block.ModBlocks.URANIUM_ORE), ModItems.URANIUM_INGOT, 2, ModItems.URANIUM_NUGGET, 0.25F, 7, 7, 240, 320),
             new React(block(com.bryanamaya.tecnocinetico.block.ModBlocks.DEEPSLATE_URANIUM_ORE), ModItems.URANIUM_INGOT, 2, ModItems.URANIUM_NUGGET, 0.25F, 7, 7, 240, 320),
+            // nulita: sin fricción, el calor no le agarra; frecuencia baja y mucha intensidad
+            new React(ModItems.RAW_NULLITE, ModItems.NULLITE_INGOT, 1, ModItems.INERCITA_DUST, 0.10F, 2, 8, 200, 300),
+            new React(ModItems.NULLITE_DUST, ModItems.NULLITE_INGOT, 1, ModItems.INERCITA_DUST, 0.05F, 2, 5, 120, 220),
             new React(ModItems.DEPLETED_FUEL_ROD, ModItems.URANIUM_INGOT, 1, ModItems.TITANIUM_NUGGET, 0.5F, 8, 9, 300, 400));     // reprocesado
 
     public static React react(ItemStack in) {
@@ -129,6 +132,9 @@ public final class MachineRecipes {
             leach(ModItems.RAW_INERCITA, ModItems.INERCITA_DUST, 500, 180, 60),
             leach(ModItems.RAW_PIROXITE, ModItems.PIROXITE_DUST, 500, 220, 80),
             leach(ModItems.RAW_NULLITE, ModItems.NULLITE_DUST, 500, 220, 80),
+            // piroxita: disipa el calor, así que ningún horno la funde; el choque térmico parte la roca y suelta el metal
+            new Lab(List.of(of(ModItems.RAW_PIROXITE, 1)), COOLANT, 250, ModItems.PIROXITE_INGOT, 1, null, 0, 160, 60),
+            new Lab(List.of(of(ModItems.PIROXITE_DUST, 1)), COOLANT, 250, ModItems.PIROXITE_INGOT, 1, null, 0, 120, 60),
             new Lab(List.of(of(ModItems.SCRAP_METAL, 2)), ACID, 100, ModItems.IRON_DUST, 2, null, 0, 100, 30),
             // pólvora industrial: azufre + carbón con ácido sulfúrico
             new Lab(List.of(of(ModItems.SULFUR_DUST, 2), of(v(Items.COAL), 2)), ACID, 250, v(Items.GUNPOWDER), 12, null, 0, 120, 40),

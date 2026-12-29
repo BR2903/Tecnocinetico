@@ -1489,3 +1489,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Los lingotes con forma vanilla y las pepitas se recolorean al cargar con paletas (`paletted_permutations` en `assets/minecraft/atlases/blocks.json`, `textures/palette/`), sin copiar la textura. Se borra `client/MetalColors` (el teñido de antes) y los `piroxite_ingot.png`/`nullite_ingot.png` que no usaba nadie. `check_models.py` comprueba también las paletas.
 - Titanio de lila a blanco azulado: lingote, en bruto, pepita, mena, bloque y polvo. Bloque y polvo de estaño, a crema.
 - Menas nuevas: piroxita (grietas de lava) y nulita (esquirlas), en `tools/ores_gen.py`. `armor_t3_gen.py` ya no dibuja menas ni lingotes.
+
+## 2026-12-29 — Claude — La piroxita se parte con frío, no se funde
+- El usuario vio que no tenía sentido fundir con un palo un metal del Nether. Fuera sus cuatro recetas de horno y alto horno (en bruto y polvo); ahora Laboratorio Químico con 250 mB de refrigerante por lingote (`MachineRecipes.LAB`). Moler sigue dando 2 polvos y el ácido 3.
+- Guía actualizada y prueba nueva `piroxiteNeedsCoolantNotFire`. La nulita tampoco se funde (pedido a continuación): Cámara de Reacción, frecuencia 2 e intensidad 8 (polvo: 2 y 5); prueba `nulliteNeedsReactionChamber`. La descripción de ambos minerales dice cómo se procesan.

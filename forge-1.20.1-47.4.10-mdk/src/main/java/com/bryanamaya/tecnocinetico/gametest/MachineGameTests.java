@@ -210,6 +210,51 @@ public class MachineGameTests {
         helper.succeed();
     }
 
+    /** La nulita tampoco se funde: Cámara de Reacción con su propia frecuencia. */
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public static void nulliteNeedsReactionChamber(GameTestHelper helper) {
+        for (var item : java.util.List.of(ModItems.RAW_NULLITE.get(), ModItems.NULLITE_DUST.get())) {
+            var box = new net.minecraft.world.SimpleContainer(new ItemStack(item));
+            var recipes = helper.getLevel().getRecipeManager();
+            helper.assertTrue(recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, box, helper.getLevel()).isEmpty()
+                    && recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, box, helper.getLevel()).isEmpty(), "Se sigue fundiendo: " + item);
+            helper.assertTrue(com.bryanamaya.tecnocinetico.machine.MachineRecipes.react(new ItemStack(item)) != null, "La cámara no la acepta: " + item);
+        }
+        ElectricMachineBlockEntity be = place(helper, ModBlocks.REACTION_CHAMBER.get());
+        ((com.bryanamaya.tecnocinetico.machine.ReactionChamberBlockEntity) be).configure(2, 8);
+        be.getItems().insertItem(0, new ItemStack(ModItems.RAW_NULLITE.get()), false);
+        helper.runAfterDelay(225, () -> {
+            helper.assertTrue(be.getItems().getStackInSlot(1).is(ModItems.NULLITE_INGOT.get()), "Debería dar un lingote de nulita: " + be.getItems().getStackInSlot(1));
+            helper.succeed();
+        });
+    }
+
+    /** La piroxita no se funde en ningún horno: se parte por choque térmico, con refrigerante. */
+    @GameTest(template = "empty", timeoutTicks = 420)
+    public static void piroxiteNeedsCoolantNotFire(GameTestHelper helper) {
+        for (var item : java.util.List.of(ModItems.RAW_PIROXITE.get(), ModItems.PIROXITE_DUST.get())) {
+            var box = new net.minecraft.world.SimpleContainer(new ItemStack(item));
+            var recipes = helper.getLevel().getRecipeManager();
+            helper.assertTrue(recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, box, helper.getLevel()).isEmpty()
+                    && recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, box, helper.getLevel()).isEmpty(), "Se sigue fundiendo: " + item);
+        }
+        var lab = (com.bryanamaya.tecnocinetico.machine.ChemicalLabBlockEntity) place(helper, ModBlocks.CHEMICAL_LAB.get());
+        int in = lab.fluidHandler().fill(new net.minecraftforge.fluids.FluidStack(com.bryanamaya.tecnocinetico.fluid.ModFluids.COOLANT.get(), 1000),
+                net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(in == 1000, "El tanque debería aceptar refrigerante: " + in);
+        lab.getItems().insertItem(0, new ItemStack(ModItems.RAW_PIROXITE.get()), false);
+        helper.runAfterDelay(180, () -> {
+            helper.assertTrue(lab.getItems().getStackInSlot(2).is(ModItems.PIROXITE_INGOT.get()), "Debería salir 1 lingote: " + lab.getItems().getStackInSlot(2));
+            helper.assertTrue(lab.inputTank().getFluidAmount() == 750, "Debería gastar 250 mB: " + lab.inputTank().getFluidAmount());
+            lab.getItems().insertItem(0, new ItemStack(ModItems.PIROXITE_DUST.get()), false);
+        });
+        helper.runAfterDelay(330, () -> {
+            helper.assertTrue(lab.getItems().getStackInSlot(2).getCount() == 2 && lab.inputTank().getFluidAmount() == 500,
+                    "El polvo también debería dar 1 lingote: " + lab.getItems().getStackInSlot(2));
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void assemblerDeploysBuildsAndDismantles(GameTestHelper helper) {
         var t = com.bryanamaya.tecnocinetico.structure.Structures.ASSEMBLER;

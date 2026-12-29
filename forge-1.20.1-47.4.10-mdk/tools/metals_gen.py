@@ -475,7 +475,7 @@ def main():
     for name in DUSTS:
         dust(name).save(T / f"item/{name}_dust.png")
         gen_item(f"{name}_dust")
-        if name not in REACTOR_ONLY:
+        if name not in REACTOR_ONLY + ("piroxite", "nullite"):                 # piroxita: refrigerante; nulita: Cámara de Reacción
             cook(f"{name}_from_dust", f"tecnocinetico:{name}_dust", DUST_RESULT[name], 0.3)
         tag_add(D / f"forge/tags/items/dusts/{name}.json", [f"tecnocinetico:{name}_dust"])
         tag_add(D / "forge/tags/items/dusts.json", [f"#forge:dusts/{name}"])

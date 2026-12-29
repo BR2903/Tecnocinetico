@@ -70,10 +70,22 @@ public class ModItems {
     public static final RegistryObject<Item> TITANIUM_DUST = reactorOnly("titanium_dust");
     public static final RegistryObject<Item> CINETRITE_DUST = simple("cinetrite_dust");
     public static final RegistryObject<Item> INERCITA_DUST = simple("inercita_dust");
-    public static final RegistryObject<Item> PIROXITE_DUST = ITEMS.register("piroxite_dust", () -> new Item(new Item.Properties().fireResistant()));
-    public static final RegistryObject<Item> NULLITE_DUST = simple("nullite_dust");
+    public static final RegistryObject<Item> PIROXITE_DUST = coolantOnly("piroxite_dust");
+    public static final RegistryObject<Item> NULLITE_DUST = reactorOnly("nullite_dust");
 
-    /** Titanio y uranio: solo se procesan en la Cámara de Reacción (lo dice la descripción). */
+    /** Piroxita: no se funde; se parte con refrigerante en el Laboratorio Químico (lo dice la descripción). */
+    private static RegistryObject<Item> coolantOnly(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().fireResistant()) {
+            @Override
+            public void appendHoverText(net.minecraft.world.item.ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level,
+                                        java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+                tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.tecnocinetico.coolant_only")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+        });
+    }
+
+    /** Titanio, uranio y nulita: solo se procesan en la Cámara de Reacción (lo dice la descripción). */
     private static RegistryObject<Item> reactorOnly(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties()) {
             @Override
@@ -589,9 +601,9 @@ public class ModItems {
                     new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
 
     // ---------------------------------------------------------------- materiales del Nether y el End (lore)
-    public static final RegistryObject<Item> RAW_PIROXITE = ITEMS.register("raw_piroxite", () -> new Item(new Item.Properties().fireResistant()));
+    public static final RegistryObject<Item> RAW_PIROXITE = coolantOnly("raw_piroxite");
     public static final RegistryObject<Item> PIROXITE_INGOT = ITEMS.register("piroxite_ingot", () -> new Item(new Item.Properties().fireResistant()));
-    public static final RegistryObject<Item> RAW_NULLITE = ITEMS.register("raw_nullite", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> RAW_NULLITE = reactorOnly("raw_nullite");
     public static final RegistryObject<Item> NULLITE_INGOT = ITEMS.register("nullite_ingot", () -> new Item(new Item.Properties()));
     // ---------------------------------------------------------------- armaduras tier 3 (una por dimensión)
     public static final RegistryObject<Item> CORE_HELMET = ITEMS.register("core_helmet",
