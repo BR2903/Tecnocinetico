@@ -103,11 +103,60 @@ public class CapatazWatchGameTests {
         long now = h.getLevel().getGameTime();
         com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now);
         var first = gameMobs(h, p.blockPosition(), p);
+        for (var type : java.util.List.of(com.bryanamaya.tecnocinetico.entity.ModEntities.CORRUPTED_BRAWLER.get(),
+                com.bryanamaya.tecnocinetico.entity.ModEntities.CORRUPTED_FRAME.get(), com.bryanamaya.tecnocinetico.entity.ModEntities.CORRUPTED_GUNNER.get())) {
+            h.assertTrue(first.stream().anyMatch(m -> m.getType() == type) || first.stream().anyMatch(m -> m.getType() == com.bryanamaya.tecnocinetico.entity.ModEntities.CORRUPTED_DROWNED.get()),
+                    "Falta en la primera oleada: " + type);
+        }
         h.assertTrue(first.size() >= 3 && first.stream().anyMatch(m -> m.getTarget() == p), "La primera oleada no salió: " + first.size());
         com.bryanamaya.tecnocinetico.lore.CapatazGames.step(p, now + com.bryanamaya.tecnocinetico.lore.CapatazGames.HUNT_TICKS);
         h.assertTrue(com.bryanamaya.tecnocinetico.lore.CapatazGames.game(p) == null, "La cacería no terminó a su hora");
         h.assertTrue(gameMobs(h, p.blockPosition(), p).size() > first.size(), "No salieron las otras oleadas");
         gameMobs(h, p.blockPosition(), p).forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    /** Los premios del Capataz son corrientes; los cofres de los sitios con jefe traen siempre un módulo y rinden más. */
+    @GameTest(template = "empty")
+    public static void bossChestsBeatCapatazGifts(GameTestHelper h) {
+        var level = h.getLevel();
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, h.absolutePos(BlockPos.ZERO).getCenter())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        java.util.function.Function<String, java.util.List<java.util.List<net.minecraft.world.item.ItemStack>>> roll = id -> {
+            var table = level.getServer().getLootData().getLootTable(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tecnocinetico", "chests/" + id));
+            return java.util.stream.IntStream.range(0, 150).<java.util.List<net.minecraft.world.item.ItemStack>>mapToObj(i -> table.getRandomItems(params)).toList();
+        };
+        java.util.function.Predicate<net.minecraft.world.item.ItemStack> module = s -> net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()).getPath().startsWith("module_");
+        for (String id : java.util.List.of("capataz_bait", "capataz_reward")) {
+            for (var drops : roll.apply(id)) {
+                h.assertTrue(!drops.isEmpty() && drops.stream().noneMatch(s -> module.test(s) || s.is(com.bryanamaya.tecnocinetico.item.ModItems.CORE_PROCESSOR.get())
+                        || s.is(com.bryanamaya.tecnocinetico.item.ModItems.DASH_THRUSTER.get()) || s.is(net.minecraft.world.item.Items.DIAMOND)), id + " da demasiado: " + drops);
+            }
+        }
+        for (String id : java.util.List.of("ai_core", "relay_antenna", "swarm_laboratory", "foundry_supplies", "excavation_supplies")) {
+            for (var drops : roll.apply(id)) {
+                h.assertTrue(drops.stream().anyMatch(module) && drops.size() >= 5, id + " no trae módulo o viene pobre: " + drops);
+                h.assertTrue(drops.stream().noneMatch(s -> s.is(com.bryanamaya.tecnocinetico.item.ModItems.MODULE_SEEKER.get())), id + " da la Guía de Enjambre");
+            }
+        }
+        h.succeed();
+    }
+
+    /** La burla: la caja solo trae un papel. */
+    @GameTest(template = "empty")
+    public static void capatazJokeCrate(GameTestHelper h) {
+        BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+        h.getLevel().setBlock(at, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 3);
+        net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(h.getLevel(), h.getLevel().random, at,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tecnocinetico", "chests/capataz_bait"));
+        com.bryanamaya.tecnocinetico.lore.CapatazGames.joke(h.getLevel(), at, h.getLevel().random);
+        var box = (net.minecraft.world.Container) h.getLevel().getBlockEntity(at);
+        int n = 0;
+        for (int i = 0; i < box.getContainerSize(); i++) {
+            n += box.getItem(i).getCount();
+        }
+        h.assertTrue(n == 1 && box.getItem(13).is(net.minecraft.world.item.Items.PAPER), "La caja de la burla trae " + n + " objetos");
         h.succeed();
     }
 

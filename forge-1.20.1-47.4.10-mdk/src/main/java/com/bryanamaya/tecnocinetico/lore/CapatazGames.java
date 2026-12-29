@@ -42,9 +42,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Los juegos del Capataz (usuario, 2026-12-22): de vez en cuando "juega" con un jugador.
  * <ul>
  * <li><b>La cacería</b> (oleada): aguantar {@link #HUNT_TICKS} con tres oleadas de Lote cada vez mayores (se adaptan
- * al estilo del jugador). Si aguanta, cae una caja de suministros; si muere, se burla.</li>
- * <li><b>El regalo</b> (cebo): una caja con buen botín a 35-60 bloques, con sus coordenadas y una columna de
- * partículas rojas. Al acercarse, emboscada. La caja es real: el cebo funciona porque a veces es verdad.</li>
+ * al estilo del jugador). Si aguanta, a veces cae una caja de suministros corrientes y a veces solo una burla.</li>
+ * <li><b>El regalo</b> (cebo): una caja a 35-60 bloques, con sus coordenadas y una columna de
+ * partículas rojas. Al acercarse, emboscada. A veces la caja trae suministros y a veces
+ * solo un papel ({@link #GIFTS}): el Capataz no ayuda, juega (usuario, 2026-12-29).</li>
  * </ul>
  * A cada jugador en supervivencia, al aire libre y en el Overworld: el primero a los 30 min, luego cada 40-70 min
  * (turno en los datos del Capataz del jugador). Estado del juego en esos mismos datos ({@code Game}); la barra de jefe
@@ -58,6 +59,9 @@ public final class CapatazGames {
     static final String NEXT = "NextGame", GAME = "Game", TAG = "TecnocineticoGame";
     static final int FIRST = 36000, MIN_GAP = 48000, EXTRA_GAP = 36000;
     public static final int HUNT_TICKS = 2400, WAVE_EVERY = 800, BAIT_TICKS = 12000, BAIT_RADIUS = 6;
+    /** Probabilidad de que un juego dé algo de verdad. */
+    public static final float GIFTS = 0.55F;
+    private static final int MOCKS = 3;
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1.0F, 0.12F, 0.08F), 1.6F);
     /** Barras de la cacería por jugador (solo mientras dura; se limpian al acabar o al salir). */
     private static final Map<UUID, ServerBossEvent> BARS = new ConcurrentHashMap<>();
@@ -132,6 +136,9 @@ public final class CapatazGames {
         g.putLong("Crate", crate.asLong());
         g.putLong("End", now + BAIT_TICKS);
         placeCrate(p.serverLevel(), crate, "capataz_bait");
+        if (p.getRandom().nextFloat() >= GIFTS) {
+            joke(p.serverLevel(), crate, p.getRandom());
+        }
         CapatazVoice.data(p).put(GAME, g);
         CapatazVoice.say(p, "game.bait_start", crate.getX(), crate.getZ());
     }
@@ -153,11 +160,15 @@ public final class CapatazGames {
             bar(p).setProgress(Math.max(0.0F, (end - now) / (float) HUNT_TICKS));
             if (now >= end) {
                 finish(p);
+                if (p.getRandom().nextFloat() >= GIFTS) {
+                    CapatazVoice.say(p, "game.hunt_mock." + p.getRandom().nextInt(MOCKS));   // ni premio ni experiencia
+                    return;
+                }
                 BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition().offset(2, 0, 0));
                 if (level.getBlockState(at).canBeReplaced()) {
                     placeCrate(level, at, "capataz_reward");
                 }
-                level.addFreshEntity(new ExperienceOrb(level, p.getX(), p.getY(), p.getZ(), 60));
+                level.addFreshEntity(new ExperienceOrb(level, p.getX(), p.getY(), p.getZ(), 30));
                 CapatazVoice.say(p, "game.hunt_win");
             }
         } else {
@@ -200,12 +211,48 @@ public final class CapatazGames {
     private static void wave(ServerLevel level, ServerPlayer p, int w) {
         int n = 3 + w * 2 + (level.getDifficulty() == Difficulty.HARD ? 1 : 0);
         spawnRing(level, p, p.blockPosition(), n, 12, 20);
+        if (w == 2) {
+            drone(level, p, p.blockPosition());                                  // la última la supervisa un dron
+        }
         p.displayClientMessage(Component.translatable("capataz.tecnocinetico.game.hunt_wave", w + 1).withStyle(net.minecraft.ChatFormatting.RED), true);
     }
 
     private static void ambush(ServerLevel level, ServerPlayer p, BlockPos crate) {
         int n = 5 + (level.getDifficulty() == Difficulty.HARD ? 3 : level.getDifficulty() == Difficulty.NORMAL ? 1 : 0);
         spawnRing(level, p, crate, n, 6, 11);
+        if (level.getDifficulty() == Difficulty.HARD) {
+            drone(level, p, crate);
+        }
+    }
+
+    private static void drone(ServerLevel level, ServerPlayer p, BlockPos center) {
+        for (int i = 0; i < 12; i++) {
+            double a = p.getRandom().nextDouble() * Math.PI * 2;
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,
+                    center.offset((int) (Math.cos(a) * 14), 0, (int) (Math.sin(a) * 14))).above(5);
+            Mob m = level.isLoaded(at) && level.getBlockState(at).isAir() ? ModEntities.DRONE.get().create(level) : null;
+            if (m != null) {
+                enter(level, p, m, at);
+                return;
+            }
+        }
+    }
+
+    /** Los Constructores transformados mandan: los tres primeros de cada grupo son uno de cada clase. */
+    public static EntityType<? extends Mob> pick(int index, RandomSource r) {
+        int roll = index < 3 ? new int[]{0, 3, 5}[index] : r.nextInt(10);
+        return roll < 3 ? ModEntities.CORRUPTED_BRAWLER.get() : roll < 5 ? ModEntities.CORRUPTED_FRAME.get()
+                : roll < 7 ? ModEntities.CORRUPTED_GUNNER.get() : roll < 8 ? ModEntities.CORRUPTED.get()
+                : roll < 9 ? ModEntities.CORRUPTED_SPIDER.get() : ModEntities.CORRUPTED_CREEPER.get();
+    }
+
+    private static void enter(ServerLevel level, ServerPlayer p, Mob m, BlockPos at) {
+        m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getRandom().nextFloat() * 360, 0);
+        m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
+        m.getPersistentData().putBoolean(TAG, true);
+        level.addFreshEntity(m);
+        m.setTarget(p);
+        level.sendParticles(RED, m.getX(), m.getY() + 1, m.getZ(), 10, 0.3, 0.6, 0.3, 0);
     }
 
     /** Lote en un anillo alrededor de {@code center}, en la superficie, ya con el jugador como objetivo. */
@@ -225,21 +272,13 @@ public final class CapatazGames {
             if (water) {
                 at = at.below();
             }
-            int roll = r.nextInt(10);
             EntityType<? extends Mob> type = water ? ModEntities.CORRUPTED_DROWNED.get()
-                    : roll < 3 ? ModEntities.CORRUPTED.get() : roll < 5 ? ModEntities.CORRUPTED_BRAWLER.get()
-                    : roll < 6 ? ModEntities.CORRUPTED_GUNNER.get() : roll < 7 ? ModEntities.CORRUPTED_FRAME.get()
-                    : roll < 9 ? ModEntities.CORRUPTED_SPIDER.get() : ModEntities.CORRUPTED_CREEPER.get();
+                    : pick(made, r);
             Mob m = type.create(level);
             if (m == null) {
                 continue;
             }
-            m.moveTo(x + 0.5, at.getY(), z + 0.5, r.nextFloat() * 360, 0);
-            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
-            m.getPersistentData().putBoolean(TAG, true);
-            level.addFreshEntity(m);
-            m.setTarget(p);
-            level.sendParticles(RED, m.getX(), m.getY() + 1, m.getZ(), 10, 0.3, 0.6, 0.3, 0);
+            enter(level, p, m, at);
             made++;
         }
         return made;
@@ -270,6 +309,15 @@ public final class CapatazGames {
                 ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "chests/" + loot));
         if (level.getBlockState(at.above()).canBeReplaced()) {
             level.setBlock(at.above(), Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, true), 2);
+        }
+    }
+
+    /** Cambia el contenido de la caja por un papel con una burla. */
+    public static void joke(ServerLevel level, BlockPos crate, RandomSource r) {
+        if (level.getBlockEntity(crate) instanceof RandomizableContainerBlockEntity box) {
+            box.setLootTable(null, 0L);
+            box.setItem(13, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER)
+                    .setHoverName(Component.translatable("capataz.tecnocinetico.game.bait_note." + r.nextInt(MOCKS))));
         }
     }
 

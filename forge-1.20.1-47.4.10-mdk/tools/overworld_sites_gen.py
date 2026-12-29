@@ -23,6 +23,8 @@ def generate():
         structure(name, "overworld_site", biomes, {"site": site}, spacing, sep, 74121000 + site,
                   adaptation=adaptation, step="underground_structures" if site in (2, 3) else "surface_structures",
                   avoid="survivor_settlement" if site != 4 else None)
+        if site in (0, 1, 3):
+            continue                                            # sitios con jefe o nodo: tools/boss_loot_gen.py
         chest(name, [
             {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
                 item("scrap_metal", 10, 2, 6), item("minecraft:copper_ingot", 8, 2, 5),

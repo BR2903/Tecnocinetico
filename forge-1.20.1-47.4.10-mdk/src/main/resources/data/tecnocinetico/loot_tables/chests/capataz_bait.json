@@ -4,14 +4,14 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 4,
-        "max": 7
+        "min": 3,
+        "max": 4
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:kinetic_round",
-          "weight": 6,
+          "name": "tecnocinetico:standard_round",
+          "weight": 7,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -25,7 +25,52 @@
         },
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:cinetrite_ingot",
+          "name": "tecnocinetico:kinetic_round",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:shotgun_shell",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
           "weight": 6,
           "functions": [
             {
@@ -40,8 +85,38 @@
         },
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:inercita_ingot",
-          "weight": 5,
+          "name": "tecnocinetico:scrap_metal",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:cinetrite_shard",
+          "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -55,83 +130,8 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:diamond",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:emerald",
-          "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 3,
-                "max": 9
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:guided_round",
+          "name": "tecnocinetico:fuel_canister",
           "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:kinetic_grenade",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:golden_apple",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:titanium_ingot",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
         }
       ]
     },
@@ -139,39 +139,38 @@
       "rolls": 1,
       "entries": [
         {
+          "type": "minecraft:empty",
+          "weight": 7
+        },
+        {
           "type": "minecraft:item",
-          "name": "tecnocinetico:module_optic",
+          "name": "tecnocinetico:grenade",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:magazine",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:module_extended_mag",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:module_seeker",
+          "name": "tecnocinetico:piezo_transducer",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:core_processor",
+          "name": "minecraft:golden_apple",
           "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:dash_thruster",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:kinetic_servo",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tecnocinetico:precision_mechanism",
-          "weight": 2
         }
       ]
     }

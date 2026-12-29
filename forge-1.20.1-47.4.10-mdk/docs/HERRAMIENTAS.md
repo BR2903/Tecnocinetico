@@ -371,3 +371,5 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 
 ## Lona Remendada
 - `python tools/patched_canvas_gen.py`: textura, modelo, recetas y etiqueta `canvas_or_leather`.
+
+- `tools/boss_loot_gen.py`: botín de los cofres de los sitios con jefe y premios de los juegos del Capataz.

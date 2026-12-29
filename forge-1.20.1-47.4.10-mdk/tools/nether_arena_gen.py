@@ -199,12 +199,15 @@ def blockstates():
         (A / f"blockstates/{n}.json").write_text(json.dumps({"variants": v}, indent=1) + "\n", encoding="utf-8")
 
 
+from boss_loot_gen import nether_extra                          # módulo y materiales: son cofres de jefe
+
+
 def loot(name, title, author, pages):
     esc = lambda t: json.dumps(t, ensure_ascii=False)
     tag = "{title:" + esc(title) + ",author:" + esc(author) + ",pages:[" + ",".join(esc(json.dumps({"text": p}, ensure_ascii=False)) for p in pages) + "]}"
     book = {"type": "minecraft:item", "name": "minecraft:written_book", "functions": [{"function": "minecraft:set_nbt", "tag": tag}]}
     table = {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": [book]},
-             {"rolls": 1, "entries": [{"type": "minecraft:loot_table", "name": NS + "chests/infernal_supplies"}]}]}
+             {"rolls": 1, "entries": [{"type": "minecraft:loot_table", "name": NS + "chests/infernal_supplies"}]}] + nether_extra()}
     (D / f"loot_tables/chests/{name}.json").write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

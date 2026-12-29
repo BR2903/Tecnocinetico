@@ -344,10 +344,10 @@ STAGES = [
      [
          dict(id="processor", icon=T + "core_processor", items=[T + "core_processor"],
               es=("Cerebro de la máquina", "Consigue un Procesador del Capataz.",
-                  "No tiene receta. Cofre del núcleo de la Instalación de la IA, jefes (Araña de Asedio 3-5), Ancladores (5 %) y Torretas Centinela (3 %).",
+                  "No tiene receta. Cofres de los sitios con jefe (seguro en el núcleo de la Instalación de la IA), jefes (Araña de Asedio 3-5), Ancladores (5 %) y Torretas Centinela (3 %).",
                   "Lo piden casi todas las armas de tier 3, la armadura del Capataz, el Ensamblador Industrial, el caza y el satélite."),
               en=("Brain of the machine", "Get a Foreman Processor.",
-                  "No recipe. The core chest of AI Installations, bosses (Siege Spider 3-5), Anchors (5%) and Sentry Turrets (3%).",
+                  "No recipe. Chests at boss sites (guaranteed in the AI Installation core), bosses (Siege Spider 3-5), Anchors (5%) and Sentry Turrets (3%).",
                   "Needed by almost every tier 3 weapon, Foreman armor, the Industrial Assembler, the fighter and the satellite.")),
          dict(id="weapon_assembler", icon=T + "weapon_assembler", items=[T + "weapon_assembler"], recipe=True, frame="goal",
               es=("Línea de ensamblaje", "Construye el Ensamblador de Armas.",

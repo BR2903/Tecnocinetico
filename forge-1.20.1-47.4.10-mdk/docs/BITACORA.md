@@ -1464,3 +1464,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - GameTests `NulliteGameTests`. No visto en el juego.
 - `hackedMachineHurtsItsKindForThePlayer` fallaba a veces: el segundo dron podía caer en un chunk vecino inactivo (el servidor de pruebas elige sitio al azar); ahora van los dos en el mismo.
 - Un `FakePlayer` conserva los 60 ticks de invulnerabilidad de recién aparecido (no los gasta): en pruebas de daño hay que quitárselos (ver `NulliteGameTests.onPlatform`).
+
+## 2026-12-29 — Claude — Juegos del Capataz (mobs y premios) y botín de los sitios con jefe
+- **Mobs:** cada grupo empieza con un Luchador, un Armazón y un Tirador; el resto, sobre todo de esos tres. Última oleada (y emboscada en difícil) con un dron.
+- **Premios:** 55 % suministros corrientes; 45 % nada y una burla (en el regalo, un papel en la caja). Fuera módulos, procesadores, gadgets, diamantes y la Guía de Enjambre, que estaba en el regalo contra lo acordado en DISENO.
+- **Cofres de jefe:** el Vigía y la Matriarca usaban la tabla genérica (pan, cobre, chatarra). Ahora Araña, Vigía, Matriarca, Fundición y Excavación traen siempre un módulo, materiales de su nivel y casi siempre Procesador; el Centro de Datos, un escalón menos. Solo cambian los cofres que nadie haya abierto.
+- Todas esas tablas las escribe `tools/boss_loot_gen.py` (los otros generadores ya no las tocan).

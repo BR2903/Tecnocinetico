@@ -24,6 +24,216 @@
           "name": "tecnocinetico:chests/infernal_supplies"
         }
       ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:piroxite_ingot",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:titanium_ingot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:kinetic_servo",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:precision_mechanism",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_piercing_barrel",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_heavy_barrel",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_belt_box",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_bipod",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_quick_capacitors",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_overcharge_coil",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_reinforced_rails",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_big_drum",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_quick_drum",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_chain_coil",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_ionizer",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_twin_tube",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_rocket_loader",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_spin_motor",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_big_ammo_box",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:module_cooling_jacket",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tecnocinetico:core_processor",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ]
     }
   ]
 }
