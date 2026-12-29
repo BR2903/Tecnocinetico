@@ -168,7 +168,7 @@ def firearm_recipes():
            "kinetic_pistol")
     shaped("revolver", ["IIB", "SF ", "P  "], {"I": IRON, "B": "gun_barrel", "S": "scrap_metal", "F": "firing_mechanism",
                                                "P": PLANKS}, "revolver")
-    shaped("bolt_rifle", ["IBB", "DFT", "D  "], {"I": IRON, "B": "gun_barrel", "D": "dead_planks", "F": "firing_mechanism",
+    shaped("bolt_rifle", ["IBB", "DFT", "D  "], {"I": IRON, "B": "gun_barrel", "D": "#minecraft:planks", "F": "firing_mechanism",
                                                  "T": "minecraft:tripwire_hook"}, "bolt_rifle")
     # tier 2: + inercita (placas y cañón reforzado)
     shaped("pump_shotgun", ["IRL", "PF ", "P  "], {"I": IRON, "R": "reinforced_barrel", "L": "inercita_plate",

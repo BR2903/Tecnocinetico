@@ -40,14 +40,6 @@ def generate():
                     im.putpixel((x,frame*n+y),(red,green,blue,255))
         path=A/f'textures/block/igneous_plasma_{kind}.png';im.save(record(path))
         record(Path(str(path)+'.mcmeta')).write_text(json.dumps({'animation':{'width':n,'height':n,'frametime':time,'interpolate':True}},indent=2)+'\n',encoding='utf-8')
-    # Mantener exactamente la silueta y el metal de los otros cubos, recoloreando solo el líquido.
-    bucket=Image.open(A/'textures/item/gasoline_bucket.png').convert('RGBA')
-    for y in range(4,8):
-        for x in range(2,14):
-            r,g,b,a=bucket.getpixel((x,y))
-            if a and r>150 and r>g and g>b*1.2:
-                heat=max(0,min(1,(g-160)/95));bucket.putpixel((x,y),(255,round(116+121*heat),round(21+100*heat),a))
-    bucket.save(record(A/'textures/item/igneous_plasma_bucket.png'))
     # Hermana de la célula cinética: carcasa y contactos intactos, ventana ahora de plasma naranja.
     cell=Image.open(A/'textures/item/kinetic_fuel_cell.png').convert('RGBA')
     for y in range(16):

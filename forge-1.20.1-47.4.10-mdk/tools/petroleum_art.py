@@ -60,20 +60,7 @@ def fluids():
 
 
 def flat_items():
-    for name,cfg in FLUIDS.items():
-        im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
-        # Cubo original: asa arqueada, borde grueso, costados de acero doblado.
-        d.line([(3,5),(3,3),(5,1),(10,1),(12,3),(12,5)],fill='#424b51',width=1)
-        d.line([(4,4),(4,3),(6,2),(9,2),(11,4)],fill='#bfc6c4')
-        d.polygon([(1,5),(3,4),(12,4),(14,5),(13,12),(11,14),(4,14),(2,12)],fill='#30383e')
-        d.polygon([(2,6),(13,6),(12,12),(10,13),(5,13),(3,11)],fill='#8c9697')
-        d.polygon([(3,7),(6,8),(6,12),(4,11)],fill='#bbc0b7')
-        d.polygon([(11,7),(13,6),(12,12),(10,13)],fill='#5d6c72')
-        d.line((5,13,10,13),fill='#c9cbc0')
-        liquid=cfg['rgb'];d.polygon([(3,5),(11,5),(13,6),(10,7),(5,7),(2,6)],fill=liquid)
-        d.line((3,5,10,5),fill=tuple(min(255,v+48) for v in liquid))
-        d.point((5,6),fill=tuple(min(255,v+30) for v in liquid))
-        write_flat(name+'_bucket',im)
+    # Los cubos no llevan textura propia: forge:fluid_container pone el líquido en el cubo de Minecraft.
     im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
     for points in ([(1,11),(3,7),(7,7),(9,10),(8,14),(3,14)],[(6,7),(8,3),(12,3),(15,7),(13,11),(8,11)]):
         d.polygon(points,fill='#191a19');d.line(points+[points[0]],fill='#292b29')

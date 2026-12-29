@@ -14,7 +14,7 @@
       "item": "minecraft:tripwire_hook"
     },
     "W": {
-      "item": "tecnocinetico:dead_planks"
+      "tag": "minecraft:planks"
     }
   },
   "result": {

@@ -14,7 +14,7 @@
       "item": "tecnocinetico:gun_barrel"
     },
     "D": {
-      "item": "tecnocinetico:dead_planks"
+      "tag": "minecraft:planks"
     },
     "F": {
       "item": "tecnocinetico:firing_mechanism"

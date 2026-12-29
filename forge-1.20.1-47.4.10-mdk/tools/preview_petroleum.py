@@ -83,7 +83,7 @@ def material_sheet(frame=0):
         draw.text((col*500+45,480),'5 × 5 · transparencia sobre fondo',font=font(18),fill='#b3bbb2')
         flow=Image.open(A/f'textures/block/{name}_flow.png');f=frame%4
         flow.crop((0,f*32,32,f*32+32)).resize((128,128),Image.Resampling.NEAREST).save(OUT/f'{name}_flow_frame.png')
-    names=('crude_oil_bucket','gasoline_bucket','kinetic_fuel_bucket','tar','fuel_canister','kinetic_fuel_cell')
+    names=('tar','fuel_canister','kinetic_fuel_cell')
     for i,name in enumerate(names):
         im=Image.open(A/f'textures/item/{name}.png').resize((176,176),Image.Resampling.NEAREST)
         x=i%6*250+35;sheet.paste(im,(x,600),im)

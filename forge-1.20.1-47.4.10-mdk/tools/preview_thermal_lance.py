@@ -129,7 +129,7 @@ def plasma_previews():
     flow_frames[0].save(OUT/'igneous_plasma_flow.gif',save_all=True,append_images=flow_frames[1:],duration=FLOW_TIME*50,loop=0)
     sheet=Image.new('RGB',(1300,650),(28,33,35));d=ImageDraw.Draw(sheet)
     sheet.paste(frames[0],(20,70));d.text((20,18),'Plasma Ígneo · superficie 5 × 5',font=font(25),fill='#e8d4ac')
-    for i,name in enumerate(('igneous_plasma_bucket','plasma_cell')):
+    for i,name in enumerate(('plasma_cell',)):
         im=Image.open(A/f'textures/item/{name}.png').resize((240,240),Image.Resampling.NEAREST)
         sheet.paste(im,(585+i*345,165),im);d.text((555+i*345,430),name,font=font(21),fill='#e8d4ac')
     sheet.save(OUT/'plasma.png')

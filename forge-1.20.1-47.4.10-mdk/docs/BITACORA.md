@@ -1425,3 +1425,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - El usuario preguntó cómo pasar la energía. El generador mostraba a los cables su batería normal (solo recibe), así que el conector se colocaba en modo Empujar y no aceptaba nada. Ahora enseña una vista de solo salida, como el reactor.
 - Los conectores puestos antes conservan el modo equivocado: romper y volver a poner, o dos clics con la llave de Create.
 - GameTest `fuelGeneratorFeedsWires` con los conectores y el carrete reales; 147 pasan. La guía explica cómo conectar.
+
+## 2026-12-28 — Claude — Armas con cualquier madera y cubos como los de Minecraft
+- Pedido del usuario: el Rifle de Cerrojo solo aceptaba tablones de madera muerta. Ahora `#minecraft:planks`; la Escopeta de Caño tenía lo mismo.
+- Los seis cubos de líquidos usan `forge:fluid_container` con `forge:item/bucket` (el cubo de Minecraft y la textura del líquido dentro). Fuera los dibujos propios y las partes de `petroleum_art.py` / `igneous_plasma_art.py` que los hacían. Un líquido nuevo solo necesita ese modelo.
+- 147 pruebas pasan. No visto en el juego.
