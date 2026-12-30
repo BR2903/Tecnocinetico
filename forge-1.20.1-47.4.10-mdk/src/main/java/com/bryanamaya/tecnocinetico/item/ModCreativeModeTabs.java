@@ -308,6 +308,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.KINETIC_ROUND.get());
                         out.accept(ModItems.KINETIC_RIFLE_ROUND.get());
                         out.accept(ModItems.KINETIC_SHOTGUN_SHELL.get());
+                        out.accept(ModItems.INERCITA_SHELL.get());
                         out.accept(ModItems.KINETIC_RIFLE_BELT.get());
                         out.accept(ModItems.MAGAZINE.get());
                         out.accept(ModItems.EXTENDED_MAGAZINE.get());

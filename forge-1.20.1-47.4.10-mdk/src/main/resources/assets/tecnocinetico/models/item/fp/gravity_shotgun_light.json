@@ -1,0 +1,82 @@
+{
+  "credit": "Tecnocinetico - gunkit.py",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "tecnocinetico:item/gun/gravity_shotgun",
+    "particle": "tecnocinetico:item/gun/gravity_shotgun"
+  },
+  "elements": [
+    {
+      "from": [
+        7.78,
+        14.55,
+        4.15
+      ],
+      "to": [
+        8.22,
+        14.72,
+        5.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.25,
+            11.75,
+            13.375,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.375,
+            11.75,
+            13.5,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            11.75,
+            7.375,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.375,
+            11.75,
+            7.75,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            11.0,
+            3.875,
+            11.375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.875,
+            11.0,
+            4.0,
+            11.375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {}
+}

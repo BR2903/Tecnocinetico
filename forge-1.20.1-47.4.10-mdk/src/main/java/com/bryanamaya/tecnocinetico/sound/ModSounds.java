@@ -88,6 +88,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> MINIGUN_SPIN = register("item.gun.minigun_spin");
     public static final RegistryObject<SoundEvent> RAIL_FIRE = register("item.gun.rail");
     public static final RegistryObject<SoundEvent> PULSE_FIRE = register("item.gun.pulse");
+    public static final RegistryObject<SoundEvent> GRAVITY_FIRE = register("item.gun.gravity");
     public static final RegistryObject<SoundEvent> ARC_FIRE = register("item.gun.arc");
     public static final RegistryObject<SoundEvent> GRENADE_LAUNCH = register("item.gun.grenade_launch");
     public static final RegistryObject<SoundEvent> ROCKET_LAUNCH = register("item.gun.rocket_launch");

@@ -98,7 +98,7 @@ public final class ClientWeaponEffects {
         Minecraft mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null || mc.player == null) return;
-        if (HandMuzzleEffects.queue(packet)) return;
+        if (packet.kind() != WeaponEffectPacket.GRAVITY && HandMuzzleEffects.queue(packet)) return;
         Vec3 muzzle = packet.origin();
         if (packet.owner() == mc.player.getId() && capturedLevel == level && cameraOffset != null
                 && capturedItem == Item.byId(packet.item()) && mc.player.getMainHandItem().is(capturedItem)
@@ -110,6 +110,14 @@ public final class ClientWeaponEffects {
             if (wall.getType() != HitResult.Type.MISS) muzzle = wall.getLocation().subtract(mc.player.getLookAngle().scale(.04));
         }
         var random = level.random;
+        if (packet.kind() == WeaponEffectPacket.GRAVITY) {                      // tres anillos seguidos, cada uno más lento
+            Vec3 v = packet.end().subtract(muzzle).scale(1 / 11.0);
+            for (int i = 0; i < 3; i++) {
+                double k = 1 - i * .22;
+                level.addParticle(ModParticles.GRAVITY_RING.get(), true, muzzle.x, muzzle.y, muzzle.z, v.x * k, v.y * k, v.z * k);
+            }
+            return;
+        }
         if (packet.kind() == WeaponEffectPacket.FLAME) {
             var shooter = level.getEntity(packet.owner());
             Vec3 velocity = shooter == null ? Vec3.ZERO : shooter.getDeltaMovement();

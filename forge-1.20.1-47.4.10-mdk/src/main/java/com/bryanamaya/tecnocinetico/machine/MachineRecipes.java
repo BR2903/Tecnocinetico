@@ -58,6 +58,8 @@ public final class MachineRecipes {
                     ModItems.RIFLE_ROUND, 2, 100, 30),                         // rinde más que a mano (3 pepitas por bala)
             new Fabricate(List.of(of(ModItems.LEAD_NUGGET, 4), of(v(Items.PAPER), 2), of(v(Items.GUNPOWDER), 2)),
                     ModItems.SHOTGUN_SHELL, 2, 100, 30),
+            new Fabricate(List.of(of(ModItems.INERCITA_DUST, 2), of(v(Items.PAPER), 2), of(v(Items.GUNPOWDER), 2)),
+                    ModItems.INERCITA_SHELL, 6, 100, 30),                      // a mano salen 2 por polvo
             new Fabricate(List.of(of(v(Items.IRON_INGOT), 2), of(v(Items.GUNPOWDER), 2), of(ModItems.CINETRITE_SHARD, 1)),
                     ModItems.KINETIC_GRENADE, 2, 120, 40),
             new Fabricate(List.of(of(v(Items.IRON_INGOT), 2), of(v(Items.GUNPOWDER), 3)),

@@ -549,7 +549,7 @@ MUZZLES={"pipe_shotgun":(8,13.15,-12.6),"bolt_rifle":(8,13,-15.5),
          "assault_rifle":(8,13,-15.7),"rail_rifle":(8,13,-15.4),"grenade_launcher":(8,13.1,-10),
          "pulse_cannon":(8,13,-12.2),"revolver":(8,12.6,-5.0),"flamethrower":(8,13,-14),
          "light_machine_gun":(8,13,-15.4),"kinetic_sniper":(8,13,-16),"rocket_launcher":(8,12.8,-13),
-         "arc_caster":(8,13.075,-12.65),"minigun":(8,5.1,-12.5),"harpoon_gun":(8,12.8,-6.6)}
+         "arc_caster":(8,13.075,-12.65),"minigun":(8,5.1,-12.5),"gravity_shotgun":(8,12.2,-13),"harpoon_gun":(8,12.8,-6.6)}
 
 
 def muzzle_point(name,mods=0):

@@ -51,6 +51,8 @@ public final class ModParticles {
 
     private ModParticles() {}
 
+    /** Anillo de aire deformado de la Escopeta de Gravedad (client/GravityRingParticle). */
+    public static final RegistryObject<SimpleParticleType> GRAVITY_RING = PARTICLE_TYPES.register("gravity_ring", () -> new SimpleParticleType(true));
     public static void register(IEventBus bus) {
         PARTICLE_TYPES.register(bus);
     }

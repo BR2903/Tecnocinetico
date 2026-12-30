@@ -758,6 +758,20 @@ def pulse_fire(i):
                       (sparks(0.5, seed + 3, rate=200), 0.02, 0.35)), seed + 4, tail=1.2, wet=0.3, damp=3000)
 
 
+def gravity_fire(i):
+    """Escopeta de gravedad: golpe seco de escopeta, el aro de inercita que choca atrás y un grave que cae de tono (el aire
+    que se aplasta). Sin chispas ni zumbido eléctrico."""
+    seed = 5150 + 31 * i
+    dur = 1.1
+    n = n_of(dur)
+    t = np.arange(n) / SR
+    shot = impulse(0.3, seed, tau=0.003, hp=250) * 1.6
+    fall = np.sin(2 * np.pi * (34 * t + (95 + 8 * i) * 0.16 * (1 - np.exp(-t / 0.16)))) * env(n, 0.004, 0.75)
+    press = low(noise(dur, seed + 1), 420, order=4) * decay(n, 0.16) * 3.0
+    ring = clank(0.6, 210 + 15 * i, seed + 2, tau=0.002, q=(40, 90)) * 0.5
+    return reverb(mix(dur + 0.1, (shot, 0, 1.0), (np.tanh(fall * 2.2), 0.01, 0.9), (press, 0.01, 0.8), (ring, 0.06, 0.7)), seed + 3, tail=1.0, wet=0.22, damp=2500)
+
+
 def arc_fire(i):
     """Arco voltaico: chasquido de chispa enorme + zumbido de 50/100 Hz rasposo + crepitar."""
     seed = 5200 + 31 * i
@@ -826,6 +840,7 @@ def generate_weapons():
         save(f"rail{i + 1}", rail_fire(i), "guns", drive=1.4)
         save(f"pulse{i + 1}", pulse_fire(i), "guns", drive=1.6)
         save(f"arc{i + 1}", arc_fire(i), "guns", drive=1.3)
+        save(f"gravity{i + 1}", gravity_fire(i), "guns", drive=1.6)
     # grenade_launch lo genera ahora import_sounds.py (a partir de una grabación real)
     save("rocket_launch", rocket_launch(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)

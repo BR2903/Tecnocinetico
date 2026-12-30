@@ -199,7 +199,7 @@ public class Tecnocinetico {
                         ModItems.SEMI_RIFLE.get(), ModItems.KINETIC_SMG.get(), ModItems.RAIL_RIFLE.get(), ModItems.ASSAULT_RIFLE.get(),
                         ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.REVOLVER.get(), ModItems.FLAMETHROWER.get(),
                         ModItems.LIGHT_MACHINE_GUN.get(), ModItems.KINETIC_SNIPER.get(), ModItems.ROCKET_LAUNCHER.get(),
-                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.HARPOON_GUN.get())) {
+                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.HARPOON_GUN.get(), ModItems.GRAVITY_SHOTGUN.get())) {
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "modules"),
                             (stack, level, entity, seed) -> com.bryanamaya.tecnocinetico.item.custom.WeaponModule.localMask(stack));
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "reload"),
@@ -306,6 +306,7 @@ public class Tecnocinetico {
                     sprites -> new KineticParticle.Provider(sprites, KineticParticle.Kind.BULLET_SPARK));
             event.registerSpriteSet(ModParticles.MUZZLE_FLASH.get(),
                     sprites -> new KineticParticle.Provider(sprites, KineticParticle.Kind.MUZZLE_FLASH));
+            event.registerSpriteSet(ModParticles.GRAVITY_RING.get(), com.bryanamaya.tecnocinetico.client.GravityRingParticle.Provider::new);
             event.registerSpriteSet(ModParticles.HEAT_SPARK.get(), s -> new com.bryanamaya.tecnocinetico.client.HeatParticle.Provider(s,
                     com.bryanamaya.tecnocinetico.client.HeatParticle.Kind.SPARK));
             event.registerSpriteSet(ModParticles.MOLTEN_DROP.get(), s -> new com.bryanamaya.tecnocinetico.client.HeatParticle.Provider(s,

@@ -28,7 +28,7 @@ public final class WeaponTiers {
             case 2 -> List.of(ModItems.KINETIC_PISTOL.get(), ModItems.KINETIC_SMG.get(), ModItems.PUMP_SHOTGUN.get(), ModItems.SEMI_RIFLE.get(),
                     ModItems.LIGHT_MACHINE_GUN.get(), ModItems.KINETIC_SNIPER.get(), ModItems.FLAMETHROWER.get(), ModItems.CHAINSAW.get(),
                     ModItems.KINETIC_BLADE.get(), ModItems.KINETIC_GLOVES.get());
-            case 3 -> List.of(ModItems.ASSAULT_RIFLE.get(), ModItems.RAIL_RIFLE.get(), ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(),
+            case 3 -> List.of(ModItems.ASSAULT_RIFLE.get(), ModItems.RAIL_RIFLE.get(), ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.GRAVITY_SHOTGUN.get(),
                     ModItems.ROCKET_LAUNCHER.get(), ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.THERMAL_LANCE.get(),
                     ModItems.COMBUSTION_DRILL.get());
             default -> List.of();                                                       // 4 y 5: con las dimensiones nuevas

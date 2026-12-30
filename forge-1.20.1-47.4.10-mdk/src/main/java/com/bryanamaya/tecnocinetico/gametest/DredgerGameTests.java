@@ -572,6 +572,78 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    /** Escopeta de Gravedad: el volador cae y se estrella, el de tierra se frena, el jefe volador solo baja un momento, el amigo ni lo nota. */
+    @GameTest(template = "empty", batch = "gravedad_1")
+    public static void gravityShotgunSlamsFlyers(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -3, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        FakePlayer p = player(h, c, "gravedad", 0, -1.1, 0), friend = player(h, c, "gravedad_amigo", 0, -1.1, 4);
+        p.setYRot(0);                                                                // mira hacia +Z
+        p.setXRot(-20);
+        ItemStack gun = new ItemStack(ModItems.GRAVITY_SHOTGUN.get());
+        gun.getOrCreateTag().putInt("Ammo", 5);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        var item = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) gun.getItem();
+        // volador con mucha vida, para ver los dos golpes
+        var drone = ModEntities.DRONE.get().create(level);
+        drone.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        drone.setHealth(200);
+        drone.moveTo(p.getX(), p.getY() + 5, p.getZ() + 9, 180, 0);
+        level.addFreshEntity(drone);
+        item.tryFire(p, true);
+        float afterShot = drone.getHealth();
+        boolean spent = com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(gun) == 4;
+        int down = -1;
+        for (int i = 0; i < 40 && down < 0; i++) {
+            drone.tick();
+            down = drone.onGround() ? i : -1;
+        }
+        drone.tick();
+        float afterFall = drone.getHealth();
+        boolean friendOk = friend.getHealth() == friend.getMaxHealth() && friend.getActiveEffects().isEmpty();
+        drone.discard();
+        // de tierra
+        var husk = mob(level, p.position().add(0, 0, 8));
+        double speed = husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        husk.setOnGround(true);
+        p.setXRot(0);
+        p.getCooldowns().removeCooldown(gun.getItem());
+        float huskFull = husk.getHealth();
+        husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        husk.setHealth(100);
+        item.tryFire(p, true);
+        boolean slowed = husk.getHealth() < 100 - huskFull / 2
+                && husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < speed * 0.6;
+        husk.discard();
+        // jefe volador: baja poco y no se le puede encadenar
+        var boss = ModEntities.NETWORK_WATCHER.get().create(level);
+        boss.moveTo(p.getX(), p.getY() + 3, p.getZ() + 9, 180, 0);
+        level.addFreshEntity(boss);
+        p.setXRot(-15);
+        p.getCooldowns().removeCooldown(gun.getItem());
+        item.tryFire(p, true);
+        var press = boss.getEffect(com.bryanamaya.tecnocinetico.effect.ModEffects.INERTIA_ANCHOR.get());
+        int first = press == null ? 0 : press.getDuration();
+        boss.removeAllEffects();
+        p.getCooldowns().removeCooldown(gun.getItem());
+        item.tryFire(p, true);
+        boolean chained = boss.hasEffect(com.bryanamaya.tecnocinetico.effect.ModEffects.INERTIA_ANCHOR.get());
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -3, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
+        }
+        clear(h, c, boss, friend, p);
+        h.assertTrue(spent, "No gasta el cartucho");
+        h.assertTrue(afterShot < 200 && down >= 0 && afterFall <= afterShot - 5, "El volador no cae o no se estrella: " + afterShot + " " + down + " " + afterFall);
+        h.assertTrue(slowed, "No hiere y frena al de tierra");
+        h.assertTrue(first > 0 && first <= 10 && !chained, "Jefe volador: " + first + " " + chained);
+        h.assertTrue(friendOk, "Afecta al amigo");
+        h.succeed();
+    }
+
     private static net.minecraft.world.entity.monster.Zombie mob(ServerLevel level, Vec3 at) {
         var z = net.minecraft.world.entity.EntityType.HUSK.create(level);
         z.setNoAi(true);

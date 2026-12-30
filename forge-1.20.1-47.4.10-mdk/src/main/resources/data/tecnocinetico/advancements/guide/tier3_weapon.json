@@ -81,13 +81,25 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:arc_caster"
+              "tecnocinetico:gravity_shotgun"
             ]
           }
         ]
       }
     },
     "has_6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:arc_caster"
+            ]
+          }
+        ]
+      }
+    },
+    "has_7": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -108,7 +120,8 @@
       "has_3",
       "has_4",
       "has_5",
-      "has_6"
+      "has_6",
+      "has_7"
     ]
   ]
 }

@@ -793,6 +793,12 @@ public class ModItems {
     /** Garra de la Draga (única): golpe muy fuerte; agarra a un mob, lo usa de escudo y lo lanza. */
     public static final RegistryObject<Item> DREDGER_CLAW = ITEMS.register("dredger_claw",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem(new Item.Properties().durability(2200).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
+    public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
+    /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */
+    public static final RegistryObject<Item> GRAVITY_SHOTGUN = ITEMS.register("gravity_shotgun",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.GravityShotgunItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    5, () -> INERCITA_SHELL.get(), 1, 24.0F, 18.0D, 0.0F, 0.0F, 16, 14, 8.0F, 2.0F, 0.85F, 0.7F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Lanzacohetes (tier 3): cohete guiado por la mira, explosión de potencia 4 sin romper bloques. */
     public static final RegistryObject<Item> ROCKET_LAUNCHER = ITEMS.register("rocket_launcher",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.RocketLauncherItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(

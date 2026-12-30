@@ -100,6 +100,10 @@ public final class AssemblerRecipes {
                     new Recipe(List.of(s(ModItems.INERCITA_PLATE.get(), 6), s(ModItems.FIRING_MECHANISM.get(), 3),
                             s(ModItems.REINFORCED_BARREL.get(), 3), s(ModItems.TITANIUM_INGOT.get(), 7)),
                             new ItemStack(ModItems.MINIGUN.get()), 400),
+                    // Escopeta de Gravedad: mucha inercita (el aro) y titanio
+                    new Recipe(List.of(s(ModItems.INERCITA_PLATE.get(), 10), s(ModItems.INERCITA_INGOT.get(), 6), s(ModItems.FIRING_MECHANISM.get(), 2),
+                            s(ModItems.REINFORCED_BARREL.get(), 1), s(ModItems.TITANIUM_INGOT.get(), 4)),
+                            new ItemStack(ModItems.GRAVITY_SHOTGUN.get()), 300),
                     // Lanza Térmica (tier 3 del Nether): el Núcleo de Forja del Devorador de Escoria
                     new Recipe(List.of(s(ModItems.FORGE_HEART.get(), 1), s(ModItems.PIROXITE_INGOT.get(), 6), s(ModItems.INERCITA_PLATE.get(), 4),
                             s(ModItems.PRECISION_MECHANISM.get(), 2), s(ModItems.SLAG_ALLOY.get(), 6), s(ModItems.PLASMA_CELL.get(), 1)),

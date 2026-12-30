@@ -1564,3 +1564,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Tabla del usuario (roles, enemigos, radio letal, dónde se consigue) con sus ajustes en `docs/DISENO.md`, junto a las armas nuevas aprobadas para los tiers 3, 4 y 5.
 - `WeaponTiers`: única lista de tiers; la usan la descripción (bajo el nombre, con color) y la pestaña creativa. Pistola al tier 2, Lanza Térmica al 3, Garra de la Draga como arma única.
 - Rifle de Riel 32 → 55 de daño (pegaba menos por disparo que el Francotirador, de tier 2).
+
+## 2026-12-30 — Claude — Escopeta de Gravedad (tier 3)
+- Diseño elegido por el usuario: **A, Yugo** (aro macizo de inercita delante del cañón; retrocede con el disparo y la mano izquierda lo devuelve). `GravityShotgunItem`.
+- Anillo en cono de 22° y 18 bloques, 24 de daño (la mitad al final del alcance), hasta 15 enemigos. A los de tierra los deja a media velocidad 3 s; a los que vuelan los tira al suelo (Lastre de Inercia) y se llevan 14 más al estrellarse. Jefe volador: baja medio segundo y no otra vez hasta 6 s después. Jugadores solo con fuego amigo.
+- Munición propia: **Cartucho de Inercita** (papel + pólvora + polvo de inercita → 2; en el Fabricador de Munición, 2+2+2 → 6). Cinco en el arma, uno a uno. Receta en el Ensamblador sin cinetrita ni procesador: 10 placas y 6 lingotes de inercita, 2 mecanismos, cañón reforzado y 4 de titanio.
+- Efecto propio: anillo de aire deformado que se abre (`GravityRingParticle`, paquete `GRAVITY`), visible para todos; sonido propio `guns/gravity`. Sin módulos por ahora.
+- Prueba `gravityShotgunSlamsFlyers`.

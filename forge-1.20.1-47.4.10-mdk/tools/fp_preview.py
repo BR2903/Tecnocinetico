@@ -625,6 +625,33 @@ def gloves(kind=None, t=0., sprint=0.):
     return q
 
 
+def gravity(aim=0., reload=0., sprint=0., back=0., t=None, p=None):
+    """Como GravityShotgunFp.java."""
+    GR = np.array([8, 9.4, 8.6]); SI = np.array([8, 15.7, 8.2])
+    sprint = sprint * (1 - aim) * (1 - reload); aim *= 1 - reload
+    anchor = np.array([.32, -.44, -.60]); aa = np.array([0, 0, -.34]) + (GR - SI) / 16
+    anchor = anchor + (aa - anchor) * aim
+    anchor = anchor + (np.array([.12, -.40, -.62]) - anchor) * reload
+    anchor = anchor + (np.array([.24, -.48, -.40]) - anchor) * sprint
+    pitch = 14 * reload - 24 * sprint; yaw = 18 * reload + 42 * sprint + 5 * (1 - aim) * (1 - reload) * (1 - sprint); roll = -36 * reload - 14 * sprint
+    if t is not None:
+        kick = (t if t < 1 else math.exp(-(t - 1) * .4)) * 1.3
+        pitch += 10 * kick; anchor = anchor + np.array([0, .02 * kick, .10 * kick])
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/gravity_shotgun_frame", root) + model_quads("fp/gravity_shotgun_yoke", root @ T(0, 0, 2.7 * back / 16)) + model_quads("fp/gravity_shotgun_light", root)
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    left = gp(8, 8.6, -4.9 + 2.7 * back); lpalm = gd(0, 1, 0)
+    if p is not None:
+        pouch, below, inport, intube = np.array([-5., -7, 4]), np.array([0, -3.2, 0]), np.array([0, -1.3, 0]), np.array([0, -.6, -1.6])
+        off = pouch + (below - pouch) * smooth(p / .4) if p < .4 else below + (inport - below) * smooth((p - .4) / .18) if p < .58 else inport + (intube - inport) * smooth((p - .58) / .22)
+        q += model_quads("fp/gravity_shotgun_shell", root @ T(*(off / 16)))
+        left = gp(8 + off[0], 11.2 + off[1], 6.6 + off[2]); lpalm = gd(0, 1, .3)
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, 0]), gd(-1, 0, 0))
+    q += arm_quads(False, left, np.array([-.24, -1.12, -.30]), lpalm)
+    return q
+
+
 CLAW = {  # como DredgerClawFp.java: t, mano x, y, z, cierre
     "HIT": [(0, .52, -.62, -.72, .25), (.22, .60, -.66, -.60, -.1), (.42, .16, -.34, -1.02, .1), (.55, .12, -.36, -1.05, 1), (.7, .14, -.38, -1.0, 1), (1, .52, -.62, -.72, .25)],
     "THROW": [(0, .40, -.52, -.62, .55), (.3, .34, -.36, -1.12, -.4), (.6, .36, -.42, -1.0, -.4), (1, .52, -.62, -.72, .25)],
@@ -1003,6 +1030,9 @@ if __name__ == "__main__":
         for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):
             CBP.update(v)
             shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "gravity":
+        shots = [("cadera", gravity()), ("apuntando", gravity(aim=1)), ("disparo: aro atras", gravity(back=1, t=1.2)), ("aro vuelve", gravity(back=.5)),
+                 ("recarga: trae", gravity(reload=1, p=.3)), ("recarga: mete", gravity(reload=1, p=.58)), ("corriendo", gravity(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "claw":
         shots = [("guardia", claw()), ("golpe: atras", claw(t=.22)), ("golpe: llega", claw(t=.42)), ("golpe: cierra", claw(t=.58)),
                  ("agarrando", claw("HELD")), ("lanza", claw("THROW", .3)), ("corriendo", claw("RUN"))]

@@ -137,7 +137,7 @@ public class RecipeBalanceGameTests {
                 ModItems.PUMP_SHOTGUN.get(), ModItems.SEMI_RIFLE.get(), ModItems.KINETIC_SMG.get(), ModItems.LIGHT_MACHINE_GUN.get(),
                 ModItems.KINETIC_SNIPER.get(), ModItems.FLAMETHROWER.get(), ModItems.ASSAULT_RIFLE.get(), ModItems.MINIGUN.get(),
                 ModItems.GRENADE_LAUNCHER.get(), ModItems.ROCKET_LAUNCHER.get(), ModItems.FIRING_MECHANISM.get(), ModItems.GUN_BARREL.get(),
-                ModItems.REINFORCED_BARREL.get(), ModItems.HARPOON_GUN.get());
+                ModItems.REINFORCED_BARREL.get(), ModItems.HARPOON_GUN.get(), ModItems.GRAVITY_SHOTGUN.get());
         int found = 0;
         for (var r : level.getRecipeManager().getRecipes()) {
             var out = r.getResultItem(level.registryAccess());

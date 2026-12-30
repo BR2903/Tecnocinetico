@@ -480,6 +480,19 @@
       }
     ]
   },
+  "item.gun.gravity": {
+    "subtitle": "subtitles.tecnocinetico.gun.gravity",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/gravity1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "tecnocinetico:guns/gravity2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "item.gun.arc": {
     "subtitle": "subtitles.tecnocinetico.gun.arc",
     "sounds": [
