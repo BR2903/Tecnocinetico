@@ -59,6 +59,8 @@ public class CoreFighterEntity extends Entity {
 
     public static final float MAX_HEALTH = 150.0F;
     public static final double MAX_SPEED = 3.5D;                      // ~250 km/h
+    /** Sumergido (casco presurizado de la Draga): el agua lo frena. */
+    public static final double MAX_WATER_SPEED = 1.1D;
     public static final int JUMP_TICKS = 60, MISSILE_COOLDOWN = 50;
     private static final float TURN = 6.0F;
 
@@ -437,6 +439,11 @@ public class CoreFighterEntity extends Entity {
         return clientVelocity.length();
     }
 
+    /** Con la cabina bajo el agua. */
+    public boolean submerged() {
+        return WaterBallistics.inWater(level(), position().add(0, PIVOT, 0));
+    }
+
     /** Vuelo arcade: sigue a la cámara del piloto, con empuje, frenada y ascenso/descenso. */
     private void fly(@Nullable LivingEntity pilot) {
         if (pilot == null) {
@@ -455,6 +462,9 @@ public class CoreFighterEntity extends Entity {
         } else {
             speed = Math.max(0.0D, speed - 0.006D);
         }
+        if (submerged() && speed > MAX_WATER_SPEED) {
+            speed = Math.max(MAX_WATER_SPEED, speed * 0.9D);                       // al entrar frena de golpe, sin contar como choque
+        }
         Vec3 fwd = Vec3.directionFromRotation(getXRot(), getYRot()).scale(speed);
         double vert = (inUp ? 0.28D : 0.0D) - (inDown ? 0.28D : 0.0D);
         Vec3 want = fwd.add(0, vert, 0);
@@ -472,6 +482,12 @@ public class CoreFighterEntity extends Entity {
             for (int s = -1; s <= 1; s += 2) {
                 Vec3 p = position().add(back).add(side.scale(s)).add(0, 0.82 * SCALE, 0);
                 level().addParticle(ModParticles.KINETIC_SPARK.get(), p.x, p.y, p.z, back.x * 0.05, 0, back.z * 0.05);
+                if (submerged()) {
+                    for (int i = 0; i < 4; i++) {
+                        level().addParticle(ParticleTypes.BUBBLE, p.x + random.nextGaussian() * 0.3, p.y + random.nextGaussian() * 0.3,
+                                p.z + random.nextGaussian() * 0.3, back.x * 0.15, 0.05, back.z * 0.15);
+                    }
+                }
             }
         }
         int j = jumpTicks();

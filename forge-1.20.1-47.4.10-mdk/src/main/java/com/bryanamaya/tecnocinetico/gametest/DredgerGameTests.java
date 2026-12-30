@@ -30,9 +30,9 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public class DredgerGameTests {
 
-    private static final int R = 13, H = 7;
+    private static final int R = 18, H = 9;
 
-    /** Tanque de 27x15x27 lleno de agua; devuelve el centro. Cada prueba usa su altura y su lote (van de una en una). */
+    /** Tanque de 37x19x37 lleno de agua; devuelve el centro. Cada prueba usa su altura y su lote (van de una en una). */
     private static BlockPos tank(GameTestHelper h, boolean fill) {
         BlockPos c = h.absolutePos(BlockPos.ZERO).atY(h.getLevel().getMaxBuildHeight() - 40);
         BlockState water = Blocks.WATER.defaultBlockState(), glass = Blocks.GLASS.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
@@ -57,7 +57,7 @@ public class DredgerGameTests {
 
     private static DredgerEntity boss(GameTestHelper h, BlockPos c) {
         DredgerEntity d = ModEntities.DREDGER.get().create(h.getLevel());
-        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);               // mira a +Z
+        d.moveTo(c.getX() + 0.5, c.getY() - 2.55, c.getZ() - 8.5, 0, 0);               // mira a +Z
         h.getLevel().addFreshEntity(d);
         return d;
     }
@@ -113,8 +113,8 @@ public class DredgerGameTests {
         ((LongGunItem) gun.getItem()).tryFire(p, true, 1.0F);
         boolean bodySafe = d.getHealth() == full;
         var src = p.damageSources().playerAttack(p);
-        part.hurt(src, DredgerEntity.ARM_HEALTH - 5);
-        boolean cutByBullet = d.armCut(2);                                           // la bala ya le había quitado más de 5
+        part.hurt(src, (DredgerEntity.ARM_HEALTH - 3) * DredgerEntity.TOUGHNESS);
+        boolean cutByBullet = d.armCut(2);                                           // la bala ya le había quitado más de 3
         float afterCut = d.getHealth();
         boolean stunned = d.exposed(), gone = !part.isPickable() && !part.hurt(src, 10);
         // guardar y cargar
@@ -138,10 +138,10 @@ public class DredgerGameTests {
         weak.armPart(0, 0).hurt(src, 1000);
         boolean dies = weak.isDeadOrDying();
         var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(c).inflate(R, H, R));
-        boolean prize = drops.stream().anyMatch(e -> e.getItem().is(ModItems.OXYGEN_TANK.get()))
-                && drops.stream().anyMatch(e -> e.getItem().is(ModItems.MODULE_HARPOON_REEL.get()));
+        boolean prize = drops.stream().filter(e -> e.getItem().is(ModItems.PRESSURE_HULL.get())).count() == 1
+                && drops.stream().noneMatch(e -> e.getItem().is(ModItems.OXYGEN_TANK.get()) || e.getItem().is(ModItems.MODULE_HARPOON_REEL.get()));
         clear(h, c, d, weak, p);
-        h.assertTrue(prize, "No suelta el tanque y el carrete: " + drops.stream().map(e -> e.getItem().toString()).toList());
+        h.assertTrue(prize, "Debe soltar un Casco Presurizado y nada que se pueda fabricar: " + drops.stream().map(e -> e.getItem().toString()).toList());
         h.assertTrue(dies, "Cortar el brazo con poca vida no la mata");
         h.assertTrue(bodySafe && cutByBullet, "La bala no da en el brazo: cuerpo intacto " + bodySafe + ", brazo cortado " + cutByBullet);
         h.assertTrue(Math.abs(full - afterCut - DredgerEntity.CUT_DAMAGE) < 0.1F && stunned, "Cortar un brazo: perdió " + (full - afterCut) + ", aturdida " + stunned);
@@ -158,11 +158,11 @@ public class DredgerGameTests {
         ServerLevel level = h.getLevel();
         BlockPos c = tank(h, true);
         DredgerEntity d = boss(h, c);
-        FakePlayer p = player(h, c, "draga_barrido", 0, 0, 0.5), high = player(h, c, "draga_arriba", 0, 3.6, 0);
+        FakePlayer p = player(h, c, "draga_barrido", 0, 0, 0.5), high = player(h, c, "draga_arriba", 0, 5.4, 0);
         float[] lost = new float[2];
         int hits = 0;
         for (int n = 0; n < 6; n++) {
-            d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);
+            d.moveTo(c.getX() + 0.5, c.getY() - 2.55, c.getZ() - 8.5, 0, 0);
             d.setDeltaMovement(Vec3.ZERO);
             p.setHealth(20);
             high.setHealth(20);
@@ -225,7 +225,7 @@ public class DredgerGameTests {
         }
         clear(h, c);
         h.assertTrue(log[0].equals(" agarra=true muerde=true agarra=true suelta=true") || log[0].equals(" agarra=true herido muerde=true agarra=true suelta=true"), "Agarre:" + log[0]);
-        h.assertTrue(end[0] < 2.6F, "La punta acaba lejos de la boca: " + end[0]);
+        h.assertTrue(end[0] < 3.9F, "La punta acaba lejos de la boca: " + end[0]);
         h.succeed();
     }
 
@@ -241,8 +241,8 @@ public class DredgerGameTests {
         run(d, 36, () -> {});
         float bite = 20 - p.getHealth();
         // remolino: hiere en la boca, no lejos
-        FakePlayer far = player(h, c, "draga_lejos", 6, 3, 10);
-        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 5.5, 0, 0);
+        FakePlayer far = player(h, c, "draga_lejos", 8, 4, 13);
+        d.moveTo(c.getX() + 0.5, c.getY() - 2.55, c.getZ() - 8.5, 0, 0);
         d.setDeltaMovement(Vec3.ZERO);
         p.setHealth(20);
         p.revive();
@@ -257,8 +257,8 @@ public class DredgerGameTests {
         // chatarra: vuela despacio por el agua y llega
         p.setHealth(20);
         p.invulnerableTime = 0;
-        p.setPos(c.getX() + 0.5, c.getY() - 0.9, c.getZ() + 9.5);
-        d.moveTo(c.getX() + 0.5, c.getY() - 1.7, c.getZ() - 7.5, 0, 0);
+        p.setPos(c.getX() + 0.5, c.getY() - 0.9, c.getZ() + 13.5);
+        d.moveTo(c.getX() + 0.5, c.getY() - 2.55, c.getZ() - 11.5, 0, 0);
         d.begin(level, DredgerPose.SCRAP, p);
         run(d, 44, () -> {});
         var flying = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.boss.DredgerScrapEntity.class, new AABB(c).inflate(R, H, R));
@@ -291,8 +291,8 @@ public class DredgerGameTests {
             p.setHealth(20);
             p.revive();
             double a = n[0]++ * 0.01;
-            double r = n[0] / 400 % 2 == 0 ? 5 : 10;
-            p.setPos(c.getX() + 0.5 + Math.cos(a) * r, c.getY() + Math.sin(a * 0.7) * 4 - 0.9, c.getZ() + 0.5 + Math.sin(a) * r);
+            double r = n[0] / 400 % 2 == 0 ? 7 : 14;
+            p.setPos(c.getX() + 0.5 + Math.cos(a) * r, c.getY() + Math.sin(a * 0.7) * 5 - 0.9, c.getZ() + 0.5 + Math.sin(a) * r);
             used.add(d.attack());
             if (!box.inflate(0.6).contains(d.position()) || Double.isNaN(d.getX())) {
                 bad[0] = d.position().subtract(Vec3.atCenterOf(c)).toString();
@@ -347,7 +347,7 @@ public class DredgerGameTests {
         }
         clear(h, c, angry, p);
         h.assertTrue(left == 1, "Quedan " + left + " brazos");
-        h.assertTrue(stunned[0] > 20 && stunned[0] <= 31, "Aturdida " + stunned[0] + " de 100 ticks");
+        h.assertTrue(stunned[0] > 20 && stunned[0] <= 27, "Aturdida " + stunned[0] + " de 100 ticks");
         h.assertTrue(arms.size() == 2, "Enfadada debería barrer dos veces: " + arms);
         h.succeed();
     }
@@ -416,6 +416,92 @@ public class DredgerGameTests {
         h.assertTrue(used == 10, "En 10 s el tanque gastó " + used);
         h.assertTrue(empty == with - 20, "Vacío sigue dando aire: " + empty);
         h.assertTrue(refilled == 0, "No se llena fuera del agua: faltan " + refilled);
+        h.succeed();
+    }
+
+    /** El Astillero principal: sitio en cualquier chunk, generado de verdad con su consola, servidores, aire y cofres; cae con la Draga. */
+    @GameTest(template = "empty", batch = "draga_8", timeoutTicks = 400)
+    public static void shipyardNodeGeneratesAndFalls(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var server = level.getServer();
+        var type = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.SHIPYARD;
+        var node = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(server).stream().filter(n -> n.type() == type).findFirst().orElseThrow();
+        com.bryanamaya.tecnocinetico.lore.CapatazNetwork.data(server).destroyedForTests().remove(node.key());
+        var structure = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(type.structure());
+        var gen = level.getChunkSource().getGenerator();
+        var biome = structure.biomes().stream().findFirst().orElseThrow();
+        for (int i = 0; i < 60; i++) {                                               // es obligatorio: tierra o mar, siempre cabe
+            var any = structure.generate(level.registryAccess(), gen, new net.minecraft.world.level.biome.FixedBiomeSource(biome), level.getChunkSource().randomState(),
+                    level.getStructureManager(), level.getSeed(), new net.minecraft.world.level.ChunkPos(300 + i * 7, -400 + i * 13), 0, level, x -> true);
+            h.assertTrue(any.isValid(), "El astillero principal no cabe en el chunk " + any.getChunkPos());
+        }
+        var start = level.getChunk(node.chunk().x, node.chunk().z).getStartForStructure(structure);
+        h.assertTrue(start != null && start.isValid(), "El astillero no se generó en su chunk " + node.chunk());
+        var bb = start.getBoundingBox();
+        for (int x = bb.minX() >> 4; x <= bb.maxX() >> 4; x++) {
+            for (int z = bb.minZ() >> 4; z <= bb.maxZ() >> 4; z++) {
+                level.getChunk(x, z);
+            }
+        }
+        int racks = 0, chests = 0, locked = 0, water = 0, sea = gen.getSeaLevel();
+        BlockPos console = null;
+        for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
+            BlockState s = level.getBlockState(p);
+            racks += s.is(com.bryanamaya.tecnocinetico.block.ModBlocks.SERVER_RACK.get()) ? 1 : 0;
+            if (s.is(com.bryanamaya.tecnocinetico.block.ModBlocks.CORE_CONSOLE.get())) {
+                console = p.immutable();
+            } else if (s.is(Blocks.CHEST)) {
+                chests++;
+                locked += com.bryanamaya.tecnocinetico.rules.BossChests.locked(level, p) ? 1 : 0;
+            }
+        }
+        h.assertTrue(racks == 16 && console != null && chests == 3 && locked == 3,
+                "Astillero en " + bb + ": " + racks + " servidores, consola " + console + ", cofres " + chests + ", cerrados " + locked);
+        BlockPos mid = new BlockPos(console.getX(), console.getY() - 6, console.getZ() - 21);
+        for (int y = 1; y < sea - mid.getY(); y++) {                                 // el centro, todo agua
+            water += level.getFluidState(mid.above(y)).isSource() ? 1 : 0;
+        }
+        h.assertTrue(water == sea - mid.getY() - 1 && water >= 23, "Agua en el centro del dique: " + water);
+        h.assertTrue(level.getBlockState(console.south(2)).isAir() && level.getBlockState(mid.offset(-25, 6, 24)).isAir(), "La cabina o la campana no tienen aire");
+        // la consola la despierta en el agua; muere en su arena y el nodo cae
+        FakePlayer p = net.minecraftforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("astillero".getBytes()), "[astillero]"));
+        p.moveTo(console.getX() + 0.5, console.getY(), console.getZ() + 2.5);
+        ((com.bryanamaya.tecnocinetico.block.entity.CoreConsoleBlockEntity) level.getBlockEntity(console)).activate(p);
+        var bosses = level.getEntitiesOfClass(DredgerEntity.class, new AABB(mid).inflate(30));
+        h.assertTrue(bosses.size() == 1 && level.noCollision(bosses.get(0)), "La consola no despierta a la Draga en sitio libre: " + bosses.size());
+        int before = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
+        bosses.get(0).hurt(p.damageSources().playerAttack(p), 1.0E6F);
+        int after = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
+        com.bryanamaya.tecnocinetico.lore.CapatazNetwork.data(server).destroyedForTests().remove(node.key());
+        BlockPos box = console.offset(-2, 0, 6);
+        boolean open = level.getBlockState(box).is(Blocks.CHEST) && !com.bryanamaya.tecnocinetico.rules.BossChests.locked(level, box);
+        level.getEntitiesOfClass(Entity.class, new AABB(mid).inflate(32), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(Entity::discard);
+        h.assertTrue(after == before - 1, "El nodo no cae al morir la Draga: " + before + " -> " + after);
+        h.assertTrue(open, "El cofre de la cabina sigue cerrado");
+        h.succeed();
+    }
+
+    /** Caza: con la cabina bajo el agua, sus ocupantes respiran. */
+    @GameTest(template = "empty", batch = "draga_9")
+    public static void fighterCabinHasAirUnderwater(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, true);
+        var ship = ModEntities.CORE_FIGHTER.get().create(level);
+        ship.moveTo(c.getX() + 0.5, c.getY() - 2, c.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(ship);
+        FakePlayer p = player(h, c, "caza_buzo", 0, 0, 0);
+        p.startRiding(ship, true);
+        ship.positionRider(p);
+        p.setAirSupply(5);
+        for (int i = 0; i < 40; i++) {
+            p.baseTick();
+        }
+        boolean aboard = p.getVehicle() == ship, wet = ship.submerged() && p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
+        int air = p.getAirSupply();
+        p.stopRiding();
+        clear(h, c, ship, p);
+        h.assertTrue(aboard && wet, "A bordo " + aboard + ", sumergido " + wet);
+        h.assertTrue(air > 5, "Se ahoga dentro del caza: aire " + air);
         h.succeed();
     }
 }

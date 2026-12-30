@@ -190,7 +190,7 @@ public class ModEntities {
     /** La Draga: jefe acuático opcional del Astillero Sumergido, y la chatarra que lanza. */
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity>> DREDGER =
             ENTITY_TYPES.register("dredger", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity::new, MobCategory.MONSTER)
-                    .sized(3.4f, 3.4f)
+                    .sized(3.4f * com.bryanamaya.tecnocinetico.entity.boss.DredgerPose.SCALE, 3.4f * com.bryanamaya.tecnocinetico.entity.boss.DredgerPose.SCALE)
                     .fireImmune()
                     .clientTrackingRange(16)
                     .updateInterval(1)

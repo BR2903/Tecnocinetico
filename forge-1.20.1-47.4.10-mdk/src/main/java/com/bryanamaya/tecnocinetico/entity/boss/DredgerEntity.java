@@ -48,12 +48,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * La Draga: calamar mecánico con el que el Capataz desguazaba barcos (jefe opcional, bajo el agua). Pelea directa:
+ * La Draga: calamar mecánico con el que el Capataz desguazaba barcos. Guarda el nodo del Astillero Sumergido y es
+ * el jefe más duro del Overworld (usuario, 2026-12-30): {@link #TOUGHNESS} divide todo el daño que recibe. Pelea directa:
  * <ul>
  *   <li>Seis brazos con vida propia ({@link #ARM_HEALTH}). Cortar uno le quita {@link #CUT_DAMAGE} de la vida y la aturde;
  *       con menos brazos tiene menos ataques, pero va más rápido. No se la puede tener aturdida cortando uno tras otro:
  *       entre aturdimientos pasan al menos {@link #STUN_REST} ticks.</li>
- *   <li>Enfadada (bajo la mitad) encadena dos barridos y lanza chatarra en pleno remolino.</li>
+ *   <li>Enfadada (bajo la mitad) encadena dos barridos (tres con menos de un cuarto de la vida) y lanza chatarra en pleno remolino.</li>
  *   <li>{@link DredgerPose#SWEEP Barrido}: pega lo que toca el brazo (se esquiva subiendo o bajando).
  *       {@link DredgerPose#GRAB Agarre}: te lleva a la boca salvo que alguien le haga {@link #FREE_DAMAGE} al brazo.
  *       {@link DredgerPose#WHIRL Remolino}: aspira a quien ve. {@link DredgerPose#SCRAP Chatarra} y
@@ -65,9 +66,11 @@ import java.util.UUID;
  */
 public class DredgerEntity extends NetherBossEntity {
 
-    public static final float ARM_HEALTH = 75.0F, CUT_DAMAGE = 40.0F, FREE_DAMAGE = 12.0F;
-    public static final double WHIRL_RANGE = 18.0D;
-    private static final int PARTS_PER_ARM = 4, LEASH = 28, STUN = 30, STUN_REST = 120;
+    public static final float ARM_HEALTH = 85.0F, CUT_DAMAGE = 40.0F, FREE_DAMAGE = 16.0F, TOUGHNESS = 1.75F;
+    /** Tamaño: todos los alcances de abajo están medidos con el diseño original y se multiplican por esto. */
+    private static final double K = DredgerPose.SCALE;
+    public static final double WHIRL_RANGE = 24.0D;
+    private static final int PARTS_PER_ARM = 4, LEASH = 28, STUN = 26, STUN_REST = 140;
 
     private static final EntityDataAccessor<Byte> CUT = SynchedEntityData.defineId(DredgerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ACTIVE = SynchedEntityData.defineId(DredgerEntity.class, EntityDataSerializers.BYTE);
@@ -82,24 +85,25 @@ public class DredgerEntity extends NetherBossEntity {
     private final int[] blastTick = new int[DredgerPose.ARMS];
     private final Set<UUID> struck = new HashSet<>();
     private int cooldown = 40, sequence, stun, last, detour, stunnedAt = -STUN_REST;
-    /** Enfadada encadena dos barridos: este ya es el segundo. */
-    private boolean combo;
+    /** Barridos seguidos que lleva ya, sin contar el primero. */
+    private int combo;
     private float freed;
 
     public DredgerEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level, BossEvent.BossBarColor.RED);
-        xpReward = 800;
+        xpReward = 1500;
+        toughness = TOUGHNESS;
         setNoGravity(true);
         java.util.Arrays.fill(armHealth, ARM_HEALTH);
         for (int i = 0; i < DredgerPose.ARMS; i++) {
             pose[i] = DredgerPose.target(i, 0, 0, -1, new float[2], 0);
             poseOld[i] = pose[i].clone();
             for (int k = 0; k < PARTS_PER_ARM; k++) {
-                parts[i * PARTS_PER_ARM + k] = new DredgerPart(this, i, 1.7F);
+                parts[i * PARTS_PER_ARM + k] = new DredgerPart(this, i, 1.7F * DredgerPose.SCALE);
             }
         }
-        parts[parts.length - 2] = new DredgerPart(this, -1, 2.4F);                      // boca
-        parts[parts.length - 1] = new DredgerPart(this, -1, 2.6F);                      // popa
+        parts[parts.length - 2] = new DredgerPart(this, -1, 2.4F * DredgerPose.SCALE);                      // boca
+        parts[parts.length - 1] = new DredgerPart(this, -1, 2.6F * DredgerPose.SCALE);                      // popa
         setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);                          // las zonas llevan los números siguientes
         lookControl = new LookControl(this) {
             @Override
@@ -230,7 +234,7 @@ public class DredgerEntity extends NetherBossEntity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(9.0D);
+        return getBoundingBox().inflate(9.0D * K);
     }
 
     // ------------------------------------------------------------------ movimiento (nada; fuera del agua cae)
@@ -307,7 +311,7 @@ public class DredgerEntity extends NetherBossEntity {
     }
 
     private double speed() {
-        return 0.20 + 0.02 * (DredgerPose.ARMS - armsLeft()) + (enraged() ? 0.04 : 0);
+        return 0.24 + 0.02 * (DredgerPose.ARMS - armsLeft()) + (enraged() ? 0.04 : 0);
     }
 
     // ------------------------------------------------------------------ combate
@@ -341,7 +345,7 @@ public class DredgerEntity extends NetherBossEntity {
         }
         Vec3 prey = t.getBoundingBox().getCenter();
         turnTo(prey, 5);
-        double keep = armsLeft() == 0 ? 3.5 : 6.5;                                     // sin brazos tiene que acercarse
+        double keep = (armsLeft() == 0 ? 3.5 : 6.5) * K;                                     // sin brazos tiene que acercarse
         Vec3 away = position().subtract(t.position());
         swimTo(prey.add(flat(away).scale(keep)).add(0, -DredgerPose.CENTER, 0), speed());
         if (--cooldown <= 0) {
@@ -351,7 +355,7 @@ public class DredgerEntity extends NetherBossEntity {
 
     private void choose(ServerLevel server, LivingEntity t) {
         Vec3 prey = t.getBoundingBox().getCenter();
-        double dist = prey.distanceTo(position().add(0, DredgerPose.CENTER, 0));
+        double dist = prey.distanceTo(position().add(0, DredgerPose.CENTER, 0)) / K;
         sequence++;
         List<Integer> options = new ArrayList<>();
         if (dist < 7.5) {                                                              // la boca va 3 bloques por delante y embiste
@@ -366,7 +370,7 @@ public class DredgerEntity extends NetherBossEntity {
         if (dist > 7.0 || !t.isInWater()) {
             options.add(DredgerPose.SCRAP);
         }
-        if (sequence % (enraged() ? 3 : 4) == 0 && t.isInWater() && dist < WHIRL_RANGE) {
+        if (sequence % (enraged() ? 3 : 4) == 0 && t.isInWater() && dist * K < WHIRL_RANGE) {
             options = List.of(DredgerPose.WHIRL);
         } else if (options.size() > 1) {
             options.remove((Integer) last);
@@ -440,7 +444,7 @@ public class DredgerEntity extends NetherBossEntity {
                 lock(prey);
             }
             if (attack == DredgerPose.SWEEP || attack == DredgerPose.GRAB) {            // se coloca a su alcance
-                swimTo(prey.add(flat(position().subtract(prey)).scale(6.0)).add(0, -DredgerPose.CENTER, 0), speed());
+                swimTo(prey.add(flat(position().subtract(prey)).scale(6.0 * K)).add(0, -DredgerPose.CENTER, 0), speed());
             }
         }
         Vector3f l = entityData.get(LOCK);
@@ -486,18 +490,18 @@ public class DredgerEntity extends NetherBossEntity {
                 if (warning) {
                     if (left % 3 == 0) {
                         Vec3 m = mouth();
-                        server.sendParticles(ParticleTypes.BUBBLE, m.x, m.y, m.z, 8, 0.8, 0.8, 0.8, 0.1);
+                        server.sendParticles(ParticleTypes.BUBBLE, m.x, m.y, m.z, 12, 1.2, 1.2, 1.2, 0.1);
                     }
                 } else {
                     if (isInWater() && p < 0.9F) {
                         setDeltaMovement(lock.subtract(mouth()).scale(0.25).add(getDeltaMovement().scale(0.5)));
-                        if (getDeltaMovement().length() > 0.7) {
-                            setDeltaMovement(getDeltaMovement().normalize().scale(0.7));
+                        if (getDeltaMovement().length() > 0.7 * K) {
+                            setDeltaMovement(getDeltaMovement().normalize().scale(0.7 * K));
                         }
                     }
-                    for (LivingEntity e : victims(mouth(), 2.1)) {
+                    for (LivingEntity e : victims(mouth(), 2.1 * K)) {
                         if (struck.add(e.getUUID())) {
-                            strike(e, 27.0F, 0.9);
+                            strike(e, 34.0F, 1.1);
                         }
                     }
                 }
@@ -506,8 +510,9 @@ public class DredgerEntity extends NetherBossEntity {
         }
         if (left <= 0 && attack() == attack) {
             finish();
-            combo = attack == DredgerPose.SWEEP && enraged() && !combo && t != null && armsLeft() > 1;
-            if (combo) {
+            int chain = !enraged() ? 0 : getHealth() < getMaxHealth() / 4 ? 2 : 1;
+            combo = attack == DredgerPose.SWEEP && combo < chain && t != null && armsLeft() > 1 ? combo + 1 : 0;
+            if (combo > 0) {
                 begin(server, DredgerPose.SWEEP, t);                                   // otro brazo, con su propio aviso
             }
         }
@@ -550,7 +555,7 @@ public class DredgerEntity extends NetherBossEntity {
         if (struck.isEmpty() && struck.add(getUUID())) {
             server.playSound(null, blockPosition(), SoundEvents.TRIDENT_RIPTIDE_2, SoundSource.HOSTILE, 3.0F, 0.6F);
         }
-        List<LivingEntity> near = victims(position().add(0, DredgerPose.CENTER, 0), 10.5);
+        List<LivingEntity> near = victims(position().add(0, DredgerPose.CENTER, 0), 10.5 * K);
         for (int s = 1; s <= 3; s++) {                                                 // tres pasos por tick: la punta va muy rápida
             float[] a = new float[pose[arm].length];
             for (int i = 0; i < a.length; i++) {
@@ -558,8 +563,8 @@ public class DredgerEntity extends NetherBossEntity {
             }
             double[][] j = DredgerPose.joints(arm, a);
             for (LivingEntity e : near) {
-                if (DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.25 && struck.add(e.getUUID())) {
-                    strike(e, 20.0F, 0.8);
+                if (DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.25 * K && struck.add(e.getUUID())) {
+                    strike(e, 26.0F, 1.0);
                 }
             }
         }
@@ -570,13 +575,13 @@ public class DredgerEntity extends NetherBossEntity {
     private void grab(ServerLevel server) {
         int arm = activeArm();
         double[][] j = DredgerPose.joints(arm, pose[arm]);
-        for (LivingEntity e : victims(tip(arm), 5)) {
-            if (e instanceof Player && DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.1) {
+        for (LivingEntity e : victims(tip(arm), 5 * K)) {
+            if (e instanceof Player && DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.1 * K) {
                 freed = 0;
                 entityData.set(HELD, e.getId());
                 setAttack(DredgerPose.HOLD, 80);
                 server.playSound(null, e.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.HOSTILE, 2.0F, 0.5F);
-                strike(e, 4.0F, 0);
+                strike(e, 6.0F, 0);
                 return;
             }
         }
@@ -584,20 +589,20 @@ public class DredgerEntity extends NetherBossEntity {
 
     private void hold(ServerLevel server, int left) {
         Entity e = held();
-        if (!(e instanceof LivingEntity prey) || !valid(prey) || armCut(activeArm()) || prey.distanceTo(this) > 16) {
+        if (!(e instanceof LivingEntity prey) || !valid(prey) || armCut(activeArm()) || prey.distanceTo(this) > 16 * K) {
             finish();
             return;
         }
         if (left > 0) {
             if (left % 20 == 0) {
-                strike(prey, 5.0F, 0);
+                strike(prey, 7.0F, 0);
                 server.playSound(null, prey.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.8F, 1.6F);
             }
             return;
         }
         entityData.set(HELD, -1);
         prey.invulnerableTime = 0;
-        strike(prey, 24.0F, 1.1);                                                      // el triturador, y la escupe
+        strike(prey, 32.0F, 1.2);                                                      // el triturador, y la escupe
         server.playSound(null, blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.HOSTILE, 3.0F, 0.5F);
     }
 
@@ -616,7 +621,7 @@ public class DredgerEntity extends NetherBossEntity {
         if (left % 2 == 0) {
             Vec3 out = Vec3.directionFromRotation(getXRot(), getYRot());
             for (int i = 0; i < 10; i++) {                                             // cono de burbujas que se cierra en la boca
-                double d = 2 + random.nextDouble() * 12, a = tickCount * 0.35 + d * 0.8 + i * 0.63, r = d * 0.35;
+                double d = 2 + random.nextDouble() * 16, a = tickCount * 0.35 + d * 0.8 + i * 0.63, r = d * 0.35;
                 Vec3 side = out.cross(new Vec3(0, 1, 0)).normalize(), up = side.cross(out);
                 Vec3 at = m.add(out.scale(d)).add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r));
                 Vec3 v = m.subtract(at).normalize().scale(0.5);
@@ -628,8 +633,8 @@ public class DredgerEntity extends NetherBossEntity {
         }
         if (left % 10 == 0) {
             server.playSound(null, blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.HOSTILE, 1.6F, 0.5F);
-            for (LivingEntity e : victims(m, 2.3)) {
-                strike(e, 8.0F, 0);
+            for (LivingEntity e : victims(m, 2.3 * K)) {
+                strike(e, 11.0F, 0);
             }
         }
         for (LivingEntity e : victims(m, WHIRL_RANGE)) {                               // a los jugadores los mueve su cliente
@@ -653,21 +658,21 @@ public class DredgerEntity extends NetherBossEntity {
             if (attack == DredgerPose.HOLD) {
                 if (entityData.get(HELD) == p.getId() && activeArm() >= 0) {
                     Vec3 d = tip(activeArm()).subtract(c).scale(0.4);
-                    p.setDeltaMovement(d.length() > 0.9 ? d.normalize().scale(0.9) : d);
+                    p.setDeltaMovement(d.length() > 1.3 ? d.normalize().scale(1.3) : d);
                 }
             } else if (windup() > 0.3F && whirlReaches(p)) {
                 Vec3 d = mouth().subtract(c);
-                double pull = 0.030 - 0.0008 * d.length();                              // nadando deprisa se sale; parado, no
+                double pull = 0.031 - 0.0007 * d.length();                              // nadando deprisa se sale; parado, no
                 p.setDeltaMovement(p.getDeltaMovement().add(d.normalize().scale(d.length() < 1 ? 0 : pull)));
             }
         }
     }
 
     private void throwScrap(ServerLevel server, Vec3 lock) {
-        Vec3 from = mouth().add(0, 1.2, 0);
+        Vec3 from = mouth().add(0, 1.2 * K, 0);
         int pieces = enraged() ? 5 : 3;
         for (int i = 0; i < pieces; i++) {
-            double a = i * Math.PI * 2 / pieces, r = i == 0 ? 0 : 2.6;
+            double a = i * Math.PI * 2 / pieces, r = i == 0 ? 0 : 3.2;
             Vec3 to = lock.add(Math.cos(a) * r, i == 0 ? 0 : 0.8, Math.sin(a) * r);
             server.addFreshEntity(new DredgerScrapEntity(this, from, to, 24 + 3 * i));
         }
@@ -680,7 +685,7 @@ public class DredgerEntity extends NetherBossEntity {
             return;
         }
         for (LivingEntity e : victims(at, DredgerScrapEntity.RADIUS)) {
-            strike(e, 17.0F, 0.4);
+            strike(e, 21.0F, 0.5);
         }
         server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()), at.x, at.y, at.z, 24, 0.6, 0.6, 0.6, 0.1);
         server.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
@@ -688,6 +693,11 @@ public class DredgerEntity extends NetherBossEntity {
     }
 
     // ------------------------------------------------------------------ daño
+
+    @Override
+    protected float baseToughness() {
+        return TOUGHNESS;
+    }
 
     @Override
     protected float exposedMultiplier() {
@@ -771,7 +781,7 @@ public class DredgerEntity extends NetherBossEntity {
         release();
         super.die(source);
         if (level() instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + 1.7, getZ(), 2, 1.5, 0.5, 1.5, 0);
+            server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + DredgerPose.CENTER, getZ(), 4, 2.5, 1.0, 2.5, 0);
             server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 4.0F, 0.6F);
         }
     }
@@ -781,18 +791,18 @@ public class DredgerEntity extends NetherBossEntity {
         return "message.tecnocinetico.dredger_defeated";
     }
 
-    /** Un Tanque de Oxígeno y un Carrete de Arrastre por jugador que luchó; el resto, piezas y metal de los barcos. Sin titanio (va después del Nether). */
+    /** Un Casco Presurizado (pieza del Caza) por jugador que luchó; el resto, más y mejores piezas que los otros jefes del Overworld. Sin titanio (va después del Nether). */
     @Override
     protected void loot(int players) {
         for (int i = 0; i < players; i++) {
-            drop(new ItemStack(ModItems.OXYGEN_TANK.get()));
-            drop(new ItemStack(ModItems.MODULE_HARPOON_REEL.get()));
+            drop(new ItemStack(ModItems.PRESSURE_HULL.get()));
         }
-        drop(new ItemStack(ModItems.CORE_PROCESSOR.get(), 1 + players));
-        drop(new ItemStack(ModItems.KINETIC_SERVO.get(), 2 + 2 * players));
-        drop(new ItemStack(ModItems.PRECISION_MECHANISM.get(), 2 + players));
-        drop(new ItemStack(ModItems.INERCITA_PLATE.get(), 8 + random.nextInt(5)));
-        drop(new ItemStack(Items.DIAMOND, 4 + random.nextInt(4)));
+        drop(new ItemStack(ModItems.CORE_PROCESSOR.get(), 2 + 2 * players));
+        drop(new ItemStack(ModItems.KINETIC_SERVO.get(), 4 + 2 * players));
+        drop(new ItemStack(ModItems.PRECISION_MECHANISM.get(), 4 + 2 * players));
+        drop(new ItemStack(ModItems.INERCITA_PLATE.get(), 20 + random.nextInt(9)));
+        drop(new ItemStack(Items.DIAMOND, 10 + random.nextInt(6)));
+        drop(new ItemStack(ModItems.CINETRITE_INGOT.get(), 10 + random.nextInt(7)));
         drop(new ItemStack(ModItems.HARPOON_BOLT.get(), 16));
         drop(new ItemStack(ModItems.SCRAP_METAL.get(), 24 + random.nextInt(9)));
         drop(new ItemStack(Items.IRON_INGOT, 24 + random.nextInt(9)));

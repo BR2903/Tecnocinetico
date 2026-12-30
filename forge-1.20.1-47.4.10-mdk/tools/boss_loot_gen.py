@@ -65,6 +65,14 @@ def main():
               item("minecraft:diamond", 5, 2, 5)], 6, 9),
         pool(OVERWORLD, 2),
         pool([item("core_processor", 1, 1, 2)], chance=0.75)])
+    # ---- la Draga, el jefe más duro del Overworld: el mejor cofre de los cuatro (sin titanio: va después del Nether)
+    chest("sunken_shipyard", [
+        pool([item("kinetic_round", 6, 24, 40), item("harpoon_bolt", 5, 8, 16), item("cinetrite_ingot", 7, 5, 9),
+              item("inercita_ingot", 7, 5, 9), item("inercita_plate", 7, 4, 8), item("kinetic_servo", 5, 2, 4),
+              item("precision_mechanism", 5, 2, 4), item("minecraft:iron_block", 5, 2, 5), item("minecraft:copper_block", 5, 2, 5),
+              item("minecraft:diamond", 6, 4, 8), item("minecraft:gold_ingot", 4, 6, 12)], 8, 11),
+        pool(OVERWORLD, 2, 3),
+        pool([item("core_processor", 1, 2, 3)])])
     # ---- Centro de Datos: nodo de la red sin jefe, un escalón por debajo
     chest("data_center", [
         pool([item("kinetic_round", 6, 8, 18), item("cinetrite_ingot", 6, 1, 4), item("inercita_ingot", 6, 1, 3),

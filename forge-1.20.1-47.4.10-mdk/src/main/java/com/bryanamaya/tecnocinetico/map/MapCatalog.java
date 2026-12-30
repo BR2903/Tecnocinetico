@@ -33,6 +33,7 @@ public final class MapCatalog {
         mod("survivor_settlement", 0x5FA8FF, Level.OVERWORLD);
         mod("survivor_bunker", 0x8CA0B8, Level.OVERWORLD);
         mod("sunken_city", 0x3C78C8, Level.OVERWORLD);
+        mod("sunken_shipyard", 0xE6B02C, Level.OVERWORLD, "node_shipyard");
         mod("bandit_camp", 0xB0623A, Level.OVERWORLD);
         mod("capataz_corral", 0xE0302C, Level.OVERWORLD);
         mod("bastion", 0x4C9A3C, Level.OVERWORLD);

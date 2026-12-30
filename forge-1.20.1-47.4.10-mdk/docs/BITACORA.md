@@ -1544,3 +1544,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Cable visible para todos (`HarpoonRenderer`) y tambor que gira al soltar y recoger en primera persona.
 - **Tanque de Oxígeno**: boquilla con válvula amarilla y dos mangueras en la cabeza (se oculta con el Filtro de Ceniza, que ya tapa la boca) y burbujas al respirar bajo el agua.
 - Prueba `WaterGameTests.harpoonReelDragsTheTarget`.
+
+## 2026-12-30 — Claude — La Draga, jefe obligatorio: más grande, más dura y con su Astillero Sumergido
+- Pedido del usuario: más grande, la más difícil del Overworld, que guarde un nodo; tanque y pieza del arpón fabricables. Premio elegido: Garra (pendiente) + Casco Presurizado.
+- **Tamaño**: `DredgerPose.SCALE` (1,5) manda sobre dibujo, zonas de golpe y alcances. **Aguante**: `NetherBossEntity.baseToughness()` (1,75 en la Draga) divide el daño, porque Minecraft no deja pasar de 1.024 de vida. Brazos 85, daños +30 %, tres barridos seguidos con menos de un cuarto de vida.
+- **Nodo** `node_shipyard` (9 en total): `ShipyardStructure`/`ShipyardPiece`. La copia principal cabe en cualquier chunk (en tierra excava un dique inundado); las normales piden mar. En mundos ya empezados solo sale si ese terreno no estaba generado; si lo estaba, el nodo cuenta como perdido y la Draga se busca en las copias normales.
+- **Casco Presurizado** (`tools/pressure_hull_gen.py`): sustituye al vidrio en la receta del Caza. El Caza se sumerge (1,1 bloques/tick) y sus dos asientos tienen aire (`FighterCabin`), también los ya fabricados.
+- Pruebas: `shipyardNodeGeneratesAndFalls`, `fighterCabinHasAirUnderwater`; 189/189. `check_recipes`: 404, 0 sin explicar.

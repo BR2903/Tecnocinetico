@@ -3,7 +3,7 @@ package com.bryanamaya.tecnocinetico.entity.boss;
 /**
  * Poses de los seis brazos de la Draga, en matemáticas puras (sin clases de Minecraft): las usan el servidor (zonas de
  * golpe, barrido y agarre) y el modelo del cliente, así lo que se ve es lo que pega. También las lee la vista previa.
- * <p>Unidades del modelo: 1 = 1/8 de bloque (el renderer escala 2), Y hacia abajo, frente -Z, origen en el centro del
+ * <p>Unidades del modelo: 1 = {@link #BLOCK} bloques (el renderer escala 2 x {@link #SCALE}), Y hacia abajo, frente -Z, origen en el centro del
  * casco ({@link #CENTER} bloques sobre los pies). Cada brazo son {@link #SEGMENTS} tramos de {@link #LENGTH}, con dos
  * ángulos por tramo (giro y cabeceo, en grados).
  */
@@ -11,8 +11,12 @@ public final class DredgerPose {
 
     public static final int ARMS = 6, SEGMENTS = 6;
     public static final float LENGTH = 8.5F, TIP = 9.0F;
+    /** Tamaño respecto al diseño original (usuario, 2026-12-30: más grande). Lo siguen el dibujo, las zonas de golpe y los alcances. */
+    public static final float SCALE = 1.5F;
+    /** Bloques que mide una unidad del modelo. */
+    public static final double BLOCK = SCALE / 8.0D;
     /** Altura del centro del casco sobre los pies, en bloques. */
-    public static final double CENTER = 1.7D;
+    public static final double CENTER = 1.7D * SCALE;
     /** Boca (triturador), en unidades del modelo. */
     public static final float MOUTH_Z = -24.0F;
 
@@ -182,17 +186,17 @@ public final class DredgerPose {
     /** Del modelo al mundo, relativo a los pies de la Draga (bloques). */
     public static double[] toWorld(double[] m, float yaw, float pitch) {
         double p = Math.toRadians(pitch), c = Math.cos(p), s = Math.sin(p);
-        double y = m[1] * c - m[2] * s, x = -m[0] / 8, z = (m[1] * s + m[2] * c) / 8;
+        double y = m[1] * c - m[2] * s, x = -m[0] * BLOCK, z = (m[1] * s + m[2] * c) * BLOCK;
         double a = Math.toRadians(180 - yaw), ca = Math.cos(a), sa = Math.sin(a);
-        return new double[]{x * ca + z * sa, CENTER - y / 8, -x * sa + z * ca};
+        return new double[]{x * ca + z * sa, CENTER - y * BLOCK, -x * sa + z * ca};
     }
 
     /** Del mundo (relativo a los pies) al modelo. */
     public static double[] toModel(double[] w, float yaw, float pitch) {
         double a = Math.toRadians(180 - yaw), ca = Math.cos(a), sa = Math.sin(a);
-        double x = w[0] * ca - w[2] * sa, z = (w[0] * sa + w[2] * ca) * 8, y = (CENTER - w[1]) * 8;
+        double x = w[0] * ca - w[2] * sa, z = (w[0] * sa + w[2] * ca) / BLOCK, y = (CENTER - w[1]) / BLOCK;
         double p = Math.toRadians(pitch), c = Math.cos(p), s = Math.sin(p);
-        return new double[]{-x * 8, y * c + z * s, -y * s + z * c};
+        return new double[]{-x / BLOCK, y * c + z * s, -y * s + z * c};
     }
 
     /** Distancia (en bloques) de un punto del modelo al brazo, sin contar el primer tramo. */
@@ -212,6 +216,6 @@ public final class DredgerPose {
             }
             best = Math.min(best, d);
         }
-        return Math.sqrt(best) / 8;
+        return Math.sqrt(best) * BLOCK;
     }
 }

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public class DredgerScrapEntity extends ThrowableItemProjectile {
 
     private static final double GRAVITY = 0.012D;
-    public static final double RADIUS = 1.8D;
+    public static final double RADIUS = 2.2D;
 
     public DredgerScrapEntity(EntityType<? extends DredgerScrapEntity> type, Level level) {
         super(type, level);

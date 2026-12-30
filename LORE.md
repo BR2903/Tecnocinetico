@@ -202,7 +202,7 @@ dejarse ganar por alguien tonto.
 Constructores. Cada jefe guarda un **nodo**; otros nodos están sin protección, repartidos por los mundos. Hay muchas
 instalaciones suyas, pero **sus nodos principales son pocos y están siempre en el mismo sitio**: en el Overworld,
 su Instalación principal (la Araña de Asedio), su Antena principal (el Vigía de la Red), su Laboratorio principal
-(la Matriarca) y tres Centros de Datos con un **Núcleo de la Red** que solo hay que romper. Los cartógrafos de los
+(la Matriarca), su Astillero principal, en el fondo del mar (la Draga) y tres Centros de Datos con un **Núcleo de la Red** que solo hay que romper. Los cartógrafos de los
 Bastiones venden mapas hasta ellos. Un nodo destruido no vuelve nunca. Si vas directo, con todas sus granjas y recursos en pie, es imposible. Si lo desmontas
 bien, cada nodo caído le quita algo, y sus burlas suenan cada vez menos seguras.
 

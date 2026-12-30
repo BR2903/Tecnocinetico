@@ -130,7 +130,8 @@
           "recipe": true,
           "jei": [
             "tecnocinetico:harpoon_gun",
-            "tecnocinetico:harpoon_bolt"
+            "tecnocinetico:harpoon_bolt",
+            "tecnocinetico:oxygen_tank"
           ]
         },
         {
@@ -454,6 +455,13 @@
           "icon": "tecnocinetico:adaptive_flight_core",
           "jei": [
             "tecnocinetico:adaptive_flight_core"
+          ]
+        },
+        {
+          "id": "dredger",
+          "icon": "tecnocinetico:pressure_hull",
+          "jei": [
+            "tecnocinetico:pressure_hull"
           ]
         },
         {

@@ -63,7 +63,7 @@ public abstract class NetherBossEntity extends Monster {
     @Nullable
     protected BlockPos console, home;
     private int lonely;
-    /** Aguante por jugadores: el daño recibido se divide por esto (1 a 3). */
+    /** Aguante por jugadores: el daño recibido se divide por esto ({@link #baseToughness} por 1 a 3). */
     protected float toughness = 1.0F;
     /** Jugadores que le hicieron daño (para repartir el botín). */
     private final Set<UUID> fighters = new HashSet<>();
@@ -144,7 +144,12 @@ public abstract class NetherBossEntity extends Monster {
         console = pos;
         home = blockPosition();
         int players = level().getEntitiesOfClass(Player.class, new AABB(home).inflate(ARENA), p -> !p.isSpectator() && !p.isCreative()).size();
-        toughness = Math.min(3.0F, 1.0F + 0.5F * Math.max(0, players - 1));
+        toughness = baseToughness() * Math.min(3.0F, 1.0F + 0.5F * Math.max(0, players - 1));
+    }
+
+    /** Aguante contra un solo jugador: así un jefe pasa de los 1024 de vida que permite Minecraft. */
+    protected float baseToughness() {
+        return 1.0F;
     }
 
     /** Centro de su arena (donde despertó); con el huevo, donde esté. */
@@ -406,7 +411,7 @@ public abstract class NetherBossEntity extends Monster {
         if (tag.contains("Home")) {
             home = NbtUtils.readBlockPos(tag.getCompound("Home"));
         }
-        toughness = tag.contains("Toughness") ? Math.max(1.0F, tag.getFloat("Toughness")) : 1.0F;
+        toughness = tag.contains("Toughness") ? Math.max(baseToughness(), tag.getFloat("Toughness")) : baseToughness();
         if (hasCustomName()) {
             bar.setName(getDisplayName());
         }

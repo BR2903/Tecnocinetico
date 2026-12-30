@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Tanque de Oxígeno (espalda, lo suelta la Draga): {@link #SECONDS} segundos de aire bajo el agua. No gasta nada: se
+ * Tanque de Oxígeno (espalda): {@link #SECONDS} segundos de aire bajo el agua. No gasta nada: se
  * llena solo en cuanto se respira aire (superficie o una bolsa de aire). El evento de respirar corre en cliente y servidor.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)

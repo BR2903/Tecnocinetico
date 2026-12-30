@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/matriarch",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:pressure_hull"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.dredger.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.dredger.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:pressure_hull"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

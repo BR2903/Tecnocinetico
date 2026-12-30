@@ -38,7 +38,7 @@ import java.util.Set;
  * (anillos concéntricos, como las fortalezas: {@code worldgen/structure_set/node_*}). Tres los guarda un jefe
  * (Instalación de la IA → Araña de Asedio, Antena → Vigía de la Red, Laboratorio → Matriarca) y se destruyen al
  * matarlo allí; tres Centros de Datos no tienen jefe y se destruyen rompiendo su Núcleo de la Red. Lo destruido no
- * vuelve. Otros dos están en el <b>Nether</b> (2026-12-27): la Fundición y la Excavación principales, que guardan el
+ * vuelve. El séptimo del Overworld es el Astillero Sumergido (Draga, 2026-12-30). Otros dos están en el <b>Nether</b> (2026-12-27): la Fundición y la Excavación principales, que guardan el
  * Fundidor y el Devorador. El estado es del servidor entero (multijugador: progreso común) y lo usará la pelea final.
  * Si un nodo no llegó a generarse (p. ej. cayó en el mar), al cargar su chunk cuenta como perdido.
  */
@@ -47,7 +47,8 @@ public final class CapatazNetwork {
 
     public enum Type {
         PRODUCTION("node_production", Level.OVERWORLD), RELAY("node_relay", Level.OVERWORLD), FARM("node_farm", Level.OVERWORLD),
-        DATA("node_data", Level.OVERWORLD), FOUNDRY("node_foundry", Level.NETHER), EXCAVATION("node_excavation", Level.NETHER);
+        DATA("node_data", Level.OVERWORLD), FOUNDRY("node_foundry", Level.NETHER), EXCAVATION("node_excavation", Level.NETHER),
+        SHIPYARD("node_shipyard", Level.OVERWORLD);
 
         public final String id;
         public final ResourceKey<Level> dimension;
@@ -213,14 +214,15 @@ public final class CapatazNetwork {
                 : e instanceof com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity g
                 ? (g.getType() == com.bryanamaya.tecnocinetico.entity.ModEntities.NETWORK_WATCHER.get() ? Type.RELAY : Type.FARM)
                 : e instanceof com.bryanamaya.tecnocinetico.nether.AbyssFoundryEntity ? Type.FOUNDRY
-                : e instanceof com.bryanamaya.tecnocinetico.nether.SlagDevourerEntity ? Type.EXCAVATION : null;
+                : e instanceof com.bryanamaya.tecnocinetico.nether.SlagDevourerEntity ? Type.EXCAVATION
+                : e instanceof com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity ? Type.SHIPYARD : null;
         if (t == null || level.dimension() != t.dimension) {
             return;
         }
         BlockPos at = e instanceof com.bryanamaya.tecnocinetico.nether.NetherBossEntity n ? n.arena() : e.blockPosition();
         // Solo cuenta si cayó dentro de la estructura principal de ese nodo (no en una copia normal).
         var start = level.structureManager().getStructureWithPieceAt(at, t.structure());
-        if (start.isValid() && destroyNear(level, at, t, event.getSource().getEntity() instanceof ServerPlayer p ? p : null) && t.dimension == Level.NETHER) {
+        if (start.isValid() && destroyNear(level, at, t, event.getSource().getEntity() instanceof ServerPlayer p ? p : null) && (t.dimension == Level.NETHER || t == Type.SHIPYARD)) {
             shutDown(level, start.getBoundingBox());
         }
     }

@@ -141,14 +141,12 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
                 new ItemStack(ModItems.PLASMA_CELL.get()), new ItemStack(ModItems.THERMAL_LANCE.get())), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.igneous_plasma"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.CORE_FIGHTER.get()), new ItemStack(ModItems.DIMENSIONAL_DRIVE.get()),
-                new ItemStack(ModItems.VECTOR_THRUSTER.get()), new ItemStack(ModItems.ADAPTIVE_FLIGHT_CORE.get())), VanillaTypes.ITEM_STACK,
+                new ItemStack(ModItems.VECTOR_THRUSTER.get()), new ItemStack(ModItems.ADAPTIVE_FLIGHT_CORE.get()), new ItemStack(ModItems.PRESSURE_HULL.get())), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.core_fighter"));
         registration.addIngredientInfo(List.of(new ItemStack(ModBlocks.ELECTRIC_FURNACE.get()), new ItemStack(ModItems.FURNACE_COIL.get()),
                 new ItemStack(ModItems.FURNACE_INSULATION.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.electric_furnace"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.EMPTY_FUEL_CANISTER.get()), new ItemStack(ModItems.EMPTY_FUEL_CELL.get()),
                 new ItemStack(ModItems.IMPROVISED_FUEL.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.fuel_containers"));
-        registration.addIngredientInfo(List.of(new ItemStack(ModItems.OXYGEN_TANK.get()), new ItemStack(ModItems.MODULE_HARPOON_REEL.get())),
-                VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.dredger_loot"));
         registration.addIngredientInfo(new ItemStack(net.minecraft.world.item.Items.BONE), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.bones"));
         registration.addIngredientInfo(new ItemStack(com.bryanamaya.tecnocinetico.block.ModBlocks.FUEL_GENERATOR.get()), VanillaTypes.ITEM_STACK,

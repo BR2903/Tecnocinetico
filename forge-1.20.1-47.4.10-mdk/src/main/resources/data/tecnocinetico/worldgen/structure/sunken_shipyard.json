@@ -1,0 +1,7 @@
+{
+  "type": "tecnocinetico:sunken_shipyard",
+  "biomes": "#tecnocinetico:has_structure/sunken_shipyard",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

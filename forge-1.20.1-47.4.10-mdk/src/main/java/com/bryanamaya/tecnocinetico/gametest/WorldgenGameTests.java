@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion", "node_data"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion", "node_data", "sunken_shipyard", "node_shipyard"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -46,7 +46,7 @@ public class WorldgenGameTests {
             // estructura y se prueban chunks hasta encontrar terreno donde quepa (llano y sin agua), como en el juego
             var biome = structure.biomes().stream().findFirst().orElseThrow();
             StructureStart start = StructureStart.INVALID_START;
-            int attempts = STRUCTURES[i].equals("sunken_city") ? 512 : i >= 8 ? 256 : 192;   // el sitio de la prueba cambia con el número de pruebas
+            int attempts = STRUCTURES[i].startsWith("sunken_") ? 512 : i >= 8 ? 256 : 192;   // el sitio de la prueba cambia con el número de pruebas
             for (int tries = 0; tries < attempts && !start.isValid(); tries++) {
                 int stride = i >= 8 ? 128 : 48;
                 int columns = i >= 8 ? 16 : 8;

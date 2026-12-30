@@ -839,6 +839,8 @@ public class ModItems {
     public static final RegistryObject<Item> VECTOR_THRUSTER = ITEMS.register("vector_thruster", () -> shipComponent("vector_thruster"));
     public static final RegistryObject<Item> ADAPTIVE_FLIGHT_CORE = ITEMS.register("adaptive_flight_core", () -> shipComponent("adaptive_flight_core"));
 
+    public static final RegistryObject<Item> PRESSURE_HULL = ITEMS.register("pressure_hull", () -> shipComponent("pressure_hull"));
+
     private static Item shipComponent(String id) {
         return new Item(new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)) {
             @Override public void appendHoverText(net.minecraft.world.item.ItemStack stack,

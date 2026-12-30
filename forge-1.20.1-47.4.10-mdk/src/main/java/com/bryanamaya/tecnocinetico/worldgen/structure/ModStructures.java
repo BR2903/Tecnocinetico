@@ -57,6 +57,12 @@ public final class ModStructures {
     public static final RegistryObject<StructurePieceType> END_SITE_PIECE =
             PIECES.register("end_site", () -> (StructurePieceType.ContextlessType) EndSitePiece::new);
 
+    /** Astillero Sumergido (arena de la Draga); su copia principal es un nodo de la red. */
+    public static final RegistryObject<StructureType<ShipyardStructure>> SHIPYARD =
+            TYPES.register("sunken_shipyard", () -> () -> ShipyardStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> SHIPYARD_PIECE =
+            PIECES.register("sunken_shipyard", () -> (StructurePieceType.ContextlessType) ShipyardPiece::new);
+
     private ModStructures() {}
 
     public static final RegistryObject<StructureType<OverworldSiteStructure>> OVERWORLD_SITE =

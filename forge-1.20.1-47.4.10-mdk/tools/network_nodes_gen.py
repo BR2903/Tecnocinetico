@@ -6,7 +6,7 @@ Ejecuta después vanilla_structure_tags.py (lo hace este script) para añadir lo
 
 Los anillos de Minecraft usan el mismo ángulo para todos los conjuntos y un radio proporcional a "distance": con
 distancias distintas los nodos quedan en un mismo rayo desde (0, 0), separados (producción ~350-670 bloques,
-datos ~600-1200 y a 120°, antena ~900-1700, granja ~1200-2300); "preferred_biomes" los mueve hasta 112 bloques
+datos ~600-1200 y a 120°, antena ~900-1700, granja ~1200-2300, astillero ~1500-2850); "preferred_biomes" los mueve hasta 112 bloques
 hacia un bioma de tierra. Las estructuras aceptan cualquier bioma del Overworld para no perder un nodo; si aun así
 no se genera (agua), CapatazNetwork lo da por perdido al cargar el chunk.
 """
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 from PIL import Image
-from world_structures_gen import write, DATA, NS, rl, biome_tag
+from world_structures_gen import write, DATA, NS, rl, biome_tag, structure
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/tecnocinetico"
@@ -27,8 +27,12 @@ NODES = [  # id, tipo, extra, paso, adaptación, distance, count, spread, prefer
     ("node_data", "overworld_site", {"site": 1, "node": True}, "surface_structures", "beard_thin", 14, 3, 3, LAND),
     ("node_relay", "overworld_site", {"site": 0, "node": True}, "surface_structures", "none", 20, 1, 1,
      ["antenna_peaks", "fractured_lands", "ruined_tundra", "ash_taiga"]),
+    ("node_shipyard", "sunken_shipyard", {"node": True}, "surface_structures", "none", 34, 1, 1,      # si cae en tierra excava su dársena
+     ["debris_sea", "deep_debris_sea", "frozen_debris_sea"]),
     ("node_farm", "overworld_site", {"site": 3, "node": True}, "underground_structures", "none", 27, 1, 1, LAND),
 ]
+
+SALT = {"node_production": 91307000, "node_data": 91307001, "node_relay": 91307002, "node_farm": 91307003, "node_shipyard": 91307004}
 
 NETHER = [  # id, site (InfernalSiteStructure), distance, estructuras normales que se apartan (una zona de exclusión cada una)
     ("node_foundry", 0, 8, ["abyss_foundry", "cooling_depot"]),
@@ -55,6 +59,13 @@ def nether():
 
 def main():
     nether()
+    # copias normales del Astillero Sumergido, en mar abierto
+    structure("sunken_shipyard", "sunken_shipyard", ["debris_sea", "deep_debris_sea"], {}, 40, 14, 74121005, adaptation="none")
+    for own, other, chunks in (("sunken_shipyard", "node_shipyard", 8), ("sunken_city", "sunken_shipyard", 5)):      # sin pisarse
+        path = DATA / NS / "worldgen/structure_set" / f"{own}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["placement"]["exclusion_zone"] = {"other_set": rl(other), "chunk_count": chunks}
+        write(path, data)
     for i, (name, stype, extra, step, adapt, dist, count, spread, pref) in enumerate(NODES):
         biome_tag(name, ANY)
         biome_tag(name + "_preferred", pref)
@@ -64,7 +75,7 @@ def main():
         write(DATA / NS / "worldgen/structure_set" / f"{name}.json", {
             "structures": [{"structure": rl(name), "weight": 1}],
             "placement": {"type": "minecraft:concentric_rings", "distance": dist, "spread": spread, "count": count,
-                          "preferred_biomes": f"#{rl('has_structure/' + name + '_preferred')}", "salt": 91307000 + i}})
+                          "preferred_biomes": f"#{rl('has_structure/' + name + '_preferred')}", "salt": SALT[name]}})
     # Núcleo de la Red: bloque de grafito con un núcleo de cristal rojo (LED del Capataz), sin botín
     tex = Image.new("RGBA", (16, 16))
     for y in range(16):

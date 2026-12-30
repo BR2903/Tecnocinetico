@@ -243,7 +243,7 @@ public class CapatazWatchGameTests {
     public static void capatazNetworkNodesFallForGood(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var nodes = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.nodes(server);
-        h.assertTrue(nodes.size() == 8, "La red debería tener 8 nodos principales y tiene " + nodes.size());
+        h.assertTrue(nodes.size() == 9, "La red debería tener 9 nodos principales y tiene " + nodes.size());
         var data = nodes.stream().filter(n -> n.type() == com.bryanamaya.tecnocinetico.lore.CapatazNetwork.Type.DATA && !n.destroyed()).findFirst().orElseThrow();
         int before = com.bryanamaya.tecnocinetico.lore.CapatazNetwork.alive(server);
         var ow = server.overworld();

@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/matriarch",
+  "parent": "tecnocinetico:guide/dredger",
   "display": {
     "icon": {
       "item": "tecnocinetico:swarm_core"

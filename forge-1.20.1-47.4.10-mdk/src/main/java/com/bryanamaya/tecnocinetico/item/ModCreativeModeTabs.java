@@ -457,6 +457,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.DIMENSIONAL_DRIVE.get());
                         out.accept(ModItems.VECTOR_THRUSTER.get());
                         out.accept(ModItems.ADAPTIVE_FLIGHT_CORE.get());
+                        out.accept(ModItems.PRESSURE_HULL.get());
                         out.accept(ModItems.DRILL_HEAD.get());
                         out.accept(ModItems.COMBUSTION_ENGINE.get());
                     })

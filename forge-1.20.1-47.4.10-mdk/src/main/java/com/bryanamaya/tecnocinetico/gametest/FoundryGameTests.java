@@ -367,7 +367,7 @@ public class FoundryGameTests {
         });
     }
 
-    /** Caza del Núcleo: receta del Ensamblador Industrial con las 3 piezas; End bloqueado; una pieza por jugador. */
+    /** Caza del Núcleo: receta del Ensamblador Industrial con las 4 piezas; End bloqueado; una pieza por jugador. */
     @GameTest(template = "empty")
     public static void coreFighterCraftAndSharing(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -375,7 +375,7 @@ public class FoundryGameTests {
                 new ItemStack(ModItems.ADAPTIVE_FLIGHT_CORE.get()), new ItemStack(ModItems.INERCITA_PLATE.get(), 24),
                 new ItemStack(ModItems.TITANIUM_INGOT.get(), 32), new ItemStack(ModItems.CORE_PROCESSOR.get(), 2),
                 new ItemStack(ModItems.KINETIC_SERVO.get(), 6), new ItemStack(ModItems.PRECISION_MECHANISM.get(), 6),
-                new ItemStack(net.minecraft.world.item.Items.GLASS, 8));
+                new ItemStack(ModItems.PRESSURE_HULL.get()));
         var a = com.bryanamaya.tecnocinetico.machine.MachineRecipes.assembly(slots);
         helper.assertTrue(a != null && a.out().get() == ModItems.CORE_FIGHTER.get(), "No hay receta del Caza del Núcleo");
         var ship = ModEntities.CORE_FIGHTER.get().create(level);
