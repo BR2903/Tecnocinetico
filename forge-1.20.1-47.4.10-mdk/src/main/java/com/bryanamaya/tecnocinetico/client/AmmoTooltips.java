@@ -18,6 +18,10 @@ public final class AmmoTooltips {
 
     @SubscribeEvent
     public static void tooltip(ItemTooltipEvent event) {
+        var tier = com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.line(event.getItemStack());
+        if (tier != null) {
+            event.getToolTip().add(Math.min(1, event.getToolTip().size()), tier);             // justo debajo del nombre
+        }
         Item item = event.getItemStack().getItem();
         String key = null;
         if (item == ModItems.STANDARD_ROUND.get() || item == ModItems.SHOTGUN_SHELL.get() || item == ModItems.RIFLE_ROUND.get()) {

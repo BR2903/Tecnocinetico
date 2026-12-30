@@ -159,44 +159,24 @@ public class ModCreativeModeTabs {
                     })
                     .build());
 
-    /** Armas, ordenadas por tier (1 a 3). Sus módulos están en {@link #WEAPON_MODULES_TAB}. */
+    /** Armas, ordenadas por tier (WeaponTiers) y al final las únicas. Sus módulos están en {@link #WEAPON_MODULES_TAB}. */
     public static final RegistryObject<CreativeModeTab> WEAPONS_TAB = CREATIVE_MODE_TABS.register("tecnocinetico_weapons_tab",
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(ModItems.KINETIC_PISTOL.get()))
                     .title(Component.translatable("creativetab.tecnocinetico_weapons_tab"))
                     .withTabsBefore(TECNOCINETICO_TAB.getKey())
                     .displayItems((params, out) -> {
-                        // tier 1
-                        out.accept(ModItems.KINETIC_PISTOL.get());
-                        out.accept(ModItems.REVOLVER.get());
-                        out.accept(ModItems.PIPE_SHOTGUN.get());
-                        out.accept(ModItems.BOLT_RIFLE.get());
-                        out.accept(ModItems.COMPOUND_BOW.get());
-                        out.accept(ModItems.SCRAP_ARROW.get());
-                        out.accept(ModItems.HARPOON_GUN.get());
-                        out.accept(ModItems.HARPOON_BOLT.get());
-                        out.accept(ModItems.SCRAP_MACHETE.get());
-                        // tier 2
-                        out.accept(ModItems.KINETIC_SMG.get());
-                        out.accept(ModItems.PUMP_SHOTGUN.get());
-                        out.accept(ModItems.SEMI_RIFLE.get());
-                        out.accept(ModItems.LIGHT_MACHINE_GUN.get());
-                        out.accept(ModItems.KINETIC_SNIPER.get());
-                        out.accept(ModItems.FLAMETHROWER.get());
-                        out.accept(ModItems.CHAINSAW.get());
-                        out.accept(ModItems.THERMAL_LANCE.get());
-                        out.accept(ModItems.KINETIC_BLADE.get());
-                        out.accept(ModItems.KINETIC_GLOVES.get());
-                        // tier 3
-                        out.accept(ModItems.ASSAULT_RIFLE.get());
-                        out.accept(ModItems.RAIL_RIFLE.get());
-                        out.accept(ModItems.GRENADE_LAUNCHER.get());
-                        out.accept(ModItems.PULSE_CANNON.get());
-                        out.accept(ModItems.ROCKET_LAUNCHER.get());
-                        out.accept(ModItems.ARC_CASTER.get());
-                        out.accept(ModItems.MINIGUN.get());
-                        out.accept(ModItems.DREDGER_CLAW.get());                     // única: la suelta la Draga
-                        out.accept(ModItems.COMBUSTION_DRILL.get());                 // herramienta de tier 3
+                        for (int tier = 1; tier <= com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.MAX; tier++) {
+                            for (net.minecraft.world.item.Item gun : com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.of(tier)) {
+                                out.accept(gun);
+                                if (gun == ModItems.COMPOUND_BOW.get()) {                // su munición, al lado
+                                    out.accept(ModItems.SCRAP_ARROW.get());
+                                } else if (gun == ModItems.HARPOON_GUN.get()) {
+                                    out.accept(ModItems.HARPOON_BOLT.get());
+                                }
+                            }
+                        }
+                        com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.unique().forEach(out::accept);
                     })
                     .build());
 

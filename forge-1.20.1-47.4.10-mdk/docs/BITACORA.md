@@ -1559,3 +1559,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Modelo `tools/dredger_claw_gen.py` (material nuevo `crane` en `gunkit`); primera persona `DredgerClawFp` con los dedos móviles (`FpDraw.geared`: guantelete de varias piezas).
 - Prueba `dredgerClawGrabsShieldsAndThrows`.
 - La prueba `shipyardNodeGeneratesAndFalls` solo pasaba en un mundo de pruebas nuevo (`run/world` se guarda y la consola quedaba vencida): ahora restaura el sitio antes de comprobarlo.
+
+## 2026-12-30 — Claude — Los 5 tiers de armas
+- Tabla del usuario (roles, enemigos, radio letal, dónde se consigue) con sus ajustes en `docs/DISENO.md`, junto a las armas nuevas aprobadas para los tiers 3, 4 y 5.
+- `WeaponTiers`: única lista de tiers; la usan la descripción (bajo el nombre, con color) y la pestaña creativa. Pistola al tier 2, Lanza Térmica al 3, Garra de la Draga como arma única.
+- Rifle de Riel 32 → 55 de daño (pegaba menos por disparo que el Francotirador, de tier 2).

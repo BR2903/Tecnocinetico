@@ -603,10 +603,10 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGrenadeItem(false, new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> PULSE_CELL = ITEMS.register("pulse_cell", () -> new Item(new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> EMPTY_PULSE_CELL = ITEMS.register("empty_pulse_cell", () -> new Item(new Item.Properties().stacksTo(8)));
-    /** Rifle de Riel: carga 1,5 s (mantener el clic), 32 de daño a carga completa, atraviesa 4 enemigos, 100 bloques. */
+    /** Rifle de Riel: carga 1,5 s (mantener el clic), 55 de daño a carga completa, atraviesa 4 enemigos, 100 bloques. */
     public static final RegistryObject<Item> RAIL_RIFLE = ITEMS.register("rail_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    5, () -> RIFLE_ROUND.get(), 1, 32.0F, 100.0D, 0.6F, 0.0F, 20, 60, 6.0F, 1.0F, 0.45F, 0.5F),
+                    5, () -> RIFLE_ROUND.get(), 1, 55.0F, 100.0D, 0.6F, 0.0F, 20, 60, 6.0F, 1.0F, 0.45F, 0.5F),
                     new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Fusil de asalto: automático, 30 balas de rifle, 8 de daño, 70 bloques, ~7 disparos/s (53/s). */
     public static final RegistryObject<Item> ASSAULT_RIFLE = ITEMS.register("assault_rifle",

@@ -178,6 +178,31 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 **Create (usuario, 2026-12-18):** es fundamental para industrializar; por ahora se integra en la munición (ensamblaje secuencial, mezclador). A mano rinde poco, Create mucho.
 **Lore (usuario, 2026-12-18):** le parece poco serio; quiere algo más serio. Pendiente de hablarlo antes de seguir con más estructuras (destructor, submarino, avión, base militar en pausa).
 
+## Los 5 tiers de armas (usuario, 2026-12-30)
+
+| Tier | Rol | Enemigos | Un solo objetivo | Radio letal | Dónde se consigue |
+|---|---|---|---|---|---|
+| 1 | Defensa | 1-2 | hasta 20/s | – | Overworld, a mano |
+| 2 | Combate | 3-6 | 30-40/s | hasta 2 bloques | Overworld, con inercita |
+| 3 | Asalto | 7-15 | 50-80/s | 2-4 bloques | Ensamblador de Armas, Nether y End |
+| 4 | Devastación | 16-40, o uno muy resistente | 100-150/s | 7-10 bloques | Dos primeras dimensiones nuevas |
+| 5 | Destrucción masiva | más de 40 | tope de 10-15 % de la vida de un jefe por disparo | 14-25 bloques | Tercera dimensión, con piezas de los jefes de las tres |
+
+- Lista en código: `WeaponTiers` (descripción y pestaña creativa). Las **únicas** (Garra de la Draga) son botín de jefe, sin tier.
+- Referencia del radio letal: Corrupto de 26 de vida sin armadura (granada ≈ 2 bloques, cohete ≈ 3,5).
+- **Tier 4**: no rompe bloques y avisa bien. Pide hordas de verdad en las dimensiones nuevas, cuidando el lag.
+- **Tier 5**: 3-4 armas; munición muy cara, varios segundos de preparación y aviso visible para todos. **Cráter solo en este tier**, abierto poco a poco y con opción de servidor para apagarlo.
+
+**Armas nuevas aprobadas con estos ajustes:**
+- **Escopeta de Gravedad** (3; "de Pulso" en la idea original): anillo visible de aire deformado; aplasta contra el suelo a los voladores, frena a los de tierra; a los jefes voladores solo los baja un momento. Inercita.
+- **Rifle de Antimateria** (4): francotirador que ignora la armadura; lento y con munición cara. Su origen en la historia se explica con la radionita.
+- **Emisor de Vacío** (4): defensa, sin daño: burbuja de nulita que para proyectiles y deja flotando a los enemigos unos segundos.
+- **Rifle de Singularidad** (4): esfera de nulita con anillos de inercita; succiona mobs y proyectiles en 10 bloques e implosiona. Ni jefes ni compañeros.
+- **Martillo de inercita** (4, cuerpo a cuerpo, para el Combatiente): aplasta el suelo alrededor.
+- **Lanzamisiles Pesado + Misil Nuclear** (5): uranio; cráter y radiación un rato (el traje sirve para entrar).
+- **Disparador de Plasma Nuclear** (5): los tiros rápidos, con daño de tier 4; la esfera cargada, de tier 5, gasta casi toda la munición.
+- Las de tier 4 y 5 se hacen **junto con sus dimensiones**. Orden: arreglos de tiers → Escopeta de Gravedad → el resto.
+
 ## Balance de armas y munición (usuario, 2026-12-23)
 - **Una munición para cada enemigo**: las balas normales son para la carne (Lote, saqueadores, mobs) y en las máquinas de la IA (etiqueta `machines`: drones, torretas, Enjambre, Anclador, Espectador, torreta-repetidor, Centinela de Ceniza, Proyección de Datos y los jefes mecánicos) hacen la mitad. Las cinéticas son para las máquinas (daño completo + impacto que atraviesa la armadura: ×1,85 en total) y a la carne la atraviesan (60 %, solo empujan). Las flechas también hacen la mitad a las máquinas. Las armas de energía, fuego y explosivos no cambian.
 - La **Pistola** hace mucho daño: no se bajó, pasó a **tier 2** (2 placas de inercita + cañón reforzado + mecanismo de disparo + hierro).
