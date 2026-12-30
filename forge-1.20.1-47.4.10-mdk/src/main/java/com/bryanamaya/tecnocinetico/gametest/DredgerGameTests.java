@@ -140,7 +140,9 @@ public class DredgerGameTests {
         var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(c).inflate(R, H, R));
         boolean prize = drops.stream().filter(e -> e.getItem().is(ModItems.PRESSURE_HULL.get())).count() == 1
                 && drops.stream().noneMatch(e -> e.getItem().is(ModItems.OXYGEN_TANK.get()) || e.getItem().is(ModItems.MODULE_HARPOON_REEL.get()));
+        boolean claw = drops.stream().filter(e -> e.getItem().is(ModItems.DREDGER_CLAW.get())).count() == 1;
         clear(h, c, d, weak, p);
+        h.assertTrue(claw, "Debe soltar una Garra de la Draga");
         h.assertTrue(prize, "Debe soltar un Casco Presurizado y nada que se pueda fabricar: " + drops.stream().map(e -> e.getItem().toString()).toList());
         h.assertTrue(dies, "Cortar el brazo con poca vida no la mata");
         h.assertTrue(bodySafe && cutByBullet, "La bala no da en el brazo: cuerpo intacto " + bodySafe + ", brazo cortado " + cutByBullet);
@@ -440,7 +442,16 @@ public class DredgerGameTests {
         var bb = start.getBoundingBox();
         for (int x = bb.minX() >> 4; x <= bb.maxX() >> 4; x++) {
             for (int z = bb.minZ() >> 4; z <= bb.maxZ() >> 4; z++) {
-                level.getChunk(x, z);
+                // el mundo de pruebas se guarda: si otra ejecución ya la venció aquí, el sitio vuelve a como se generó
+                for (var be : java.util.List.copyOf(level.getChunk(x, z).getBlockEntities().values())) {
+                    if (be instanceof com.bryanamaya.tecnocinetico.block.entity.CoreConsoleBlockEntity) {
+                        var tag = be.saveWithoutMetadata();
+                        tag.putBoolean("Beaten", false);
+                        tag.putBoolean("Active", false);
+                        be.load(tag);
+                    }
+                    com.bryanamaya.tecnocinetico.rules.BossChests.seal(be);
+                }
             }
         }
         int racks = 0, chests = 0, locked = 0, water = 0, sea = gen.getSeaLevel();
@@ -503,5 +514,69 @@ public class DredgerGameTests {
         h.assertTrue(aboard && wet, "A bordo " + aboard + ", sumergido " + wet);
         h.assertTrue(air > 5, "Se ahoga dentro del caza: aire " + air);
         h.succeed();
+    }
+
+    /** Garra de la Draga: agarra, tapa los golpes de frente (no los de espalda), el agarrado no ataca y al lanzarlo hiere. Con jefes no. */
+    @GameTest(template = "empty", batch = "garra_1")
+    public static void dredgerClawGrabsShieldsAndThrows(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        FakePlayer p = player(h, c, "garra", 0, 0, 0);
+        p.setYRot(0);                                                                // mira hacia +Z
+        p.setXRot(0);
+        p.setHealth(20);
+        ItemStack s = new ItemStack(ModItems.DREDGER_CLAW.get());
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, s);
+        var held = mob(level, p.position().add(0, 0, 3));
+        s.use(level, p, InteractionHand.MAIN_HAND);
+        boolean grabbed = com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(s);
+        s.inventoryTick(level, p, 0, true);
+        boolean front = held.distanceTo(p) < 3 && held.getZ() > p.getZ() + 1;
+        var foe = mob(level, p.position().add(0, 0, 6));
+        float shieldBefore = held.getHealth();
+        p.hurt(level.damageSources().mobAttack(foe), 5);
+        boolean blocked = p.getHealth() == 20 && held.getHealth() < shieldBefore;
+        p.hurt(level.damageSources().mobAttack(held), 5);
+        boolean pinned = p.getHealth() == 20;
+        var behind = mob(level, p.position().add(0, 0, -4));
+        p.hurt(level.damageSources().mobAttack(behind), 5);
+        boolean back = p.getHealth() < 20;
+        // lanzarlo contra el de delante
+        held.setHealth(held.getMaxHealth());
+        s.use(level, p, InteractionHand.MAIN_HAND);
+        boolean thrown = !com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(s) && held.getDeltaMovement().z > 1;
+        held.setPos(foe.getX(), foe.getY(), foe.getZ() - 1);
+        float foeBefore = foe.getHealth();
+        s.inventoryTick(level, p, 0, true);
+        boolean smashed = foe.getHealth() < foeBefore && held.getHealth() < held.getMaxHealth();
+        boolean cooling = p.getCooldowns().isOnCooldown(s.getItem());
+        // cambiar de arma lo suelta
+        ItemStack other = new ItemStack(ModItems.DREDGER_CLAW.get());
+        held.discard();
+        foe.discard();
+        var third = mob(level, p.position().add(0, 0, 3));
+        p.getInventory().setItem(0, other);
+        other.use(level, p, InteractionHand.MAIN_HAND);
+        boolean again = com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(other);
+        other.inventoryTick(level, p, 0, false);
+        boolean freed = !com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(other);
+        DredgerEntity d = boss(h, c);
+        boolean noBoss = !com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.grabbable(p, d);
+        clear(h, c, held, foe, behind, third, d, p);
+        h.assertTrue(grabbed && front, "Agarrado " + grabbed + ", delante " + front);
+        h.assertTrue(blocked && pinned && back, "Escudo: de frente " + blocked + ", el agarrado no pega " + pinned + ", de espaldas sí llega " + back);
+        h.assertTrue(thrown && smashed && cooling, "Lanzar: sale " + thrown + ", hiere " + smashed + ", espera " + cooling);
+        h.assertTrue(again && freed, "Cambiar de arma: agarrado " + again + ", suelto " + freed);
+        h.assertTrue(noBoss, "Agarra a un jefe");
+        h.succeed();
+    }
+
+    private static net.minecraft.world.entity.monster.Zombie mob(ServerLevel level, Vec3 at) {
+        var z = net.minecraft.world.entity.EntityType.HUSK.create(level);
+        z.setNoAi(true);
+        z.moveTo(at.x, at.y, at.z, 180, 0);
+        level.addFreshEntity(z);
+        return z;
     }
 }

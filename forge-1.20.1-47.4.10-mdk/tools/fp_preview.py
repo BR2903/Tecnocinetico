@@ -625,6 +625,31 @@ def gloves(kind=None, t=0., sprint=0.):
     return q
 
 
+CLAW = {  # como DredgerClawFp.java: t, mano x, y, z, cierre
+    "HIT": [(0, .52, -.62, -.72, .25), (.22, .60, -.66, -.60, -.1), (.42, .16, -.34, -1.02, .1), (.55, .12, -.36, -1.05, 1), (.7, .14, -.38, -1.0, 1), (1, .52, -.62, -.72, .25)],
+    "THROW": [(0, .40, -.52, -.62, .55), (.3, .34, -.36, -1.12, -.4), (.6, .36, -.42, -1.0, -.4), (1, .52, -.62, -.72, .25)],
+    "HELD": (0, .40, -.52, -.62, .55), "RUN": (0, .54, -.78, -.60, .25)}
+
+
+def claw(keys="HIT", t=0.):
+    ks = CLAW[keys]
+    k = ks if not isinstance(ks, list) else ks[0]
+    if isinstance(ks, list):
+        for a, b in zip(ks, ks[1:]):
+            if t <= b[0]:
+                f = smooth((t - a[0]) / (b[0] - a[0])); k = [a[i] + (b[i] - a[i]) * f for i in range(5)]
+                break
+    h, sh, palm = np.array(k[1:4]), np.array((.62, -1.15, .25)), np.array((-1., 0, 0))
+    q = arm_quads(True, h, sh, palm)
+    y = h - sh; y = y / np.linalg.norm(y); x = palm - y * palm.dot(y); x = x / np.linalg.norm(x)
+    Q = np.eye(4); Q[:3, 0], Q[:3, 1], Q[:3, 2] = x, y, np.cross(x, y)
+    M = T(*h) @ Q @ R("x", -90) @ R("y", 180)
+    q += model_quads("fp/dredger_claw_body", M)
+    for n, py, s in (("top", 10.1, -1), ("low_right", 5.9, 1), ("low_left", 5.9, 1)):
+        q += model_quads("fp/dredger_claw_" + n, M @ rot_about((8, py, 4.4), "x", s * 38 * k[4]))
+    return q
+
+
 MELEE = {  # mismos fotogramas que MeleeFp.java: t, mano x, y, z, cabeceo, guiñada, alabeo
     "slash": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.14, 0.42, -0.24, -0.62, -5, -5, -35), (0.28, 0.24, -0.4, -0.8, -80, 0, 45), (0.42, -0.04, -0.62, -0.7, 40, 0, 125), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
     "wave": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.16, 0.36, -0.34, -0.72, 0, 25, -55), (0.5, -0.14, -0.34, -0.72, 0, 155, -55), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
@@ -978,6 +1003,9 @@ if __name__ == "__main__":
         for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):
             CBP.update(v)
             shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "claw":
+        shots = [("guardia", claw()), ("golpe: atras", claw(t=.22)), ("golpe: llega", claw(t=.42)), ("golpe: cierra", claw(t=.58)),
+                 ("agarrando", claw("HELD")), ("lanza", claw("THROW", .3)), ("corriendo", claw("RUN"))]
     if len(sys.argv) > 1 and sys.argv[1] == "gloves":
         shots = [("guardia", gloves()), ("directo dcha. .2", gloves("R", .2)), ("directo dcha. .4", gloves("R", .4)), ("directo izq. .4", gloves("L", .4)),
                  ("piston: atras", gloves("P", .25)), ("piston: golpe", gloves("P", .5)), ("piston: vuelve", gloves("P", .8)), ("corriendo", gloves(sprint=1))]

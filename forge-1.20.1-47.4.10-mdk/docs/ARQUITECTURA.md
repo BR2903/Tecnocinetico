@@ -246,4 +246,5 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 
 ## La Draga (jefe acuático)
 - `entity/boss/DredgerEntity` extiende `NetherBossEntity` (consola `dredger` en `CoreConsoleBlockEntity`, barra, reinicio, botín por jugadores). `DredgerPose` = poses de los brazos en matemáticas puras, compartidas por servidor, modelo y vista previa. `DredgerPart` = zonas de golpe (brazo 0-5 o casco -1); los filtros `instanceof LivingEntity` de armas nuevas deben aceptar también `DredgerPart`. `DredgerScrapEntity` = chatarra. Renderers en `entity/client/Dredger*`.
+- Garra de la Draga: `item/weapon/DredgerClawItem` (agarrar, escudo con `LivingAttackEvent` y lanzar; estado en el NBT del objeto, movido por `inventoryTick`), `client/fp/DredgerClawFp`.
 - Premios: `gear/OxygenTankItem` (aire con `LivingBreatheEvent`, gasto y llenado en `GearEvents.serverTick`; se dibuja en `GearLayer` con `OxygenTankModel`: botellas en el torso y boquilla en la cabeza) y el módulo `WeaponModule.HARPOON_REEL` (`HarpoonEntity.reelIn` arrastra en el servidor; `HarpoonRenderer` dibuja el cable; el tambor gira en `HarpoonGunFp`).

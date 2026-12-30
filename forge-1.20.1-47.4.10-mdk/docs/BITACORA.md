@@ -1551,3 +1551,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Nodo** `node_shipyard` (9 en total): `ShipyardStructure`/`ShipyardPiece`. La copia principal cabe en cualquier chunk (en tierra excava un dique inundado); las normales piden mar. En mundos ya empezados solo sale si ese terreno no estaba generado; si lo estaba, el nodo cuenta como perdido y la Draga se busca en las copias normales.
 - **Casco Presurizado** (`tools/pressure_hull_gen.py`): sustituye al vidrio en la receta del Caza. El Caza se sumerge (1,1 bloques/tick) y sus dos asientos tienen aire (`FighterCabin`), también los ya fabricados.
 - Pruebas: `shipyardNodeGeneratesAndFalls`, `fighterCabinHasAirUnderwater`; 189/189. `check_recipes`: 404, 0 sin explicar.
+
+## 2026-12-30 — Claude — Garra de la Draga
+- Diseño elegido por el usuario: **A, guantelete** (el brazo del jefe puesto en el antebrazo). `DredgerClawItem`, sin receta: una por jugador que luchó, junto al Casco Presurizado.
+- **Clic izquierdo**: 18 de daño, 1 golpe/s. **Clic derecho**: agarra al mob de delante (4,5 bloques) hasta 10 s; lo que llegue de frente se lo lleva él, no puede atacar y pierde 2 de vida por segundo; quien la lleva va más lento. Otro clic (o golpear al agarrado) lo lanza: 16 de daño a él y a quien pille, 8 si solo da contra una pared. Espera de 3 s.
+- No agarra jefes, máquinas ancladas, jugadores, mascotas domadas ni nada de más de 2 bloques de ancho. Lo suelta al cambiar de arma, morir o alejarse. Todo el estado va en el objeto y lo decide el servidor; el bloqueo de ataque del agarrado es una hora que caduca sola.
+- Modelo `tools/dredger_claw_gen.py` (material nuevo `crane` en `gunkit`); primera persona `DredgerClawFp` con los dedos móviles (`FpDraw.geared`: guantelete de varias piezas).
+- Prueba `dredgerClawGrabsShieldsAndThrows`.
+- La prueba `shipyardNodeGeneratesAndFalls` solo pasaba en un mundo de pruebas nuevo (`run/world` se guarda y la consola quedaba vencida): ahora restaura el sitio antes de comprobarlo.

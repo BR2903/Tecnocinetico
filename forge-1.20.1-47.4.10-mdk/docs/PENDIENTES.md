@@ -121,4 +121,4 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Parte 1: jefe, ataques, modelo y pruebas.
 - [x] Parte 2 (2026-12-30): Astillero Sumergido, nodo obligatorio, cofres bloqueados, campanas de buceo, mapa y guía. Pendiente de que lo pruebe el usuario (dificultad, tamaño, cámara al nadar cerca).
 - [x] Parte 3 (adelantada): Tanque de Oxígeno, Carrete de Arrastre del arpón; pelea más difícil. Desde 2026-12-30 los dos se fabrican.
-- [ ] Parte 4: Garra de la Draga (enseñar el diseño al usuario junto al brazo del jefe).
+- [x] Parte 4: Garra de la Draga (diseño A, guantelete). Falta que el usuario la pruebe en el juego.

@@ -125,6 +125,7 @@ P = {
     "olive": ((48, 54, 32), (70, 77, 46), (92, 100, 62), (118, 126, 84)),
     "black": ((6, 6, 8), (10, 10, 12), (16, 16, 18), (24, 24, 28)),
     "ceramic": ((150, 140, 124), (192, 184, 168), (220, 214, 200), (242, 238, 228)),
+    "crane": ((112, 80, 20), (166, 122, 30), (206, 158, 42), (238, 198, 92)),
     "glass": ((24, 60, 70), (40, 96, 110), (70, 140, 156), (150, 210, 220)),
 }
 CYAN = ((24, 110, 126), (52, 190, 210), (120, 236, 248), (200, 252, 255))
@@ -320,7 +321,7 @@ PAINTERS = {
     "inercita": p_inercita, "graphite": p_graphite, "rubber": p_rubber,
     "wood": p_wood("wood"), "wood_dark": p_wood("wood_dark"), "leather": p_leather,
     "copper": p_copper("copper"), "brass": p_copper("brass"), "shell_red": p_shell, "rust": p_rust,
-    "blade": p_blade, "edge": p_metal("steel_hi"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
+    "blade": p_blade, "edge": p_metal("steel_hi"), "crane": p_metal("crane"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
     "cyan": p_cyan, "black": p_bore, "flame": p_flame,
 }
 

@@ -158,6 +158,8 @@ public class Tecnocinetico {
                         (stack, lvl, entity, seed) -> com.bryanamaya.tecnocinetico.item.custom.WeaponModule.localMask(stack));
                 ItemProperties.register(ModItems.COMPOUND_BOW.get(), ResourceLocation.withDefaultNamespace("pulling"), (stack, lvl, entity, seed) ->
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+                ItemProperties.register(ModItems.DREDGER_CLAW.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "grip"), (stack, lvl, entity, seed) ->
+                        com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(stack) ? 1 : 0);
                 ItemProperties.register(ModItems.THERMAL_LANCE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "lance_state"),
                         (stack, lvl, entity, seed) -> com.bryanamaya.tecnocinetico.item.weapon.ThermalLanceItem.state(stack, entity));
                 // motosierra: cadena en marcha mientras corta (el jugador local pica; los demás, mientras mueven el brazo)

@@ -195,6 +195,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.ROCKET_LAUNCHER.get());
                         out.accept(ModItems.ARC_CASTER.get());
                         out.accept(ModItems.MINIGUN.get());
+                        out.accept(ModItems.DREDGER_CLAW.get());                     // única: la suelta la Draga
                         out.accept(ModItems.COMBUSTION_DRILL.get());                 // herramienta de tier 3
                     })
                     .build());

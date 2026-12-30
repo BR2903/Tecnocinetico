@@ -461,7 +461,8 @@
           "id": "dredger",
           "icon": "tecnocinetico:pressure_hull",
           "jei": [
-            "tecnocinetico:pressure_hull"
+            "tecnocinetico:pressure_hull",
+            "tecnocinetico:dredger_claw"
           ]
         },
         {

@@ -151,7 +151,7 @@ public final class FpDraw {
 
     /** Como {@link #arm(boolean, Vector3f, Vector3f, Vector3f)} con el grosor del brazo ({@code width} = 1, el normal). */
     public void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, float width) {
-        arm(right, hand, shoulder, palm, width, null, false);
+        arm(right, hand, shoulder, palm, width, null, null, false);
     }
 
     /**
@@ -159,10 +159,15 @@ public final class FpDraw {
      * toque; {@code glow} (o null) es una pieza suya que brilla a plena luz.
      */
     public void gloved(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, ResourceLocation glove, ResourceLocation glow) {
-        arm(right, hand, shoulder, palm, 1, glove, false);
+        arm(right, hand, shoulder, palm, 1, new ResourceLocation[]{glove}, null, false);
         if (glow != null) {
-            arm(right, hand, shoulder, palm, 1, glow, true);
+            arm(right, hand, shoulder, palm, 1, new ResourceLocation[]{glow}, null, true);
         }
+    }
+
+    /** Brazo con un guantelete de varias piezas, cada una con su movimiento (o null) en el espacio del guante. */
+    public void geared(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, ResourceLocation[] pieces, Part[] moves) {
+        arm(right, hand, shoulder, palm, 1, pieces, moves, false);
     }
 
     /** Del espacio del modelo del guante al del brazo (el brazo cuelga hacia +Y): lo usa también la tercera persona. */
@@ -171,7 +176,8 @@ public final class FpDraw {
         pose.mulPose(Axis.YP.rotationDegrees(180));
     }
 
-    private void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, float width, ResourceLocation glove, boolean onlyGlow) {
+    private void arm(boolean right, Vector3f hand, Vector3f shoulder, Vector3f palm, float width,
+                     ResourceLocation[] gear, Part[] moves, boolean onlyGlow) {
         var mc = Minecraft.getInstance();
         if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
@@ -187,12 +193,15 @@ public final class FpDraw {
         pose.pushPose();
         pose.translate(hand.x, hand.y, hand.z);
         pose.mulPose(q);
-        if (glove != null) {
+        for (int i = 0; gear != null && i < gear.length; i++) {
             pose.pushPose();
             gloveToArm(pose);
+            if (moves != null && moves[i] != null) {
+                pose.mulPoseMatrix(moves[i].m);
+            }
             mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers,
                     onlyGlow ? net.minecraft.client.renderer.LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
-                    mc.getModelManager().getModel(glove));
+                    mc.getModelManager().getModel(gear[i]));
             pose.popPose();
         }
         if (onlyGlow) {

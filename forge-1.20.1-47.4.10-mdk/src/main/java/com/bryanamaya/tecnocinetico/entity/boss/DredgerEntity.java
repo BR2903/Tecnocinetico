@@ -791,11 +791,12 @@ public class DredgerEntity extends NetherBossEntity {
         return "message.tecnocinetico.dredger_defeated";
     }
 
-    /** Un Casco Presurizado (pieza del Caza) por jugador que luchó; el resto, más y mejores piezas que los otros jefes del Overworld. Sin titanio (va después del Nether). */
+    /** Un Casco Presurizado (pieza del Caza) y una Garra de la Draga por jugador que luchó; el resto, más y mejores piezas que los otros jefes del Overworld. Sin titanio (va después del Nether). */
     @Override
     protected void loot(int players) {
         for (int i = 0; i < players; i++) {
             drop(new ItemStack(ModItems.PRESSURE_HULL.get()));
+            drop(new ItemStack(ModItems.DREDGER_CLAW.get()));
         }
         drop(new ItemStack(ModItems.CORE_PROCESSOR.get(), 2 + 2 * players));
         drop(new ItemStack(ModItems.KINETIC_SERVO.get(), 4 + 2 * players));

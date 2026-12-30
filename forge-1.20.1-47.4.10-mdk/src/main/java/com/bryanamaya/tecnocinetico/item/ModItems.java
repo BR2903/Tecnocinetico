@@ -790,6 +790,9 @@ public class ModItems {
     /** Guantes Cinéticos (tier 2): puñetazos rápidos que cargan un Golpe de Pistón. */
     public static final RegistryObject<Item> KINETIC_GLOVES = ITEMS.register("kinetic_gloves",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticGlovesItem(new Item.Properties()));
+    /** Garra de la Draga (única): golpe muy fuerte; agarra a un mob, lo usa de escudo y lo lanza. */
+    public static final RegistryObject<Item> DREDGER_CLAW = ITEMS.register("dredger_claw",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem(new Item.Properties().durability(2200).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Lanzacohetes (tier 3): cohete guiado por la mira, explosión de potencia 4 sin romper bloques. */
     public static final RegistryObject<Item> ROCKET_LAUNCHER = ITEMS.register("rocket_launcher",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.RocketLauncherItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
