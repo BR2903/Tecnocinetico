@@ -46,7 +46,7 @@ public final class AssemblerRecipes {
                             new ItemStack(ModItems.GRENADE_LAUNCHER.get()), 300),
                     new Recipe(List.of(s(ModItems.CORE_PROCESSOR.get(), 1), s(ModItems.KINETIC_SERVO.get(), 3),
                             s(ModItems.CINETRITE_INGOT.get(), 6), s(ModItems.PRECISION_MECHANISM.get(), 2),
-                            s(ModItems.PIEZO_TRANSDUCER.get(), 2), s(ModItems.INERCITA_PLATE.get(), 2)),
+                            s(ModItems.PIEZO_TRANSDUCER.get(), 2), s(ModItems.TITANIUM_INGOT.get(), 4)),
                             new ItemStack(ModItems.PULSE_CANNON.get()), 400),
                     // ---- armaduras tier 3
                     armor(ModItems.CORE_HELMET, s(ModItems.CORE_PROCESSOR.get(), 1), s(ModItems.INERCITA_PLATE.get(), 4),
@@ -94,7 +94,7 @@ public final class AssemblerRecipes {
                     new Recipe(List.of(s(ModItems.INERCITA_PLATE.get(), 5), s(ModItems.FIRING_MECHANISM.get(), 2),
                             s(ModItems.REINFORCED_BARREL.get(), 1), s(ModItems.TITANIUM_INGOT.get(), 5)),
                             new ItemStack(ModItems.ROCKET_LAUNCHER.get()), 300),
-                    new Recipe(List.of(s(ModItems.CORE_PROCESSOR.get(), 1), s(ModItems.KINETIC_SERVO.get(), 2), s(ModItems.CINETRITE_INGOT.get(), 6),
+                    new Recipe(List.of(s(ModItems.CORE_PROCESSOR.get(), 1), s(ModItems.TITANIUM_INGOT.get(), 4), s(ModItems.CINETRITE_INGOT.get(), 6),
                             s(ModItems.PIEZO_TRANSDUCER.get(), 3), s(ModItems.PRECISION_MECHANISM.get(), 2), s(Items.COPPER_INGOT, 8)),
                             new ItemStack(ModItems.ARC_CASTER.get()), 400),
                     new Recipe(List.of(s(ModItems.INERCITA_PLATE.get(), 6), s(ModItems.FIRING_MECHANISM.get(), 3),

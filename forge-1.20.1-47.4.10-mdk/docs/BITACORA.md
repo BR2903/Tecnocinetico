@@ -1577,3 +1577,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Un solo tiro de 240 de daño a 200 bloques, unos 3 s entre tiros contando la recarga. Tipo de daño `antimatter`: ignora armadura y encantamientos de protección. No ignora el aguante de los jefes (no es armadura). Se aniquila en lo primero que toca: ni atraviesa ni rompe bloques.
 - Munición: **Ampolla de Antimateria**. Mira integrada, retroceso que empuja al tirador, estela y fogonazo blancos (`AntimatterParticle`, paquete `ANTIMATTER`), sonidos `guns/antimatter` y `guns/annihilation`. Sin módulos por ahora.
 - Prueba `antimatterIgnoresArmor`. `check_recipes.py` ignora el arma y la ampolla mientras no tengan receta.
+
+## 2026-12-30 — Claude — Titanio en el Cañón de Impulso y el Arco Voltaico
+- Se podían fabricar antes del Nether, a diferencia del resto del tier 3. Ahora piden 4 de titanio (aprobado por el usuario). Como las recetas ya llenaban los 6 huecos, sustituye a 2 placas de inercita en el Cañón y a 2 servos en el Arco.
+- Prueba `tier3WeaponsNeedNetherMetal`.

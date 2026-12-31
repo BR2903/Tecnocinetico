@@ -1509,7 +1509,7 @@
   "advancements.tecnocinetico.guide.tier3_weapon.title": "Potencia de fuego",
   "advancements.tecnocinetico.guide.tier3_weapon.description": "Fabrica un arma de tier 3.",
   "guide.tecnocinetico.tier3_weapon.where": "Ensamblador de Armas: fusil de asalto, rifle de riel, lanzagranadas, lanzacohetes, cañón de impulso, Escopeta de Gravedad, arco voltaico o minigun.",
-  "guide.tecnocinetico.tier3_weapon.use": "Las armas para los jefes. Las de fuego piden titanio, placas y Cañones Reforzados; las de energía (riel, impulso, arco), cinetrita y un Procesador del Capataz. La Escopeta de Gravedad tira al suelo a los que vuelan.",
+  "guide.tecnocinetico.tier3_weapon.use": "Las armas para los jefes. Todas piden titanio. Las de fuego, además, placas y Cañones Reforzados; las de energía (riel, impulso, arco), cinetrita y un Procesador del Capataz. La Escopeta de Gravedad tira al suelo a los que vuelan.",
   "advancements.tecnocinetico.guide.core_armor.title": "Escudo del Capataz",
   "advancements.tecnocinetico.guide.core_armor.description": "Fabrica una pieza de la armadura del Capataz.",
   "guide.tecnocinetico.core_armor.where": "Ensamblador de Armas (el casco y la coraza piden procesador).",

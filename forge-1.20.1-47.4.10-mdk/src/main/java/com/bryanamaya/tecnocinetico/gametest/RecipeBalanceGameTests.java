@@ -179,4 +179,21 @@ public class RecipeBalanceGameTests {
         h.assertTrue(out.is(ModItems.STANDARD_ROUND.get()) && out.getCount() == 3, "El montaje de Create da " + out);
         h.succeed();
     }
+
+    /** Las armas de tier 3 del Ensamblador van después del Nether: titanio (o piroxita, la Lanza Térmica). Y caben en sus 6 huecos. */
+    @GameTest(template = "empty")
+    public static void tier3WeaponsNeedNetherMetal(GameTestHelper h) {
+        var guns = com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.of(3);
+        int seen = 0;
+        for (var r : com.bryanamaya.tecnocinetico.block.entity.AssemblerRecipes.all()) {
+            h.assertTrue(r.inputs().size() <= com.bryanamaya.tecnocinetico.block.entity.WeaponAssemblerBlockEntity.INPUT_SLOTS, "No cabe en el Ensamblador: " + r.output());
+            if (guns.contains(r.output().getItem())) {
+                seen++;
+                h.assertTrue(r.inputs().stream().anyMatch(i -> i.is(ModItems.TITANIUM_INGOT.get()) || i.is(ModItems.PIROXITE_INGOT.get())),
+                        "Arma de tier 3 sin metal del Nether: " + r.output());
+            }
+        }
+        h.assertTrue(seen >= 9, "Faltan recetas de tier 3: " + seen);
+        h.succeed();
+    }
 }
