@@ -90,12 +90,18 @@ public final class PistolInputHandler {
         }
     }
 
+    /** Con la mira telescópica se ve muy de cerca: el mismo giro de cámara parecería enorme y se perdería el blanco. */
+    private static float scopeKick() {
+        return scoped() ? 0.45F : 1.0F;
+    }
+
     private static void tryFire(LocalPlayer player) {
         ItemStack pistol = player.getMainHandItem();
         if (pistol.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem gun) {
             boolean spinning = gun instanceof com.bryanamaya.tecnocinetico.item.weapon.MinigunItem
                     && com.bryanamaya.tecnocinetico.item.weapon.MinigunItem.spin(pistol) < 1.0F;   // aún no dispara
             if (gun.canFireNow(player, pistol) && !spinning) {
+                ClientWeaponEffects.markShot();
                 float mult = 1.0F
                         * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
                         * com.bryanamaya.tecnocinetico.gear.ExoClass.recoilFactor(player);
@@ -108,8 +114,9 @@ public final class PistolInputHandler {
                     player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * 0.5F * mult);
                     GunAnimState.onShot(player.level().getGameTime(), 0.0F, 0.0F);   // marca el disparo (pose de tiro, vainas)
                 } else {
-                    player.setXRot(player.getXRot() - gun.stats().pitchKick() * mult);
-                    player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * gun.stats().yawKick() * mult);
+                    float view = mult * scopeKick();
+                    player.setXRot(player.getXRot() - gun.stats().pitchKick() * view);
+                    player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * gun.stats().yawKick() * view);
                     GunAnimState.onShot(player.level().getGameTime(), mult * (gun.action() == com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.AUTO ? .6F : 1.3F),
                             player.getRandom().nextFloat() * 2.0F - 1.0F);
                 }
@@ -124,6 +131,7 @@ public final class PistolInputHandler {
                         * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
                         * com.bryanamaya.tecnocinetico.gear.ExoClass.recoilFactor(player);
             mult *= Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR);
+            ClientWeaponEffects.markShot();
             player.setXRot(player.getXRot() - KineticPistolItem.pitchKick() * mult);
             player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * KineticPistolItem.yawKick() * mult);
             GunAnimState.onShot(player.level().getGameTime(), mult, player.getRandom().nextFloat() * 2.0F - 1.0F);
@@ -158,7 +166,8 @@ public final class PistolInputHandler {
                     float mult = 1.0F
                             * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
                             * Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * railCharge;
-                    player.setXRot(player.getXRot() - g.stats().pitchKick() * mult);
+                    ClientWeaponEffects.markShot();
+                    player.setXRot(player.getXRot() - g.stats().pitchKick() * mult * scopeKick());
                     GunAnimState.onShot(player.level().getGameTime(), mult * 1.6F, player.getRandom().nextFloat() * 2.0F - 1.0F);
                     player.getCooldowns().addCooldown(g, g.cooldown(player.getMainHandItem()));
                     ModNetwork.CHANNEL.sendToServer(new ModNetwork.FireChargedPacket(GunAnimState.aim > 0.5F, railCharge));

@@ -76,9 +76,9 @@ final class AntimatterRifleFp implements FirstPersonGuns.Animator {
         float roll = -20 * reload - 14 * sprint + 7 * hand * (1 - reload);
         if (t >= 0 && t < 20) {
             float kick = (t < 1 ? t : (float) Math.exp(-(t - 1) * .32F)) * GunAnimState.kickStrength;
-            pitch += 12 * kick;
+            pitch += 7 * kick;
             roll += 3 * GunAnimState.roll * kick;
-            anchor.add(0, .02F * kick, .12F * kick);
+            anchor.add(0, .012F * kick, .08F * kick);
         }
         anchor.y += -.7F * equip + Mth.sin(now * .07F) * .003F * (1 - aim * .7F);
         d.root.identity().translate(anchor)

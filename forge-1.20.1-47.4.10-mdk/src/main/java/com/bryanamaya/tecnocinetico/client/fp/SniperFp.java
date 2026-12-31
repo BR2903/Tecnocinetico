@@ -100,7 +100,7 @@ final class SniperFp implements FirstPersonGuns.Animator {
         float roll = -20 * reload - 14 * sprint + 8 * handOnBolt * (1 - reload);
         if (t >= 0 && t < 16) {
             float kick = (t < 1 ? t : (float) Math.exp(-(t - 1) * .45F)) * GunAnimState.kickStrength;
-            pitch += 8 * kick;
+            pitch += 5 * kick;
             roll += 2 * GunAnimState.roll * kick;
             anchor.add(0, .012F * kick, .045F * kick);
         }

@@ -1581,3 +1581,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-30 — Claude — Titanio en el Cañón de Impulso y el Arco Voltaico
 - Se podían fabricar antes del Nether, a diferencia del resto del tier 3. Ahora piden 4 de titanio (aprobado por el usuario). Como las recetas ya llenaban los 6 huecos, sustituye a 2 placas de inercita en el Cañón y a 2 servos en el Arco.
 - Prueba `tier3WeaponsNeedNetherMetal`.
+
+## 2026-12-30 — Claude — Estela torcida al disparar y retroceso de los rifles de precisión
+- El usuario vio una línea en diagonal al disparar y demasiado retroceso en el francotirador. La cámara salta con el retroceso antes de que llegue el efecto del servidor, y la estela salía del cañón ya levantado hacia el punto apuntado antes. Ahora `ClientWeaponEffects.markShot()` guarda la boca del cañón justo antes del retroceso y la estela sale de ahí (todas las armas).
+- Con la mira telescópica puesta solo se dibuja el tramo lejano de la estela y no hay fogonazo pegado al ojo.
+- Retroceso de cámara: Francotirador 8° → 5°, Rifle de Antimateria 13° → 7°; con la mira telescópica, además, al 45 % (también el Rifle de Riel y los rifles con Mira Telescópica). El empujón hacia atrás del de antimateria, a menos de la mitad.
+- Sin prueba automática (es dibujo del cliente): lo tiene que confirmar el usuario.

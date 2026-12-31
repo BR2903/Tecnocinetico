@@ -313,7 +313,7 @@ def sniper(aim=0., reload=0., sprint=0., lift=0., back=0., hob=0., t=None, p=Non
     roll = SNR['r'] * reload - 14 * sprint + 8 * hob * (1 - reload)
     if t is not None and t < 16:
         kick = (t if t < 1 else math.exp(-(t - 1) * .45)) * 1.3
-        pitch += 8 * kick; anchor = anchor + np.array([0, .012 * kick, .045 * kick])
+        pitch += 5 * kick; anchor = anchor + np.array([0, .012 * kick, .045 * kick])
     root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
     bolt = T(0, 0, 3.6 * back / 16) @ rot_about((8, 13.3, 9.8), "z", 60 * lift)
     bar = "fp/kinetic_sniper_barrel" + ("_brake" if mods & 1 else "") + ("_piercing" if mods & 4 else "")
@@ -663,7 +663,7 @@ def antimatter(aim=0., reload=0., sprint=0., back=0., hob=0., t=None, p=None, ca
     pitch = 10 * reload - 24 * sprint + 2 * hob * (1 - reload); yaw = -65 * reload + 42 * sprint; roll = -20 * reload - 14 * sprint + 7 * hob * (1 - reload)
     if t is not None:
         kick = (t if t < 1 else math.exp(-(t - 1) * .32)) * 1.3
-        pitch += 12 * kick; anchor = anchor + np.array([0, .02 * kick, .12 * kick])
+        pitch += 7 * kick; anchor = anchor + np.array([0, .012 * kick, .08 * kick])
     root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
     q = model_quads("fp/antimatter_rifle_frame", root) + model_quads("fp/antimatter_rifle_bolt", root @ T(0, 0, 2.4 * back / 16))
     gp = lambda x, y, z: xf(root, cen((x, y, z)))

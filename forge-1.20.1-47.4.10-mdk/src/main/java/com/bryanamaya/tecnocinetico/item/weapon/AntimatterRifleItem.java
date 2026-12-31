@@ -60,7 +60,7 @@ public class AntimatterRifleItem extends LongGunItem {
             level.playSound(null, end.x, end.y, end.z, ModSounds.ANNIHILATION.get(), SoundSource.PLAYERS, 2.0F, 0.95F + level.random.nextFloat() * 0.1F);
         }
         WeaponEffects.send(player, gun, aiming, WeaponEffectPacket.ANTIMATTER, end, touched);         // aquí flash = se aniquila en "end"
-        player.setDeltaMovement(player.getDeltaMovement().add(dir.x * -0.45, 0.06, dir.z * -0.45));
+        player.setDeltaMovement(player.getDeltaMovement().add(dir.x * -0.2, 0, dir.z * -0.2));
         player.hurtMarked = true;
     }
 }

@@ -101,6 +101,7 @@ public final class HandMuzzleEffects {
             float radius = .09F+(.02F-.09F)*t;
             // La estela va de la boca en el momento del disparo al impacto, las dos fijas en el mundo: si se calculara
             // desde la boca de cada fotograma, al girar la cámara se estiraría como un chicle.
+            if (shot.start == null) shot.start = ClientWeaponEffects.shotMuzzle();
             if (shot.start == null) {
                 Vector3f view = MuzzleProjection.toWorldView(new Vector3f(restMuzzle), RenderSystem.getProjectionMatrix(), inverseWorldProjection);
                 RenderSystem.getInverseViewRotationMatrix().transform(view);

@@ -44,8 +44,35 @@ public final class ClientWeaponEffects {
         com.bryanamaya.tecnocinetico.nether.ClientHazardData.reset();
     }
 
+    // ---- estela del jugador local: sale de donde estaba el cañón AL APRETAR el gatillo, antes de que el retroceso suba la cámara
+    /** Boca del cañón en reposo (espacio de la vista) y cámara del último fotograma. */
+    private static Vector3f restView;
+    private static Vec3 frameEye, shotMuzzle;
+    private static org.joml.Matrix3f frameRotation;
+    private static long shotTick;
+
+    /** Llamar justo antes de aplicar el retroceso de un disparo. */
+    public static void markShot() {
+        Minecraft mc = Minecraft.getInstance();
+        shotMuzzle = null;
+        if (mc.level == null || mc.player == null || restView == null || frameRotation == null || capturedLevel != mc.level
+                || capturedItem != mc.player.getMainHandItem().getItem() || mc.level.getGameTime() - captureTick > 2) {
+            return;
+        }
+        Vector3f v = frameRotation.transform(new Vector3f(restView));
+        shotMuzzle = frameEye.add(v.x, v.y, v.z);
+        shotTick = mc.level.getGameTime();
+    }
+
+    /** Boca del cañón en el mundo en el momento del último disparo, o null si no hay uno reciente. */
+    static Vec3 shotMuzzle() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.getGameTime() - shotTick <= 20 ? shotMuzzle : null;
+    }
+
     private static void clear() {
         HandMuzzleEffects.clear();
+        restView = null; frameEye = null; frameRotation = null; shotMuzzle = null;
         capturedLevel = null; capturedItem = null; cameraOffset = null; inverseWorldProjection = null; captureTick = 0;
     }
 
@@ -76,6 +103,12 @@ public final class ClientWeaponEffects {
         if (mc.player == null || inverseWorldProjection == null || stack != mc.player.getMainHandItem()) return;
         HandMuzzleEffects.render(stack, hand, inverseWorldProjection);
         Vector3f view = MuzzleProjection.toWorldView(hand, RenderSystem.getProjectionMatrix(), inverseWorldProjection);
+        float since = com.bryanamaya.tecnocinetico.item.custom.GunAnimState.ticksSinceShot(mc.level.getGameTime(), mc.getFrameTime());
+        if (restView == null || capturedItem != stack.getItem() || since < .1F || since > 14) {
+            restView = new Vector3f(view);
+        }
+        frameRotation = new org.joml.Matrix3f(RenderSystem.getInverseViewRotationMatrix());
+        frameEye = mc.gameRenderer.getMainCamera().getPosition();
         RenderSystem.getInverseViewRotationMatrix().transform(view);
         cameraOffset = new Vec3(view.x, view.y, view.z);
         capturedLevel = mc.level; capturedItem = stack.getItem(); captureTick = mc.level.getGameTime();
@@ -105,10 +138,17 @@ public final class ClientWeaponEffects {
                 && level.getGameTime() - captureTick <= 2 && mc.options.getCameraType().isFirstPerson()
                 && !PistolInputHandler.scoped()) {
             Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
-            muzzle = eye.add(cameraOffset);
+            muzzle = packet.kind() != WeaponEffectPacket.FLAME && shotMuzzle() != null ? shotMuzzle() : eye.add(cameraOffset);
             var wall = level.clip(new ClipContext(eye, muzzle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
             if (wall.getType() != HitResult.Type.MISS) muzzle = wall.getLocation().subtract(mc.player.getLookAngle().scale(.04));
         }
+        // por la mira telescópica solo se ve el tramo lejano, recto hacia la cruz: el principio, pegado al ojo, saldría enorme y de lado
+        boolean scope = packet.owner() == mc.player.getId() && PistolInputHandler.scoped();
+        if (scope) {
+            Vec3 line = packet.end().subtract(muzzle);
+            muzzle = muzzle.add(line.scale(Math.min(.3, 8 / Math.max(1, line.length()))));
+        }
+        boolean flash = packet.flash() && !scope;
         var random = level.random;
         if (packet.kind() == WeaponEffectPacket.ANTIMATTER) {
             Vec3 line = packet.end().subtract(muzzle);
@@ -146,13 +186,13 @@ public final class ClientWeaponEffects {
             return;
         }
         boolean powder = packet.kind() == WeaponEffectPacket.TRACER || packet.kind() == WeaponEffectPacket.POWDER_FLASH;            // bala corriente: pólvora, no cinetrita
-        if (packet.flash() && powder) {
+        if (flash && powder) {
             level.addParticle(ModParticles.MUZZLE_FLASH.get(), muzzle.x, muzzle.y, muzzle.z, .5, 0, 0);
             for (int i = 0; i < 3; i++) level.addParticle(ModParticles.BULLET_SPARK.get(), muzzle.x, muzzle.y, muzzle.z,
                     random.nextGaussian() * .04, .02 + random.nextDouble() * .03, random.nextGaussian() * .04);
             for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z,
                     random.nextGaussian() * .02, .02, random.nextGaussian() * .02);
-        } else if (packet.flash()) {
+        } else if (flash) {
             level.addParticle(ModParticles.KINETIC_BURST.get(), muzzle.x, muzzle.y, muzzle.z, .45, 0, 0);
             for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z,
                     random.nextGaussian() * .02, .02, random.nextGaussian() * .02);

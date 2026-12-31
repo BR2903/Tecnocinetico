@@ -783,7 +783,7 @@ public class ModItems {
     /** Francotirador cinético (tier 2): cerrojo, 5 balas de rifle, 26 de daño, 150 bloques, mira integrada. */
     public static final RegistryObject<Item> KINETIC_SNIPER = ITEMS.register("kinetic_sniper",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.SniperItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    5, () -> RIFLE_ROUND.get(), 1, 42.0F, 150.0D, 2.0F, 0.0F, 30, 16, 8.0F, 1.2F, 0.15F, 0.7F), new Item.Properties()));
+                    5, () -> RIFLE_ROUND.get(), 1, 42.0F, 150.0D, 2.0F, 0.0F, 30, 16, 5.0F, 0.6F, 0.15F, 0.7F), new Item.Properties()));
     /** Cuchilla cinética (tier 2): espada de inercita que acumula carga y la suelta en un tajo de onda. */
     public static final RegistryObject<Item> KINETIC_BLADE = ITEMS.register("kinetic_blade",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.KineticBladeItem(new Item.Properties()));
@@ -799,7 +799,7 @@ public class ModItems {
     /** Rifle de Antimateria (tier 4): un tiro, 240 de daño que ignora la armadura, 200 bloques, ~3,3 s entre tiros. Solo creativo por ahora. */
     public static final RegistryObject<Item> ANTIMATTER_RIFLE = ITEMS.register("antimatter_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.AntimatterRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    1, () -> ANTIMATTER_AMPOULE.get(), 1, 240.0F, 200.0D, 3.0F, 0.0F, 22, 44, 13.0F, 2.0F, 0.15F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
+                    1, () -> ANTIMATTER_AMPOULE.get(), 1, 240.0F, 200.0D, 3.0F, 0.0F, 22, 44, 7.0F, 0.8F, 0.15F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
     public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
     /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */
