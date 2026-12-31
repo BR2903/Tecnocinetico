@@ -114,7 +114,7 @@ public final class BioScanClient {
         PoseStack ps = event.getPoseStack();
         MultiBufferSource buffers = event.getMultiBufferSource();
         ps.pushPose();
-        ps.translate(0, e.getBbHeight() + (e instanceof Player || e.hasCustomName() ? 0.9 : 0.55), 0);   // por encima del nombre
+        ps.translate(0, e.getBbHeight() + (e instanceof Player || e.hasCustomName() ? 1.2 : 0.85), 0);   // por encima del nombre
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         ps.scale(-0.025F, -0.025F, 0.025F);
         Matrix4f m = ps.last().pose();
