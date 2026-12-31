@@ -1,0 +1,44 @@
+{
+ "variants": {
+  "flow=off,shape=x": {
+   "model": "tecnocinetico:block/containment_conduit_line_off"
+  },
+  "flow=off,shape=z": {
+   "model": "tecnocinetico:block/containment_conduit_line_off",
+   "y": 90
+  },
+  "flow=off,shape=node": {
+   "model": "tecnocinetico:block/containment_conduit_node_off"
+  },
+  "flow=red,shape=x": {
+   "model": "tecnocinetico:block/containment_conduit_line_red"
+  },
+  "flow=red,shape=z": {
+   "model": "tecnocinetico:block/containment_conduit_line_red",
+   "y": 90
+  },
+  "flow=red,shape=node": {
+   "model": "tecnocinetico:block/containment_conduit_node_red"
+  },
+  "flow=pulse,shape=x": {
+   "model": "tecnocinetico:block/containment_conduit_line_pulse"
+  },
+  "flow=pulse,shape=z": {
+   "model": "tecnocinetico:block/containment_conduit_line_pulse",
+   "y": 90
+  },
+  "flow=pulse,shape=node": {
+   "model": "tecnocinetico:block/containment_conduit_node_pulse"
+  },
+  "flow=cyan,shape=x": {
+   "model": "tecnocinetico:block/containment_conduit_line_cyan"
+  },
+  "flow=cyan,shape=z": {
+   "model": "tecnocinetico:block/containment_conduit_line_cyan",
+   "y": 90
+  },
+  "flow=cyan,shape=node": {
+   "model": "tecnocinetico:block/containment_conduit_node_cyan"
+  }
+ }
+}

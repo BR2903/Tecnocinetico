@@ -43,7 +43,7 @@ public final class BossChests {
     private static final Map<String, String> GUARDIANS = Map.of(
             "chests/ai_core", "siege_spider", "chests/relay_antenna", "network_watcher", "chests/swarm_laboratory", "swarm_matriarch",
             "chests/foundry_supplies", "abyss_foundry", "chests/excavation_supplies", "slag_devourer",
-            "chests/sunken_shipyard", "dredger");
+            "chests/sunken_shipyard", "dredger", "chests/containment_mine", "suppressor");
     private static final String TAG = "TecnoBossLoot", SEED = "TecnoBossLootSeed";
     /** Chunks a la redonda donde puede estar la consola (la Instalación es la mayor). */
     private static final int RADIUS = 4;

@@ -217,6 +217,10 @@ public class ModEntities {
             ENTITY_TYPES.register("containment_anchor", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.ContainmentAnchorEntity>of(
                             com.bryanamaya.tecnocinetico.entity.boss.ContainmentAnchorEntity::new, MobCategory.MISC)
                     .sized(1.1f, 2.4f).noSave().fireImmune().clientTrackingRange(10).updateInterval(4).build("containment_anchor"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.CraneLoadEntity>> CRANE_LOAD =
+            ENTITY_TYPES.register("crane_load", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.CraneLoadEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.boss.CraneLoadEntity::new, MobCategory.MISC)
+                    .sized(3.0f, 2.0f).noSave().fireImmune().clientTrackingRange(10).updateInterval(20).build("crane_load"));
 
     // Caza del Núcleo (nave de fin de juego) y su misil
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>> CORE_FIGHTER =

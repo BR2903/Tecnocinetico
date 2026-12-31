@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "tecnocinetico:block/containment_conduit_node_off",
+  "bottom": "tecnocinetico:block/containment_plate",
+  "side": "tecnocinetico:block/containment_plate"
+ }
+}

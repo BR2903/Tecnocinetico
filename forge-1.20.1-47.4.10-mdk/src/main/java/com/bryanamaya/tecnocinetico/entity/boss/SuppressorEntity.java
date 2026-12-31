@@ -61,13 +61,17 @@ import java.util.UUID;
  *   <li><b>Furia</b> (bajo el 50 %): más rápido, encadena la embestida con el pulso y gana el rugido sónico, que
  *       atraviesa paredes y armadura.</li>
  * </ul>
- * Las anclas no se guardan con el mundo: el jefe recuerda sus sitios ({@link #setAnchorSpots}) y las repone. Con el
+ * En su mina ({@link ContainmentRig}) hay además una grúa: su carga lo aturde {@link #STUN_TICKS} y le deja la coraza
+ * entreabierta. Las anclas no se guardan con el mundo: el jefe recuerda sus sitios ({@link #setAnchorSpots}) y las repone. Con el
  * huevo busca él mismo cuatro sitios a su alrededor.
  */
 public class SuppressorEntity extends NetherBossEntity {
 
     public static final float TOUGHNESS = 2.0F, SHIELD_FACTOR = 0.12F, EXPOSED_MULTIPLIER = 1.5F;
     public static final float DRILL_DAMAGE = 38.0F, CLAW_DAMAGE = 28.0F, ECHO_DAMAGE = 30.0F, CHARGE_DAMAGE = 36.0F, ROAR_DAMAGE = 14.0F;
+    /** Bajo la carga de la grúa: rato aturdido, golpe y daño que recibe con la coraza entreabierta. */
+    public static final int STUN_TICKS = 120;
+    public static final float CRUSH_DAMAGE = 120.0F, STUN_FACTOR = 0.5F;
     public static final int NEEDED = 3, EXPOSED_TICKS = 240, EXPOSED_TICKS_ENRAGED = 180;
     public static final double ECHO_RANGE = 17.0D, ROAR_RANGE = 24.0D;
     /** Ticks de la caída al morir. */
@@ -76,6 +80,7 @@ public class SuppressorEntity extends NetherBossEntity {
 
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(SuppressorEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> LINKED = SynchedEntityData.defineId(SuppressorEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> STUNNED = SynchedEntityData.defineId(SuppressorEntity.class, EntityDataSerializers.BOOLEAN);
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1.0F, 0.18F, 0.14F), 1.3F);
     private static final DustParticleOptions CYAN = new DustParticleOptions(new Vector3f(0.3F, 0.88F, 0.85F), 1.0F);
 
@@ -84,6 +89,11 @@ public class SuppressorEntity extends NetherBossEntity {
     private final List<BlockPos> spots = new ArrayList<>();
     private int[] order = {0, 1, 2, 3};
     private int step, sequenceLeft = -1, exposedLeft;
+    // mina
+    @Nullable
+    private ContainmentRig rig;
+    private boolean rigChecked;
+    private int stunLeft;
     // ataques
     private float time;
     private int cooldown = 60, sequence;
@@ -118,6 +128,7 @@ public class SuppressorEntity extends NetherBossEntity {
         super.defineSynchedData();
         entityData.define(SHIELD, true);
         entityData.define(LINKED, (byte) 0);
+        entityData.define(STUNNED, false);
     }
 
     @Override
@@ -149,6 +160,56 @@ public class SuppressorEntity extends NetherBossEntity {
         return shielded() && (entityData.get(LINKED) & 1 << anchor) == 0;
     }
 
+    // ------------------------------------------------------------------ mina
+
+    /** La instalación de su mina, o null (con el huevo). */
+    @Nullable
+    public ContainmentRig rig() {
+        return rig;
+    }
+
+    public boolean stunned() {
+        return entityData.get(STUNNED);
+    }
+
+    @Override
+    public void setConsole(BlockPos pos) {
+        super.setConsole(pos);
+        if (level() instanceof ServerLevel server) {
+            restart(server);
+            begin(server, SuppressorPose.RESEAL, null);                                    // despierta cerrando la coraza
+        }
+    }
+
+    /** Le cae encima la carga de la grúa. Devuelve si lo ha aturdido (expuesto o cerrando la coraza, no). */
+    boolean crush(ServerLevel server, Entity load) {
+        if (!isAlive() || attack() == SuppressorPose.RESEAL) {
+            return false;
+        }
+        boolean stun = exposedLeft <= 0;
+        if (stun) {
+            stunLeft = STUN_TICKS;
+            entityData.set(STUNNED, true);
+            setAttack(0, 0);
+            getNavigation().stop();
+            setDeltaMovement(0, getDeltaMovement().y, 0);
+            server.playSound(null, blockPosition(), SoundEvents.WARDEN_HURT, SoundSource.HOSTILE, 5.0F, 0.6F);
+        }
+        invulnerableTime = 0;
+        hurt(damageSources().fallingBlock(load), CRUSH_DAMAGE);
+        return stun;
+    }
+
+    void announce(String key) {
+        tell(key, ChatFormatting.GOLD);
+    }
+
+    /** Aparta la carga de la grúa en vez de chocar con ella. */
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return !(other instanceof CraneLoadEntity) && super.canCollideWith(other);
+    }
+
     // ------------------------------------------------------------------ anclas
 
     /** Sitios fijos de las anclas (la mina). Hay que llamarlo antes de su primer tick. */
@@ -165,6 +226,10 @@ public class SuppressorEntity extends NetherBossEntity {
     /** Ancla que late ahora (la única que se puede desviar), o -1. */
     public int activeAnchor() {
         return shielded() && attack() != SuppressorPose.RESEAL ? order[Math.min(step, 3)] : -1;
+    }
+
+    boolean isLinked(int anchor) {
+        return (entityData.get(LINKED) & 1 << anchor) != 0;
     }
 
     /** Tiempo para completar la secuencia: más si peleas en solitario, menos en furia. */
@@ -218,6 +283,9 @@ public class SuppressorEntity extends NetherBossEntity {
             if (shielded() && (tickCount + i * 5) % 20 == 0) {                             // el cable de energía hasta el pecho
                 ParticleShapes.line(server, linked ? CYAN : RED, a.lamp(), linked ? a.lamp().add(0, 3, 0) : heart(), linked ? 8 : 22);
             }
+        }
+        if (stunLeft > 0) {
+            return;                                                                  // aturdido: el reloj de las anclas se para
         }
         if (sequenceLeft > 0 && shielded() && --sequenceLeft == 0) {
             restart(server);
@@ -296,6 +364,8 @@ public class SuppressorEntity extends NetherBossEntity {
     private void expose(ServerLevel server) {
         entityData.set(SHIELD, false);
         setExposed(true);
+        stunLeft = 0;
+        entityData.set(STUNNED, false);
         exposedLeft = enraged() ? EXPOSED_TICKS_ENRAGED : EXPOSED_TICKS;
         sequenceLeft = -1;
         setAttack(0, 0);
@@ -349,6 +419,13 @@ public class SuppressorEntity extends NetherBossEntity {
 
     @Override
     protected void bossTick(ServerLevel server) {
+        if (!rigChecked) {
+            rigChecked = true;
+            rig = console == null ? null : ContainmentRig.at(server, console, this);
+            if (rig != null) {
+                setAnchorSpots(rig.anchorSpots());
+            }
+        }
         if (home == null) {                                                          // con el huevo: su arena es donde aparece
             home = blockPosition();
             long players = server.players().stream().filter(p -> !p.isSpectator() && !p.isCreative() && p.distanceToSqr(this) < ARENA * ARENA).count();
@@ -358,6 +435,9 @@ public class SuppressorEntity extends NetherBossEntity {
         }
         tickAnchors(server);
         tickWave(server);
+        if (rig != null) {
+            rig.tick();
+        }
         if (exposedLeft > 0) {
             getNavigation().stop();
             if (exposedLeft % 20 == 0) {
@@ -368,6 +448,18 @@ public class SuppressorEntity extends NetherBossEntity {
             if (--exposedLeft == 0) {
                 setExposed(false);
                 begin(server, SuppressorPose.RESEAL, null);
+            }
+            return;
+        }
+        if (stunLeft > 0) {
+            getNavigation().stop();
+            if (stunLeft % 10 == 0) {
+                Vec3 m = mouth();
+                ParticleShapes.ring(server, ParticleTypes.CRIT, m.add(0, 1.2, 0), 1.2, 10);
+            }
+            if (--stunLeft == 0) {
+                entityData.set(STUNNED, false);
+                cooldown = 10;
             }
             return;
         }
@@ -395,7 +487,9 @@ public class SuppressorEntity extends NetherBossEntity {
 
     private void choose(ServerLevel server, LivingEntity t, double dist) {
         sequence++;
-        if (sequence % 4 == 0 && dist < ECHO_RANGE) {
+        if (t.getY() > getY() + 4) {                                                   // en la pasarela: se la tira abajo, o le ruge
+            begin(server, enraged() && sequence % 2 == 0 && dist < ROAR_RANGE ? SuppressorPose.ROAR : SuppressorPose.CHARGE, t);
+        } else if (sequence % 4 == 0 && dist < ECHO_RANGE) {
             begin(server, SuppressorPose.ECHO, t);
         } else if (dist < 6.0) {
             begin(server, random.nextBoolean() ? SuppressorPose.DRILL : SuppressorPose.CLAW, t);
@@ -594,6 +688,9 @@ public class SuppressorEntity extends NetherBossEntity {
             setDeltaMovement(0, getDeltaMovement().y, 0);
             server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 3.0F, 0.6F);
             dust(server, position().add(dir.scale(2)), 60, 1.5);
+            if (rig != null) {
+                rig.collapse(position().add(dir.scale(2)));
+            }
             return;
         }
         setDeltaMovement(dir.x * v, getDeltaMovement().y, dir.z * v);
@@ -654,7 +751,7 @@ public class SuppressorEntity extends NetherBossEntity {
         if (!shielded() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurt(source, amount);
         }
-        boolean hit = super.hurt(source, amount * SHIELD_FACTOR);
+        boolean hit = super.hurt(source, amount * (stunned() ? STUN_FACTOR : SHIELD_FACTOR));
         if (hit && level() instanceof ServerLevel server && tickCount - lastClank > 5) {        // se nota que rebota
             lastClank = tickCount;
             Vec3 h = heart();
@@ -680,9 +777,39 @@ public class SuppressorEntity extends NetherBossEntity {
     @Override
     protected void tickDeath() {
         if (++deathTime >= DEATH_TICKS && level() instanceof ServerLevel server && !isRemoved()) {
+            if (rig != null && dragAway(server)) {
+                return;
+            }
             server.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + 2, getZ(), 40, 1.5, 1.5, 1.5, 0.05);
             remove(RemovalReason.KILLED);
         }
+    }
+
+    /** En la mina, el Capataz se lleva el cuerpo a rastras por el túnel de servicio. Devuelve si aún no ha terminado. */
+    private boolean dragAway(ServerLevel server) {
+        if (deathTime == DEATH_TICKS) {
+            rig.openGate(true);
+            setNoGravity(true);
+            noPhysics = true;
+        }
+        Vec3 end = rig.tunnel(true), mouth = rig.tunnel(false), at = position();
+        Vec3 to = (at.z > mouth.z + 0.5 ? mouth : end).subtract(at);
+        if (to.length() < 0.6 && at.z < mouth.z - 1 || deathTime > DEATH_TICKS + 200) {
+            rig.openGate(false);
+            return false;
+        }
+        setDeltaMovement(Vec3.ZERO);
+        Vec3 next = at.add(to.normalize().scale(Math.min(0.45, to.length())));
+        setPos(next.x, next.y, next.z);
+        if (deathTime % 4 == 0) {
+            ParticleShapes.line(server, ParticleTypes.CRIT, next.add(0, 1.2, 0), end.add(0, 1.2, -2), 24);
+            dust(server, next, 14, 1.4);
+        }
+        if (deathTime % 10 == 0) {
+            server.playSound(null, blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.HOSTILE, 4.0F, 0.5F);
+            server.playSound(null, blockPosition(), SoundEvents.ANVIL_STEP, SoundSource.HOSTILE, 2.0F, 0.5F);
+        }
+        return true;
     }
 
     /** El botín propio (Pieza de Singularidad, minerales y mapa) llega con la parte 5 de docs/PLAN_SUPRESOR.md. */
@@ -702,6 +829,14 @@ public class SuppressorEntity extends NetherBossEntity {
         super.remove(reason);
         if (!level().isClientSide) {
             removeAnchors();
+            if (rig != null) {
+                if (reason.shouldDestroy()) {
+                    rig.reset();
+                } else {
+                    rig.discardLoad();
+                }
+                rig = null;
+            }
         }
     }
 
@@ -784,7 +919,7 @@ public class SuppressorEntity extends NetherBossEntity {
 
     private void animate() {
         openOld = open;
-        open += ((exposed() ? 1 : 0) - open) * (exposed() ? 0.16F : 0.3F);
+        open += ((exposed() ? 1 : stunned() ? 0.5F : 0) - open) * (exposed() ? 0.16F : 0.3F);
         weightOld = weight;
         int a = attack();
         if (a != 0) {
@@ -803,7 +938,7 @@ public class SuppressorEntity extends NetherBossEntity {
         }
         lastAttack = a;
         drillOld = drill;
-        drill += exposed() || isDeadOrDying() ? 0.02F : a == SuppressorPose.DRILL || a == SuppressorPose.CHARGE ? 0.9F : 0.12F;
+        drill += exposed() || stunned() || isDeadOrDying() ? 0.02F : a == SuppressorPose.DRILL || a == SuppressorPose.CHARGE ? 0.9F : 0.12F;
         if (isDeadOrDying()) {
             return;
         }

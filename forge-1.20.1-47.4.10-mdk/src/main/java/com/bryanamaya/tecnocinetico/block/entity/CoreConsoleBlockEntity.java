@@ -32,7 +32,11 @@ import java.util.Map;
  */
 public class CoreConsoleBlockEntity extends BlockEntity {
 
+    /** El Supresor vuelve: el Capataz lo repara y lo encierra otra vez tras tres días de juego. */
+    public static final int RESPAWN_TICKS = 72000;
+
     private boolean active, beaten;
+    private long beatenAt;
     private String guardian = "siege_spider";
     private BlockPos spawnAt;
     private final List<BlockPos> seal = new ArrayList<>();
@@ -63,7 +67,16 @@ public class CoreConsoleBlockEntity extends BlockEntity {
     }
 
     public boolean isBeaten() {
+        if (beaten && restLeft() == 0) {
+            beaten = false;
+            setChanged();
+        }
         return beaten;
+    }
+
+    /** Ticks que faltan para que su jefe vuelva; -1 si no vuelve nunca. */
+    public long restLeft() {
+        return !guardian.equals("suppressor") || level == null ? -1 : Math.max(0, beatenAt + RESPAWN_TICKS - level.getGameTime());
     }
 
     /** Clic derecho de un jugador: despierta al guardián. */
@@ -71,8 +84,10 @@ public class CoreConsoleBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (beaten) {
-            player.displayClientMessage(Component.translatable("message.tecnocinetico.console_beaten").withStyle(ChatFormatting.GRAY), true);
+        if (isBeaten()) {
+            long left = restLeft();
+            player.displayClientMessage((left < 0 ? Component.translatable("message.tecnocinetico.console_beaten")
+                    : Component.translatable("message.tecnocinetico.console_repairing", (left + 1199) / 1200)).withStyle(ChatFormatting.GRAY), true);
             return;
         }
         if (active) {
@@ -84,6 +99,7 @@ public class CoreConsoleBlockEntity extends BlockEntity {
             case "swarm_matriarch" -> ModEntities.SWARM_MATRIARCH.get().create(server);
             case "abyss_foundry" -> com.bryanamaya.tecnocinetico.nether.NetherEntities.FOUNDRY.get().create(server);
             case "slag_devourer" -> com.bryanamaya.tecnocinetico.nether.NetherEntities.DEVOURER.get().create(server);
+            case "suppressor" -> ModEntities.SUPPRESSOR.get().create(server);
             case "dredger" -> ModEntities.DREDGER.get().create(server);
             default -> ModEntities.SIEGE_SPIDER.get().create(server);
         };
@@ -130,6 +146,7 @@ public class CoreConsoleBlockEntity extends BlockEntity {
         openSeal();
         active = false;
         beaten = true;
+        beatenAt = level == null ? 0 : level.getGameTime();
         setChanged();
         if (level instanceof ServerLevel server) {
             com.bryanamaya.tecnocinetico.rules.BossChests.bossDefeated(server, worldPosition, guardian);
@@ -148,6 +165,7 @@ public class CoreConsoleBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.putBoolean("Active", active);
         tag.putBoolean("Beaten", beaten);
+        tag.putLong("BeatenAt", beatenAt);
         tag.putString("Guardian", guardian);
         if (spawnAt != null) tag.put("GuardianSpawn", NbtUtils.writeBlockPos(spawnAt));
         ListTag s = new ListTag();
@@ -168,6 +186,7 @@ public class CoreConsoleBlockEntity extends BlockEntity {
         super.load(tag);
         active = tag.getBoolean("Active");
         beaten = tag.getBoolean("Beaten");
+        beatenAt = tag.getLong("BeatenAt");
         guardian = tag.contains("Guardian") ? tag.getString("Guardian") : "siege_spider";
         spawnAt = tag.contains("GuardianSpawn") ? NbtUtils.readBlockPos(tag.getCompound("GuardianSpawn")) : null;
         seal.clear();

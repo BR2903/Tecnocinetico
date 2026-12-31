@@ -255,3 +255,8 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 ## El Supresor (el último Warden)
 - `entity/boss/SuppressorEntity` extiende `NetherBossEntity`. Con el huevo fija su arena donde aparece; la mina deberá llamar a `setAnchorSpots` antes del primer tick. La animación del cliente (apertura, peso del ataque, taladro, caída) está al final de la clase.
 - `entity/boss/ContainmentAnchorEntity`: no se guarda con el mundo; el jefe recuerda los sitios y las repone. `entity/boss/SuppressorPose` (duración, tick del golpe y poses) está **generado**: se cambia en `tools/suppressor_rig.py`.
+
+## Mina de Contención
+- `worldgen/structure/ContainmentMineStructure` y `ContainmentMinePiece` (la obra). `entity/boss/ContainmentRig` tiene el plano de la maquinaria (lo usan la pieza y la pelea) y la mueve durante el combate; lo crea el jefe en su primer tick a partir de la consola y no se guarda.
+- `CraneLoadEntity` es la carga durante la pelea (fuera son bloques); servidor y cliente calculan su altura con el mismo reloj. `CranePanelBlock`, `ContainmentConduitBlock` y `ContainmentHatchBlock`: sin objeto.
+- `CoreConsoleBlockEntity.restLeft()`: solo el Supresor vuelve (`RESPAWN_TICKS`).

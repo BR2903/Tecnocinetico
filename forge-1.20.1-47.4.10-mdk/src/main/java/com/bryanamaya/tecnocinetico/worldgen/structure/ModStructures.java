@@ -63,6 +63,12 @@ public final class ModStructures {
     public static final RegistryObject<StructurePieceType> SHIPYARD_PIECE =
             PIECES.register("sunken_shipyard", () -> (StructurePieceType.ContextlessType) ShipyardPiece::new);
 
+    /** Mina de Contención: la arena del Supresor, una por mundo. */
+    public static final RegistryObject<StructureType<ContainmentMineStructure>> CONTAINMENT_MINE =
+            TYPES.register("containment_mine", () -> () -> ContainmentMineStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> CONTAINMENT_MINE_PIECE =
+            PIECES.register("containment_mine", () -> (StructurePieceType.ContextlessType) ContainmentMinePiece::new);
+
     private ModStructures() {}
 
     public static final RegistryObject<StructureType<OverworldSiteStructure>> OVERWORLD_SITE =

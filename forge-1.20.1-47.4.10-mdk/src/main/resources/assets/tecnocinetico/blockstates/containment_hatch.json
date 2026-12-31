@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "open=false": {
+   "model": "tecnocinetico:block/containment_hatch"
+  },
+  "open=true": {
+   "model": "tecnocinetico:block/containment_hatch_open"
+  }
+ }
+}

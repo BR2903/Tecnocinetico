@@ -23,12 +23,12 @@ Idea y láminas del usuario (2026-12-30), en su escritorio: `claude mod/` y la s
 
 ## Propuesto por Claude, sin confirmar
 - Minerales: **cinetrita sobrecargada**, solo de su núcleo (la normal se consigue al principio).
-- La arena se repara al reiniciar.
+- La arena se repara al volver a despertarlo; el jefe vuelve a los 3 días de juego.
 - No protege un nodo: los nodos destruidos no vuelven y él sí.
 - El mapa sale dañado hasta que exista la dimensión del tier 4.
 
 ## Fases (aprobadas por el usuario, 2026-12-31)
 Escudo → 3 anclas → expuesto → Anclaje Sónico, en bucle. Al 50 %: furia (más rápido, rugido sónico, embestida + pulso, menos tiempo en las anclas y menos rato expuesto). En la mina, además, la carga de la grúa lo aturde y en furia hay que volver a subirla con una palanca.
 
-## Partes (1 y 2 hechas el 2026-12-31)
+## Partes (1, 2 y 3 hechas el 2026-12-31)
 1. Modelo (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`). 2. Jefe y ataques. 3. Mina y mecanismos. 4. Búsqueda, reloj y retirada de los Warden. 5. Botín y Rifle de Singularidad. Lore al cerrar la parte 4.

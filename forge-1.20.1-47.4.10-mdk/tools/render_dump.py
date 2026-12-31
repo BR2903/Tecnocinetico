@@ -2,6 +2,7 @@
 (run/gametest_dump/<nombre>.txt, líneas "x y z bloque") para revisar el aspecto sin abrir el juego.
 
 Uso: python tools/render_dump.py <salida.png> [--maxy=N] run/gametest_dump/a.txt [b.txt ...]
+     --cut=X,Z quita lo que tenga x > X o z > Z (las paredes del lado de la cámara).
      --maxy=N corta todo lo que esté por encima de esa altura (para ver el interior sin el techo).
 Colores aproximados por bloque (los desconocidos en magenta); caras con luz arriba/izquierda/derecha.
 """
@@ -10,6 +11,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 COLORS = {
+    "reinforced_deepslate": (70, 78, 74), "sculk": (14, 46, 56), "deepslate_inercita_ore": (112, 120, 140), "deepslate_bricks": (66, 66, 70),
+    "containment_conduit": (190, 40, 30), "containment_hatch": (214, 164, 40), "crane_panel": (240, 170, 70), "emergency_light": (244, 70, 50),
+    "core_console": (60, 180, 190), "rail": (150, 130, 100), "core_barrier": (190, 60, 220),
     "terracotta": (152, 94, 67), "brown_terracotta": (77, 51, 36), "orange_terracotta": (162, 84, 38),
     "yellow_terracotta": (186, 133, 35), "packed_mud": (142, 106, 79), "brown_wool": (114, 72, 41),
     "red_wool": (161, 39, 35), "green_wool": (85, 110, 28), "brown_carpet": (114, 72, 41), "oak_fence": (162, 130, 78),
@@ -64,6 +68,7 @@ def shade(c, k):
 
 
 MAXY = None
+CUT = None
 
 
 def render(path):
@@ -71,6 +76,8 @@ def render(path):
     for line in Path(path).read_text().splitlines():
         x, y, z, b = line.split()
         if b.split(":")[1] in SKIP or (MAXY is not None and int(y) > MAXY):
+            continue
+        if CUT and (int(x) > CUT[0] or int(z) > CUT[1]):
             continue
         blocks[(int(x), int(y), int(z))] = b
     if not blocks:
@@ -102,6 +109,9 @@ if __name__ == "__main__":
     args = sys.argv[2:]
     for a in [a for a in args if a.startswith("--maxy=")]:
         MAXY = int(a.split("=")[1])
+        args.remove(a)
+    for a in [a for a in args if a.startswith("--cut=")]:
+        CUT = tuple(int(v) for v in a.split("=")[1].split(","))
         args.remove(a)
     imgs = [render(p) for p in args]
     W = sum(i.width for i in imgs) + 10 * (len(imgs) - 1)

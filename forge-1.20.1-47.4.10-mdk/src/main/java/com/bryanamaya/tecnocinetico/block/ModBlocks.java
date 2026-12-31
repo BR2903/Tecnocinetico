@@ -110,6 +110,15 @@ public class ModBlocks {
             () -> new com.bryanamaya.tecnocinetico.nether.MineMachineBlock(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Kind.AUGER));
     public static final RegistryObject<Block> MINE_TAMPER = BLOCKS.register("mine_tamper",
             () -> new com.bryanamaya.tecnocinetico.nether.MineMachineBlock(com.bryanamaya.tecnocinetico.nether.MineMachineBlock.Kind.TAMPER));
+    // Mina de Contención (arena del Supresor): sin objeto, solo los pone la estructura
+    public static final RegistryObject<Block> CONTAINMENT_CONDUIT = BLOCKS.register("containment_conduit",
+            com.bryanamaya.tecnocinetico.block.custom.ContainmentConduitBlock::new);
+    public static final RegistryObject<Block> CONTAINMENT_HATCH = BLOCKS.register("containment_hatch",
+            com.bryanamaya.tecnocinetico.block.custom.ContainmentHatchBlock::new);
+    public static final RegistryObject<Block> CRANE_PANEL = BLOCKS.register("crane_panel",
+            com.bryanamaya.tecnocinetico.entity.boss.CranePanelBlock::new);
+    public static final RegistryObject<Block> EMERGENCY_LIGHT = BLOCKS.register("emergency_light", () -> new Block(
+            BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(4.0F, 12.0F).noLootTable().lightLevel(s -> 13)));
     public static final RegistryObject<Block> CORE_BARRIER = registerBlock("core_barrier",
             com.bryanamaya.tecnocinetico.block.custom.CoreBarrierBlock::new);
 

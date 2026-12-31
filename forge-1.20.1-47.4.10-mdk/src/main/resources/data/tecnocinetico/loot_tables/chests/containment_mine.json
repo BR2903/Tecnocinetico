@@ -1,0 +1,258 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{title:\"Registro del Sujeto 01\",author:\"Mina de Contención\",pages:[\"{\\\"text\\\": \\\"Sujeto 01: responde al tratamiento. Los otros cuatro no llegaron a la segunda semana. Sus celdas se quedan abiertas, para que las vea.\\\"}\",\"{\\\"text\\\": \\\"La coraza se alimenta de las cuatro anclas. Si se desvían tres, se abre.\\\\n\\\\nLa grúa lleva mineral de inercita: nada pesa más. Una vez se le soltó encima y tardó seis segundos en levantarse.\\\"}\",\"{\\\"text\\\": \\\"Orden del Capataz: si cae, se arrastra por el túnel, se repara y se vuelve a encerrar.\\\\n\\\\nNo hay que buscar otro. No queda otro.\\\"}\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 8,
+    "max": 11
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:inercita_plate",
+     "weight": 7,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 6,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:titanium_ingot",
+     "weight": 7,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 6,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:nullite_ingot",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 8
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:uranium_ingot",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 8
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:precision_mechanism",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:kinetic_servo",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 5,
+        "max": 10
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:netherite_scrap",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 2,
+    "max": 3
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_piercing_barrel",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_heavy_barrel",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_belt_box",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_bipod",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_quick_capacitors",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_overcharge_coil",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_reinforced_rails",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_big_drum",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_quick_drum",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_chain_coil",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_ionizer",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_twin_tube",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_rocket_loader",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_spin_motor",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_big_ammo_box",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:module_cooling_jacket",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "tecnocinetico:core_processor",
+     "weight": 1,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

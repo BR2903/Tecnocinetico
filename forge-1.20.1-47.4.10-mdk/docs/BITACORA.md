@@ -1601,3 +1601,12 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Ataques**: taladro (rompe la guardia del escudo de mano), zarpazo, Pulso de Eco (se esquiva desde más alto o saltándolo) y embestida. Bajo el 50 %: más rápido, encadena embestida y pulso, y rugido sónico que atraviesa paredes y armadura.
 - Aguante 2 sobre 1000 de vida (más por cada jugador). **Todavía sin botín, sin mina y sin forma de encontrarlo**: solo con el huevo, que coloca las anclas a su alrededor. Falta la grúa (parte 3).
 - Pruebas `suppressorShieldFallsWithThreeAnchors` y `suppressorAttacksHitWhoTheyShould`. Lo visual (animaciones, humo, brillo) lo tiene que confirmar el usuario.
+
+## 2026-12-31 — Claude — El Supresor: Mina de Contención y grúa (parte 3)
+- **Mina** (`containment_mine`, una por mundo, a unos 2000-3900 bloques del centro): compuerta enterrada, pozo con escalera, vestíbulo con las cuatro celdas vacías de los otros Warden, y la cámara de la lámina del usuario (plataforma central, anclas en las esquinas, andenes, pasarela alta, túnel de servicio). Forro de pizarra profunda reforzada. En la superficie no se ve nada; la pista llega con la parte 4. De momento, `/locate structure tecnocinetico:containment_mine`.
+- **Compuerta**: desde fuera la abre quien lleve un objeto de la etiqueta `containment_keys` (el Módulo de Contención, parte 4; aún vacía) o en creativo; desde dentro, cualquiera. **La consola despierta al jefe sin módulo**: decidir en la parte 4 si también lo pide.
+- **Grúa**: palanca en tres andenes. La carga (mineral de inercita) aturde al jefe 6 s, le quita 120 y le deja la coraza entreabierta (recibe el 50 % en vez del 12 %); mientras tanto se para el reloj de las anclas. A los jugadores que pille debajo les hace 24. Antes de la furia vuelve a subir sola a los 15 s; en furia hay que tirar otra vez de la palanca.
+- **Conductos** en el suelo: rojos, latiendo el del ancla activa y celestes los desviados. **Pasarela**: si subes, embiste la pared y tira ese tramo (o ruge, en furia).
+- **Muerte**: el Capataz arrastra el cuerpo por el túnel y la reja se cierra. Vuelve a los **3 días de juego** (1 h); la arena se repara al despertarlo.
+- Dos cofres en el vestíbulo, cerrados hasta que caiga (solo se llenan una vez). El botín propio del jefe sigue pendiente (parte 5).
+- Pruebas `mineCraneStunsTheSuppressor`, `mineFuryCatwalkAndDeath`, `mineHatchNeedsTheModule`. Las pruebas encontraron que las vigas de metal no sujetan escaleras: el pozo salía cortado.

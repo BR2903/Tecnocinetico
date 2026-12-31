@@ -387,3 +387,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 ## El Supresor (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`)
 - `python tools/suppressor_gen.py`: genera `SuppressorModel.java`, `ContainmentAnchorModel.java`, `SuppressorPose.java`, las texturas y brillos de los dos (128x128) y `build/supresor/comparativa.png`. El atlas va casi lleno: una pieza nueva debe usar un material compartido (`SHARED`) o repetir medidas.
 - `python tools/preview_suppressor.py --ataques`: `build/supresor/ataques.png`, cada ataque preparado y en el golpe.
+
+## Mina de Contención
+- `python tools/containment_mine_gen.py`: texturas y modelos de conductos, compuerta y luz de emergencia, datos de mundo y botín de los cofres.
+- Vista previa: tras `runGameTestServer`, `python tools/render_dump.py build/mina.png --cut=46,62 --maxy=20 run/gametest_dump/containment_mine.txt` (`--cut=X,Z` quita las paredes de delante).

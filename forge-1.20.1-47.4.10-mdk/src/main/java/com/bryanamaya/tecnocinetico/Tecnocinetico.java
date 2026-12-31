@@ -403,6 +403,7 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.SCRAP_ARROW.get(), com.bryanamaya.tecnocinetico.client.ScrapArrowRenderer::new);
             event.registerEntityRenderer(ModEntities.SUPPRESSOR.get(), com.bryanamaya.tecnocinetico.entity.client.SuppressorRenderer::new);
             event.registerEntityRenderer(ModEntities.CONTAINMENT_ANCHOR.get(), com.bryanamaya.tecnocinetico.entity.client.ContainmentAnchorRenderer::new);
+            event.registerEntityRenderer(ModEntities.CRANE_LOAD.get(), com.bryanamaya.tecnocinetico.entity.client.CraneLoadRenderer::new);
             event.registerEntityRenderer(ModEntities.DREDGER.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerRenderer::new);
             event.registerEntityRenderer(ModEntities.DREDGER_SCRAP.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerScrapRenderer::new);
             event.registerEntityRenderer(ModEntities.VOID_BUBBLE.get(), com.bryanamaya.tecnocinetico.client.VoidBubbleRenderer::new);

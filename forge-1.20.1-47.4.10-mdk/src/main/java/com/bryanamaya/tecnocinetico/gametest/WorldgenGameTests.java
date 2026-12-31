@@ -28,7 +28,7 @@ public class WorldgenGameTests {
 
     private static final String[] STRUCTURES = {"ruined_building_megacity", "ruined_building_urban",
             "ruined_building_overgrown", "ruined_building_frozen", "survivor_settlement", "abandoned_factory", "swarm_hive", "ai_installation",
-            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion", "node_data", "sunken_shipyard", "node_shipyard"};
+            "relay_antenna", "data_center", "survivor_bunker", "swarm_laboratory", "sunken_city", "bandit_camp", "capataz_corral", "bastion", "node_data", "sunken_shipyard", "node_shipyard", "containment_mine"};
 
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void structuresGenerate(GameTestHelper helper) {
@@ -87,6 +87,11 @@ public class WorldgenGameTests {
                     helper.assertTrue(console instanceof com.bryanamaya.tecnocinetico.block.entity.CoreConsoleBlockEntity c
                                     && c.guardian().equals(relay ? "network_watcher" : "swarm_matriarch"),
                             "La arena generada no tiene una consola configurada para su jefe");
+                }
+                if (STRUCTURES[i].equals("containment_mine")) {
+                    BlockPos hatch = new BlockPos(raw.getCenter().getX(), raw.maxY() - com.bryanamaya.tecnocinetico.worldgen.structure.ContainmentMinePiece.BURIED, raw.maxZ() - 5);
+                    helper.assertTrue(level.getBlockState(hatch).is(com.bryanamaya.tecnocinetico.block.ModBlocks.CONTAINMENT_HATCH.get())
+                            && level.getBlockState(hatch.above()).isSolid() && level.getBlockState(hatch.above(2)).isSolid(), "La compuerta de la mina no está enterrada");
                 }
                 if (STRUCTURES[i].equals("node_data")) {
                     helper.assertTrue(level.getBlockState(origin.offset(16, 1, 18)).is(com.bryanamaya.tecnocinetico.block.ModBlocks.NETWORK_NODE_CORE.get()),

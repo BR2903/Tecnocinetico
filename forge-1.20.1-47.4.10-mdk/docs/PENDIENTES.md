@@ -126,4 +126,4 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 
 ## El Supresor (en curso, `docs/PLAN_SUPRESOR.md`)
 - [x] Parte 1: modelo. [x] Parte 2: jefe y ataques (falta que el usuario lo pruebe con el huevo).
-- [ ] Parte 3: mina y grúa. [ ] Parte 4: búsqueda, reloj, retirada de los demás Warden, guía y lore. [ ] Parte 5: botín y Rifle de Singularidad.
+- [x] Parte 3: mina y grúa (falta que el usuario la pruebe). [ ] Parte 4: búsqueda, reloj, retirada de los demás Warden, guía y lore. [ ] Parte 5: botín y Rifle de Singularidad.
