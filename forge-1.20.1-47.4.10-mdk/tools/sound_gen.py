@@ -772,6 +772,28 @@ def gravity_fire(i):
     return reverb(mix(dur + 0.1, (shot, 0, 1.0), (np.tanh(fall * 2.2), 0.01, 0.9), (press, 0.01, 0.8), (ring, 0.06, 0.7)), seed + 3, tail=1.0, wet=0.22, damp=2500)
 
 
+def antimatter_fire():
+    """Rifle de antimateria: un instante de aire que se corta, chasquido durísimo y un trueno largo que rueda."""
+    seed = 5180
+    dur = 1.6
+    n = n_of(dur)
+    crack = impulse(0.3, seed, tau=0.0012, hp=1200) * 2.4
+    blast = np.tanh(low(noise(dur, seed + 1), 900, order=4) * decay(n, 0.05) * 9)
+    roll = low(noise(dur, seed + 2), 140, order=4) * decay(n, 0.4) * 3.2
+    mech = clank(0.4, 520, seed + 3, tau=0.001, q=(30, 70)) * 0.35
+    return reverb(mix(dur, (crack, 0, 1.0), (blast, 0, 1.0), (roll, 0.02, 0.9), (mech, 0.04, 0.6)), seed + 4, tail=1.6, wet=0.32, damp=2600)
+
+
+def annihilation():
+    """Aniquilación: el aire se precipita hacia el punto (soplo que crece) y se cierra con un golpe seco y hueco."""
+    seed = 5190
+    n = n_of(0.16)
+    suck = band(noise(0.16, seed), 500, 7000) * np.linspace(0, 1, n) ** 3 * 0.9
+    clap = np.tanh(band(noise(0.6, seed + 1), 60, 2200) * decay(n_of(0.6), 0.035) * 8)
+    thud = low(noise(0.8, seed + 2), 110, order=4) * decay(n_of(0.8), 0.16) * 3.0
+    return reverb(mix(1.0, (suck, 0, 0.7), (clap, 0.15, 1.0), (thud, 0.15, 0.9)), seed + 3, tail=0.9, wet=0.25, damp=3000)
+
+
 def arc_fire(i):
     """Arco voltaico: chasquido de chispa enorme + zumbido de 50/100 Hz rasposo + crepitar."""
     seed = 5200 + 31 * i
@@ -843,6 +865,8 @@ def generate_weapons():
         save(f"gravity{i + 1}", gravity_fire(i), "guns", drive=1.6)
     # grenade_launch lo genera ahora import_sounds.py (a partir de una grabación real)
     save("rocket_launch", rocket_launch(), "guns", drive=1.4)
+    save("antimatter", antimatter_fire(), "guns", drive=1.7)
+    save("annihilation", annihilation(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)
     save("blade_wave", blade_wave(), "guns")
 

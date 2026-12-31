@@ -51,6 +51,9 @@ public final class ModParticles {
 
     private ModParticles() {}
 
+    /** Rifle de Antimateria: estela y aniquilación (client/AntimatterParticle). */
+    public static final RegistryObject<SimpleParticleType> ANTIMATTER_TRAIL = PARTICLE_TYPES.register("antimatter_trail", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ANTIMATTER_FLASH = PARTICLE_TYPES.register("antimatter_flash", () -> new SimpleParticleType(true));
     /** Anillo de aire deformado de la Escopeta de Gravedad (client/GravityRingParticle). */
     public static final RegistryObject<SimpleParticleType> GRAVITY_RING = PARTICLE_TYPES.register("gravity_ring", () -> new SimpleParticleType(true));
     public static void register(IEventBus bus) {

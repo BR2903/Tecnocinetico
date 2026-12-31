@@ -110,6 +110,23 @@ public final class ClientWeaponEffects {
             if (wall.getType() != HitResult.Type.MISS) muzzle = wall.getLocation().subtract(mc.player.getLookAngle().scale(.04));
         }
         var random = level.random;
+        if (packet.kind() == WeaponEffectPacket.ANTIMATTER) {
+            Vec3 line = packet.end().subtract(muzzle);
+            int n = (int) Math.min(400, line.length() * 2.5);
+            for (int i = 1; i <= n; i++) {
+                Vec3 at = muzzle.add(line.scale(i / (double) n));
+                level.addParticle(ModParticles.ANTIMATTER_TRAIL.get(), true, at.x, at.y, at.z, 0, 0, 0);
+            }
+            if (packet.flash()) {                                               // lo de alrededor se precipita hacia el punto
+                Vec3 end = packet.end().subtract(line.normalize().scale(.15));
+                level.addParticle(ModParticles.ANTIMATTER_FLASH.get(), true, end.x, end.y, end.z, 0, 0, 0);
+                for (int i = 0; i < 26; i++) {
+                    Vec3 r = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(1.2 + random.nextDouble() * .6);
+                    level.addParticle(ModParticles.ANTIMATTER_TRAIL.get(), true, end.x + r.x, end.y + r.y, end.z + r.z, -r.x / 9, -r.y / 9, -r.z / 9);
+                }
+            }
+            return;
+        }
         if (packet.kind() == WeaponEffectPacket.GRAVITY) {                      // tres anillos seguidos, cada uno más lento
             Vec3 v = packet.end().subtract(muzzle).scale(1 / 11.0);
             for (int i = 0; i < 3; i++) {

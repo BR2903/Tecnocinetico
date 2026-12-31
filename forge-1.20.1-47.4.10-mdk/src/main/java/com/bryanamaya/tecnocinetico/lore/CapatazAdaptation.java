@@ -109,7 +109,7 @@ public final class CapatazAdaptation {
         if (src.is(DamageTypeTags.IS_EXPLOSION)) {
             return Style.EXPLOSIVE;
         }
-        if (src.is(WeaponDamage.BULLET) || src.is(WeaponDamage.ENERGY) || src.getDirectEntity() instanceof Projectile) {
+        if (src.is(WeaponDamage.BULLET) || src.is(WeaponDamage.ENERGY) || src.is(WeaponDamage.ANTIMATTER) || src.getDirectEntity() instanceof Projectile) {
             return Style.RANGED;
         }
         return src.getDirectEntity() == p ? Style.MELEE : null;
@@ -208,7 +208,7 @@ public final class CapatazAdaptation {
         if (src.is(DamageTypeTags.IS_EXPLOSION)) {
             int b = t.getInt("AdaptExplosive");
             f = b >= 2 ? 0.3F : b == 1 ? 0.6F : 1.0F;
-        } else if (t.getInt("AdaptRanged") > 0 && (src.is(WeaponDamage.BULLET) || src.is(WeaponDamage.ENERGY) || src.getDirectEntity() instanceof Projectile)) {
+        } else if (t.getInt("AdaptRanged") > 0 && (src.is(WeaponDamage.BULLET) || src.is(WeaponDamage.ENERGY) || src.is(WeaponDamage.ANTIMATTER) || src.getDirectEntity() instanceof Projectile)) {
             f = 0.75F;
         } else if (t.getInt("AdaptMelee") > 0 && src.getDirectEntity() instanceof Player) {
             f = 0.8F;

@@ -18,7 +18,7 @@ CODE = ["block/entity/PressRecipes.java", "block/entity/AssemblerRecipes.java", 
         "compat/jei/TecnocineticoJeiPlugin.java", "compat/jei/FluidMachineRecipeCategory.java"]
 # solo creativo, antiguos (ya no se consiguen), piezas internas y bloques de las estructuras de la IA
 IGNORE = re.compile(r"spawn_egg$|_egg$|^incomplete_|^(creative_energy_source|jetpack_fuel|propulsor_cell|core_missile|core_barrier|"
-                    r"core_console|network_node_core)$")
+                    r"core_console|network_node_core|antimatter_rifle|antimatter_ampoule)$")      # tier 4: sin receta hasta su dimensión
 
 
 def load(path):

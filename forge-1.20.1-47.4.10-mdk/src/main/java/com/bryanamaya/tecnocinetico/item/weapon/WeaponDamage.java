@@ -19,6 +19,9 @@ public final class WeaponDamage {
     public static final ResourceKey<DamageType> BULLET = key("bullet");
     public static final ResourceKey<DamageType> ENERGY = key("energy_weapon");
 
+    /** Rifle de Antimateria: ignora armadura y encantamientos de protección (etiquetas bypasses_armor y bypasses_enchantments). */
+    public static final ResourceKey<DamageType> ANTIMATTER = key("antimatter");
+
     private WeaponDamage() {}
 
     private static ResourceKey<DamageType> key(String id) {
@@ -31,6 +34,10 @@ public final class WeaponDamage {
 
     public static DamageSource bullet(Level level, Entity shooter) {
         return of(level, BULLET, shooter);
+    }
+
+    public static DamageSource antimatter(Level level, Entity shooter) {
+        return of(level, ANTIMATTER, shooter);
     }
 
     public static DamageSource energy(Level level, Entity shooter) {

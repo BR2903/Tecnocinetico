@@ -195,7 +195,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 
 **Armas nuevas aprobadas con estos ajustes:**
 - **Escopeta de Gravedad** (3, **hecha**; "de Pulso" en la idea original): anillo visible de aire deformado; aplasta contra el suelo a los voladores, frena a los de tierra; a los jefes voladores solo los baja un momento. Inercita.
-- **Rifle de Antimateria** (4): francotirador que ignora la armadura; lento y con munición cara. Su origen en la historia se explica con la radionita.
+- **Rifle de Antimateria** (4, **hecho, solo creativo**; receta con su dimensión): francotirador que ignora la armadura; lento y con munición cara. Su origen en la historia se explica con la radionita.
 - **Emisor de Vacío** (4): defensa, sin daño: burbuja de nulita que para proyectiles y deja flotando a los enemigos unos segundos.
 - **Rifle de Singularidad** (4): esfera de nulita con anillos de inercita; succiona mobs y proyectiles en 10 bloques e implosiona. Ni jefes ni compañeros.
 - **Martillo de inercita** (4, cuerpo a cuerpo, para el Combatiente): aplasta el suelo alrededor.

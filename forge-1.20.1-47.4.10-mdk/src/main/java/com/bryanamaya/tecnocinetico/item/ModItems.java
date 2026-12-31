@@ -793,6 +793,13 @@ public class ModItems {
     /** Garra de la Draga (única): golpe muy fuerte; agarra a un mob, lo usa de escudo y lo lanza. */
     public static final RegistryObject<Item> DREDGER_CLAW = ITEMS.register("dredger_claw",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem(new Item.Properties().durability(2200).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Ampolla de Antimateria: munición del Rifle de Antimateria. Sin receta hasta que exista su dimensión. */
+    public static final RegistryObject<Item> ANTIMATTER_AMPOULE = ITEMS.register("antimatter_ampoule",
+            () -> new Item(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Rifle de Antimateria (tier 4): un tiro, 240 de daño que ignora la armadura, 200 bloques, ~3,3 s entre tiros. Solo creativo por ahora. */
+    public static final RegistryObject<Item> ANTIMATTER_RIFLE = ITEMS.register("antimatter_rifle",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.AntimatterRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    1, () -> ANTIMATTER_AMPOULE.get(), 1, 240.0F, 200.0D, 3.0F, 0.0F, 22, 44, 13.0F, 2.0F, 0.15F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
     public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
     /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */

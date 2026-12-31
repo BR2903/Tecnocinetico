@@ -644,6 +644,57 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    /** Rifle de Antimateria: el mismo daño con y sin armadura encantada, gasta la ampolla y se para en el primero que toca. */
+    @GameTest(template = "empty", batch = "antimateria_1")
+    public static void antimatterIgnoresArmor(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        FakePlayer p = player(h, c, "antimateria", 0, 0, 0);
+        p.setYRot(0);
+        p.setXRot(0);
+        p.getInventory().selected = 0;
+        float[] bullet = new float[2], anti = new float[2];
+        boolean stopped = true, spent = true;
+        for (int i = 0; i < 2; i++) {
+            var front = mob(level, p.position().add(0, 0, 8));
+            var rear = mob(level, p.position().add(0, 0, 11));
+            front.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            if (i == 1) {
+                for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+                    ItemStack piece = new ItemStack(switch (slot) {
+                        case HEAD -> net.minecraft.world.item.Items.NETHERITE_HELMET;
+                        case CHEST -> net.minecraft.world.item.Items.NETHERITE_CHESTPLATE;
+                        case LEGS -> net.minecraft.world.item.Items.NETHERITE_LEGGINGS;
+                        default -> net.minecraft.world.item.Items.NETHERITE_BOOTS;
+                    });
+                    piece.enchant(net.minecraft.world.item.enchantment.Enchantments.ALL_DAMAGE_PROTECTION, 4);
+                    front.setItemSlot(slot, piece);
+                }
+                front.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20);
+            }
+            for (int k = 0; k < 2; k++) {
+                ItemStack gun = new ItemStack(k == 0 ? ModItems.KINETIC_SNIPER.get() : ModItems.ANTIMATTER_RIFLE.get());
+                gun.getOrCreateTag().putInt("Ammo", 1);
+                p.getInventory().setItem(0, gun);
+                p.getCooldowns().removeCooldown(gun.getItem());
+                front.setHealth(1000);
+                front.invulnerableTime = 0;
+                ((com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) gun.getItem()).tryFire(p, true);
+                (k == 0 ? bullet : anti)[i] = 1000 - front.getHealth();
+                spent &= com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(gun) == 0;
+            }
+            stopped &= rear.getHealth() == rear.getMaxHealth();
+            front.discard();
+            rear.discard();
+        }
+        clear(h, c, p);
+        h.assertTrue(bullet[1] < bullet[0], "La armadura de la prueba no protege de las balas: " + bullet[0] + " " + bullet[1]);
+        h.assertTrue(Math.abs(anti[0] - 240) < 1 && Math.abs(anti[1] - 240) < 1, "La armadura reduce la antimateria: " + anti[0] + " " + anti[1]);
+        h.assertTrue(stopped && spent, "Atraviesa o no gasta la ampolla: " + stopped + " " + spent);
+        h.succeed();
+    }
+
     private static net.minecraft.world.entity.monster.Zombie mob(ServerLevel level, Vec3 at) {
         var z = net.minecraft.world.entity.EntityType.HUSK.create(level);
         z.setNoAi(true);

@@ -31,7 +31,8 @@ public final class WeaponTiers {
             case 3 -> List.of(ModItems.ASSAULT_RIFLE.get(), ModItems.RAIL_RIFLE.get(), ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.GRAVITY_SHOTGUN.get(),
                     ModItems.ROCKET_LAUNCHER.get(), ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.THERMAL_LANCE.get(),
                     ModItems.COMBUSTION_DRILL.get());
-            default -> List.of();                                                       // 4 y 5: con las dimensiones nuevas
+            case 4 -> List.of(ModItems.ANTIMATTER_RIFLE.get());                         // sin receta hasta que exista su dimensión
+            default -> List.of();                                                       // 5: con las dimensiones nuevas
         };
     }
 

@@ -493,6 +493,24 @@
       }
     ]
   },
+  "item.gun.antimatter": {
+    "subtitle": "subtitles.tecnocinetico.gun.antimatter",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/antimatter",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "item.gun.annihilation": {
+    "subtitle": "subtitles.tecnocinetico.gun.annihilation",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/annihilation",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "item.gun.arc": {
     "subtitle": "subtitles.tecnocinetico.gun.arc",
     "sounds": [

@@ -1571,3 +1571,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Munición propia: **Cartucho de Inercita** (papel + pólvora + polvo de inercita → 2; en el Fabricador de Munición, 2+2+2 → 6). Cinco en el arma, uno a uno. Receta en el Ensamblador sin cinetrita ni procesador: 10 placas y 6 lingotes de inercita, 2 mecanismos, cañón reforzado y 4 de titanio.
 - Efecto propio: anillo de aire deformado que se abre (`GravityRingParticle`, paquete `GRAVITY`), visible para todos; sonido propio `guns/gravity`. Sin módulos por ahora.
 - Prueba `gravityShotgunSlamsFlyers`.
+
+## 2026-12-30 — Claude — Rifle de Antimateria (tier 4)
+- Diseño elegido por el usuario: **A, Trampa** (la antimateria se ve blanca, flotando entre dos imanes de cobre). `AntimatterRifleItem`. Decisión suya: hacerlo ya, **solo en creativo**; la receta (arma y munición) se pone con su dimensión.
+- Un solo tiro de 240 de daño a 200 bloques, unos 3 s entre tiros contando la recarga. Tipo de daño `antimatter`: ignora armadura y encantamientos de protección. No ignora el aguante de los jefes (no es armadura). Se aniquila en lo primero que toca: ni atraviesa ni rompe bloques.
+- Munición: **Ampolla de Antimateria**. Mira integrada, retroceso que empuja al tirador, estela y fogonazo blancos (`AntimatterParticle`, paquete `ANTIMATTER`), sonidos `guns/antimatter` y `guns/annihilation`. Sin módulos por ahora.
+- Prueba `antimatterIgnoresArmor`. `check_recipes.py` ignora el arma y la ampolla mientras no tengan receta.

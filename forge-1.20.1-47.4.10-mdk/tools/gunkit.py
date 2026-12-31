@@ -125,6 +125,7 @@ P = {
     "olive": ((48, 54, 32), (70, 77, 46), (92, 100, 62), (118, 126, 84)),
     "black": ((6, 6, 8), (10, 10, 12), (16, 16, 18), (24, 24, 28)),
     "ceramic": ((150, 140, 124), (192, 184, 168), (220, 214, 200), (242, 238, 228)),
+    "antimatter": ((236, 238, 246), (246, 248, 252), (252, 253, 255), (255, 255, 255)),
     "crane": ((112, 80, 20), (166, 122, 30), (206, 158, 42), (238, 198, 92)),
     "glass": ((24, 60, 70), (40, 96, 110), (70, 140, 156), (150, 210, 220)),
 }
@@ -323,6 +324,7 @@ PAINTERS = {
     "copper": p_copper("copper"), "brass": p_copper("brass"), "shell_red": p_shell, "rust": p_rust,
     "blade": p_blade, "edge": p_metal("steel_hi"), "crane": p_metal("crane"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
     "cyan": p_cyan, "black": p_bore, "flame": p_flame,
+    "antimatter": lambda f, x, y, rnd: rgba(P["antimatter"][3]),            # blanco puro, sin sombreado
 }
 
 
