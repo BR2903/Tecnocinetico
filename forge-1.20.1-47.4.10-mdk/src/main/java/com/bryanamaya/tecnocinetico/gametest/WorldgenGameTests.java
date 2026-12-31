@@ -346,14 +346,28 @@ public class WorldgenGameTests {
                 new net.minecraft.world.phys.AABB(consolePos).inflate(10));
         boolean sealed = level.getBlockState(sealPos).is(com.bryanamaya.tecnocinetico.block.ModBlocks.CORE_BARRIER.get());
         helper.assertTrue(bosses.size() == 1 && console.isActive() && sealed, "La consola no despertó al guardián o no selló");
-        // punto débil: un impacto en la rodilla 0 rompe esa pata y la tumba; otro en la misma ya no cuenta
+        // puntos débiles: cada pata aguanta varios golpes (ni uno de 300 la parte sola), y cuantas menos quedan más despacio va
         var boss = bosses.get(0);
-        var knee = boss.knee(0);
-        var arrow = new net.minecraft.world.entity.projectile.Arrow(level, knee.x, knee.y, knee.z);
-        boss.invulnerableTime = 0;
-        boss.hurt(level.damageSources().arrow(arrow, player), 4.0F);
-        boolean broke = boss.legBroken(0) && boss.stunned();
-        helper.assertTrue(broke, "Acertar en la rodilla no rompió la pata ni tumbó a la araña");
+        double speed = boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        for (int leg = 0; leg < 6; leg++) {
+            int hits = 0;
+            while (!boss.legBroken(leg) && hits < 20) {
+                var knee = boss.knee(leg);
+                var arrow = new net.minecraft.world.entity.projectile.Arrow(level, knee.x, knee.y, knee.z);
+                boss.invulnerableTime = 0;
+                boss.setHealth(boss.getMaxHealth());
+                boss.hurt(level.damageSources().arrow(arrow, player), leg == 0 ? 300.0F : 10.0F);
+                hits++;
+            }
+            double now = boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            helper.assertTrue(hits == (leg == 0 ? 3 : 6) && boss.stunned() && boss.brokenLegs() == leg + 1, "La pata " + leg + " aguantó " + hits + " golpes");
+            helper.assertTrue(now < speed && (leg < 5 ? now > 0 : now == 0 && boss.legless()), "Con " + (leg + 1) + " patas rotas va a " + now);
+            speed = now;
+        }
+        var saved = new net.minecraft.nbt.CompoundTag();
+        boss.addAdditionalSaveData(saved);
+        boss.readAdditionalSaveData(saved);
+        helper.assertTrue(boss.legless() && boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == 0, "Al recargar el mundo recupera las patas");
         bosses.get(0).kill();
         boolean open = level.getBlockState(sealPos).is(net.minecraft.world.level.block.Blocks.LADDER);
         Tecnocinetico.LOGGER.info("[GameTest] arena: guardián={}, sellada={}, abierta tras morir={}, vencida={}",

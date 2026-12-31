@@ -88,10 +88,10 @@ def java(rig, uv):
          'import net.minecraft.client.model.geom.builders.*;', 'import net.minecraft.resources.ResourceLocation;', 'import net.minecraft.util.Mth;', '', 'import java.util.HashMap;', 'import java.util.Map;', '',
          '/** Araña de Asedio (viuda negra). Generado por tools/siege_gen.py (no editar a mano). */', 'public class SiegeSpiderModel extends EntityModel<SiegeSpiderEntity> {',
          '    public static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "siege_spider"), "main");',
-         '    private final ModelPart root, body, abdomen, head;', '    private final ModelPart[] jaws = new ModelPart[2], guns = new ModelPart[2], hips = new ModelPart[6], legs = new ModelPart[6], shins = new ModelPart[6], lamps = new ModelPart[6];',
+         '    private final ModelPart root, body, abdomen, head;', '    private final ModelPart[] jaws = new ModelPart[2], guns = new ModelPart[2], hips = new ModelPart[6], legs = new ModelPart[6], shins = new ModelPart[6], lamps = new ModelPart[6], stumps = new ModelPart[6];',
          f'    private final ModelPart[] moving;', '', '    public SiegeSpiderModel(ModelPart root) {', '        this.root = root;']
     o += [f'        {n} = {path(n)};' for n in ('body', 'abdomen', 'head')]
-    o += [f'        {a}[{i}] = {path(f"{n}{i}")};' for a, n, c in (('jaws', 'jaw', 2), ('guns', 'gun', 2), ('hips', 'hip', 6), ('legs', 'leg', 6), ('shins', 'shin', 6), ('lamps', 'lamp', 6)) for i in range(c)]
+    o += [f'        {a}[{i}] = {path(f"{n}{i}")};' for a, n, c in (('jaws', 'jaw', 2), ('guns', 'gun', 2), ('hips', 'hip', 6), ('legs', 'leg', 6), ('shins', 'shin', 6), ('lamps', 'lamp', 6), ('stumps', 'stump', 6)) for i in range(c)]
     o += ['        moving = new ModelPart[]{' + ', '.join(re.sub(r'(\w+?)(\d)$', r'\1s[\2]', n) for n in MOVING) + '};', '    }', ''] + layer(rig, uv) + ["""
     @Override
     public void setupAnim(SiegeSpiderEntity e, float swing, float amount, float age, float yaw, float pitch) {
@@ -102,11 +102,16 @@ def java(rig, uv):
         float alive = 1 - dead, down = Math.max(dead, e.poseAmount(4, partial));
         float charge = e.poseAmount(1, partial) * alive, rear = e.poseAmount(2, partial) * alive, pull = e.poseAmount(3, partial) * alive;
         amount = Math.min(1, amount) * (1 - down);
-        float aim = 1 - down;
+        float aim = 1 - down, low = Math.max(down, e.sag(partial));
+        int lean = 0;                                                                     // hacia el lado con más patas rotas
+        for (int i = 0; i < 6; i++) {
+            lean += e.legBroken(i) ? (i < 3 ? 1 : -1) : 0;
+        }
 
-        body.y += Mth.sin(age * 0.07F) * 0.35F * alive + 4.5F * down - 2F * rear + charge;
+        body.y += Mth.sin(age * 0.07F) * 0.35F * alive + 4.5F * low - 2F * rear + charge;
         body.xRot += 0.1F * pull - 0.3F * rear;                                            // pisotón: se encabrita y cae
-        abdomen.xRot += Mth.sin(age * 0.05F) * 0.03F * alive + 0.7F * pull + 0.35F * rear - 0.3F * down;   // arrastre: levanta las hileras
+        body.zRot += lean * 0.05F * (1 - 0.5F * low) + Mth.sin(swing * 0.5F) * 0.03F * amount * e.brokenLegs() / 3F;   // cojea
+        abdomen.xRot += Mth.sin(age * 0.05F) * 0.03F * alive + 0.7F * pull + 0.35F * rear - 0.3F * low;   // arrastre: levanta las hileras
         abdomen.yRot += Mth.sin(swing * 0.35F) * 0.08F * amount;
         head.yRot += Mth.clamp(yaw, -35, 35) * Mth.DEG_TO_RAD * aim;
         head.xRot += Mth.clamp(pitch, -20, 25) * Mth.DEG_TO_RAD * aim - 0.2F * down;
@@ -114,7 +119,7 @@ def java(rig, uv):
             guns[s].yRot += Mth.clamp(yaw, -50, 50) * Mth.DEG_TO_RAD * aim;
             guns[s].xRot += Mth.clamp(pitch, -30, 30) * Mth.DEG_TO_RAD * aim + 0.3F * down - body.xRot * aim;
             guns[s].z += Mth.sin(age * 3.1F + s * 2) * 0.3F * charge;
-            jaws[s].xRot += Mth.sin(age * 0.13F + s * 0.9F) * 0.07F * alive - 0.45F * Math.max(down, Math.max(rear, charge * 0.6F));
+            jaws[s].xRot += Mth.sin(age * 0.13F + s * 0.9F) * 0.07F * alive - 0.9F * low - 0.45F * Math.max(0, Math.max(rear, charge * 0.6F));
             jaws[s].zRot += (s == 0 ? 1 : -1) * (0.25F * rear + 0.12F * charge);
         }
         for (int i = 0; i < 6; i++) {
@@ -126,15 +131,16 @@ def java(rig, uv):
             hips[i].yRot -= side * Mth.cos(ph) * 0.24F * amount;
             legs[i].zRot -= side * lift;
             shins[i].zRot += side * lift * (front ? 1 - 0.6F * rear : 1);
-            hips[i].y += 6F * down;                                                       // desplomada: baja la cadera y abre la canilla (los pies no se hunden)
-            shins[i].zRot -= side * 0.4F * down * alive;
-            if (broken) {
-                shins[i].zRot += side * (0.45F + Mth.sin(age * 1.7F + i) * 0.04F) * (1 - down);
-                shins[i].xRot += 0.2F;
+            hips[i].y += 6F * low;                                                       // desplomada: baja la cadera y abre la canilla (los pies no se hunden)
+            shins[i].zRot -= side * 0.4F * low * alive;
+            if (broken) {                                                                // muñón caído, con espasmos
+                legs[i].zRot += side * (SiegeSpiderEntity.STUMP_DROP + Mth.sin(age * 0.9F + i * 2) * Mth.sin(age * 0.13F + i) * 0.06F * alive);
             }
+            shins[i].visible = !broken;
+            stumps[i].visible = broken;
             legs[i].zRot -= side * 0.2F * dead;                                           // muerta: encoge las patas
             shins[i].zRot += side * 1.0F * dead;
-            lamps[i].visible = !broken;
+            lamps[i].visible = !e.legDamaged(i) || (e.tickCount / 3) % 2 == 0;
         }
     }""", RENDER]
     (J / 'client/SiegeSpiderModel.java').write_text('\n'.join(o) + '\n', encoding='utf-8')

@@ -60,16 +60,26 @@ import java.util.UUID;
  * 2. (60-30 %) + haz de arrastre (te atrae hacia ella; si vuelas, además Lastre de Inercia) + llama 2 drones.
  * 3. (<30 %) enfurecida: más rápida, enfriamientos x0,65 y salvas de 4 misiles guiados.
  * Si se queda sin jugadores cerca 60 s, se reinicia (la consola vuelve a abrir la arena).
- * Ayuda al jugador: cada rodilla es un punto débil. Si un jugador le acierta en una (bala, granada, o el golpe o
- * disparo que pasa junto a ella), esa pata se rompe y la araña se desploma 4 s (no ataca y recibe +50 % de daño).
- * Una vez por pata: con las 6 rotas ya no se cae más. Al morir suelta siempre el Motor Dimensional.
+ * Ayuda al jugador: cada rodilla es un punto débil con su propia vida ({@link #LEG_HEALTH}). Al agotarla (bala, granada,
+ * o el golpe o disparo que pasa junto a ella) la pata se parte y la araña se desploma 4 s (no ataca y recibe +50 % de
+ * daño). Con cada pata menos cojea más y va más baja; con menos de tres no puede levantarse para el pisotón; sin
+ * ninguna queda tirada como un búnker: no anda ni gira (los cañones no llegan a su espalda) y se defiende con misiles
+ * y haz de arrastre desde cualquier fase. Al morir suelta siempre el Motor Dimensional.
  */
 public class SiegeSpiderEntity extends Monster {
 
     public static final float MAX_HEALTH = 450.0F;
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SiegeSpiderEntity.class, EntityDataSerializers.BYTE);
-    /** Patas rotas (bit i = pata i). */
+    /** Patas rotas y patas por debajo de media vida (bit i = pata i). */
     private static final EntityDataAccessor<Byte> LEGS = SynchedEntityData.defineId(SiegeSpiderEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DAMAGED = SynchedEntityData.defineId(SiegeSpiderEntity.class, EntityDataSerializers.BYTE);
+    /** Vida de cada pata y lo más que le quita un solo golpe (ningún arma la parte de un tiro). */
+    public static final float LEG_HEALTH = 60.0F, LEG_MAX_HIT = 25.0F;
+    /** Por patas rotas (0 a 6): velocidad que le queda y cuánto se hunde (1 = panza en el suelo). */
+    private static final float[] LIMP_SPEED = {1.0F, 0.9F, 0.75F, 0.55F, 0.35F, 0.18F, 0.0F}, LIMP_SAG = {0, 0, 0.12F, 0.28F, 0.5F, 0.75F, 1.0F};
+    /** Lo que cae el muslo de una pata partida (radianes). */
+    public static final float STUMP_DROP = 0.75F;
+    private static final UUID LIMP = UUID.fromString("c0a7d1b2-6f34-4b1e-8d55-2e9f1a7c4406");
     /** Geometría de las patas: {x del anclaje, z del anclaje, giro en Y}. tools/siege_gen.py comprueba que sea la del modelo. */
     public static final float[][] LEG_ANCHORS = {{5.5F, -6.6F, 0.7330F}, {5.5F, -2.0F, 0.0F}, {5.5F, 2.6F, -0.7330F},
             {-5.5F, -6.6F, -0.7330F}, {-5.5F, -2.0F, 0.0F}, {-5.5F, 2.6F, 0.7330F}};
@@ -85,6 +95,7 @@ public class SiegeSpiderEntity extends Monster {
     @Nullable
     private BlockPos console;
     private int phase = 1, lonely, stun;
+    private final float[] legHealth = {LEG_HEALTH, LEG_HEALTH, LEG_HEALTH, LEG_HEALTH, LEG_HEALTH, LEG_HEALTH};
 
     public SiegeSpiderEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -118,6 +129,80 @@ public class SiegeSpiderEntity extends Monster {
         super.defineSynchedData();
         entityData.define(MODE, (byte) 0);
         entityData.define(LEGS, (byte) 0);
+        entityData.define(DAMAGED, (byte) 0);
+    }
+
+    public int brokenLegs() {
+        return Integer.bitCount(entityData.get(LEGS) & 0x3F);
+    }
+
+    /** Sin ninguna pata: no anda ni gira. */
+    public boolean legless() {
+        return brokenLegs() == 6;
+    }
+
+    public boolean legDamaged(int i) {
+        return (entityData.get(DAMAGED) & (1 << i)) != 0;
+    }
+
+    /** Cuánto está hundida ahora: por las patas que le faltan o por estar desplomada. */
+    private float low() {
+        return stunned() ? 1.0F : LIMP_SAG[brokenLegs()];
+    }
+
+    private void updateLimp() {
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(LIMP);
+            speed.addTransientModifier(new AttributeModifier(LIMP, "Patas rotas", LIMP_SPEED[brokenLegs()] - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    /** Sin patas el cuerpo no puede girar: solo la cabeza y los cañones. */
+    @Override
+    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (!legless()) {
+                    super.clientTick();
+                } else if (level().isClientSide) {
+                    yBodyRot = getYRot();
+                } else {
+                    setYRot(yBodyRot);
+                }
+            }
+        };
+    }
+
+    /** Quita vida a una pata; si se agota, se parte. */
+    private void hurtLeg(int leg, float amount) {
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        Vec3 kp = knee(leg);
+        legHealth[leg] -= Math.min(amount, LEG_MAX_HIT);
+        if (legHealth[leg] > 0) {
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, kp.x, kp.y, kp.z, 6, 0.25, 0.25, 0.25, 0.2);
+            playSound(SoundEvents.IRON_GOLEM_HURT, 1.2F, 1.6F);
+            if (legHealth[leg] <= LEG_HEALTH / 2) {
+                entityData.set(DAMAGED, (byte) (entityData.get(DAMAGED) | (1 << leg)));
+            }
+            return;
+        }
+        entityData.set(LEGS, (byte) (entityData.get(LEGS) | (1 << leg)));
+        updateLimp();
+        getNavigation().stop();
+        if (stun <= 0) {                                                          // ya tumbada: no se alarga la caída
+            stun = STUN_TICKS;
+            setMode(4);
+        }
+        server.sendParticles(ParticleTypes.EXPLOSION, kp.x, kp.y, kp.z, 1, 0, 0, 0, 0);
+        server.sendParticles(ModParticles.KINETIC_SPARK.get(), kp.x, kp.y, kp.z, 30, 0.3, 0.3, 0.3, 0.3);
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.BLACK_CONCRETE.defaultBlockState()),
+                kp.x, kp.y - 1.6, kp.z, 70, 0.25, 1.2, 0.25, 0.1);                 // la canilla cae hecha pedazos
+        playSound(SoundEvents.IRON_GOLEM_DAMAGE, 3.0F, 0.5F);
+        playSound(ModSounds.SIEGE_ROAR.get(), 3.0F, legless() ? 0.7F : 1.4F);
     }
 
     public boolean legBroken(int i) {
@@ -128,14 +213,14 @@ public class SiegeSpiderEntity extends Monster {
         return mode() == 4;
     }
 
-    /** Posición en el mundo de la rodilla de la pata i (misma geometría y giro que el modelo x2). */
+    /** Posición en el mundo de la rodilla de la pata i, o de la punta del muñón si está rota (misma geometría que el modelo x2). */
     public Vec3 knee(int i) {
         float[] l = LEG_ANCHORS[i];
         float sign = l[0] > 0 ? 1 : -1;
-        double femur = LEG_FEMUR[i % 3], reach = femur * Math.cos(LEG_LIFT);
+        double lift = LEG_LIFT - (legBroken(i) ? STUMP_DROP : 0), femur = LEG_FEMUR[i % 3], reach = femur * Math.cos(lift);
         double mx = l[0] + sign * reach * Math.cos(l[2]);
         double mz = l[1] - sign * reach * Math.sin(l[2]);
-        double my = LEG_Y - femur * Math.sin(LEG_LIFT) + (stunned() ? 6 : 0);
+        double my = LEG_Y - femur * Math.sin(lift) + 6 * low();
         double k = MODEL_SCALE / 16.0;
         double lx = -mx * k, lz = mz * k, h = (24 - my) * k;
         double th = Math.toRadians(180.0F - yBodyRot);
@@ -180,23 +265,14 @@ public class SiegeSpiderEntity extends Monster {
         if (level().isClientSide) {
             return super.hurt(source, amount);
         }
+        float raw = amount;
         if (stun > 0) {
             amount *= 1.5F;                                                       // tumbada: más vulnerable
         }
         int leg = kneeHit(source);
         boolean hurt = super.hurt(source, amount);
         if (hurt && leg >= 0 && isAlive()) {
-            entityData.set(LEGS, (byte) (entityData.get(LEGS) | (1 << leg)));
-            stun = STUN_TICKS;
-            setMode(4);
-            getNavigation().stop();
-            if (level() instanceof ServerLevel server) {
-                Vec3 kp = knee(leg);
-                server.sendParticles(ParticleTypes.EXPLOSION, kp.x, kp.y, kp.z, 1, 0, 0, 0, 0);
-                server.sendParticles(ModParticles.KINETIC_SPARK.get(), kp.x, kp.y, kp.z, 30, 0.3, 0.3, 0.3, 0.3);
-            }
-            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 3.0F, 0.5F);
-            playSound(ModSounds.SIEGE_ROAR.get(), 3.0F, 1.4F);
+            hurtLeg(leg, raw);
         }
         return hurt;
     }
@@ -366,12 +442,12 @@ public class SiegeSpiderEntity extends Monster {
     /** Boca del cañón derecho (0) o izquierdo (1). */
     private Vec3 muzzle(int side) {
         float yaw = yBodyRot + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(getYHeadRot() - yBodyRot), -50, 50);
-        return bodyPoint(side == 0 ? 0.75 : -0.75, 1.9, 1.1).add(Vec3.directionFromRotation(0, yaw).scale(1.95));
+        return bodyPoint(side == 0 ? 0.75 : -0.75, 1.9 - 0.56 * low(), 1.1).add(Vec3.directionFromRotation(0, yaw).scale(1.95));
     }
 
     /** Punta de las hileras con el abdomen levantado: de ahí sale el haz de arrastre. */
     private Vec3 spinnerets() {
-        return bodyPoint(0, 4.4, -2.4);
+        return bodyPoint(0, 4.4 - 0.56 * low(), -2.4);
     }
 
     // ---- posturas en el cliente: cada modo entra y sale poco a poco
@@ -383,12 +459,25 @@ public class SiegeSpiderEntity extends Monster {
             float step = m == 2 && mode() != 2 ? 0.5F : m == 4 ? 0.2F : 0.12F;               // el pisotón cae de golpe
             poseNow[m] = net.minecraft.util.Mth.approach(poseNow[m], mode() == m ? 1 : 0, step);
         }
+        poseOld[0] = poseNow[0];
+        poseNow[0] = net.minecraft.util.Mth.approach(poseNow[0], LIMP_SAG[brokenLegs()], 0.05F);
     }
 
     /** Cuánto está puesta la postura de ese modo (0 a 1), para el modelo. */
     public float poseAmount(int m, float partial) {
         float v = net.minecraft.util.Mth.lerp(partial, poseOld[m], poseNow[m]);
         return v * v * (3 - 2 * v);
+    }
+
+    /** Cuánto se hunde por las patas que le faltan (0 a 1), para el modelo. */
+    public float sag(float partial) {
+        return net.minecraft.util.Mth.lerp(partial, poseOld[0], poseNow[0]);
+    }
+
+    /** Sin patas no gira: los cañones solo cubren lo que tiene delante. */
+    private boolean inGunArc(LivingEntity t) {
+        double yaw = Math.toDegrees(Math.atan2(t.getZ() - getZ(), t.getX() - getX())) - 90;
+        return !legless() || Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - yBodyRot)) < 60;
     }
 
     private float cdScale() {
@@ -502,6 +591,9 @@ public class SiegeSpiderEntity extends Monster {
                 }
                 return;
             }
+            if (burstLeft > 0 && !inGunArc(t)) {
+                burstLeft = 0;                                                    // se le puso a la espalda
+            }
             if (burstLeft > 0) {
                 if (--burstTimer <= 0) {
                     Vec3 from = muzzle(burstLeft % 2);                               // un cañón y luego el otro
@@ -514,26 +606,26 @@ public class SiegeSpiderEntity extends Monster {
             }
 
             // ---- elegir acción
-            if (stompCd <= 0 && dist < 6.5 && onGround()) {
+            if (stompCd <= 0 && dist < 6.5 && onGround() && brokenLegs() <= 3) {      // hacen falta tres patas para encabritarse
                 stomp = 1;
                 setMode(2);
                 playSound(ModSounds.SIEGE_ROAR.get(), 2.0F, 1.6F);
                 return;
             }
-            if (phase >= 2 && pullCd <= 0 && see && dist > 7 && dist < 28) {
+            if ((phase >= 2 || legless()) && pullCd <= 0 && see && dist > 7 && dist < 28) {
                 pull = 1;
                 setMode(3);
                 playSound(ModSounds.ANCHOR_CHARGE.get(), 2.5F, 0.7F);
                 return;
             }
-            if (chargeCd <= 0 && see && dist < 40) {
+            if (chargeCd <= 0 && see && dist < 40 && inGunArc(t)) {
                 charge = 1;
                 lockPoint = CoreShots.aimPoint(t);
                 setMode(1);
                 playSound(ModSounds.SENTRY_TURRET_CHARGE.get(), 2.5F, 0.6F);
                 return;
             }
-            if (gunCd <= 0 && see && burstLeft <= 0 && dist < 40) {
+            if (gunCd <= 0 && see && burstLeft <= 0 && dist < 40 && inGunArc(t)) {
                 burstLeft = phase == 3 ? 10 : 7;
                 burstTimer = 0;
                 gunCd = (int) (45 * cdScale());
@@ -542,7 +634,7 @@ public class SiegeSpiderEntity extends Monster {
                 summonDrones(t);
                 droneCd = (int) (500 * cdScale());
             }
-            if (phase >= 3 && missileCd <= 0 && see) {
+            if ((phase >= 3 || legless()) && missileCd <= 0 && see) {
                 for (int k = 0; k < 4; k++) {
                     ShipMissileEntity m = new ShipMissileEntity(level(), SiegeSpiderEntity.this, t);
                     Vec3 rack = bodyPoint((random.nextDouble() - 0.5) * 1.4, 4.2, -1.5 + (random.nextDouble() - 0.5));
@@ -551,10 +643,12 @@ public class SiegeSpiderEntity extends Monster {
                     level().addFreshEntity(m);
                 }
                 playSound(ModSounds.SHIP_MISSILE.get(), 3.0F, 0.8F);
-                missileCd = (int) (200 * cdScale());
+                missileCd = (int) ((legless() ? 130 : 200) * cdScale());
             }
             // ---- moverse: se acerca a media distancia
-            if (!see || dist > 14) {
+            if (legless()) {
+                getNavigation().stop();
+            } else if (!see || dist > 14) {
                 com.bryanamaya.tecnocinetico.util.Chase.moveTo(SiegeSpiderEntity.this, t, 1.0D);
             } else if (dist < 5) {
                 getNavigation().stop();
@@ -635,6 +729,11 @@ public class SiegeSpiderEntity extends Monster {
         tag.putInt("Phase", phase);
         tag.putInt("Stun", stun);
         tag.putByte("Legs", entityData.get(LEGS));
+        net.minecraft.nbt.ListTag health = new net.minecraft.nbt.ListTag();
+        for (float h : legHealth) {
+            health.add(net.minecraft.nbt.FloatTag.valueOf(h));
+        }
+        tag.put("LegHealth", health);
     }
 
     @Override
@@ -649,6 +748,14 @@ public class SiegeSpiderEntity extends Monster {
             bossBar.setColor(phase == 3 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PINK);   // como al cambiar de fase
         }
         entityData.set(LEGS, tag.getByte("Legs"));
+        net.minecraft.nbt.ListTag health = tag.getList("LegHealth", net.minecraft.nbt.Tag.TAG_FLOAT);
+        int damaged = 0;
+        for (int i = 0; i < legHealth.length; i++) {
+            legHealth[i] = i < health.size() ? health.getFloat(i) : LEG_HEALTH;
+            damaged |= legHealth[i] <= LEG_HEALTH / 2 ? 1 << i : 0;
+        }
+        entityData.set(DAMAGED, (byte) damaged);
+        updateLimp();
         if (hasCustomName()) {
             bossBar.setName(getDisplayName());
         }

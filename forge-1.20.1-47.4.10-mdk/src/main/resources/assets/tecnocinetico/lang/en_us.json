@@ -1461,7 +1461,7 @@
   "advancements.tecnocinetico.guide.spider.title": "Siege Spider",
   "advancements.tecnocinetico.guide.spider.description": "Defeat the Siege Spider and get the Dimensional Drive.",
   "guide.tecnocinetico.spider.where": "Under the AI Installation (Scars, Fractured Lands, Megacity; in a normal world: badlands, windswept hills and plains): go down the shaft and activate the Foreman Console.",
-  "guide.tecnocinetico.spider.use": "Weak spot: the knees; break a leg and it falls. The Dimensional Drive is a fighter part. Also drops processors.",
+  "guide.tecnocinetico.spider.use": "Weak spots: the knees. Each leg has its own health (its light flickers when low); breaking one drops the spider for a few seconds and makes it limp more. With no legs it can't walk or turn: get behind it, but watch out for the missiles. The Dimensional Drive is a fighter part. Also drops processors.",
   "advancements.tecnocinetico.guide.watcher.title": "Network Watcher",
   "advancements.tecnocinetico.guide.watcher.description": "Defeat the Network Watcher and get the Vector Thruster.",
   "guide.tecnocinetico.watcher.where": "At the Relay Antenna, in the mountains (Antenna Peaks, Fractured Lands; in a normal world: peaks, snowy slopes, groves and windswept hills): activate its Foreman Console.",

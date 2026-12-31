@@ -1,6 +1,7 @@
 """Araña de Asedio, rediseño "Viuda" (el usuario la eligió el 2026-12-31 entre tres propuestas).
 Lo que significa cada parte en la pelea:
-  shin{i} / lamp{i}   rodilla y su luz: punto débil; la luz se apaga al romper esa pata. La posición la calcula también el
+  shin{i} / lamp{i}   rodilla (con la canilla) y su luz: punto débil con vida; parpadea a media vida. Al romperse, la canilla
+                      desaparece y queda stump{i}. La posición la calcula también el
                       servidor (SiegeSpiderEntity.LEG_ANCHORS, LEG_LIFT, LEG_FEMUR): siege_gen.py comprueba que coincidan
   gun0/1              cañones; con las seis patas suman ocho, como una araña de verdad
   missiles            lanzamisiles, sobre el abdomen
@@ -127,6 +128,13 @@ def geometry():
         b.box(shin, 'steel', (-2, -2, -2), (2, 2, 2))
         b.box(shin, 'dark', (-1.2, -1.2, -2.2), (1.2, 1.2, 2.2))                               # lente rota debajo de la luz
         b.box(shin, 'dark', (s * 1.4, -1.2, -1.2), (s * 2.2, 1.2, 1.2))
+        st = b.part(f'stump{i}', leg, (s * F, 0, 0))                                             # solo se ve con la pata partida
+        b.box(st, 'steel', (s * -1.6, -1.9, -1.9), (s * .6, 1.7, 1.9))
+        b.box(st, 'dark', (s * .4, -1.1, -1.1), (s * 1.6, 1.1, 1.1))
+        b.box(st, 'chrome', (s * 1, -.9, -.8), (s * 3.4, -.2, -.1))
+        b.box(st, 'crimson', (s * 1, .1, .2), (s * 2.8, .8, .9))
+        c = b.sub(st, (s * 1.4, .4, -.6), (0, 0, s * 38))
+        b.box(c, 'crimson', (0, -.3, -.3), (s * 2.6, .3, .3))
         lamp = b.part(f'lamp{i}', shin)
         b.box(lamp, 'red', (-1.3, -1.3, -2.6), (1.3, 1.3, 2.6))
         b.box(lamp, 'red', (s * 1.3, -1.3, -1.3), (s * 2.6, 1.3, 1.3))

@@ -1619,3 +1619,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Retirados el rig y las texturas anteriores; huevo de aparición en negro y rojo.
 - Prueba `nullitePassiveDoesNotMove` corregida: el casco se rompía a mitad de los 600 golpes y a veces fallaba por azar.
 - Verificado con vistas previas, compilación y GameTests. Pendiente: que el usuario la pruebe en el juego; después, Vigía y Matriarca.
+
+## 2026-12-31 — Claude — Araña de Asedio: patas con vida y cojera
+- Pedido del usuario: que las patas no se rompan al primer impacto y que perderlas le afecte al moverse.
+- Cada pata tiene 60 de vida (`LEG_HEALTH`) y un golpe le quita como mucho 25 (`LEG_MAX_HIT`): ningún arma la parte de un tiro. La luz de la rodilla parpadea a media vida. Al romperse, la canilla cae hecha pedazos y queda el muñón (`stump{i}`). Se guarda con el mundo.
+- Velocidad según las patas rotas (0 a 6): 100, 90, 75, 55, 35, 18 y 0 %. También se hunde y se ladea hacia el lado que perdió más patas. Con menos de tres no puede hacer el pisotón.
+- Sin patas: no anda ni gira, y los cañones solo cubren 60° a cada lado del frente (la espalda queda libre); a cambio usa misiles y haz de arrastre en cualquier fase.
+- Romper otra pata mientras está tumbada ya no alarga la caída.
+- GameTest de la arena ampliado: golpes por pata, velocidad decreciente, quieta sin patas y guardado.
