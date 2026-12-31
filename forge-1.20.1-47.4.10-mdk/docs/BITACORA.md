@@ -1647,3 +1647,14 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `gear/BioScan` (servidor, cada 10 ticks, 24 criaturas como mucho) → `BioScanPacket` → `client/BioScanClient`. Tecla: `BioPartnersPacket`.
 - Al usuario le gustó; pidió subir la ficha de la izquierda (tapaba el escudo): eligió la opción C, que empieza al 12 % de la altura de la pantalla. Lo de encima de la cabeza se queda a 0,55 bloques.
 - GameTests: `bioScannerReadsMoodAndEffects`, `bioScannerPartnerToggle`.
+
+## 2026-12-31 — Claude — Vigía de la Red rediseñado: El Ojo
+
+- El usuario eligió El Ojo entre tres propuestas (también El Cóndor y El Repetidor). Modelo nuevo de 243 cubos, casi 6 bloques de ancho (antes 4), con párpados que se cierran, anillo de cuchillas que gira, radar y cables colgando.
+- Fallo corregido: volando no giraba el cuerpo y miraba siempre al mismo lado. Ahora mira a su objetivo.
+- Para que se pueda llegar a la espalda: tras el pulso EMP se queda 2,5 s quieto con el ojo cerrado.
+- Condensadores con vida propia (60, mínimo tres golpes; parpadean a la mitad; antes 24). Al romper uno el anillo se para y cae al suelo 5 s (recibe +50 % de daño); después vuela más bajo, más lento y vencido hacia ese lado. Sin los dos no puede lanzar el pulso.
+- El anillo hace 8 de daño y empuja a quien vuele pegado a él. Dispara desde sus dos cañones, por turnos.
+- Vida, armadura, daño de los ataques y botín no cambian. El modelo de la Matriarca se separó del suyo sin cambios.
+- GameTests: `watcherFacesAndFalls` nuevo; ampliados los de condensadores y de ataques.
+- Caza del Núcleo: al saltar de dimensión podía aparecer dentro de la roca si su hueco quedaba entre dos chunks y el vecino no estaba cargado (se tomaba por vacío). Ahora carga todos los que ocupa (`ShipJump.free`).

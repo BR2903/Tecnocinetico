@@ -267,7 +267,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity>> NETWORK_WATCHER =
             ENTITY_TYPES.register("network_watcher", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity>of(
                     com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity::new, MobCategory.MONSTER)
-                    .sized(3.6F, 2.2F).fireImmune().clientTrackingRange(12).build("network_watcher"));
+                    .sized(4.0F, 3.4F).fireImmune().clientTrackingRange(12).build("network_watcher"));
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity>> SWARM_MATRIARCH =
             ENTITY_TYPES.register("swarm_matriarch", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity>of(
                     com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity::new, MobCategory.MONSTER)

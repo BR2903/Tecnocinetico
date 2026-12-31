@@ -14,14 +14,14 @@ import net.minecraft.resources.ResourceLocation;
 
 public class OverworldGuardianRenderer extends MobRenderer<OverworldGuardianEntity, OverworldGuardianModel> {
     private final ResourceLocation texture;
-    public OverworldGuardianRenderer(EntityRendererProvider.Context ctx, boolean watcher) {
-        super(ctx, new OverworldGuardianModel(ctx.bakeLayer(watcher ? OverworldGuardianModel.WATCHER : OverworldGuardianModel.MATRIARCH), watcher), 1.8F);
-        String id = watcher ? "network_watcher" : "swarm_matriarch";
+    public OverworldGuardianRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx, new OverworldGuardianModel(ctx.bakeLayer(OverworldGuardianModel.MATRIARCH)), 1.8F);
+        String id = "swarm_matriarch";
         texture = tex(id);
         addLayer(new RenderLayer<>(this) {
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, OverworldGuardianEntity e,
                     float swing, float amount, float partial, float age, float yaw, float pitch) {
-                String suffix = e.mode() == 3 ? "_exposed" : e.mode() != 0 && e.tickCount % 4 < 2 ? "_charge" : "_glow";
+                String suffix = e.mode() != 0 && e.tickCount % 4 < 2 ? "_charge" : "_glow";
                 GlowMask.render(getParentModel(), GlowMask.eyes(tex(id + suffix)), pose, buffers, 1, 1, 1, 1);
             }
         });

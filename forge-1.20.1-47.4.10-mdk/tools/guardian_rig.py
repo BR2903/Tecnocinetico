@@ -21,56 +21,6 @@ class Rig:
         next(p for p in self.parts if p["name"] == part)["cubes"].append((material, xyz, size))
 
 
-def watcher():
-    r = Rig()
-    r.part("body", "root", (0, 10, 0))
-    r.cube("body", "armor", (-6, -3, -12), (12, 6, 24))
-    r.cube("body", "armor", (-9, -5, -8), (18, 3, 16))
-    r.cube("body", "dark", (-4, 3, -8), (8, 3, 14))
-    r.part("nose", at=(0, 0, -13))
-    r.cube("nose", "armor", (-5, -2, -6), (10, 5, 9))
-    r.cube("nose", "dark", (-4, -1, -7), (8, 3, 1))
-    for side in (-1, 1):
-        r.cube("nose", "glow", (side*2-1, 0, -8), (2, 1, 1))
-        p = r.part("wing" + str(side+1), at=(side*7, -4, 0), rot=(0, 0, side*.38))
-        r.cube(p, "armor", (-3, -1, -10), (6, 2, 20))
-        r.cube(p, "ceramic", (-2, -2, -7), (4, 1, 14))
-        p = r.part("tail" + str(side+1), at=(side*5, -5, 10), rot=(.25, 0, side*.45))
-        r.cube(p, "armor", (-1, -8, -2), (2, 9, 7))
-        r.cube(p, "ceramic", (-1, -7, -3), (2, 5, 1))
-    r.part("radar", at=(0, -8, 0))
-    r.cube("radar", "copper", (-1, -5, 0), (2, 6, 2))
-    r.cube("radar", "ceramic", (-6, -6, -1), (12, 2, 4))
-    r.cube("radar", "glow", (-2, -6, -2), (4, 1, 1))
-    for i, (side, z) in enumerate([(-1, -10), (1, -10), (-1, 11), (1, 11)]):
-        p = r.part(f"strut{i}", at=(side*9, 0, z), rot=(0, 0, side*-.12))
-        r.cube(p, "dark", (-9 if side < 0 else 0, -1, -2), (9, 3, 4))
-        turbine = r.part(f"turbine{i}", at=(side*18, 0, z))
-        # Carcasa octogonal de cada turbina; el hueco central deja ver las aspas.
-        for k in range(8):
-            a = k*math.pi/4
-            ring = r.part(f"ring{i}_{k}", turbine, (math.sin(a)*5, 0, math.cos(a)*5), (0, a, 0))
-            r.cube(ring, "armor", (-2.5, -2, -1), (5, 4, 2))
-        fan = r.part(f"fan{i}", turbine, (0, -.5, 0))
-        r.cube(fan, "copper", (-1, -2, -1), (2, 4, 2))
-        for k in range(4):
-            blade = r.part(f"blade{i}_{k}", fan, rot=(0, k*math.pi/2, 0))
-            r.cube(blade, "dark", (0, -1, -1), (5, 1, 2))
-        r.cube(turbine, "glow", (-1, 2, -1), (2, 1, 2))
-    for i, side in enumerate((-1, 1)):
-        gun = r.part(f"gun{i}", at=(side*9, 5, -6))
-        r.cube(gun, "armor", (-2, -2, -4), (4, 4, 7))
-        r.cube(gun, "dark", (-1, -1, -17), (2, 2, 14))
-        for z in (-13, -8): r.cube(gun, "copper", (-1.5, -1.5, z), (3, 3, 1))
-        r.cube(gun, "glow", (-.5, -.5, -18), (1, 1, 1))
-        r.part(f"capacitorMount{i}", at=(side*9, 3, 12))
-        r.cube(f"capacitorMount{i}", "dark", (-3, -4, -2), (6, 8, 4))
-        cap = r.part(f"capacitor{i}", at=(side*9, 3, 12))
-        r.cube(cap, "glow", (-1.5, -3, 0), (3, 6, 3))
-        for y in (-3, 2): r.cube(cap, "copper", (-2, y, -1), (4, 1, 5))
-    return r
-
-
 def matriarch():
     r = Rig()
     r.part("body", "root", (0, 8, 0))
@@ -167,13 +117,13 @@ def preview(r, name):
 
 
 def generate_model(template):
-    wr, mr = watcher(), matriarch()
-    for rig in (wr, mr):
+    mr = matriarch()
+    for rig in (mr,):
         for part in rig.parts:
             for material, xyz, size in part["cubes"]:
                 u, v = UV[material]; w, h, d = size
                 if u + 2*(w+d) > 128 or v + d + h > 128:
                     raise ValueError(f"UV fuera del atlas: {part['name']} / {material} / {size}")
     target = ROOT / "src/main/java/com/bryanamaya/tecnocinetico/entity/client/OverworldGuardianModel.java"
-    target.write_text(template.replace("WATCHER_PARTS", java_parts(wr)).replace("MATRIARCH_PARTS", java_parts(mr)), encoding="utf-8")
-    preview(wr, "network_watcher"); preview(mr, "swarm_matriarch")
+    target.write_text(template.replace("MATRIARCH_PARTS", java_parts(mr)), encoding="utf-8")
+    preview(mr, "swarm_matriarch")

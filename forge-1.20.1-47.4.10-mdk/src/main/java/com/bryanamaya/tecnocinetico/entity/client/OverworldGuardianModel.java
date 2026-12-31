@@ -12,92 +12,13 @@ import net.minecraft.util.Mth;
 
 /** Generado por tools/guardian_rig.py + guardian_model.java.template. Editar el rig, no las cajas generadas. */
 public class OverworldGuardianModel extends HierarchicalModel<OverworldGuardianEntity> {
-    public static final ModelLayerLocation WATCHER = layer("network_watcher"), MATRIARCH = layer("swarm_matriarch");
+    public static final ModelLayerLocation MATRIARCH = layer("swarm_matriarch");
     private final ModelPart root, body;
-    private final boolean watcher;
     private static ModelLayerLocation layer(String id) {
         return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, id), "main");
     }
-    public OverworldGuardianModel(ModelPart root, boolean watcher) {
-        this.root = root; this.body = root.getChild("body"); this.watcher = watcher;
-    }
-    public static LayerDefinition watcherLayer() {
-        var mesh = new MeshDefinition();
-        var root = mesh.getRoot();
-        var body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-6.000000F, -3.000000F, -12.000000F, 12.000000F, 6.000000F, 24.000000F).texOffs(0, 0).addBox(-9.000000F, -5.000000F, -8.000000F, 18.000000F, 3.000000F, 16.000000F).texOffs(64, 40).addBox(-4.000000F, 3.000000F, -8.000000F, 8.000000F, 3.000000F, 14.000000F), PartPose.offsetAndRotation(0.000000F, 10.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var nose = body.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(0, 0).addBox(-5.000000F, -2.000000F, -6.000000F, 10.000000F, 5.000000F, 9.000000F).texOffs(64, 40).addBox(-4.000000F, -1.000000F, -7.000000F, 8.000000F, 3.000000F, 1.000000F).texOffs(96, 64).addBox(-3.000000F, 0.000000F, -8.000000F, 2.000000F, 1.000000F, 1.000000F).texOffs(96, 64).addBox(1.000000F, 0.000000F, -8.000000F, 2.000000F, 1.000000F, 1.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, -13.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var wing0 = body.addOrReplaceChild("wing0", CubeListBuilder.create().texOffs(0, 0).addBox(-3.000000F, -1.000000F, -10.000000F, 6.000000F, 2.000000F, 20.000000F).texOffs(0, 88).addBox(-2.000000F, -2.000000F, -7.000000F, 4.000000F, 1.000000F, 14.000000F), PartPose.offsetAndRotation(-7.000000F, -4.000000F, 0.000000F, 0.000000F, 0.000000F, -0.380000F));
-        var tail0 = body.addOrReplaceChild("tail0", CubeListBuilder.create().texOffs(0, 0).addBox(-1.000000F, -8.000000F, -2.000000F, 2.000000F, 9.000000F, 7.000000F).texOffs(0, 88).addBox(-1.000000F, -7.000000F, -3.000000F, 2.000000F, 5.000000F, 1.000000F), PartPose.offsetAndRotation(-5.000000F, -5.000000F, 10.000000F, 0.250000F, 0.000000F, -0.450000F));
-        var wing2 = body.addOrReplaceChild("wing2", CubeListBuilder.create().texOffs(0, 0).addBox(-3.000000F, -1.000000F, -10.000000F, 6.000000F, 2.000000F, 20.000000F).texOffs(0, 88).addBox(-2.000000F, -2.000000F, -7.000000F, 4.000000F, 1.000000F, 14.000000F), PartPose.offsetAndRotation(7.000000F, -4.000000F, 0.000000F, 0.000000F, 0.000000F, 0.380000F));
-        var tail2 = body.addOrReplaceChild("tail2", CubeListBuilder.create().texOffs(0, 0).addBox(-1.000000F, -8.000000F, -2.000000F, 2.000000F, 9.000000F, 7.000000F).texOffs(0, 88).addBox(-1.000000F, -7.000000F, -3.000000F, 2.000000F, 5.000000F, 1.000000F), PartPose.offsetAndRotation(5.000000F, -5.000000F, 10.000000F, 0.250000F, 0.000000F, 0.450000F));
-        var radar = body.addOrReplaceChild("radar", CubeListBuilder.create().texOffs(0, 64).addBox(-1.000000F, -5.000000F, 0.000000F, 2.000000F, 6.000000F, 2.000000F).texOffs(0, 88).addBox(-6.000000F, -6.000000F, -1.000000F, 12.000000F, 2.000000F, 4.000000F).texOffs(96, 64).addBox(-2.000000F, -6.000000F, -2.000000F, 4.000000F, 1.000000F, 1.000000F), PartPose.offsetAndRotation(0.000000F, -8.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var strut0 = body.addOrReplaceChild("strut0", CubeListBuilder.create().texOffs(64, 40).addBox(-9.000000F, -1.000000F, -2.000000F, 9.000000F, 3.000000F, 4.000000F), PartPose.offsetAndRotation(-9.000000F, 0.000000F, -10.000000F, 0.000000F, 0.000000F, 0.120000F));
-        var turbine0 = body.addOrReplaceChild("turbine0", CubeListBuilder.create().texOffs(96, 64).addBox(-1.000000F, 2.000000F, -1.000000F, 2.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(-18.000000F, 0.000000F, -10.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring0_0 = turbine0.addOrReplaceChild("ring0_0", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 5.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring0_1 = turbine0.addOrReplaceChild("ring0_1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, 3.535534F, 0.000000F, 0.785398F, 0.000000F));
-        var ring0_2 = turbine0.addOrReplaceChild("ring0_2", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(5.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var ring0_3 = turbine0.addOrReplaceChild("ring0_3", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, -3.535534F, 0.000000F, 2.356194F, 0.000000F));
-        var ring0_4 = turbine0.addOrReplaceChild("ring0_4", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, -5.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var ring0_5 = turbine0.addOrReplaceChild("ring0_5", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, -3.535534F, 0.000000F, 3.926991F, 0.000000F));
-        var ring0_6 = turbine0.addOrReplaceChild("ring0_6", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-5.000000F, 0.000000F, -0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var ring0_7 = turbine0.addOrReplaceChild("ring0_7", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, 3.535534F, 0.000000F, 5.497787F, 0.000000F));
-        var fan0 = turbine0.addOrReplaceChild("fan0", CubeListBuilder.create().texOffs(0, 64).addBox(-1.000000F, -2.000000F, -1.000000F, 2.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, -0.500000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade0_0 = fan0.addOrReplaceChild("blade0_0", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade0_1 = fan0.addOrReplaceChild("blade0_1", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var blade0_2 = fan0.addOrReplaceChild("blade0_2", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var blade0_3 = fan0.addOrReplaceChild("blade0_3", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var strut1 = body.addOrReplaceChild("strut1", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -2.000000F, 9.000000F, 3.000000F, 4.000000F), PartPose.offsetAndRotation(9.000000F, 0.000000F, -10.000000F, 0.000000F, 0.000000F, -0.120000F));
-        var turbine1 = body.addOrReplaceChild("turbine1", CubeListBuilder.create().texOffs(96, 64).addBox(-1.000000F, 2.000000F, -1.000000F, 2.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(18.000000F, 0.000000F, -10.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring1_0 = turbine1.addOrReplaceChild("ring1_0", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 5.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring1_1 = turbine1.addOrReplaceChild("ring1_1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, 3.535534F, 0.000000F, 0.785398F, 0.000000F));
-        var ring1_2 = turbine1.addOrReplaceChild("ring1_2", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(5.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var ring1_3 = turbine1.addOrReplaceChild("ring1_3", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, -3.535534F, 0.000000F, 2.356194F, 0.000000F));
-        var ring1_4 = turbine1.addOrReplaceChild("ring1_4", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, -5.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var ring1_5 = turbine1.addOrReplaceChild("ring1_5", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, -3.535534F, 0.000000F, 3.926991F, 0.000000F));
-        var ring1_6 = turbine1.addOrReplaceChild("ring1_6", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-5.000000F, 0.000000F, -0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var ring1_7 = turbine1.addOrReplaceChild("ring1_7", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, 3.535534F, 0.000000F, 5.497787F, 0.000000F));
-        var fan1 = turbine1.addOrReplaceChild("fan1", CubeListBuilder.create().texOffs(0, 64).addBox(-1.000000F, -2.000000F, -1.000000F, 2.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, -0.500000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade1_0 = fan1.addOrReplaceChild("blade1_0", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade1_1 = fan1.addOrReplaceChild("blade1_1", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var blade1_2 = fan1.addOrReplaceChild("blade1_2", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var blade1_3 = fan1.addOrReplaceChild("blade1_3", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var strut2 = body.addOrReplaceChild("strut2", CubeListBuilder.create().texOffs(64, 40).addBox(-9.000000F, -1.000000F, -2.000000F, 9.000000F, 3.000000F, 4.000000F), PartPose.offsetAndRotation(-9.000000F, 0.000000F, 11.000000F, 0.000000F, 0.000000F, 0.120000F));
-        var turbine2 = body.addOrReplaceChild("turbine2", CubeListBuilder.create().texOffs(96, 64).addBox(-1.000000F, 2.000000F, -1.000000F, 2.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(-18.000000F, 0.000000F, 11.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring2_0 = turbine2.addOrReplaceChild("ring2_0", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 5.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring2_1 = turbine2.addOrReplaceChild("ring2_1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, 3.535534F, 0.000000F, 0.785398F, 0.000000F));
-        var ring2_2 = turbine2.addOrReplaceChild("ring2_2", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(5.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var ring2_3 = turbine2.addOrReplaceChild("ring2_3", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, -3.535534F, 0.000000F, 2.356194F, 0.000000F));
-        var ring2_4 = turbine2.addOrReplaceChild("ring2_4", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, -5.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var ring2_5 = turbine2.addOrReplaceChild("ring2_5", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, -3.535534F, 0.000000F, 3.926991F, 0.000000F));
-        var ring2_6 = turbine2.addOrReplaceChild("ring2_6", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-5.000000F, 0.000000F, -0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var ring2_7 = turbine2.addOrReplaceChild("ring2_7", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, 3.535534F, 0.000000F, 5.497787F, 0.000000F));
-        var fan2 = turbine2.addOrReplaceChild("fan2", CubeListBuilder.create().texOffs(0, 64).addBox(-1.000000F, -2.000000F, -1.000000F, 2.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, -0.500000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade2_0 = fan2.addOrReplaceChild("blade2_0", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade2_1 = fan2.addOrReplaceChild("blade2_1", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var blade2_2 = fan2.addOrReplaceChild("blade2_2", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var blade2_3 = fan2.addOrReplaceChild("blade2_3", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var strut3 = body.addOrReplaceChild("strut3", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -2.000000F, 9.000000F, 3.000000F, 4.000000F), PartPose.offsetAndRotation(9.000000F, 0.000000F, 11.000000F, 0.000000F, 0.000000F, -0.120000F));
-        var turbine3 = body.addOrReplaceChild("turbine3", CubeListBuilder.create().texOffs(96, 64).addBox(-1.000000F, 2.000000F, -1.000000F, 2.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(18.000000F, 0.000000F, 11.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring3_0 = turbine3.addOrReplaceChild("ring3_0", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 5.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var ring3_1 = turbine3.addOrReplaceChild("ring3_1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, 3.535534F, 0.000000F, 0.785398F, 0.000000F));
-        var ring3_2 = turbine3.addOrReplaceChild("ring3_2", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(5.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var ring3_3 = turbine3.addOrReplaceChild("ring3_3", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(3.535534F, 0.000000F, -3.535534F, 0.000000F, 2.356194F, 0.000000F));
-        var ring3_4 = turbine3.addOrReplaceChild("ring3_4", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, -5.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var ring3_5 = turbine3.addOrReplaceChild("ring3_5", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, -3.535534F, 0.000000F, 3.926991F, 0.000000F));
-        var ring3_6 = turbine3.addOrReplaceChild("ring3_6", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-5.000000F, 0.000000F, -0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var ring3_7 = turbine3.addOrReplaceChild("ring3_7", CubeListBuilder.create().texOffs(0, 0).addBox(-2.500000F, -2.000000F, -1.000000F, 5.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(-3.535534F, 0.000000F, 3.535534F, 0.000000F, 5.497787F, 0.000000F));
-        var fan3 = turbine3.addOrReplaceChild("fan3", CubeListBuilder.create().texOffs(0, 64).addBox(-1.000000F, -2.000000F, -1.000000F, 2.000000F, 4.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, -0.500000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade3_0 = fan3.addOrReplaceChild("blade3_0", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var blade3_1 = fan3.addOrReplaceChild("blade3_1", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 1.570796F, 0.000000F));
-        var blade3_2 = fan3.addOrReplaceChild("blade3_2", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 3.141593F, 0.000000F));
-        var blade3_3 = fan3.addOrReplaceChild("blade3_3", CubeListBuilder.create().texOffs(64, 40).addBox(0.000000F, -1.000000F, -1.000000F, 5.000000F, 1.000000F, 2.000000F), PartPose.offsetAndRotation(0.000000F, 0.000000F, 0.000000F, 0.000000F, 4.712389F, 0.000000F));
-        var gun0 = body.addOrReplaceChild("gun0", CubeListBuilder.create().texOffs(0, 0).addBox(-2.000000F, -2.000000F, -4.000000F, 4.000000F, 4.000000F, 7.000000F).texOffs(64, 40).addBox(-1.000000F, -1.000000F, -17.000000F, 2.000000F, 2.000000F, 14.000000F).texOffs(0, 64).addBox(-1.500000F, -1.500000F, -13.000000F, 3.000000F, 3.000000F, 1.000000F).texOffs(0, 64).addBox(-1.500000F, -1.500000F, -8.000000F, 3.000000F, 3.000000F, 1.000000F).texOffs(96, 64).addBox(-0.500000F, -0.500000F, -18.000000F, 1.000000F, 1.000000F, 1.000000F), PartPose.offsetAndRotation(-9.000000F, 5.000000F, -6.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var capacitorMount0 = body.addOrReplaceChild("capacitorMount0", CubeListBuilder.create().texOffs(64, 40).addBox(-3.000000F, -4.000000F, -2.000000F, 6.000000F, 8.000000F, 4.000000F), PartPose.offsetAndRotation(-9.000000F, 3.000000F, 12.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var capacitor0 = body.addOrReplaceChild("capacitor0", CubeListBuilder.create().texOffs(96, 64).addBox(-1.500000F, -3.000000F, 0.000000F, 3.000000F, 6.000000F, 3.000000F).texOffs(0, 64).addBox(-2.000000F, -3.000000F, -1.000000F, 4.000000F, 1.000000F, 5.000000F).texOffs(0, 64).addBox(-2.000000F, 2.000000F, -1.000000F, 4.000000F, 1.000000F, 5.000000F), PartPose.offsetAndRotation(-9.000000F, 3.000000F, 12.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var gun1 = body.addOrReplaceChild("gun1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.000000F, -2.000000F, -4.000000F, 4.000000F, 4.000000F, 7.000000F).texOffs(64, 40).addBox(-1.000000F, -1.000000F, -17.000000F, 2.000000F, 2.000000F, 14.000000F).texOffs(0, 64).addBox(-1.500000F, -1.500000F, -13.000000F, 3.000000F, 3.000000F, 1.000000F).texOffs(0, 64).addBox(-1.500000F, -1.500000F, -8.000000F, 3.000000F, 3.000000F, 1.000000F).texOffs(96, 64).addBox(-0.500000F, -0.500000F, -18.000000F, 1.000000F, 1.000000F, 1.000000F), PartPose.offsetAndRotation(9.000000F, 5.000000F, -6.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var capacitorMount1 = body.addOrReplaceChild("capacitorMount1", CubeListBuilder.create().texOffs(64, 40).addBox(-3.000000F, -4.000000F, -2.000000F, 6.000000F, 8.000000F, 4.000000F), PartPose.offsetAndRotation(9.000000F, 3.000000F, 12.000000F, 0.000000F, 0.000000F, 0.000000F));
-        var capacitor1 = body.addOrReplaceChild("capacitor1", CubeListBuilder.create().texOffs(96, 64).addBox(-1.500000F, -3.000000F, 0.000000F, 3.000000F, 6.000000F, 3.000000F).texOffs(0, 64).addBox(-2.000000F, -3.000000F, -1.000000F, 4.000000F, 1.000000F, 5.000000F).texOffs(0, 64).addBox(-2.000000F, 2.000000F, -1.000000F, 4.000000F, 1.000000F, 5.000000F), PartPose.offsetAndRotation(9.000000F, 3.000000F, 12.000000F, 0.000000F, 0.000000F, 0.000000F));
-        return LayerDefinition.create(mesh, 128, 128);
+    public OverworldGuardianModel(ModelPart root) {
+        this.root = root; this.body = root.getChild("body");
     }
     public static LayerDefinition matriarchLayer() {
         var mesh = new MeshDefinition();
@@ -156,29 +77,19 @@ public class OverworldGuardianModel extends HierarchicalModel<OverworldGuardianE
     @Override public ModelPart root() { return root; }
     @Override public void setupAnim(OverworldGuardianEntity e, float swing, float amount, float age, float yaw, float pitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        if (watcher) {
-            body.y += Mth.sin(age * .12F) * .3F;
-            for (int i = 0; i < 4; i++) body.getChild("turbine" + i).getChild("fan" + i).yRot = age * (i % 2 == 0 ? 1.7F : -1.7F);
-            for (int i = 0; i < 2; i++) {
-                body.getChild("gun" + i).xRot = Mth.clamp(pitch, -40, 40) * Mth.DEG_TO_RAD;
-                body.getChild("capacitor" + i).visible = !e.capacitorBroken(i);
-            }
-            if (e.mode() == 3) body.zRot = .2F + Mth.sin(age * .3F) * .04F;
-        } else {
-            for (int i = 0; i < 6; i++) {
-                var leg = body.getChild("leg" + i);
-                float step = swing * .7F + (i % 2) * Mth.PI;
-                leg.yRot += Mth.sin(step) * amount * .3F;
-                leg.y -= Math.max(0, Mth.cos(step)) * amount * 2;
-                leg.getChild("knee" + i).getChild("shin" + i).xRot += Mth.cos(step) * amount * .15F;
-            }
-            ModelPart head = body.getChild("head");
-            head.yRot = Mth.clamp(yaw, -35, 35) * Mth.DEG_TO_RAD * .4F;
-            head.getChild("jaw0").yRot -= .1F * Mth.sin(age * .2F) + (e.mode() == 1 ? .3F : 0);
-            head.getChild("jaw1").yRot += .1F * Mth.sin(age * .2F) + (e.mode() == 1 ? .3F : 0);
-            body.getChild("abdomen").yScale = 1 + Mth.sin(age * .1F) * .025F;
-            if (e.mode() == 1) body.xRot = .08F;
+        for (int i = 0; i < 6; i++) {
+            var leg = body.getChild("leg" + i);
+            float step = swing * .7F + (i % 2) * Mth.PI;
+            leg.yRot += Mth.sin(step) * amount * .3F;
+            leg.y -= Math.max(0, Mth.cos(step)) * amount * 2;
+            leg.getChild("knee" + i).getChild("shin" + i).xRot += Mth.cos(step) * amount * .15F;
         }
-        if (e.mode() != 0 && e.mode() != 3) body.x += Mth.sin(age * 3) * .1F;
+        ModelPart head = body.getChild("head");
+        head.yRot = Mth.clamp(yaw, -35, 35) * Mth.DEG_TO_RAD * .4F;
+        head.getChild("jaw0").yRot -= .1F * Mth.sin(age * .2F) + (e.mode() == 1 ? .3F : 0);
+        head.getChild("jaw1").yRot += .1F * Mth.sin(age * .2F) + (e.mode() == 1 ? .3F : 0);
+        body.getChild("abdomen").yScale = 1 + Mth.sin(age * .1F) * .025F;
+        if (e.mode() == 1) body.xRot = .08F;
+        if (e.mode() != 0) body.x += Mth.sin(age * 3) * .1F;
     }
 }

@@ -35,6 +35,12 @@ public final class ShipJump {
 
     private static boolean free(ServerLevel to, Vec3 p) {
         AABB box = room(p);
+        // un chunk sin cargar cuenta como vacío en noCollision: se cargan todos los que toca la nave, no solo el del centro
+        for (int cx = Mth.floor(box.minX) >> 4; cx <= Mth.floor(box.maxX) >> 4; cx++) {
+            for (int cz = Mth.floor(box.minZ) >> 4; cz <= Mth.floor(box.maxZ) >> 4; cz++) {
+                to.getChunk(cx, cz);
+            }
+        }
         return to.noCollision(box) && !to.containsAnyLiquid(box);
     }
 

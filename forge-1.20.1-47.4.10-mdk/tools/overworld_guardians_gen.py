@@ -68,7 +68,7 @@ def components():
 
 
 def main():
-    texture("network_watcher", True); texture("swarm_matriarch", False)
+    texture("swarm_matriarch", False)
     generate_model((ROOT / "tools/guardian_model.java.template").read_text(encoding="utf-8"))
     components()
     for locale, values in {

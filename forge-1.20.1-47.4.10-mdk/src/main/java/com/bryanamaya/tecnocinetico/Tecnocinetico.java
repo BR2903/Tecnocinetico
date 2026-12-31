@@ -323,8 +323,8 @@ public class Tecnocinetico {
 
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianModel.WATCHER,
-                    com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianModel::watcherLayer);
+            event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.NetworkWatcherModel.LAYER,
+                    com.bryanamaya.tecnocinetico.entity.client.NetworkWatcherModel::createBodyLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianModel.MATRIARCH,
                     com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianModel::matriarchLayer);
             event.registerLayerDefinition(com.bryanamaya.tecnocinetico.entity.client.HiveNodeModel.LAYER, com.bryanamaya.tecnocinetico.entity.client.HiveNodeModel::createLayer);
@@ -413,8 +413,8 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.CORE_FIGHTER.get(), com.bryanamaya.tecnocinetico.entity.client.CoreFighterRenderer::new);
             event.registerEntityRenderer(ModEntities.SHIP_MISSILE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.SIEGE_SPIDER.get(), com.bryanamaya.tecnocinetico.entity.client.SiegeSpiderRenderer::new);
-            event.registerEntityRenderer(ModEntities.NETWORK_WATCHER.get(), ctx -> new com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianRenderer(ctx, true));
-            event.registerEntityRenderer(ModEntities.SWARM_MATRIARCH.get(), ctx -> new com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianRenderer(ctx, false));
+            event.registerEntityRenderer(ModEntities.NETWORK_WATCHER.get(), com.bryanamaya.tecnocinetico.entity.client.NetworkWatcherRenderer::new);
+            event.registerEntityRenderer(ModEntities.SWARM_MATRIARCH.get(), ctx -> new com.bryanamaya.tecnocinetico.entity.client.OverworldGuardianRenderer(ctx));
             event.registerEntityRenderer(ModEntities.MATRIARCH_MINION.get(), com.bryanamaya.tecnocinetico.entity.client.MatriarchMinionRenderer::new);
             event.registerEntityRenderer(ModEntities.GUIDED_ROCKET.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(ModEntities.ANCHOR.get(), com.bryanamaya.tecnocinetico.entity.client.AnchorRenderer::new);

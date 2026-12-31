@@ -58,8 +58,50 @@ public class GuardianGameTests {
                     + ", vida objetivo " + target.getHealth() + ")";
             watcher.discard(); target.discard();
             h.assertTrue(alive && lowest[0] > 5, "El Vigía bajó a distancia de espada durante un ataque: altura " + lowest[0]);
-            h.assertTrue(seen.containsAll(java.util.Set.of(1, 2, 4, 5)), "No se observaron ráfaga, bombardeo, barrido y EMP: " + seen + state);
+            h.assertTrue(seen.containsAll(java.util.Set.of(1, 2, 4, 5, 6)), "No se observaron ráfaga, bombardeo, barrido, EMP y ojo cerrado: " + seen + state);
             h.assertTrue(hit[0], "El Vigía voló y animó ataques, pero no logró dañar al objetivo real");
+            h.succeed();
+        });
+    }
+
+    /** Mira a su objetivo mientras vuela; al perder un condensador cae al suelo, se levanta y vuela más bajo. */
+    @GameTest(template = "empty", timeoutTicks = 420, batch = "vigia_caida")
+    public static void watcherFacesAndFalls(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos p = air(h, 30, 24);
+        for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) level.setBlock(p.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+        var watcher = ModEntities.NETWORK_WATCHER.get().create(level);
+        watcher.moveTo(p.getX() + .5, p.getY() + 4, p.getZ() + .5, 0, 0);
+        level.addFreshEntity(watcher);
+        var target = EntityType.PIG.create(level);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+        target.setHealth(2000); target.setNoAi(true); target.setNoGravity(true);
+        target.moveTo(p.offset(6, 0, -6), 0, 0); level.addFreshEntity(target);
+        watcher.setTarget(target);
+        var player = h.makeMockPlayer();
+        double[] y = new double[4];
+        h.runAfterDelay(80, () -> {
+            y[0] = watcher.getY() - p.getY();
+            double want = Math.toDegrees(Math.atan2(target.getZ() - watcher.getZ(), target.getX() - watcher.getX())) - 90;
+            y[1] = Math.abs(net.minecraft.util.Mth.wrapDegrees(want - watcher.yBodyRot));
+            var at = watcher.capacitorPosition(0);
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(level, at.x, at.y, at.z);
+            for (int i = 0; i < 3; i++) {
+                watcher.invulnerableTime = 0;
+                watcher.hurt(level.damageSources().arrow(arrow, player), 25);
+            }
+            watcher.setTarget(target);
+        });
+        h.runAfterDelay(150, () -> { y[2] = watcher.getY() - p.getY(); watcher.setTarget(target); });
+        h.runAfterDelay(330, () -> {
+            y[3] = watcher.getY() - p.getY();
+            boolean broken = watcher.capacitorBroken(0), up = !watcher.stunned();
+            watcher.discard(); target.discard();
+            for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) level.setBlock(p.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
+            String s = java.util.Arrays.toString(y);
+            h.assertTrue(broken && y[1] < 25, "No mira a su objetivo o no se rompe: " + s);
+            h.assertTrue(y[0] > 5 && y[2] < .5, "Al perder un condensador no cae al suelo: " + s);
+            h.assertTrue(up && y[3] > 4, "No vuelve a levantar el vuelo: " + s);
             h.succeed();
         });
     }
@@ -142,10 +184,14 @@ public class GuardianGameTests {
             var point = watcher.capacitorPosition(0);
             var arrow = new net.minecraft.world.entity.projectile.Arrow(level, point.x, point.y, point.z);
             watcher.invulnerableTime = 0;
-            watcher.hurt(level.damageSources().arrow(arrow, player), 12);
-            h.assertFalse(watcher.capacitorBroken(0) || watcher.stunned(), "Un condensador se rompió antes de acumular daño suficiente");
+            watcher.hurt(level.damageSources().arrow(arrow, player), 500);
+            h.assertFalse(watcher.capacitorBroken(0) || watcher.capacitorDamaged(0) || watcher.stunned(), "Un condensador se rompió de un solo golpe");
+            watcher.setHealth(watcher.getMaxHealth());
             watcher.invulnerableTime = 0;
-            watcher.hurt(level.damageSources().arrow(arrow, player), 12);
+            watcher.hurt(level.damageSources().arrow(arrow, player), 25);
+            h.assertTrue(!watcher.capacitorBroken(0) && watcher.capacitorDamaged(0), "A media vida el condensador no avisa");
+            watcher.invulnerableTime = 0;
+            watcher.hurt(level.damageSources().arrow(arrow, player), 25);
             h.assertTrue(watcher.capacitorBroken(0) && watcher.stunned() && watcher.mode() == 3,
                     "Romper el condensador no interrumpió y aturdió al Vigía");
             before = watcher.getHealth(); watcher.invulnerableTime = 0;
@@ -168,8 +214,11 @@ public class GuardianGameTests {
             watcher.invulnerableTime = 0;
             watcher.hurt(level.damageSources().playerAttack(player), 24);
             h.assertFalse(watcher.capacitorBroken(1), "Una línea frontal rompió el condensador a través del blindaje");
-            arrow.setPos(point.x, point.y, point.z); watcher.invulnerableTime = 0;
-            watcher.hurt(level.damageSources().arrow(arrow, player), 24);
+            arrow.setPos(point.x, point.y, point.z);
+            for (int i = 0; i < 3; i++) {
+                watcher.invulnerableTime = 0;
+                watcher.hurt(level.damageSources().arrow(arrow, player), 24);
+            }
             h.assertTrue(watcher.capacitorBroken(1) && watcher.stunned(), "El segundo condensador no se puede romper por detrás");
 
             before = matriarch.getHealth(); matriarch.hurt(level.damageSources().generic(), 16);
