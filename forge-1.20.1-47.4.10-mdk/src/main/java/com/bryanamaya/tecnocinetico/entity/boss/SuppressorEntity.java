@@ -428,7 +428,7 @@ public class SuppressorEntity extends NetherBossEntity {
         }
         if (home == null) {                                                          // con el huevo: su arena es donde aparece
             home = blockPosition();
-            long players = server.players().stream().filter(p -> !p.isSpectator() && !p.isCreative() && p.distanceToSqr(this) < ARENA * ARENA).count();
+            int players = com.bryanamaya.tecnocinetico.util.Fighters.count(server, getBoundingBox().inflate(ARENA));
             toughness = TOUGHNESS * Math.min(3.0F, 1.0F + 0.5F * Math.max(0, players - 1));
             restart(server);
             tell("message.tecnocinetico.suppressor_shield", ChatFormatting.RED);

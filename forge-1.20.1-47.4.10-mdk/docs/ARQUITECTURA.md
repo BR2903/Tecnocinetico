@@ -260,3 +260,7 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 - `worldgen/structure/ContainmentMineStructure` y `ContainmentMinePiece` (la obra). `entity/boss/ContainmentRig` tiene el plano de la maquinaria (lo usan la pieza y la pelea) y la mueve durante el combate; lo crea el jefe en su primer tick a partir de la consola y no se guarda.
 - `CraneLoadEntity` es la carga durante la pelea (fuera son bloques); servidor y cliente calculan su altura con el mismo reloj. `CranePanelBlock`, `ContainmentConduitBlock` y `ContainmentHatchBlock`: sin objeto.
 - `CoreConsoleBlockEntity.restLeft()`: solo el Supresor vuelve (`RESPAWN_TICKS`).
+
+## Maniquí de Práctica
+- `entity/custom/PracticeDummyEntity` (solo creativo, `PracticeDummyItem`, `PracticeDummyRenderer`): inmortal y clavado en el sitio. Mide el daño en `LivingHurtEvent` (sin armadura) y `LivingDamageEvent` (final, que cancela).
+- `util/Fighters`: **quién cuenta como jugador** (los de supervivencia y el maniquí). Un jefe o máquina que busque objetivo o se reinicie por falta de jugadores debe usar `Fighters.nearest/anyone/count`, no `getNearestPlayer` ni `players()`. A los enemigos con metas de vanilla los llama el propio maniquí (`callEnemies`).

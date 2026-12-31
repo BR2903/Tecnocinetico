@@ -392,3 +392,6 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 ## Mina de Contención
 - `python tools/containment_mine_gen.py`: texturas y modelos de conductos, compuerta y luz de emergencia, datos de mundo y botín de los cofres.
 - Vista previa: tras `runGameTestServer`, `python tools/render_dump.py build/mina.png --cut=46,62 --maxy=20 run/gametest_dump/containment_mine.txt` (`--cut=X,Z` quita las paredes de delante).
+
+## dummy_gen.py
+- `python tools/dummy_gen.py [--previa]`: textura e icono del Maniquí de Práctica; con `--previa`, `build/jefes/maniqui.png`.

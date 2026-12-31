@@ -66,7 +66,7 @@ public final class NightPatrols {
         List<DroneEntity> out = new ArrayList<>();
         // 96 bloques alrededor y toda la altura (el jugador puede estar en lo alto de una torre y los drones abajo)
         var area = new net.minecraft.world.phys.AABB(player.getX() - 96, level.getMinBuildHeight(), player.getZ() - 96,
-                player.getX() + 96, level.getMaxBuildHeight(), player.getZ() + 96);
+                player.getX() + 96, level.getMaxBuildHeight() + 32, player.getZ() + 96);      // sobre un edificio muy alto pueden pasar del límite
         long nearby = level.getEntitiesOfClass(DroneEntity.class, area, DroneEntity::isNightPatrol).size();
         if (nearby >= MAX_NEARBY) {
             return out;

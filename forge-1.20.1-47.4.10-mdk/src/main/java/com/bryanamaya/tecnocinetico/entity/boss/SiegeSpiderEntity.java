@@ -360,10 +360,7 @@ public class SiegeSpiderEntity extends Monster {
             }
         }
         // sin jugadores cerca un minuto: se reinicia el combate
-        // el más cercano que cuenta (un creativo o espectador cerca no tapa al de supervivencia)
-        Player near = level().getNearestPlayer(getX(), getY(), getZ(), 40.0D,
-                e -> e instanceof Player pl && !pl.isCreative() && !pl.isSpectator() && pl.isAlive());
-        if (near == null) {
+        if (com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, 40.0D, false) == null) {
             if (++lonely > 1200) {
                 resetFight();
             }

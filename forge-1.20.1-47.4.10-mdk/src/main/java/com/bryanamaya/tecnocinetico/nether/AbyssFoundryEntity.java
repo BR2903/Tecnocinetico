@@ -256,6 +256,7 @@ public class AbyssFoundryEntity extends NetherBossEntity {
     private void overheat(ServerLevel server) {
         server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 4.0F, 0.5F);
         server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 2.0, getZ(), 120, 4.0, 1.5, 4.0, 0.15);
+        com.bryanamaya.tecnocinetico.util.Fighters.dummies(level(), getBoundingBox().inflate(8.0)).forEach(d -> d.hurt(damageSources().mobAttack(this), OVERHEAT_DAMAGE));
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(8.0))) {
             if (p.isSpectator() || p.isCreative()) {
                 continue;

@@ -209,6 +209,12 @@ public class ModEntities {
                     .updateInterval(4)
                     .build("dredger_scrap"));
 
+    /** Maniquí de Práctica (solo creativo): cuenta como jugador para los enemigos y mide el daño. */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.PracticeDummyEntity>> PRACTICE_DUMMY =
+            ENTITY_TYPES.register("practice_dummy", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.PracticeDummyEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.custom.PracticeDummyEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10).build("practice_dummy"));
+
     /** El Supresor (el último Warden) y las anclas que alimentan su escudo (temporales: las repone él). */
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.SuppressorEntity>> SUPPRESSOR =
             ENTITY_TYPES.register("suppressor", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.SuppressorEntity::new, MobCategory.MONSTER)

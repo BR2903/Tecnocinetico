@@ -180,13 +180,10 @@ public class HiveMind {
 
     /** El Nodo también vigila: jugadores dentro de la zona = ataque; algo más lejos = vigilancia. */
     private void scan() {
-        List<Player> players = node.level().getEntitiesOfClass(Player.class, new AABB(node.blockPosition()).inflate(ALERT_RADIUS),
-                p -> !p.isCreative() && !p.isSpectator() && p.isAlive());
-        players.sort(Comparator.comparingDouble(p -> p.distanceToSqr(node)));
-        if (players.isEmpty()) {
+        LivingEntity p = com.bryanamaya.tecnocinetico.util.Fighters.nearest(node, ALERT_RADIUS, false);
+        if (p == null) {
             return;
         }
-        Player p = players.get(0);
         double d2 = p.distanceToSqr(node);
         if (d2 < TERRITORY * TERRITORY) {
             target = p;

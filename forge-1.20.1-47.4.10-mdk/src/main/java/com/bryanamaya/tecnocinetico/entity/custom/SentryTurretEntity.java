@@ -156,14 +156,10 @@ public class SentryTurretEntity extends Monster {
             return foe;
         }
         if (tickCount % 4 != 0) {                                            // la vista se recalcula cada 4 ticks
-            return getTarget() instanceof Player cur && cur.isAlive() && !cur.isCreative() && !cur.isSpectator()
-                    && distanceToSqr(cur) < RANGE * RANGE ? cur : null;
+            LivingEntity cur = getTarget();
+            return com.bryanamaya.tecnocinetico.util.Fighters.valid(cur) && distanceToSqr(cur) < RANGE * RANGE ? cur : null;
         }
-        Player p = level().getNearestPlayer(this, RANGE);
-        if (p == null || p.isCreative() || p.isSpectator() || !getSensing().hasLineOfSight(p)) {
-            setTarget(null);
-            return null;
-        }
+        LivingEntity p = com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, RANGE, true);
         setTarget(p);
         return p;
     }

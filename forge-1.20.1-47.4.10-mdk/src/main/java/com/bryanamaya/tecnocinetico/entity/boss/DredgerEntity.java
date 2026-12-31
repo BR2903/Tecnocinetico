@@ -576,7 +576,7 @@ public class DredgerEntity extends NetherBossEntity {
         int arm = activeArm();
         double[][] j = DredgerPose.joints(arm, pose[arm]);
         for (LivingEntity e : victims(tip(arm), 5 * K)) {
-            if (e instanceof Player && DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.1 * K) {
+            if ((e instanceof Player || e instanceof com.bryanamaya.tecnocinetico.entity.custom.PracticeDummyEntity) && DredgerPose.distance(j, model(e.getBoundingBox().getCenter())) < 1.1 * K) {
                 freed = 0;
                 entityData.set(HELD, e.getId());
                 setAttack(DredgerPose.HOLD, 80);

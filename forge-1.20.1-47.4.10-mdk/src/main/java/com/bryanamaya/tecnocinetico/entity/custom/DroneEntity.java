@@ -242,8 +242,8 @@ public class DroneEntity extends Monster {
 
     /** Ve a un jugador si está cerca, o algo más lejos pero dentro de su cono de visión, con línea de visión. */
     private void scanForPlayers() {
-        Player p = level().getNearestPlayer(this, SIGHT);
-        if (p == null || p.isCreative() || p.isSpectator() || !getSensing().hasLineOfSight(p)) {
+        LivingEntity p = com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, SIGHT, true);
+        if (p == null) {
             return;
         }
         Vec3 to = p.position().subtract(position());

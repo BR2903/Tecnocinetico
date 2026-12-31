@@ -143,7 +143,7 @@ public abstract class NetherBossEntity extends Monster {
     public void setConsole(BlockPos pos) {
         console = pos;
         home = blockPosition();
-        int players = level().getEntitiesOfClass(Player.class, new AABB(home).inflate(ARENA), p -> !p.isSpectator() && !p.isCreative()).size();
+        int players = com.bryanamaya.tecnocinetico.util.Fighters.count(level(), new AABB(home).inflate(ARENA));
         toughness = baseToughness() * Math.min(3.0F, 1.0F + 0.5F * Math.max(0, players - 1));
     }
 
@@ -214,10 +214,7 @@ public abstract class NetherBossEntity extends Monster {
             t = null;
         }
         if (t == null) {
-            t = level().getNearestPlayer(this, ARENA);
-            if (t instanceof Player p && (p.isCreative() || p.isSpectator())) {
-                t = null;
-            }
+            t = com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, ARENA, false);
             setTarget(t);
         }
         return t;
@@ -226,7 +223,7 @@ public abstract class NetherBossEntity extends Monster {
     private boolean checkReset() {
         BlockPos c = home != null ? home : blockPosition();
         AABB box = new AABB(c).inflate(ARENA);
-        boolean anyone = level().players().stream().anyMatch(p -> !p.isSpectator() && !p.isCreative() && box.contains(p.position()));
+        boolean anyone = com.bryanamaya.tecnocinetico.util.Fighters.anyone(level(), box);
         lonely = anyone ? 0 : lonely + 1;
         if (lonely > 1200 || level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
             discard();

@@ -181,18 +181,13 @@ public class DataSpecterEntity extends Monster {
             setTarget(foe);
             return foe;
         }
-        if (getTarget() instanceof Player p && valid(p) && distanceToSqr(p) < 32 * 32) {
-            return p;
+        if (com.bryanamaya.tecnocinetico.util.Fighters.valid(getTarget()) && distanceToSqr(getTarget()) < 32 * 32) {
+            return getTarget();
         }
         if (tickCount % 10 != 0) {
             return null;
         }
-        Player best = null;
-        for (Player p : level().players()) {
-            if (valid(p) && distanceToSqr(p) < SENSE * SENSE && getSensing().hasLineOfSight(p) && (best == null || distanceToSqr(p) < distanceToSqr(best))) {
-                best = p;
-            }
-        }
+        LivingEntity best = com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, SENSE, true);
         setTarget(best);
         return best;
     }

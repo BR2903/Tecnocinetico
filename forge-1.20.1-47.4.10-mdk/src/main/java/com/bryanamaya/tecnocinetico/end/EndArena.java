@@ -137,6 +137,9 @@ public final class EndArena {
                 return;
             }
         }
+        if (end.getGameTime() % 20 == 0 && !com.bryanamaya.tecnocinetico.util.Fighters.dummies(end, new AABB(BlockPos.ZERO).inflate(TRIGGER_RADIUS, 256, TRIGGER_RADIUS)).isEmpty()) {
+            startAwakening(end, data);
+        }
     }
 
     public static void startAwakening(ServerLevel end, EndArenaData data) {

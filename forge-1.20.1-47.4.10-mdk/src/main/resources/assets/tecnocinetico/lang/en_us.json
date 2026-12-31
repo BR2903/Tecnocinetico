@@ -1616,5 +1616,16 @@
   "guide.tecnocinetico.total": "PROGRESS %s%% · %s/%s",
   "guide.tecnocinetico.empty": "No guide data.",
   "guide.tecnocinetico.jei_where": "§lWhere:§r %s",
-  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s"
+  "guide.tecnocinetico.jei_use": "§lWhat it is for:§r %s",
+  "entity.tecnocinetico.practice_dummy": "Practice Dummy",
+  "item.tecnocinetico.practice_dummy": "Practice Dummy",
+  "tooltip.tecnocinetico.practice_dummy.0": "Immortal. Enemies attack it as if it were a player",
+  "tooltip.tecnocinetico.practice_dummy.1": "Shows the damage of each hit, the DPS and the total",
+  "tooltip.tecnocinetico.practice_dummy.2": "Right click: put on or take off armor, or reset the count",
+  "tooltip.tecnocinetico.practice_dummy.3": "Sneaking with an empty hand: remove it",
+  "hud.tecnocinetico.dummy.last": "Hit: %s",
+  "hud.tecnocinetico.dummy.last_armor": "Hit: %s (without armor: %s)",
+  "hud.tecnocinetico.dummy.dps": "DPS: %s · Total: %s · Hits: %s",
+  "hud.tecnocinetico.dummy.from": "From: %s",
+  "hud.tecnocinetico.dummy.effects": "Effects: %s"
 }

@@ -188,8 +188,7 @@ public class SwarmWaspEntity extends Monster {
         }
         // huérfana: persigue torpemente al jugador más cercano
         if (tickCount % 20 == 0) {
-            Player p = level().getNearestPlayer(this, 12.0D);
-            setTarget(p != null && !p.isCreative() && !p.isSpectator() ? p : null);
+            setTarget(com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, 12.0D, false));
         }
         return getTarget();
     }
@@ -301,8 +300,8 @@ public class SwarmWaspEntity extends Monster {
 
     /** Las exploradoras detectan intrusos con línea de visión y dan la alarma a la colmena. */
     private void scout(HiveMind mind) {
-        Player p = level().getNearestPlayer(this, 24.0D);
-        if (p != null && !p.isCreative() && !p.isSpectator() && getSensing().hasLineOfSight(p)) {
+        LivingEntity p = com.bryanamaya.tecnocinetico.util.Fighters.nearest(this, 24.0D, true);
+        if (p != null) {
             mind.report(p);
             playSound(ModSounds.SWARM_WASP_ALARM.get(), 1.2F, 1.0F);
         }

@@ -159,8 +159,7 @@ public class OverworldGuardianEntity extends Monster {
         if (home == null) home = blockPosition();
         bar.setProgress(getHealth() / getMaxHealth());
         bar.setColor(phase() == 3 ? BossEvent.BossBarColor.RED : isWatcher() ? BossEvent.BossBarColor.BLUE : BossEvent.BossBarColor.GREEN);
-        boolean players = level().players().stream().anyMatch(p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
-                && p.distanceToSqr(Vec3.atCenterOf(home)) < 48 * 48);
+        boolean players = com.bryanamaya.tecnocinetico.util.Fighters.anyone(level(), new net.minecraft.world.phys.AABB(home).inflate(48));
         lonely = players ? 0 : lonely + 1;
         if (lonely > 1200) { discard(); return; }
         LivingEntity t = getTarget();

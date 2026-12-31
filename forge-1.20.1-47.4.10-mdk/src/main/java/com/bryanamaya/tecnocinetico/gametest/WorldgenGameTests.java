@@ -686,7 +686,7 @@ public class WorldgenGameTests {
                     all.addAll(com.bryanamaya.tecnocinetico.entity.custom.NightPatrols.spawnPatrol(level, player));
                 }
                 h.assertTrue(all.size() <= com.bryanamaya.tecnocinetico.entity.custom.NightPatrols.MAX_NEARBY,
-                        "Se acumularon " + all.size() + " drones de patrulla");
+                        "Se acumularon " + all.size() + " drones de patrulla alrededor de " + at + ": " + all.stream().map(d -> d.blockPosition().toShortString() + (d.isAddedToWorld() ? "" : " (fuera)")).toList());
                 var d = first.get(0);
                 h.assertTrue(d.removeWhenFarAway(200 * 200), "Una patrulla no desaparece lejos de los jugadores");
                 var copy = com.bryanamaya.tecnocinetico.entity.ModEntities.DRONE.get().create(level);

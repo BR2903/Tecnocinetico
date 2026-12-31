@@ -365,6 +365,9 @@ public class SlagDevourerEntity extends NetherBossEntity {
                 hear(now, p.isSprinting() || !p.onGround() ? SPRINT : WALK, Noise.PLAYER);
             }
         }
+        for (var d : com.bryanamaya.tecnocinetico.util.Fighters.dummies(level(), getBoundingBox().inflate(ARENA))) {
+            hear(d.position(), WALK, Noise.PLAYER);                              // no se mueve: suena como alguien andando
+        }
         if (rig.drill() == MineMachineBlock.Phase.RUNNING) {
             hear(rig.auger(), DRILL, Noise.DRILL);
         }

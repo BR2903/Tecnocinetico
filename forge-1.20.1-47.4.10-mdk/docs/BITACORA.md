@@ -1627,3 +1627,14 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Sin patas: no anda ni gira, y los cañones solo cubren 60° a cada lado del frente (la espalda queda libre); a cambio usa misiles y haz de arrastre en cualquier fase.
 - Romper otra pata mientras está tumbada ya no alarga la caída.
 - GameTest de la arena ampliado: golpes por pata, velocidad decreciente, quieta sin patas y guardado.
+
+## 2026-12-31 — Claude — Maniquí de Práctica (solo creativo)
+- Pedido del usuario: un enemigo de práctica inmortal, como un soporte para armaduras, que cuente como jugador para que los jefes no desaparezcan y que sirva para ver el daño.
+- Los enemigos y los jefes lo atacan como a un jugador, y mientras esté cerca no se reinician; también cuenta para la vida de los jefes que crecen con el número de jugadores (dos maniquíes = dos jugadores).
+- Encima muestra el último golpe (con y sin armadura), DPS, total, golpes, quién le pegó y sus efectos. Tras 5 s sin golpes, el siguiente empieza una cuenta nueva.
+- Clic derecho en creativo: ponerle armadura, quitarle la pieza a la que apuntas o reiniciar la cuenta; agachado y con la mano vacía, retirarlo.
+- De paso: un jugador en creativo cerca de una torreta, dron, avispa o colmena ya no tapa al de supervivencia que está más lejos.
+- Limitación: el Dragón Corrompido despierta con el maniquí, pero sus ataques siguen buscando jugadores de verdad.
+- GameTests nuevos: mide y aguanta un golpe de un millón sin moverse; 12 enemigos (todos los jefes menos el Dragón) lo eligen como objetivo.
+- Los jefes del Nether y la Draga ya no siguen apuntando al cadáver de un jugador si hay otro vivo cerca (prueba `dredgerWhirlScrapAndBite` ajustada).
+- `nightPatrols` falló una vez de tres (6 drones con tope de 5) sin causa confirmada: la cuenta incluye ahora drones por encima del límite de altura y, si se repite, el mensaje dice dónde estaban.

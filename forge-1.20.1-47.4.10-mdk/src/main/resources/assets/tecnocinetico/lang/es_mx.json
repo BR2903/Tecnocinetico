@@ -1616,5 +1616,16 @@
   "guide.tecnocinetico.total": "PROGRESO %s%% · %s/%s",
   "guide.tecnocinetico.empty": "Sin datos de la guía.",
   "guide.tecnocinetico.jei_where": "§lDónde:§r %s",
-  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s"
+  "guide.tecnocinetico.jei_use": "§lPara qué sirve:§r %s",
+  "entity.tecnocinetico.practice_dummy": "Maniquí de Práctica",
+  "item.tecnocinetico.practice_dummy": "Maniquí de Práctica",
+  "tooltip.tecnocinetico.practice_dummy.0": "Inmortal. Los enemigos lo atacan como a un jugador",
+  "tooltip.tecnocinetico.practice_dummy.1": "Muestra el daño de cada golpe, el DPS y el total",
+  "tooltip.tecnocinetico.practice_dummy.2": "Clic derecho: ponerle o quitarle armadura, o reiniciar la cuenta",
+  "tooltip.tecnocinetico.practice_dummy.3": "Agachado y con la mano vacía: retirarlo",
+  "hud.tecnocinetico.dummy.last": "Golpe: %s",
+  "hud.tecnocinetico.dummy.last_armor": "Golpe: %s (sin armadura: %s)",
+  "hud.tecnocinetico.dummy.dps": "DPS: %s · Total: %s · Golpes: %s",
+  "hud.tecnocinetico.dummy.from": "De: %s",
+  "hud.tecnocinetico.dummy.effects": "Efectos: %s"
 }

@@ -258,7 +258,9 @@ public class DredgerGameTests {
         run(d, 40, () -> {});
         // chatarra: vuela despacio por el agua y llega
         p.setHealth(20);
+        p.revive();
         p.invulnerableTime = 0;
+        d.setTarget(p);                                                              // el remolino lo mató y había pasado al otro jugador
         p.setPos(c.getX() + 0.5, c.getY() - 0.9, c.getZ() + 13.5);
         d.moveTo(c.getX() + 0.5, c.getY() - 2.55, c.getZ() - 11.5, 0, 0);
         d.begin(level, DredgerPose.SCRAP, p);

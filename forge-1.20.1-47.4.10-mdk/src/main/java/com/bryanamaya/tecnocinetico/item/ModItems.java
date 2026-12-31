@@ -464,6 +464,8 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.nether.NetherEntities.DEVOURER, 0x241C21, 0xFFA525, new Item.Properties()));
     public static final RegistryObject<Item> DREDGER_SPAWN_EGG = ITEMS.register("dredger_spawn_egg",
             () -> new ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.entity.ModEntities.DREDGER, 0x3E4A54, 0xC4962C, new Item.Properties()));
+    public static final RegistryObject<Item> PRACTICE_DUMMY = ITEMS.register("practice_dummy",
+            () -> new com.bryanamaya.tecnocinetico.item.custom.PracticeDummyItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> SUPPRESSOR_SPAWN_EGG = ITEMS.register("suppressor_spawn_egg",
             () -> new ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.entity.ModEntities.SUPPRESSOR, 0x0C3A44, 0xFF3028, new Item.Properties()));
     public static final RegistryObject<Item> ABYSS_FOUNDRY_SPAWN_EGG = ITEMS.register("abyss_foundry_spawn_egg",
