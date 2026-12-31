@@ -175,6 +175,8 @@ public class ModCreativeModeTabs {
                                     out.accept(ModItems.HARPOON_BOLT.get());
                                 } else if (gun == ModItems.ANTIMATTER_RIFLE.get()) {
                                     out.accept(ModItems.ANTIMATTER_AMPOULE.get());
+                                } else if (gun == ModItems.VOID_EMITTER.get()) {
+                                    out.accept(ModItems.NULLITE_CAPSULE.get());
                                 }
                             }
                         }

@@ -87,9 +87,14 @@ public class GravityShotgunItem extends LongGunItem {
                 ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
     }
 
+    /** Jefes (los del mod no retroceden con nada) y máquinas ancladas. */
+    public static boolean unmovable(LivingEntity t) {
+        return !t.canChangeDimensions() || t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1.0D;
+    }
+
     private static void press(ServerLevel level, LivingEntity t, Player shooter) {
         // jefes (los del mod no retroceden con nada) y máquinas ancladas; estas últimas no se mueven: solo el daño
-        boolean flying = flying(t), boss = !t.canChangeDimensions() || t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1.0D;
+        boolean flying = flying(t), boss = unmovable(t);
         if (t.getAttributeValue(Attributes.MOVEMENT_SPEED) <= 0) {
             return;
         }

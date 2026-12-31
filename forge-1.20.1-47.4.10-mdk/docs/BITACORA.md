@@ -1587,3 +1587,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Con la mira telescópica puesta solo se dibuja el tramo lejano de la estela y no hay fogonazo pegado al ojo.
 - Retroceso de cámara: Francotirador 8° → 5°, Rifle de Antimateria 13° → 7°; con la mira telescópica, además, al 45 % (también el Rifle de Riel y los rifles con Mira Telescópica). El empujón hacia atrás del de antimateria, a menos de la mitad.
 - Sin prueba automática (es dibujo del cliente): lo tiene que confirmar el usuario.
+
+## 2026-12-30 — Claude — Emisor de Vacío (tier 4)
+- Diseño elegido por el usuario: **A, Plato** (reflector con el cristal de nulita delante) y **las dos formas** de usarlo: clic izquierdo, burbuja alrededor; clic derecho, donde miras (24 bloques). Solo en creativo hasta su dimensión, como el Rifle de Antimateria.
+- Burbuja de 5 bloques de radio durante 8 s; 15 s de espera; una por jugador. Munición: **Cápsula de Nulita** (3 usos). No hace daño.
+- Flechas y objetos lanzados se quedan clavados en el aire y desaparecen con ella; cohetes, granadas y bolas de fuego se deshacen al entrar; las balas de las máquinas (`CoreShots`) se paran en la piel. Lo que disparan los jugadores pasa.
+- Los enemigos flotan 5 s sin poder atacar y caen; la misma burbuja no los levanta otra vez. Ni jefes, ni máquinas ancladas, ni animales. Los rayos y golpes de los jefes no se paran: solo proyectiles.
+- Prueba `voidBubbleStopsShots`. Material `nullite` nuevo en `gunkit.py`.

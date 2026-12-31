@@ -794,6 +794,26 @@ def annihilation():
     return reverb(mix(1.0, (suck, 0, 0.7), (clap, 0.15, 1.0), (thud, 0.15, 0.9)), seed + 3, tail=0.9, wet=0.25, damp=3000)
 
 
+def void_emit():
+    """Emisor de vacío: el aire se recoge hacia el plato y sale un golpe blando y hondo."""
+    seed = 5210
+    n = n_of(0.25)
+    suck = band(noise(0.25, seed), 300, 5000) * np.linspace(0, 1, n) ** 2.5 * 0.7
+    push = np.tanh(low(noise(0.9, seed + 1), 220, order=4) * decay(n_of(0.9), 0.14) * 5)
+    return reverb(mix(1.2, (suck, 0, 0.8), (push, 0.22, 1.0), (clank(0.3, 340, seed + 2, tau=0.002, q=(40, 90)) * 0.3, 0.22, 0.5)),
+                  seed + 3, tail=0.9, wet=0.3, damp=2200)
+
+
+def void_open():
+    """La burbuja se abre: cristal que canta muy grave mientras el resto del ruido se apaga."""
+    seed = 5220
+    dur = 1.8
+    n = n_of(dur)
+    glass = resonate(noise(dur, seed) * decay(n, 0.25), [(196, 160, 0.8), (293, 190, 0.6), (523, 220, 0.35), (1170, 240, 0.15)]) * env(n, 0.03, 1.2)
+    hush = low(noise(dur, seed + 1), 500, order=3) * decay(n, 0.35) * 0.8
+    return reverb(mix(dur, (glass / (np.abs(glass).max() + 1e-9), 0, 0.8), (hush, 0, 0.7)), seed + 2, tail=1.4, wet=0.35, damp=2600)
+
+
 def arc_fire(i):
     """Arco voltaico: chasquido de chispa enorme + zumbido de 50/100 Hz rasposo + crepitar."""
     seed = 5200 + 31 * i
@@ -865,6 +885,8 @@ def generate_weapons():
         save(f"gravity{i + 1}", gravity_fire(i), "guns", drive=1.6)
     # grenade_launch lo genera ahora import_sounds.py (a partir de una grabación real)
     save("rocket_launch", rocket_launch(), "guns", drive=1.4)
+    save("void_emit", void_emit(), "guns")
+    save("void_open", void_open(), "guns", peak=0.6)
     save("antimatter", antimatter_fire(), "guns", drive=1.7)
     save("annihilation", annihilation(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)

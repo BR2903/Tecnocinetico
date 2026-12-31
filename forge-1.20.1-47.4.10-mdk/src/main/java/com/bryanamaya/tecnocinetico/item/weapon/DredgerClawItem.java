@@ -72,6 +72,11 @@ public class DredgerClawItem extends Item {
         return s.getItem() instanceof DredgerClawItem && s.getTag() != null && s.getTag().hasUUID(HELD);
     }
 
+    /** Este mob no puede atacar a nadie hasta ese tick (también lo usa la burbuja del Emisor de Vacío). */
+    public static void pin(Mob m, long until) {
+        m.getPersistentData().putLong(PINNED, until);
+    }
+
     @Nullable
     private static LivingEntity byId(ServerLevel level, ItemStack s, String key) {
         return s.getTag() != null && s.getTag().hasUUID(key) && level.getEntity(s.getTag().getUUID(key)) instanceof LivingEntity e && e.isAlive() ? e : null;

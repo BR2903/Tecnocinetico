@@ -681,6 +681,27 @@ def antimatter(aim=0., reload=0., sprint=0., back=0., hob=0., t=None, p=None, ca
     return q
 
 
+def void(reload=0., sprint=0., lift=0., sink=0., p=None):
+    """Como VoidEmitterFp.java."""
+    GR = np.array([8, 9.6, 8.4]); FO = np.array([8, 8.6, -2.4]); CAP = np.array([4.7, 12.4, 5.5])
+    sprint *= 1 - reload
+    anchor = np.array([.36, -.60, -.62]); anchor = anchor + (np.array([.10, -.36, -1.20]) - anchor) * reload
+    anchor = anchor + (np.array([.24, -.62, -.40]) - anchor) * sprint + np.array([-.08, .14, -.05]) * lift
+    pitch = -24 * sprint + 5 * lift; yaw = 66 * reload + 40 * sprint + 8 * (1 - reload) * (1 - sprint) * (1 - lift); roll = 22 * reload - 12 * sprint
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    out, pouch = np.array([-1.6, .5, 0]), np.array([-2.0, -7.5, 4.0]); off = np.zeros(3); hand = FO
+    if p is not None:
+        off = out * smooth((p - .14) / .14) if p < .28 else pouch + (out - pouch) * smooth((p - .38) / .18) if p < .56 else out * (1 - smooth((p - .56) / .12))
+        hand = CAP + off
+    q = model_quads("fp/void_emitter_frame", root) + model_quads("fp/void_emitter_crystal", root @ T(0, 0, sink / 16)) + model_quads("fp/void_emitter_light", root)
+    q += model_quads("fp/void_emitter_capsule", root @ T(*(off / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, 0]), gd(-1, 0, 0))
+    q += arm_quads(False, gp(hand[0] - .3, hand[1], hand[2]), np.array([-.22, -1.10, -.30]) + (np.array([-.33, -.15, -.10])) * reload, gd(1, 0, 0))
+    return q
+
+
 CLAW = {  # como DredgerClawFp.java: t, mano x, y, z, cierre
     "HIT": [(0, .52, -.62, -.72, .25), (.22, .60, -.66, -.60, -.1), (.42, .16, -.34, -1.02, .1), (.55, .12, -.36, -1.05, 1), (.7, .14, -.38, -1.0, 1), (1, .52, -.62, -.72, .25)],
     "THROW": [(0, .40, -.52, -.62, .55), (.3, .34, -.36, -1.12, -.4), (.6, .36, -.42, -1.0, -.4), (1, .52, -.62, -.72, .25)],
@@ -1059,6 +1080,9 @@ if __name__ == "__main__":
         for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):
             CBP.update(v)
             shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
+    if len(sys.argv) > 1 and sys.argv[1] == "void":
+        shots = [("cadera", void()), ("disparo: se hunde", void(lift=.8, sink=2.2)), ("disparo: suelta", void(lift=1, sink=-.8)),
+                 ("recarga: saca", void(reload=1, p=.28)), ("recarga: trae", void(reload=1, p=.48)), ("recarga: encaja", void(reload=1, p=.68)), ("corriendo", void(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "antimatter":
         shots = [("cadera", antimatter()), ("disparo", antimatter(t=1.2, core=False)), ("abre", antimatter(back=1, hob=1, cage=False, core=False)),
                  ("recarga: trae", antimatter(reload=1, back=1, p=.35)), ("recarga: al lado", antimatter(reload=1, back=1, p=.5)),

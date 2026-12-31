@@ -126,6 +126,7 @@ P = {
     "black": ((6, 6, 8), (10, 10, 12), (16, 16, 18), (24, 24, 28)),
     "ceramic": ((150, 140, 124), (192, 184, 168), (220, 214, 200), (242, 238, 228)),
     "antimatter": ((236, 238, 246), (246, 248, 252), (252, 253, 255), (255, 255, 255)),
+    "nullite": ((61, 44, 98), (127, 102, 180), (162, 136, 218), (236, 226, 255)),
     "crane": ((112, 80, 20), (166, 122, 30), (206, 158, 42), (238, 198, 92)),
     "glass": ((24, 60, 70), (40, 96, 110), (70, 140, 156), (150, 210, 220)),
 }
@@ -322,7 +323,7 @@ PAINTERS = {
     "inercita": p_inercita, "graphite": p_graphite, "rubber": p_rubber,
     "wood": p_wood("wood"), "wood_dark": p_wood("wood_dark"), "leather": p_leather,
     "copper": p_copper("copper"), "brass": p_copper("brass"), "shell_red": p_shell, "rust": p_rust,
-    "blade": p_blade, "edge": p_metal("steel_hi"), "crane": p_metal("crane"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
+    "blade": p_blade, "edge": p_metal("steel_hi"), "crane": p_metal("crane"), "nullite": p_metal("nullite"), "tape": p_tape, "olive": p_olive, "hazard": p_hazard,
     "cyan": p_cyan, "black": p_bore, "flame": p_flame,
     "antimatter": lambda f, x, y, rnd: rgba(P["antimatter"][3]),            # blanco puro, sin sombreado
 }

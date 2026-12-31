@@ -800,6 +800,13 @@ public class ModItems {
     public static final RegistryObject<Item> ANTIMATTER_RIFLE = ITEMS.register("antimatter_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.AntimatterRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     1, () -> ANTIMATTER_AMPOULE.get(), 1, 240.0F, 200.0D, 3.0F, 0.0F, 22, 44, 7.0F, 0.8F, 0.15F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Cápsula de Nulita: carga del Emisor de Vacío (3 burbujas). Sin receta hasta que exista su dimensión. */
+    public static final RegistryObject<Item> NULLITE_CAPSULE = ITEMS.register("nullite_capsule",
+            () -> new Item(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Emisor de Vacío (tier 4): burbuja de 5 bloques durante 8 s, sin daño; 15 s de espera. Solo creativo por ahora. */
+    public static final RegistryObject<Item> VOID_EMITTER = ITEMS.register("void_emitter",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.VoidEmitterItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    3, () -> NULLITE_CAPSULE.get(), 1, 0.0F, 24.0D, 0.0F, 0.0F, 300, 40, 1.5F, 0.4F, 1.0F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
     public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
     /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */

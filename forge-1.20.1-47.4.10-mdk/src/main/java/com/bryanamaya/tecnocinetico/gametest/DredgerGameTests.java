@@ -644,6 +644,124 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    /** Emisor de Vacío: para flechas, bolas de fuego y balas de máquinas, deja pasar lo de los jugadores y hace flotar a los enemigos sin que ataquen. */
+    @GameTest(template = "empty", batch = "vacio_1")
+    public static void voidBubbleStopsShots(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -3, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        FakePlayer p = player(h, c, "vacio", 0, -1.1, 0);
+        p.setYRot(0);
+        p.setXRot(0);
+        ItemStack gun = new ItemStack(ModItems.VOID_EMITTER.get());
+        gun.getOrCreateTag().putInt("Ammo", 3);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        var item = (LongGunItem) gun.getItem();
+        var shooter = net.minecraft.world.entity.EntityType.SKELETON.create(level);
+        shooter.setNoAi(true);
+        shooter.moveTo(p.getX(), p.getY(), p.getZ() + 10, 180, 0);
+        level.addFreshEntity(shooter);
+        Vec3 from = shooter.getEyePosition(), dir = p.getBoundingBox().getCenter().subtract(from);
+        // control: sin burbuja, la bala de una máquina llega
+        com.bryanamaya.tecnocinetico.entity.custom.CoreShots.fire(shooter, from, dir, 30, 4, 0, DredgerEntity.class, false);
+        boolean control = p.getHealth() < p.getMaxHealth();
+        p.setHealth(p.getMaxHealth());
+        p.invulnerableTime = 0;
+
+        item.tryFire(p, false);
+        var bubbles = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity.class, new AABB(c).inflate(R));
+        h.assertTrue(bubbles.size() == 1 && LongGunItem.getAmmo(gun) == 2, "No se abre la burbuja o no gasta: " + bubbles.size());
+        var bubble = bubbles.get(0);
+        double radius = com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity.RADIUS;
+        double bullet = com.bryanamaya.tecnocinetico.entity.custom.CoreShots.fire(shooter, from, dir, 30, 4, 0, DredgerEntity.class, false).distanceTo(bubble.position());
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(level, shooter);
+        arrow.setPos(from);
+        arrow.setDeltaMovement(dir.normalize().scale(2.5));
+        level.addFreshEntity(arrow);
+        var mine = new net.minecraft.world.entity.projectile.Arrow(level, p);
+        mine.setPos(p.getEyePosition());
+        mine.setDeltaMovement(-1.5, 0.3, 0);
+        level.addFreshEntity(mine);
+        Vec3 d = dir.normalize().scale(0.1);
+        var fireball = new net.minecraft.world.entity.projectile.SmallFireball(level, shooter, d.x, d.y, d.z);
+        fireball.setPos(from.add(1, 0, 0));
+        level.addFreshEntity(fireball);
+        var husk = mob(level, p.position().add(0, 0, 2.5));
+        husk.setNoAi(false);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+        cow.moveTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
+        level.addFreshEntity(cow);
+        var spider = ModEntities.SIEGE_SPIDER.get().create(level);
+        spider.moveTo(p.getX() - 2, p.getY(), p.getZ(), 0, 0);
+        level.addFreshEntity(spider);
+        double ground = p.getY(), top = 0, mineFar = 0;
+        double[] lifted = new double[2];
+        boolean attacked = false;
+        for (int i = 1; i <= 150; i++) {
+            bubble.tickCount++;
+            bubble.tick();
+            if (i <= 30) {
+                arrow.tick();
+                if (!fireball.isRemoved()) {
+                    fireball.tick();
+                }
+                if (mineFar < radius + 1) {
+                    mine.tick();
+                    mineFar = mine.position().distanceTo(bubble.position());
+                }
+                lifted[0] = Math.max(lifted[0], spider.getDeltaMovement().y);           // de lado las empuja el zombi; hacia arriba, solo la burbuja
+                lifted[1] = Math.max(lifted[1], cow.getDeltaMovement().y);
+            }
+            husk.tick();
+            top = Math.max(top, husk.getY() - ground);
+            if (i == 40) {
+                p.invulnerableTime = 0;
+                husk.doHurtTarget(p);
+                attacked = p.getHealth() < p.getMaxHealth();
+            }
+        }
+        double held = arrow.position().distanceTo(bubble.position());
+        boolean frozen = arrow.isAlive() && Math.abs(held - radius) < 0.3, burned = fireball.isRemoved(), fell = husk.getY() - ground < 0.3;
+        boolean safe = p.getHealth() == p.getMaxHealth();
+        for (int i = 0; i < 12 && !bubble.isRemoved(); i++) {
+            bubble.tickCount++;
+            bubble.tick();
+        }
+        boolean gone = bubble.isRemoved() && arrow.isRemoved();
+        // clic derecho: lejos, y la segunda sustituye a la primera
+        husk.discard();
+        shooter.discard();
+        spider.discard();                                                              // es enorme y taparía el tiro
+        cow.discard();
+        for (int side : new int[]{-9, 9}) {
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-2, -2, side), c.offset(2, 2, side))) {
+                level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        double[] far = new double[2];
+        String seen = "";
+        for (int i = 0; i < 2; i++) {
+            p.setYRot(i * 180);
+            p.getCooldowns().removeCooldown(gun.getItem());
+            item.tryFire(p, true);
+            var now = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity.class, new AABB(c).inflate(R + 2), Entity::isAlive);
+            seen += " [ven " + now.size() + ", quedan " + LongGunItem.getAmmo(gun) + "]";
+            far[i] = now.size() == 1 ? now.get(0).position().z - p.getZ() : 0;
+        }
+        clear(h, c, p);
+        h.assertTrue(control, "El control falla: la bala no llega ni sin burbuja");
+        h.assertTrue(Math.abs(bullet - radius) < 0.3 && safe, "La bala atraviesa la burbuja: " + bullet + " " + safe);
+        h.assertTrue(frozen && burned && gone, "Flecha o bola de fuego: " + held + " " + frozen + " " + burned + " " + gone);
+        h.assertTrue(mineFar >= radius + 1, "Para también las flechas de los jugadores: " + mineFar);
+        h.assertTrue(top > 1 && top < 2.2 && fell && !attacked, "El enemigo no flota y cae, o ataca: " + top + " " + fell + " " + attacked);
+        h.assertTrue(lifted[0] < 1.0E-6 && lifted[1] < 1.0E-6, "Levanta a un jefe o a una vaca: " + lifted[0] + " " + lifted[1]);
+        h.assertTrue(far[0] > 6 && far[1] < -6, "A distancia: " + far[0] + " " + far[1] + seen);
+        h.succeed();
+    }
+
     /** Rifle de Antimateria: el mismo daño con y sin armadura encantada, gasta la ampolla y se para en el primero que toca. */
     @GameTest(template = "empty", batch = "antimateria_1")
     public static void antimatterIgnoresArmor(GameTestHelper h) {

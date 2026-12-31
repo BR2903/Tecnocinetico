@@ -122,4 +122,4 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Parte 2 (2026-12-30): Astillero Sumergido, nodo obligatorio, cofres bloqueados, campanas de buceo, mapa y guía. Pendiente de que lo pruebe el usuario (dificultad, tamaño, cámara al nadar cerca).
 - [x] Parte 3 (adelantada): Tanque de Oxígeno, Carrete de Arrastre del arpón; pelea más difícil. Desde 2026-12-30 los dos se fabrican.
 - [x] Parte 4: Garra de la Draga (diseño A, guantelete). Falta que el usuario la pruebe en el juego.
-- **Receta del Rifle de Antimateria y de su ampolla**: al hacer la dimensión del tier 4 (quitarlos entonces de la lista de excepciones de `tools/check_recipes.py` y de "Aún no se puede fabricar" en los idiomas).
+- **Receta del Emisor de Vacío, del Rifle de Antimateria y de su munición**: al hacer la dimensión del tier 4 (quitarlos entonces de la lista de excepciones de `tools/check_recipes.py` y de "Aún no se puede fabricar" en los idiomas).

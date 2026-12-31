@@ -49,6 +49,7 @@ public final class CoreShots {
             end = block.getLocation();
         }
         end = WaterBallistics.stop(shooter.level(), from, end, heavy ? WaterBallistics.CANNON : WaterBallistics.BULLET);   // el agua protege
+        end = VoidBubbleEntity.stop(shooter.level(), shooter, from, end);                                                // burbuja del Emisor de Vacío
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(shooter.level(), shooter, from, end, new AABB(from, end).inflate(1.0D),
                 e -> e instanceof LivingEntity && e != shooter && !e.isSpectator()
                         && (com.bryanamaya.tecnocinetico.end.NetworkHack.hacked(shooter) ? !com.bryanamaya.tecnocinetico.end.NetworkHack.hacked(e) : !ally.isInstance(e) && !shooter.isAlliedTo(e)),

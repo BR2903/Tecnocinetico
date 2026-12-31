@@ -28,6 +28,7 @@ public final class WeaponMuzzles {
             case "rocket_launcher" -> new Vec3(8, 12.8, -13);
             case "arc_caster" -> new Vec3(8, 13.075, -12.65);
             case "minigun" -> new Vec3(8, 5.1, -12.5);
+            case "void_emitter" -> new Vec3(8, 12.4, -11.2);
             case "antimatter_rifle" -> new Vec3(8, 12.4, -15.7);
             case "gravity_shotgun" -> new Vec3(8, 12.2, -13);
             case "harpoon_gun" -> new Vec3(8, 12.8, -6.6);

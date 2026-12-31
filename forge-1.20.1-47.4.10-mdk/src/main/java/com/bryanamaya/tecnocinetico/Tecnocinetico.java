@@ -199,7 +199,7 @@ public class Tecnocinetico {
                         ModItems.SEMI_RIFLE.get(), ModItems.KINETIC_SMG.get(), ModItems.RAIL_RIFLE.get(), ModItems.ASSAULT_RIFLE.get(),
                         ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.REVOLVER.get(), ModItems.FLAMETHROWER.get(),
                         ModItems.LIGHT_MACHINE_GUN.get(), ModItems.KINETIC_SNIPER.get(), ModItems.ROCKET_LAUNCHER.get(),
-                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.HARPOON_GUN.get(), ModItems.GRAVITY_SHOTGUN.get(), ModItems.ANTIMATTER_RIFLE.get())) {
+                        ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.HARPOON_GUN.get(), ModItems.GRAVITY_SHOTGUN.get(), ModItems.ANTIMATTER_RIFLE.get(), ModItems.VOID_EMITTER.get())) {
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "modules"),
                             (stack, level, entity, seed) -> com.bryanamaya.tecnocinetico.item.custom.WeaponModule.localMask(stack));
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "reload"),
@@ -400,6 +400,7 @@ public class Tecnocinetico {
             event.registerEntityRenderer(ModEntities.SCRAP_ARROW.get(), com.bryanamaya.tecnocinetico.client.ScrapArrowRenderer::new);
             event.registerEntityRenderer(ModEntities.DREDGER.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerRenderer::new);
             event.registerEntityRenderer(ModEntities.DREDGER_SCRAP.get(), com.bryanamaya.tecnocinetico.entity.client.DredgerScrapRenderer::new);
+            event.registerEntityRenderer(ModEntities.VOID_BUBBLE.get(), com.bryanamaya.tecnocinetico.client.VoidBubbleRenderer::new);
             event.registerEntityRenderer(ModEntities.HARPOON.get(), com.bryanamaya.tecnocinetico.client.HarpoonRenderer::new);
             event.registerEntityRenderer(ModEntities.CORE_FIGHTER.get(), com.bryanamaya.tecnocinetico.entity.client.CoreFighterRenderer::new);
             event.registerEntityRenderer(ModEntities.SHIP_MISSILE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);

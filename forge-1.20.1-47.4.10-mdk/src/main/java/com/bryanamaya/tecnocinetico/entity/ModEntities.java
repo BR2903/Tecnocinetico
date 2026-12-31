@@ -187,6 +187,12 @@ public class ModEntities {
                     .updateInterval(10)
                     .build("harpoon"));
 
+    /** Burbuja del Emisor de Vacío (temporal: no se guarda). */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity>> VOID_BUBBLE =
+            ENTITY_TYPES.register("void_bubble", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.custom.VoidBubbleEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(8).updateInterval(20).build("void_bubble"));
+
     /** La Draga: jefe acuático opcional del Astillero Sumergido, y la chatarra que lanza. */
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity>> DREDGER =
             ENTITY_TYPES.register("dredger", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity::new, MobCategory.MONSTER)

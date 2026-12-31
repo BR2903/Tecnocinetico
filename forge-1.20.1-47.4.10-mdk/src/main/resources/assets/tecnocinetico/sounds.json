@@ -511,6 +511,18 @@
       }
     ]
   },
+  "item.gun.void_emit": {
+    "subtitle": "subtitles.tecnocinetico.gun.void_emit",
+    "sounds": [
+      "tecnocinetico:guns/void_emit"
+    ]
+  },
+  "item.gun.void_open": {
+    "subtitle": "subtitles.tecnocinetico.gun.void_open",
+    "sounds": [
+      "tecnocinetico:guns/void_open"
+    ]
+  },
   "item.gun.arc": {
     "subtitle": "subtitles.tecnocinetico.gun.arc",
     "sounds": [
