@@ -209,6 +209,15 @@ public class ModEntities {
                     .updateInterval(4)
                     .build("dredger_scrap"));
 
+    /** El Supresor (el último Warden) y las anclas que alimentan su escudo (temporales: las repone él). */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.SuppressorEntity>> SUPPRESSOR =
+            ENTITY_TYPES.register("suppressor", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.SuppressorEntity::new, MobCategory.MONSTER)
+                    .sized(3.2f, 6.4f).fireImmune().clientTrackingRange(16).updateInterval(1).build("suppressor"));
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.ContainmentAnchorEntity>> CONTAINMENT_ANCHOR =
+            ENTITY_TYPES.register("containment_anchor", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.boss.ContainmentAnchorEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.boss.ContainmentAnchorEntity::new, MobCategory.MISC)
+                    .sized(1.1f, 2.4f).noSave().fireImmune().clientTrackingRange(10).updateInterval(4).build("containment_anchor"));
+
     // Caza del Núcleo (nave de fin de juego) y su misil
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>> CORE_FIGHTER =
             ENTITY_TYPES.register("core_fighter", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity>of(com.bryanamaya.tecnocinetico.entity.ship.CoreFighterEntity::new, MobCategory.MISC)

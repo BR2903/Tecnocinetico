@@ -383,3 +383,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 - **Escopeta de Gravedad**: `python tools/gravity_shotgun_gen.py` (modelo, piezas, cartucho, anillo y `build/gravity_shotgun.png`); primera persona: `python tools/fp_preview.py gravity`. Sonido: `gravity_fire` en `sound_gen.py`.
 - **Rifle de Antimateria**: `python tools/antimatter_rifle_gen.py` (modelo, piezas, ampolla, fogonazo y `build/antimatter_rifle.png`); primera persona: `python tools/fp_preview.py antimatter`. Sonidos: `antimatter_fire` y `annihilation` en `sound_gen.py`.
 - **Emisor de Vacío**: `python tools/void_emitter_gen.py` (modelo, piezas, cápsula, piel de la burbuja y `build/void_emitter.png`); primera persona: `python tools/fp_preview.py void`. Sonidos: `void_emit` y `void_open` en `sound_gen.py`.
+
+## El Supresor (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`)
+- `python tools/suppressor_gen.py`: genera `SuppressorModel.java`, `ContainmentAnchorModel.java`, `SuppressorPose.java`, las texturas y brillos de los dos (128x128) y `build/supresor/comparativa.png`. El atlas va casi lleno: una pieza nueva debe usar un material compartido (`SHARED`) o repetir medidas.
+- `python tools/preview_suppressor.py --ataques`: `build/supresor/ataques.png`, cada ataque preparado y en el golpe.

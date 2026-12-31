@@ -251,3 +251,7 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 - Escopeta de Gravedad: `item/weapon/GravityShotgunItem` (cono, quién vuela, jefes), `effect/InertiaAnchorEffect.smashOnLanding` (golpe al tocar el suelo), `client/GravityRingParticle`, `client/fp/GravityShotgunFp`.
 - Rifle de Antimateria: `item/weapon/AntimatterRifleItem`, daño `WeaponDamage.ANTIMATTER` (etiquetas `bypasses_armor` y `bypasses_enchantments`), `client/AntimatterParticle`, `client/fp/AntimatterRifleFp`.
 - Emisor de Vacío: `item/weapon/VoidEmitterItem` (en él `aiming` significa "donde miro"; el clic derecho dispara en `PistolInputHandler`), `entity/custom/VoidBubbleEntity` (congela proyectiles, hace flotar; `CoreShots` llama a `stop` para las balas instantáneas: **un disparo instantáneo nuevo de un mob debe llamarlo también**), `client/VoidBubbleRenderer`, `client/fp/VoidEmitterFp`. "No puede atacar" es `DredgerClawItem.pin`; jefe o máquina anclada, `GravityShotgunItem.unmovable`.
+
+## El Supresor (el último Warden)
+- `entity/boss/SuppressorEntity` extiende `NetherBossEntity`. Con el huevo fija su arena donde aparece; la mina deberá llamar a `setAnchorSpots` antes del primer tick. La animación del cliente (apertura, peso del ataque, taladro, caída) está al final de la clase.
+- `entity/boss/ContainmentAnchorEntity`: no se guarda con el mundo; el jefe recuerda los sitios y las repone. `entity/boss/SuppressorPose` (duración, tick del golpe y poses) está **generado**: se cambia en `tools/suppressor_rig.py`.

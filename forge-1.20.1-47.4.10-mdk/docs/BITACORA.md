@@ -1594,3 +1594,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Flechas y objetos lanzados se quedan clavados en el aire y desaparecen con ella; cohetes, granadas y bolas de fuego se deshacen al entrar; las balas de las máquinas (`CoreShots`) se paran en la piel. Lo que disparan los jugadores pasa.
 - Los enemigos flotan 5 s sin poder atacar y caen; la misma burbuja no los levanta otra vez. Ni jefes, ni máquinas ancladas, ni animales. Los rayos y golpes de los jefes no se paran: solo proyectiles.
 - Prueba `voidBubbleStopsShots`. Material `nullite` nuevo en `gunkit.py`.
+
+## 2026-12-31 — Claude — El Supresor: modelo y combate (partes 1 y 2)
+- Jefe nuevo, el último Warden (plan completo en `PLAN_SUPRESOR.md`). Modelo según la lámina definitiva del usuario, con lo que pidió encima: escudo en el pecho, más alto y una venda ensangrentada en lugar de ojos.
+- **Escudo**: con él solo recibe el 12 % del daño. Cuatro anclas (`ContainmentAnchorEntity`); clic derecho gira el volante de la que late (3 vueltas), y con 3 desviadas a tiempo (40 s en solitario, 30 s en grupo; un cuarto menos en furia) la coraza se abre. Queda expuesto 12 s (9 en furia) recibiendo ×1,5 y luego vuelve a cerrarse.
+- **Ataques**: taladro (rompe la guardia del escudo de mano), zarpazo, Pulso de Eco (se esquiva desde más alto o saltándolo) y embestida. Bajo el 50 %: más rápido, encadena embestida y pulso, y rugido sónico que atraviesa paredes y armadura.
+- Aguante 2 sobre 1000 de vida (más por cada jugador). **Todavía sin botín, sin mina y sin forma de encontrarlo**: solo con el huevo, que coloca las anclas a su alrededor. Falta la grúa (parte 3).
+- Pruebas `suppressorShieldFallsWithThreeAnchors` y `suppressorAttacksHitWhoTheyShould`. Lo visual (animaciones, humo, brillo) lo tiene que confirmar el usuario.

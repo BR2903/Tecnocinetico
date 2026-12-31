@@ -51,6 +51,7 @@ ATTACKS = {
     T + 'ash_sentinel': {'disparo': 9.0},
     T + 'abyss_foundry': {'sobrecalentamiento': 32.0, 'bola de escoria': 18.0},
     T + 'slag_devourer': {'mordisco': 28.0, 'embestida': 26.0, 'emerge': 32.0, 'escupitajo': 18.0},
+    T + 'suppressor': {'taladro': 38.0, 'zarpazo': 28.0, 'pulso de eco': 30.0, 'embestida': 36.0},   # y el rugido: 14 sin contar la armadura
     'minecraft:piglin#nether': {'ráfaga de fusil': 10.0},
     T + 'data_specter': {'garras': 12.0, 'pulso': 9.0},
     T + 'end_relay_turret': {'disparo cargado': 8.0},
@@ -63,7 +64,7 @@ STAGE = {
         'swarm_body', 'swarm_wasp', 'hive_node', 'anchor', 'minecraft:zombie', 'minecraft:skeleton'],
     2: ['siege_spider', 'network_watcher', 'dredger', 'swarm_matriarch', 'minecraft:piglin#nether', 'minecraft:piglin_brute#nether',
         'minecraft:zombified_piglin#nether', 'minecraft:blaze#nether', 'minecraft:wither_skeleton#nether', 'slag_mite', 'ash_sentinel'],
-    3: ['abyss_foundry', 'slag_devourer', 'minecraft:enderman#end', 'minecraft:shulker#end', 'minecraft:endermite#end', 'data_specter',
+    3: ['abyss_foundry', 'slag_devourer', 'suppressor', 'minecraft:enderman#end', 'minecraft:shulker#end', 'minecraft:endermite#end', 'data_specter',
         'end_relay_turret', 'dragon'],
 }
 
