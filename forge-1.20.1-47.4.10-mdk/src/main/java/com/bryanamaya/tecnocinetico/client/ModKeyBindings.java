@@ -32,6 +32,9 @@ public final class ModKeyBindings {
     /** Habilidad del módulo de clase (Embestida, Escáner de Terreno). */
     public static final KeyMapping EXO_ABILITY = new KeyMapping("key.tecnocinetico.exo_ability", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.tecnocinetico");
+    /** Bioescáner: ver o no el estado de los compañeros. */
+    public static final KeyMapping BIO_PARTNERS = new KeyMapping("key.tecnocinetico.bio_partners", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.tecnocinetico");
     /** Campo de Sigilo (Explorador). */
     public static final KeyMapping EXO_STEALTH = new KeyMapping("key.tecnocinetico.exo_stealth", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.tecnocinetico");
@@ -66,6 +69,7 @@ public final class ModKeyBindings {
             event.register(OBJECTIVES);
             event.register(EXO_ABILITY);
             event.register(EXO_STEALTH);
+            event.register(BIO_PARTNERS);
             event.register(ARMOR_ABILITY);
         }
     }
@@ -108,6 +112,11 @@ public final class ModKeyBindings {
             }
             while (DASH.consumeClick()) {
                 DashClient.tryDash();
+            }
+            while (BIO_PARTNERS.consumeClick()) {
+                if (mc.player != null && mc.screen == null) {
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.BioPartnersPacket());
+                }
             }
             while (VISOR.consumeClick()) {
                 if (mc.player != null) {

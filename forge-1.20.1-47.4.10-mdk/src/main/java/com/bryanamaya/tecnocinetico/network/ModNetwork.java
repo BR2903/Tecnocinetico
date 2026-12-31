@@ -101,6 +101,11 @@ public final class ModNetwork {
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(19, LanceFirePacket.class, (m, b) -> b.writeBoolean(m.on()), b -> new LanceFirePacket(b.readBoolean()),
                 LanceFirePacket::handle, java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(33, BioScanPacket.class, (m, b) -> b.writeCollection(m.entries(), (o, e) -> e.encode(o)),
+                b -> new BioScanPacket(b.readList(com.bryanamaya.tecnocinetico.gear.BioScan.Entry::decode)), BioScanPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(34, BioPartnersPacket.class, (m, b) -> {}, b -> new BioPartnersPacket(), BioPartnersPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(13, DashPacket.class, (m, b) -> { b.writeFloat(m.dx()); b.writeFloat(m.dz()); },
                 b -> new DashPacket(b.readFloat(), b.readFloat()), DashPacket::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
@@ -383,6 +388,30 @@ public final class ModNetwork {
                 ServerPlayer p = ctx.get().getSender();
                 if (p != null) {
                     com.bryanamaya.tecnocinetico.gear.DashEvents.serverDash(p, msg.dx, msg.dz);
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: actitud y efectos de lo que hay alrededor (Bioescáner). */
+    public record BioScanPacket(java.util.List<com.bryanamaya.tecnocinetico.gear.BioScan.Entry> entries) {
+        public static void handle(BioScanPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.bryanamaya.tecnocinetico.client.BioScanClient.accept(msg.entries)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Cliente -> servidor: ver o no el estado de los compañeros con el Bioescáner. */
+    public record BioPartnersPacket() {
+        public static void handle(BioPartnersPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p != null) {
+                    Boolean on = com.bryanamaya.tecnocinetico.gear.BioScan.togglePartners(p);
+                    p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico."
+                            + (on == null ? "no_bio_scanner" : on ? "bio_partners_on" : "bio_partners_off")), true);
                 }
             });
             ctx.get().setPacketHandled(true);

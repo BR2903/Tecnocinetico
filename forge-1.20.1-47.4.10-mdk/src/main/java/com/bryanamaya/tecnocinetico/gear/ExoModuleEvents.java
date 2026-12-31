@@ -93,6 +93,7 @@ public final class ExoModuleEvents {
         if (p.tickCount % 20 == 0) {
             returnForeignModules(sp, g);
         }
+        BioScan.tick(sp);
         if (p.tickCount % 40 == 0 && !p.getAbilities().instabuild) {                     // Bioescáner: gasta su batería
             for (int slot : new int[]{TacticalGear.WRIST, TacticalGear.WRIST_RIGHT}) {
                 ItemStack s = g.active(p, slot);

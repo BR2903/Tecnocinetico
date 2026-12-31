@@ -227,6 +227,18 @@ public class TacticalGear {
                 && !(gadget.getItem() instanceof NetherGadgetItem && NetherGadgetItem.level(gadget) >= 3);
     }
 
+    /** Bioescáner: ¿mostrar también el estado de los otros jugadores? (tecla K). */
+    private boolean scanPartners = true;
+
+    public boolean scanPartners() {
+        return scanPartners;
+    }
+
+    public void setScanPartners(boolean on) {
+        scanPartners = on;
+        dirty = true;
+    }
+
     /** El visor se enciende/apaga como su ranura (tecla N o el botón del Equipo Táctico). */
     public boolean visorOn() {
         return enabled(FACE);
@@ -385,10 +397,12 @@ public class TacticalGear {
             }
         }
         tag.putByte("Enabled", bits);
+        tag.putBoolean("ScanPartners", scanPartners);
         return tag;
     }
 
     public void load(CompoundTag tag) {
+        scanPartners = !tag.contains("ScanPartners") || tag.getBoolean("ScanPartners");
         int savedSize = tag.contains("Size") ? tag.getInt("Size") : SIZE;
         if (savedSize == 10) {
             // formato antiguo (4 munición, 3 comida, cara, espalda, pies): se recolocan en las ranuras nuevas

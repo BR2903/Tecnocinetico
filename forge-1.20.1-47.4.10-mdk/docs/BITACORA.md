@@ -1638,3 +1638,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - GameTests nuevos: mide y aguanta un golpe de un millón sin moverse; 12 enemigos (todos los jefes menos el Dragón) lo eligen como objetivo.
 - Los jefes del Nether y la Draga ya no siguen apuntando al cadáver de un jugador si hay otro vivo cerca (prueba `dredgerWhirlScrapAndBite` ajustada).
 - `nightPatrols` falló una vez de tres (6 drones con tope de 5) sin causa confirmada: la cuenta incluye ahora drones por encima del límite de altura y, si se repite, el mensaje dice dónde estaban.
+
+## 2026-12-31 — Claude — El Bioescáner muestra todo el estado, también de los compañeros
+
+- Sobre cada criatura a 20 bloques: vida, actitud (te ataca, atacando, hostil, neutral, pacífico, tuyo, domesticado, hackeado) e iconos de sus efectos.
+- Al apuntar a una: ficha a la izquierda con nombre, vida, actitud (y a quién ataca), armadura, golpe, si es cría, duerme, arde o está congelada, y cada efecto con nivel y tiempo.
+- Compañeros (otros jugadores): lo mismo más el hambre. Tecla **K** para verlos o no; se guarda en el equipo (`ScanPartners`), encendido al principio. Apagado, el servidor no manda nada de ellos. Los invisibles no se leen.
+- `gear/BioScan` (servidor, cada 10 ticks, 24 criaturas como mucho) → `BioScanPacket` → `client/BioScanClient`. Tecla: `BioPartnersPacket`.
+- GameTests: `bioScannerReadsMoodAndEffects`, `bioScannerPartnerToggle`.
