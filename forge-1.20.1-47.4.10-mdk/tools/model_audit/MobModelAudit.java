@@ -68,7 +68,7 @@ public final class MobModelAudit {
     public static void main(String[] args) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
         if(args.length>1&&args[1].equals("--nether-only")){netherRemodel(Path.of(args[0]));return;}
-        ModelPart root = SiegeSpiderModel.createLayer().bakeRoot(); new SiegeSpiderModel(root);
+        ModelPart root = SiegeSpiderModel.createBodyLayer().bakeRoot(); new SiegeSpiderModel(root);
         check(root,"body/turret","body/reactor","body/missiles");
         float[][] anchors = {{8,-7,.45F},{8,0,0},{8,7,-.45F},{-8,-7,-.45F},{-8,0,0},{-8,7,.45F}};
         for (int i=0;i<6;i++) {

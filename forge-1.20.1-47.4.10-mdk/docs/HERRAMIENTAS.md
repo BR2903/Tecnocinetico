@@ -150,7 +150,8 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 - `python tools/ship_texture.py [preview.png]`: textura 128x128 + brillo del Caza del Núcleo (UV = texOffs de `CoreFighterModel`). La miniatura del objeto (`core_fighter`) la genera `weapons_gen.py` con las mismas piezas escaladas.
 
 ## siege_spider_texture.py
-- `python tools/siege_spider_texture.py [preview.png]`: Araña de Asedio (128x128 + brillos cian/rojo/blanco) y bloques de la arena (consola, barrera). Sonidos: `generate_siege()` de `sound_gen.py`.
+- `python tools/siege_spider_texture.py [preview.png]`: bloques de la arena de la Araña (consola, barrera).
+- `python tools/siege_gen.py`: Araña de Asedio (modelo Java, atlas y brillos) desde `siege_rig.py`; se detiene si las rodillas que calcula `SiegeSpiderEntity` no son las del modelo. `python tools/preview_siege.py` dibuja el reposo y las posturas de combate en `build/jefes/arana_poses.png`. Sonidos: `generate_siege()` de `sound_gen.py`.
 
 ## combat_armor_gen.py
 - `python tools/combat_armor_gen.py [preview.png]`: armaduras de combate Mk I-III (capas + iconos). El Impulsor de Esquiva y su célula: `weapons_gen.py`.

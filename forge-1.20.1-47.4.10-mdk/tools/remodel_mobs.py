@@ -6,13 +6,12 @@ import json
 from pathlib import Path
 from PIL import Image, ImageDraw
 from guardian_rig import ROOT, UV, Rig, java_parts, preview
-from mob_remodel_rigs import siege, swarm, wasp, hive, drone, turret, anchor, corrupted_spider, creeper
+from mob_remodel_rigs import swarm, wasp, hive, drone, turret, anchor, corrupted_spider, creeper
 from mob_humanoid_rigs import human, BASE_PARTS
 
 CLIENT=ROOT / "src/main/java/com/bryanamaya/tecnocinetico/entity/client"
 TEXTURES=ROOT / "src/main/resources/assets/tecnocinetico/textures/entity"
 MODELS={
-    "siege_spider":("SiegeSpiderModel","SiegeSpiderEntity","boss",siege,"createLayer"),
     "swarm_body":("SwarmBodyModel","SwarmBodyEntity","custom",swarm,"createBodyLayer"),
     "swarm_wasp":("SwarmWaspModel",None,None,wasp,"createLayer"),
     "hive_node":("HiveNodeModel","HiveNodeEntity","swarm",hive,"createLayer"),
@@ -148,7 +147,7 @@ def main():
             glow=TEXTURES/"remodel/swarm_wasp/guard_glow.png"
             (glow.parent/"glow.png").write_bytes(glow.read_bytes())
         else:
-            atlas(kind,"machine" if kind in {"siege_spider","drone","sentry_turret","anchor"} else "swarm",
+            atlas(kind,"machine" if kind in {"drone","sentry_turret","anchor"} else "swarm",
                   accent=(235,44,36))
             preview(rig,"remodel/"+kind)
     cr=creeper(); validate(cr); methods.append(layer_method("creeper",cr)); preview(cr,"remodel/corrupted_creeper")
@@ -178,7 +177,7 @@ public final class RemodeledMobLayers {
     (CLIENT/"RemodeledMobLayers.java").write_text(header+"\n".join(methods)+"}\n",encoding="utf-8")
     # Recursos nuevos en su carpeta: regenerar los scripts antiguos no deshace las geometrías ni sus atlas.
     for filename,ids in {
-        "SiegeSpiderRenderer.java":["siege_spider"],"DroneRenderer.java":["drone"],"AnchorRenderer.java":["anchor"],
+        "DroneRenderer.java":["drone"],"AnchorRenderer.java":["anchor"],
         "SentryTurretRenderer.java":["sentry_turret"],"HiveNodeRenderer.java":["hive_node"],
         "CorruptedSpiderRenderer.java":["corrupted_spider"],"CorruptedCreeperRenderer.java":["corrupted_creeper"],
         "SwarmWaspRenderer.java":["swarm_wasp/"],

@@ -1610,3 +1610,12 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Muerte**: el Capataz arrastra el cuerpo por el túnel y la reja se cierra. Vuelve a los **3 días de juego** (1 h); la arena se repara al despertarlo.
 - Dos cofres en el vestíbulo, cerrados hasta que caiga (solo se llenan una vez). El botín propio del jefe sigue pendiente (parte 5).
 - Pruebas `mineCraneStunsTheSuppressor`, `mineFuryCatwalkAndDeath`, `mineHatchNeedsTheModule`. Las pruebas encontraron que las vigas de metal no sujetan escaleras: el pozo salía cortado.
+
+## 2026-12-31 — Claude — Araña de Asedio rediseñada: la Viuda
+- Modelo nuevo desde cero (`tools/siege_rig.py`, `siege_gen.py`, `preview_siege.py`): patas finas muy arqueadas, abdomen grande con el reloj de arena, ocho ojos, colmillos y un cañón a cada lado de la cabeza (seis patas y dos cañones: ocho extremidades). Atlas propio con luces roja, amarilla (carga) y al rojo blanco (furia, con las juntas de las patas encendidas).
+- Mismos ataques, daños y puntos débiles, pero ahora se ven venir: se encabrita antes del pisotón, levanta el abdomen y el haz de arrastre sale de las hileras, los dos cañones disparan por turnos y las líneas del disparo cargado se cruzan donde va a pegar, los misiles salen del lanzador. La luz de una rodilla rota se apaga. Al morir encoge las patas. Las posturas entran y salen poco a poco.
+- Al andar, las patas ahora avanzan mientras están en el aire (antes las del lado derecho iban al revés).
+- Las rodillas están más altas (3,8 bloques): la caja de golpe pasa de 3,4 a 3,95 de alto para que se les pueda disparar. `siege_gen.py` comprueba que las rodillas del servidor y del modelo coincidan.
+- Retirados el rig y las texturas anteriores; huevo de aparición en negro y rojo.
+- Prueba `nullitePassiveDoesNotMove` corregida: el casco se rompía a mitad de los 600 golpes y a veces fallaba por azar.
+- Verificado con vistas previas, compilación y GameTests. Pendiente: que el usuario la pruebe en el juego; después, Vigía y Matriarca.

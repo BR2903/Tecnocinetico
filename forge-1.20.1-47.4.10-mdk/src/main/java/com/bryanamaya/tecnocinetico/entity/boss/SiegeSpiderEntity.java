@@ -52,7 +52,7 @@ import java.util.UUID;
 
 /**
  * Araña de Asedio: guardián de la Instalación de la IA (la IA ya no está en este mundo; esta máquina guarda lo que
- * dejó). Seis patas, torreta doble al frente, lanzamisiles en el lomo y núcleo de inercita detrás. Aparece al
+ * dejó). Viuda negra mecánica: seis patas, un cañón a cada lado de la cabeza y lanzamisiles sobre el abdomen. Aparece al
  * activar la Consola del Núcleo en la arena bajo la cámara del Núcleo.
  *
  * Fases (barra de jefe):
@@ -70,9 +70,12 @@ public class SiegeSpiderEntity extends Monster {
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SiegeSpiderEntity.class, EntityDataSerializers.BYTE);
     /** Patas rotas (bit i = pata i). */
     private static final EntityDataAccessor<Byte> LEGS = SynchedEntityData.defineId(SiegeSpiderEntity.class, EntityDataSerializers.BYTE);
-    /** Geometría de las patas (la misma que dibuja SiegeSpiderModel): {x del anclaje, z del anclaje, giro en Y}. */
-    public static final float[][] LEG_ANCHORS = {{8, -7, 0.45F}, {8, 0, 0.0F}, {8, 7, -0.45F}, {-8, -7, -0.45F}, {-8, 0, 0.0F}, {-8, 7, 0.45F}};
-    public static final float LEG_LIFT = 0.5F, MODEL_SCALE = 2.0F;
+    /** Geometría de las patas: {x del anclaje, z del anclaje, giro en Y}. tools/siege_gen.py comprueba que sea la del modelo. */
+    public static final float[][] LEG_ANCHORS = {{5.5F, -6.6F, 0.7330F}, {5.5F, -2.0F, 0.0F}, {5.5F, 2.6F, -0.7330F},
+            {-5.5F, -6.6F, -0.7330F}, {-5.5F, -2.0F, 0.0F}, {-5.5F, 2.6F, 0.7330F}};
+    /** Largo del muslo de las patas de delante, del medio y de detrás. */
+    private static final float[] LEG_FEMUR = {19, 17, 19};
+    public static final float LEG_LIFT = 0.9425F, LEG_Y = 9.0F, MODEL_SCALE = 2.0F;
     public static final int STUN_TICKS = 80;
     private static final DustParticleOptions BEAM = new DustParticleOptions(new Vector3f(1.0F, 0.22F, 0.16F), 1.2F);
     private static final UUID ENRAGE_SPEED = UUID.fromString("5b2a1e44-7c3d-4f8e-9a61-0d3c2b1e9f77");
@@ -129,10 +132,10 @@ public class SiegeSpiderEntity extends Monster {
     public Vec3 knee(int i) {
         float[] l = LEG_ANCHORS[i];
         float sign = l[0] > 0 ? 1 : -1;
-        double reach = 14 * Math.cos(LEG_LIFT);
+        double femur = LEG_FEMUR[i % 3], reach = femur * Math.cos(LEG_LIFT);
         double mx = l[0] + sign * reach * Math.cos(l[2]);
         double mz = l[1] - sign * reach * Math.sin(l[2]);
-        double my = 6 - 14 * Math.sin(LEG_LIFT) + (stunned() ? 6 : 0);
+        double my = LEG_Y - femur * Math.sin(LEG_LIFT) + (stunned() ? 6 : 0);
         double k = MODEL_SCALE / 16.0;
         double lx = -mx * k, lz = mz * k, h = (24 - my) * k;
         double th = Math.toRadians(180.0F - yBodyRot);
@@ -244,6 +247,9 @@ public class SiegeSpiderEntity extends Monster {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide) {
+            tickPoses();
+        }
         if (level().isClientSide && tickCount % 4 == 0) {                         // patas rotas: chispas en la rodilla
             for (int i = 0; i < 6; i++) {
                 if (legBroken(i)) {
@@ -351,9 +357,38 @@ public class SiegeSpiderEntity extends Monster {
 
     // ------------------------------------------------------------------ ataques
 
-    private Vec3 muzzle() {
-        Vec3 fwd = Vec3.directionFromRotation(0, getYHeadRot());
-        return position().add(0, 2.4, 0).add(fwd.scale(3.2));
+    /** Punto del modelo en el mundo, girado con el cuerpo: bloques hacia la derecha, arriba y adelante. */
+    private Vec3 bodyPoint(double right, double up, double forward) {
+        Vec3 fwd = Vec3.directionFromRotation(0, yBodyRot);
+        return position().add(fwd.x * forward - fwd.z * right, up, fwd.z * forward + fwd.x * right);
+    }
+
+    /** Boca del cañón derecho (0) o izquierdo (1). */
+    private Vec3 muzzle(int side) {
+        float yaw = yBodyRot + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(getYHeadRot() - yBodyRot), -50, 50);
+        return bodyPoint(side == 0 ? 0.75 : -0.75, 1.9, 1.1).add(Vec3.directionFromRotation(0, yaw).scale(1.95));
+    }
+
+    /** Punta de las hileras con el abdomen levantado: de ahí sale el haz de arrastre. */
+    private Vec3 spinnerets() {
+        return bodyPoint(0, 4.4, -2.4);
+    }
+
+    // ---- posturas en el cliente: cada modo entra y sale poco a poco
+    private final float[] poseNow = new float[5], poseOld = new float[5];
+
+    private void tickPoses() {
+        for (int m = 1; m < poseNow.length; m++) {
+            poseOld[m] = poseNow[m];
+            float step = m == 2 && mode() != 2 ? 0.5F : m == 4 ? 0.2F : 0.12F;               // el pisotón cae de golpe
+            poseNow[m] = net.minecraft.util.Mth.approach(poseNow[m], mode() == m ? 1 : 0, step);
+        }
+    }
+
+    /** Cuánto está puesta la postura de ese modo (0 a 1), para el modelo. */
+    public float poseAmount(int m, float partial) {
+        float v = net.minecraft.util.Mth.lerp(partial, poseOld[m], poseNow[m]);
+        return v * v * (3 - 2 * v);
     }
 
     private float cdScale() {
@@ -406,7 +441,6 @@ public class SiegeSpiderEntity extends Monster {
             getLookControl().setLookAt(t, 15.0F, 30.0F);
             double dist = distanceTo(t);
             boolean see = getSensing().hasLineOfSight(t);
-            Vec3 from = muzzle();
 
             // ---- acciones en curso (quieta mientras carga)
             if (stomp > 0) {
@@ -426,10 +460,14 @@ public class SiegeSpiderEntity extends Monster {
                     lockPoint = CoreShots.aimPoint(t);
                 }
                 if (charge % 2 == 0) {
-                    CoreShots.laser(SiegeSpiderEntity.this, from, lockPoint.add(lockPoint.subtract(from).normalize().scale(4)));
+                    for (int k = 0; k < 2; k++) {                                    // las dos líneas se cruzan donde va a pegar
+                        Vec3 from = muzzle(k);
+                        CoreShots.laser(SiegeSpiderEntity.this, from, lockPoint.add(lockPoint.subtract(from).normalize().scale(4)));
+                    }
                 }
                 if (charge >= 30) {
                     for (int k = 0; k < 2; k++) {
+                        Vec3 from = muzzle(k);
                         CoreShots.fire(SiegeSpiderEntity.this, from, lockPoint.subtract(from), 48, 18.0F, 0.0, SiegeSpiderEntity.class, true);
                     }
                     playSound(ModSounds.PISTOL_FIRE.get(), 3.0F, 0.4F);
@@ -443,7 +481,7 @@ public class SiegeSpiderEntity extends Monster {
                 getNavigation().stop();
                 pull++;
                 if (pull % 2 == 0 && level() instanceof ServerLevel server) {
-                    Vec3 to = t.position().add(0, t.getBbHeight() * 0.5, 0);
+                    Vec3 to = t.position().add(0, t.getBbHeight() * 0.5, 0), from = spinnerets();
                     com.bryanamaya.tecnocinetico.util.ParticleShapes.line(server, BEAM, from, to, (int) (to.distanceTo(from) * 2));   // un paquete, no uno por punto
                 }
                 if (pull >= 22) {
@@ -466,6 +504,7 @@ public class SiegeSpiderEntity extends Monster {
             }
             if (burstLeft > 0) {
                 if (--burstTimer <= 0) {
+                    Vec3 from = muzzle(burstLeft % 2);                               // un cañón y luego el otro
                     CoreShots.fire(SiegeSpiderEntity.this, from, CoreShots.aimPoint(t).subtract(from), 48, 4.0F, 3.5,
                             SiegeSpiderEntity.class, false);
                     playSound(ModSounds.PISTOL_FIRE.get(), 1.6F, 1.1F + random.nextFloat() * 0.2F);
@@ -506,7 +545,8 @@ public class SiegeSpiderEntity extends Monster {
             if (phase >= 3 && missileCd <= 0 && see) {
                 for (int k = 0; k < 4; k++) {
                     ShipMissileEntity m = new ShipMissileEntity(level(), SiegeSpiderEntity.this, t);
-                    m.setPos(getX() + (random.nextDouble() - 0.5) * 2, getY() + 3.6, getZ() + (random.nextDouble() - 0.5) * 2);
+                    Vec3 rack = bodyPoint((random.nextDouble() - 0.5) * 1.4, 4.2, -1.5 + (random.nextDouble() - 0.5));
+                    m.setPos(rack.x, rack.y, rack.z);
                     m.setDeltaMovement((random.nextDouble() - 0.5) * 0.6, 0.9 + random.nextDouble() * 0.3, (random.nextDouble() - 0.5) * 0.6);
                     level().addFreshEntity(m);
                 }

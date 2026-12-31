@@ -7,7 +7,7 @@ from render_zbuffer import render
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/"build/mob_remodel"
 ENTRIES=[
-    ("siege_spider","Araña de Asedio"),("drone","Dron del Núcleo"),("sentry_turret","Torreta Centinela"),
+    ("drone","Dron del Núcleo"),("sentry_turret","Torreta Centinela"),
     ("anchor","Anclador"),("swarm_body","Cuerpo de Enjambre"),("hive_node","Nodo de Colmena"),
     ("swarm_wasp/scout","Avispa exploradora"),("swarm_wasp/stinger","Avispa aguijón"),("swarm_wasp/guard","Avispa escolta"),
     ("corrupted_spider","Arañas de Lote"),("corrupted_creeper","Creeper de Lote"),

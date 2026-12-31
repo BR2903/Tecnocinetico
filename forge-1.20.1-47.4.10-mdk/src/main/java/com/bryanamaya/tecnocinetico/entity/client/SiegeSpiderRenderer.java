@@ -11,13 +11,13 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
-/** Araña de Asedio: modelo x2, sensor y núcleo que brillan (rojo en la fase 3, blanco al cargar un ataque). */
+/** Araña de Asedio: modelo x2 y luces rojas (al rojo blanco en la fase 3, con las juntas de las patas encendidas; amarillas al cargar un ataque). */
 public class SiegeSpiderRenderer extends MobRenderer<SiegeSpiderEntity, SiegeSpiderModel> {
 
-    private static final ResourceLocation TEXTURE = SwarmWaspRenderer.tex("remodel/siege_spider");
-    private static final RenderType GLOW = GlowMask.eyes(SwarmWaspRenderer.tex("remodel/siege_spider_glow"));
-    private static final RenderType GLOW_RAGE = GlowMask.eyes(SwarmWaspRenderer.tex("remodel/siege_spider_rage"));
-    private static final RenderType GLOW_CHARGE = GlowMask.eyes(SwarmWaspRenderer.tex("remodel/siege_spider_charge"));
+    private static final ResourceLocation TEXTURE = SwarmWaspRenderer.tex("siege_spider");
+    private static final RenderType GLOW = GlowMask.eyes(SwarmWaspRenderer.tex("siege_spider_glow"));
+    private static final RenderType GLOW_RAGE = GlowMask.eyes(SwarmWaspRenderer.tex("siege_spider_rage"));
+    private static final RenderType GLOW_CHARGE = GlowMask.eyes(SwarmWaspRenderer.tex("siege_spider_charge"));
 
     public SiegeSpiderRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new SiegeSpiderModel(ctx.bakeLayer(SiegeSpiderModel.LAYER)), 3.0F);

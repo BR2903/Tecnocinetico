@@ -81,6 +81,7 @@ public class NulliteGameTests {
         Vec3 at = p.position();
         int blocked = 0;
         for (int i = 0; i < 600; i++) {
+            wear(p);                                                             // nueva en cada golpe: el casco se rompe a los 407
             p.setHealth(p.getMaxHealth());
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().mobAttack(pig), 4);

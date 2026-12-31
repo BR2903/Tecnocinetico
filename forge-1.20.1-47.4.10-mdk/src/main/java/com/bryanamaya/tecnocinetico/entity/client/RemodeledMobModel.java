@@ -1,6 +1,5 @@
 package com.bryanamaya.tecnocinetico.entity.client;
 
-import com.bryanamaya.tecnocinetico.entity.boss.SiegeSpiderEntity;
 import com.bryanamaya.tecnocinetico.entity.custom.AnchorEntity;
 import com.bryanamaya.tecnocinetico.entity.custom.DroneEntity;
 import com.bryanamaya.tecnocinetico.entity.custom.SentryTurretEntity;
@@ -29,7 +28,6 @@ public class RemodeledMobModel<T extends Mob> extends HierarchicalModel<T> {
         root.getAllParts().forEach(ModelPart::resetPose);
         amount = Math.min(1, amount);
         switch (kind) {
-            case "siege_spider" -> siege((SiegeSpiderEntity) e, swing, amount, age, yaw, pitch);
             case "swarm_body" -> {
                 ModelPart body = root.getChild("body"), head = root.getChild("head");
                 head.yRot = yaw * Mth.DEG_TO_RAD; head.xRot = pitch * Mth.DEG_TO_RAD;
@@ -100,29 +98,5 @@ public class RemodeledMobModel<T extends Mob> extends HierarchicalModel<T> {
                 }
             }
         }
-    }
-
-    private void siege(SiegeSpiderEntity e, float swing, float amount, float age, float yaw, float pitch) {
-        ModelPart body = root.getChild("body"), turret = body.getChild("turret");
-        turret.yRot = yaw * Mth.DEG_TO_RAD; turret.xRot = Mth.clamp(pitch, -30, 30) * Mth.DEG_TO_RAD;
-        body.y += Mth.sin(age * .07F) * .3F;
-        for (int i = 0; i < 6; i++) {
-            boolean right = i < 3;
-            ModelPart leg = root.getChild("leg" + i), shin = leg.getChild("shin" + i);
-            float ph = swing * .5F + (i % 2 == (right ? 0 : 1) ? 0 : Mth.PI);
-            float lift = Math.max(0, Mth.sin(ph)) * .35F * amount;
-            leg.zRot += right ? -lift : lift; shin.zRot += right ? lift : -lift;
-            leg.yRot += Mth.cos(ph) * .25F * amount;
-            if (e.legBroken(i)) {
-                shin.zRot += (right ? .55F : -.55F) + Mth.sin(age * 1.7F + i) * .04F;
-                shin.xRot += .25F;
-            }
-            if (e.mode() == 2) leg.y += 2;
-            if (e.mode() == 4) { leg.y += 6; leg.zRot += right ? .45F : -.45F; shin.zRot += right ? -.2F : .2F; }
-        }
-        if (e.mode() == 1) turret.x += Mth.sin(age * 3.1F) * .25F;
-        if (e.mode() == 2) body.y += 2.5F;
-        if (e.mode() == 3) turret.xRot -= .15F + Mth.sin(age * 2) * .05F;
-        if (e.mode() == 4) { body.y += 6; turret.xRot += .35F; }
     }
 }

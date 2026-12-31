@@ -10,54 +10,6 @@ def panel(r, name, parent, at, size, rot=(0,0,0), material="armor"):
     return name
 
 
-def siege():
-    r = Rig(); r.part("body", "root", (0,8,0))
-    r.cube("body", "dark", (-7,-4,-9), (14,7,18))
-    for i, z in enumerate((-6,0,6)):
-        panel(r,f"dorsal{i}","body",(0,-6,z),(15-i,3,7),(.06*i,0,0))
-    for side in (-1,1):
-        panel(r,f"flank{side+1}","body",(side*7,-2,0),(3,7,18),(0,0,side*-.23))
-        for j in range(3):
-            panel(r,f"vent{side+1}_{j}","body",(side*8.5,-2,j*4-4),(1,3,2),material="copper")
-    r.part("missiles","body",(0,-9,5))
-    r.cube("missiles","armor",(-5,-3,-4),(10,5,8))
-    for x in (-3,0,3):
-        for z in (-2,2):
-            r.cube("missiles","dark",(x-1,-4,z-1),(2,1,2))
-            r.cube("missiles","glow",(x-.5,-4.3,z-.5),(1,1,1))
-    r.part("reactor","body",(0,-2,10))
-    r.cube("reactor","dark",(-4,-3,0),(8,6,2))
-    r.cube("reactor","glow",(-2,-2,1),(4,4,2))
-    for x in (-3,0,3): r.cube("reactor","copper",(x-.4,-3,3),(1,6,1))
-    r.part("turret","body",(0,-3,-9))
-    r.cube("turret","armor",(-5,-4,-7),(10,7,8))
-    panel(r,"visor","turret",(0,-2,-8),(6,3,2),material="dark")
-    r.cube("visor","glow",(-2,-.5,-1.6),(4,1,1))
-    for i,side in enumerate((-1,1)):
-        panel(r,f"mantlet{i}","turret",(side*5,-1,-3),(2,6,7),(0,0,side*.18))
-        r.part(f"gun{i}","turret",(side*3,-1,-6))
-        r.cube(f"gun{i}","dark",(-1,-1,-15),(2,2,15))
-        for z in (-12,-6): r.cube(f"gun{i}","copper",(-1.5,-1.5,z),(3,3,1))
-        r.cube(f"gun{i}","ceramic",(-1.5,-1.5,-16),(3,3,2))
-    # Anclajes, longitud y elevación EXACTOS de SiegeSpiderEntity: las seis rodillas siguen en el mismo sitio.
-    anchors = [(8,-7,.45),(8,0,0),(8,7,-.45),(-8,-7,-.45),(-8,0,0),(-8,7,.45)]
-    for i,(x,z,yaw) in enumerate(anchors):
-        side = 1 if x>0 else -1
-        leg=r.part(f"leg{i}","root",(x,6,z),(0,yaw,-side*.5))
-        r.cube(leg,"dark",(0 if side>0 else -14,-1,-1),(14,2,2))
-        r.cube(leg,"armor",(1 if side>0 else -12,-2.5,-2),(11,1.5,4))
-        r.cube(leg,"copper",(2 if side>0 else -10,1,-.5),(8,1,1))
-        shin=r.part(f"shin{i}",leg,(side*14,0,0),(0,0,side*.5))
-        r.cube(shin,"copper",(-2,-2,-2),(4,4,4))
-        r.cube(shin,"glow",(-1,-1,-2.6),(2,2,1))
-        r.cube(shin,"dark",(-1,0,-1),(2,25,2))
-        panel(r,f"shinArmor{i}",shin,(0,12,-1.7),(4,15,2),(.08,0,0))
-        r.cube(shin,"copper",(-1.5,18,-1.5),(3,2,3))
-        r.cube(shin,"armor",(-3,23,-3),(6,2,6))
-        for dx in (-2,1): r.cube(shin,"ceramic",(dx,23,-5),(1,2,3))
-    return r
-
-
 def swarm():
     r=Rig(); r.part("body","root",(0,13,0))
     r.cube("body","fiber",(-4,-3,-6),(8,6,13))
