@@ -1645,5 +1645,5 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Al apuntar a una: ficha a la izquierda con nombre, vida, actitud (y a quién ataca), armadura, golpe, si es cría, duerme, arde o está congelada, y cada efecto con nivel y tiempo.
 - Compañeros (otros jugadores): lo mismo más el hambre. Tecla **K** para verlos o no; se guarda en el equipo (`ScanPartners`), encendido al principio. Apagado, el servidor no manda nada de ellos. Los invisibles no se leen.
 - `gear/BioScan` (servidor, cada 10 ticks, 24 criaturas como mucho) → `BioScanPacket` → `client/BioScanClient`. Tecla: `BioPartnersPacket`.
-- Al usuario le gustó; pidió subirlo un poco: lo de encima de la cabeza va 0,3 bloques más arriba.
+- Al usuario le gustó; pidió subir la ficha de la izquierda (tapaba el escudo): eligió la opción C, que empieza al 12 % de la altura de la pantalla. Lo de encima de la cabeza se queda a 0,55 bloques.
 - GameTests: `bioScannerReadsMoodAndEffects`, `bioScannerPartnerToggle`.

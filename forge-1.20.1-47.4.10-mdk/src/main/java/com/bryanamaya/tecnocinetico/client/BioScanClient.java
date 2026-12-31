@@ -114,7 +114,7 @@ public final class BioScanClient {
         PoseStack ps = event.getPoseStack();
         MultiBufferSource buffers = event.getMultiBufferSource();
         ps.pushPose();
-        ps.translate(0, e.getBbHeight() + (e instanceof Player || e.hasCustomName() ? 1.2 : 0.85), 0);   // por encima del nombre
+        ps.translate(0, e.getBbHeight() + (e instanceof Player || e.hasCustomName() ? 0.9 : 0.55), 0);   // por encima del nombre
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         ps.scale(-0.025F, -0.025F, 0.025F);
         Matrix4f m = ps.last().pose();
@@ -189,7 +189,7 @@ public final class BioScanClient {
             w = Math.max(w, font.width(l.text) + (l.icon == null ? 0 : 12));
         }
         w = Math.max(90, w);
-        int h = 12 + 15 + lines.size() * 11, x = 8, y = Math.max(4, event.getWindow().getGuiScaledHeight() / 2 - h / 2);
+        int h = 12 + 15 + lines.size() * 11, x = 8, y = Math.round(event.getWindow().getGuiScaledHeight() * 0.12F);   // alto: no tapa el escudo
         GuiGraphics g = event.getGuiGraphics();
         g.fill(x - 4, y - 4, x + w + 4, y + h, 0xB0101214);
         g.fill(x - 4, y - 4, x - 3, y + h, 0xFF7A7F86);
