@@ -1666,3 +1666,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Pausa entre ataques 1 / 0,7 / 0,4 s según la fase (antes 2,1 / 1,7 / 1,3); avisos algo más cortos; ráfagas de 4 / 5 / 6 disparos (antes 3 / 3 / 4) y más seguidas.
 - Vuela a unos 9 bloques (antes 12), más rápido y rodeando al jugador; tras caer ataca antes. No cambian vida, daño de los otros ataques ni la pausa con el ojo cerrado.
 - GameTest nuevo: `watcherDives`.
+
+## 2026-12-31 — Claude — Matriarca del Enjambre rediseñada: La Nodriza
+
+- El usuario descartó una primera ronda de insectos (Reina, Mantis, Incubadora) y eligió La Nodriza entre Rata, Hidra y Nodriza.
+- Modelo nuevo de 184 cubos, unos 6 bloques de ancho y de alto: anda sobre los puños, echa el cuerpo atrás antes de embestir, levanta los dos brazos y golpea el suelo (las tres zonas de siempre), y cae de rodillas al morir.
+- Seis cápsulas en la espalda, tantas como crías puede tener: cada cría fuera deja una vacía. Sueltan vapor antes de cada oleada y las crías salen por detrás.
+- Caja de golpes 3,8×5 (antes 2,6 de alto). Vida, daño, tiempos y botín no cambian.
+- Quitados el modelo viejo y sus generadores (`OverworldGuardianModel/Renderer`, `guardian_model.java.template`, `overworld_guardians_gen.py`, que además reescribía textos viejos).

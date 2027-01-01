@@ -76,7 +76,7 @@ public final class MobModelAudit {
         check(root,"body/core","head","front_right","front_left","mid_right","mid_left","rear_right","rear_left");
         root=SwarmWaspModel.createLayer().bakeRoot(); new SwarmWaspModel<>(root);
         root=NetworkWatcherModel.createBodyLayer().bakeRoot(); new NetworkWatcherModel(root); check(root,"body/capacitor0","body/capacitor1","body/stump0","body/eye/lid0","body/rotor/ring");
-        root=OverworldGuardianModel.matriarchLayer().bakeRoot(); new OverworldGuardianModel(root); check(root,"body/abdomen","body/head/jaw0","body/head/jaw1");
+        root=SwarmMatriarchModel.createBodyLayer().bakeRoot(); new SwarmMatriarchModel(root); check(root,"body/upper/arm0/fore0","body/upper/torso/brood5","leg1/shin1");
         System.out.println("JEFES DEL OVERWORLD CORRECTOS");
         check(root,"body/wing_left_front","body/wing_right_front","body/wing_left_back","body/wing_right_back",
                 "body/head/scoutSensor","body/guard0","body/guard2","body/abdomen");

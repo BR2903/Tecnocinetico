@@ -72,6 +72,10 @@ public class OverworldGuardianEntity extends Monster {
     }
 
     public boolean isWatcher() { return getType() == ModEntities.NETWORK_WATCHER.get(); }
+    /** Matriarca: modos propios para el dibujo (embistiendo y bajando los puños) y crías fuera (cápsulas vacías en la espalda). */
+    private static final int MODE_RUSH = 8, MODE_SLAM = 9;
+    private static final EntityDataAccessor<Byte> BROOD = SynchedEntityData.defineId(OverworldGuardianEntity.class, EntityDataSerializers.BYTE);
+    public int broodOut() { return entityData.get(BROOD); }
     public int mode() { return entityData.get(MODE); }
     public boolean capacitorBroken(int i) { return (entityData.get(BROKEN) & (1 << i)) != 0; }
     /** Le queda menos de la mitad de vida: parpadea. */
@@ -95,7 +99,7 @@ public class OverworldGuardianEntity extends Monster {
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
     @Override protected void defineSynchedData() {
-        super.defineSynchedData(); entityData.define(MODE, (byte) 0); entityData.define(BROKEN, (byte) 0);
+        super.defineSynchedData(); entityData.define(MODE, (byte) 0); entityData.define(BROKEN, (byte) 0); entityData.define(BROOD, (byte) 0);
     }
     @Override public void startSeenByPlayer(ServerPlayer p) { super.startSeenByPlayer(p); bar.addPlayer(p); }
     @Override public void stopSeenByPlayer(ServerPlayer p) { super.stopSeenByPlayer(p); bar.removePlayer(p); }
@@ -247,6 +251,7 @@ public class OverworldGuardianEntity extends Monster {
             else if (charge % 2 == 0) {
                 for (Vec3 p : bombardmentCenters()) ring(server, p, 5.5, ParticleTypes.ELECTRIC_SPARK);
             }
+            if (special && charge == preparation - 3) entityData.set(MODE, (byte) MODE_SLAM);   // los puños llegan al suelo con el impacto
             if (charge >= preparation) {
                 if (special) {
                     // Tres impactos simultáneos, cada uno marcado durante la preparación.
@@ -258,7 +263,7 @@ public class OverworldGuardianEntity extends Monster {
                 } else {
                     Vec3 dir = lock.subtract(position()).multiply(1, 0, 1).normalize();
                     setDeltaMovement(dir.scale(1.5).add(0, .1, 0));
-                    rushed.clear(); rushing = 14; charge = 0;
+                    rushed.clear(); rushing = 14; charge = 0; entityData.set(MODE, (byte) MODE_RUSH);
                 }
                 playSound(ModSounds.ANCHOR_STOMP.get(), 2.5F, .65F);
             }
@@ -426,14 +431,18 @@ public class OverworldGuardianEntity extends Monster {
 
     private void tickMinions(ServerLevel server) {
         minions.removeIf(id -> !(server.getEntity(id) instanceof MatriarchMinionEntity m) || !m.isAlive());
+        entityData.set(BROOD, (byte) minions.size());
         if (--summonCooldown > 0) {
-            if (summonCooldown <= 20 && summonCooldown % 4 == 0)
-                ring(server, position(), 4, ParticleTypes.ELECTRIC_SPARK);
+            if (summonCooldown <= 20 && summonCooldown % 4 == 0) {     // aviso: las cápsulas de la espalda sueltan vapor
+                double a = Math.toRadians(yBodyRot);
+                server.sendParticles(ParticleTypes.CLOUD, getX() + Math.sin(a) * 1.8, getY() + 3.4, getZ() - Math.cos(a) * 1.8, 8, .8, .6, .8, .05);
+            }
             return;
         }
         int remaining = Math.min(phase() + 1, 6 - minions.size());
         for (int attempt = 0; attempt < 32 && remaining > 0; attempt++) {
-            double angle = attempt * Math.PI / 8 + random.nextDouble() * .2;
+            // salen por la espalda, donde están las cápsulas; si no hay sitio, cada vez más a los lados
+            double angle = Math.toRadians(yBodyRot - 90) + (attempt % 2 == 0 ? 1 : -1) * ((attempt + 1) / 2) * Math.PI / 8 + random.nextDouble() * .2;
             int x = (int) Math.floor(getX() + Math.cos(angle) * 4), z = (int) Math.floor(getZ() + Math.sin(angle) * 4);
             for (int dy : new int[]{0, 1, -1, 2, -2}) {
                 BlockPos p = new BlockPos(x, (int) Math.floor(getY()) + dy, z);
@@ -448,7 +457,7 @@ public class OverworldGuardianEntity extends Monster {
                 minion.finalizeSpawn(server, server.getCurrentDifficultyAt(p), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED, null, null);
                 minion.bind(this);
                 if (server.addFreshEntity(minion)) {
-                    minions.add(minion.getUUID()); remaining--;
+                    minions.add(minion.getUUID()); remaining--; entityData.set(BROOD, (byte) minions.size());
                     server.sendParticles(ParticleTypes.SMOKE, x + .5, p.getY() + .3, z + .5, 12, .3, .3, .3, .04);
                 }
                 break;
@@ -488,14 +497,15 @@ public class OverworldGuardianEntity extends Monster {
     }
     /** El ojo del Vigía está en el centro de la esfera. */
     @Override protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions size) {
-        return isWatcher() ? 1.7F : super.getStandingEyeHeight(pose, size);
+        return isWatcher() ? 1.7F : 4.5F;                                                 // la visera de la Matriarca
     }
 
     // ---- solo dibujo del Vigía (cliente): párpados, giro del anillo y fuerza con la que gira
     private float lids = 1, lidsOld = 1, spin, spinOld, power = 1, powerOld = 1, dive, diveOld;
     @Override public void tick() {
         super.tick();
-        if (!level().isClientSide || !isWatcher()) return;
+        if (!level().isClientSide) return;
+        if (!isWatcher()) { tickMatriarchPose(); return; }
         lidsOld = lids; spinOld = spin; powerOld = power; diveOld = dive;
         int m = mode();
         boolean off = m == 3 || isDeadOrDying();
@@ -509,6 +519,18 @@ public class OverworldGuardianEntity extends Monster {
             level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 0, .03, 0);
         }
     }
+    // ---- solo dibujo de la Matriarca (cliente): prepara la embestida, embiste, puños en alto y cae de rodillas
+    private final float[] pose = new float[4], poseOld = new float[4];
+    private void tickMatriarchPose() {
+        int m = mode();
+        for (int i = 0; i < pose.length; i++) {
+            poseOld[i] = pose[i];
+            boolean on = !isDeadOrDying() && (i == 0 ? m == 1 : i == 1 ? m == MODE_RUSH : i == 2 && m == 2) || i == 3 && isDeadOrDying();
+            float up = i == 1 ? .25F : i == 3 ? .08F : .1F, down = i == 2 ? .34F : .2F;
+            pose[i] = net.minecraft.util.Mth.approach(pose[i], on ? 1 : 0, on ? up : down);
+        }
+    }
+    public float matriarchPose(int i, float partial) { return net.minecraft.util.Mth.lerp(partial, poseOld[i], pose[i]); }
     public float watcherLids(float partial) { return net.minecraft.util.Mth.lerp(partial, lidsOld, lids); }
     public float watcherSpin(float partial) { return net.minecraft.util.Mth.lerp(partial, spinOld, spin); }
     public float watcherDive(float partial) { return net.minecraft.util.Mth.lerp(partial, diveOld, dive); }

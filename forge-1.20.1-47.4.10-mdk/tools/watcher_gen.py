@@ -18,7 +18,7 @@ SHARED = ('red', 'hot', 'glass', 'chrome', 'black', 'dark', 'cable', 'rust')
 MOVING = ('body', 'eye', 'radar', 'ring', 'nerve', 'lid0', 'lid1', 'gun0', 'gun1')
 
 
-def pack(rig):
+def pack(rig, SHARED=SHARED):
     cubes = list(dict.fromkeys(key(c) for p in rig.parts for c in p['cubes']))
     net = lambda w, h, d: (math.ceil(2 * (w + d)) + 1, math.ceil(h + d) + 1)
     specs = {k: net(*k[1:]) for k in cubes if k[0] not in SHARED}
@@ -29,7 +29,7 @@ def pack(rig):
     return {k: at[k[0] if k[0] in SHARED else k] for k in cubes}, {m: (*at[m], *specs[m]) for m in SHARED}
 
 
-def textures(uv, zones):
+def textures(uv, zones, name='network_watcher', pixel=pixel):
     base, glow = Image.new('RGBA', (128, 128)), {n: Image.new('RGBA', (128, 128)) for n in ('glow', 'rage', 'charge')}
 
     def put(mat, x, y, c):
@@ -48,7 +48,7 @@ def textures(uv, zones):
             for x in range(w):
                 put(m, u + x, v + y, pixel(m, x, y, 99, 99, rng))
     for k, (u, v) in uv.items():
-        if k[0] in SHARED:
+        if k[0] in zones:
             continue
         rng = random.Random(str(k))
         for a in faces(u, v, *k[1:]).values():
@@ -56,9 +56,9 @@ def textures(uv, zones):
             for y in range(y0, y1):
                 for x in range(x0, x1):
                     put(k[0], x, y, pixel(k[0], x - x0, y - y0, x1 - x0, y1 - y0, rng))
-    base.save(TEX / 'network_watcher.png')
+    base.save(TEX / f'{name}.png')
     for n, im in glow.items():
-        im.save(TEX / f'network_watcher_{n}.png')
+        im.save(TEX / f'{name}_{n}.png')
 
 
 def check_server():

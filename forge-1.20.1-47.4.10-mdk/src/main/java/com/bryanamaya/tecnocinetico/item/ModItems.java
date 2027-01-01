@@ -837,7 +837,7 @@ public class ModItems {
     public static final RegistryObject<Item> NETWORK_WATCHER_SPAWN_EGG = ITEMS.register("network_watcher_spawn_egg",
             () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.entity.ModEntities.NETWORK_WATCHER, 0xCECCC2, 0xB02822, new Item.Properties()));
     public static final RegistryObject<Item> SWARM_MATRIARCH_SPAWN_EGG = ITEMS.register("swarm_matriarch_spawn_egg",
-            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.entity.ModEntities.SWARM_MATRIARCH, 0x3B4E44, 0x73EB96, new Item.Properties()));
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.bryanamaya.tecnocinetico.entity.ModEntities.SWARM_MATRIARCH, 0x96ACA0, 0xC4781E, new Item.Properties()));
 
     // ---- Mobs vanilla modificados (Nether/End) con huevo propio: conservan sus mejoras en cualquier dimensión
     public static final RegistryObject<Item> NETHER_PIGLIN_EGG = ITEMS.register("nether_piglin_egg",

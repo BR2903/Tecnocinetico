@@ -1502,7 +1502,7 @@
   "advancements.tecnocinetico.guide.matriarch.title": "Swarm Matriarch",
   "advancements.tecnocinetico.guide.matriarch.description": "Defeat the Matriarch and get the Adaptive Flight Core.",
   "guide.tecnocinetico.matriarch.where": "In the Swarm Laboratory, deep underground in the Deep Installation (in a normal world: the Deep Dark, under mountains): activate its Foreman Console.",
-  "guide.tecnocinetico.matriarch.use": "No weak spots and it releases broods. Bring your best gear.",
+  "guide.tecnocinetico.matriarch.use": "No weak spots. It carries up to 6 broodlings in the capsules on its back and releases them behind it: each empty capsule is a loose broodling. If it leans back, it is about to charge: step aside. If it raises both arms, it slams the ground: leave the circles.",
   "advancements.tecnocinetico.guide.dredger.title": "The Dredger",
   "advancements.tecnocinetico.guide.dredger.description": "Defeat the Dredger and get the Pressure Hull.",
   "guide.tecnocinetico.dredger.where": "At the Sunken Shipyard, on the sea floor (in a normal world: oceans): a yellow crane rises above the water. Dive into the operator's cabin and activate its Foreman Console.",

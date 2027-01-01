@@ -157,6 +157,7 @@ public class GuardianGameTests {
             var brood = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.boss.MatriarchMinionEntity.class,
                     new AABB(p).inflate(30), m -> mother.ownsMinion(m.getUUID()));
             h.assertTrue(!brood.isEmpty() && brood.size() <= 6, "La Matriarca no invocó crías o excedió el límite");
+            h.assertTrue(mother.broodOut() == brood.size(), "Las cápsulas vacías no coinciden con las crías: " + mother.broodOut() + " / " + brood.size());
             var child = brood.get(0);
             h.assertTrue(child.isAlliedTo(mother) && mother.isAlliedTo(child), "Las crías no reconocen a su madre como aliada");
             h.assertFalse(child.hurt(level.damageSources().mobAttack(mother), 100), "La madre puede matar a sus crías");
