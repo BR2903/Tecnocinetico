@@ -244,6 +244,9 @@ public class Tier2ArmorItem extends ArmorItem {
                                                                                     net.minecraft.world.entity.EquipmentSlot slot,
                                                                                     net.minecraft.client.model.HumanoidModel<?> original) {
                 var m = com.bryanamaya.tecnocinetico.client.Armor3DModels.get(kind.id, slot);
+                if (m != null && slot == net.minecraft.world.entity.EquipmentSlot.CHEST) {
+                    com.bryanamaya.tecnocinetico.client.Armor3DModels.fitBack(m, entity);
+                }
                 return m != null ? m : original;
             }
         });

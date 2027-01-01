@@ -166,6 +166,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - Apartado extra del inventario **inspirado en Techguns** (idea pedida por el usuario), pero con diseño, código y recursos propios. Munición, comida (se come sola) y gadgets con batería. Ideas para más gadgets: tanque de oxígeno, botas de impacto, escáner de minerales, paracaídas.
 - **Impulsor de Esquiva (usuario, 2026-11-10):** batería triplicada de 300 a **900**; conserva coste de 10 por esquiva (30 → 90 usos por carga), enfriamiento y recarga completa con su célula. Se aplica también a los impulsores existentes, conservando el desgaste consumido.
 - **Habilidades activables de armadura (usuario, 2026-12-29):** tecla Z, conjunto completo. Primera, Nulita: 15 s en los que ningún ataque hace efecto y te teletransporta (máx. 1 salto/s), **90 s** de enfriamiento (elegido por el usuario). Su pasiva del 15 % ya no te mueve ("más molesto que útil") y da +10 % de velocidad. Otras armaduras tendrán la suya con la misma tecla.
+- **Aspecto de la armadura de Nulita (usuario, 2026-12-31):** "Desfase": traje negro con placas de cristal que flotan sin tocarse y luz violeta en las juntas. Vio variantes más cargadas (tallada, cristalina, con reactor) y prefirió la sencilla: "Deja nomas la A normal".
 - **Impulsor de Nulita (usuario, 2026-12-29):** Impulsor de Esquiva + 4 nulita + perla de ender: sin batería, teletransporta 6 bloques, 1,5 s.
 
 

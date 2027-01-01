@@ -1682,3 +1682,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Al romperla suelta al jugador, cae aturdida 4 s (recibe +50 % de daño) y pasa 30 s con la reja rota sin poder agarrar.
 - Agacharse no saca; desconectarse, teletransportarse, morir o parar el servidor sí, sin perder al jefe.
 - GameTest nuevo: `matriarchGrabs`. Orden de ataques: embestida, golpe, secuestro, golpe.
+
+## 2026-12-31 — Claude — Armadura de Nulita rediseñada ("Desfase")
+- El usuario pidió remodelar la armadura del End. Eligió la propuesta A (placas de cristal flotantes sobre traje negro) y descartó tres variantes más recargadas.
+- `tools/nullite_armor_gen.py` (nuevo) sustituye al diseño de `armor3d_gen.py`: 80 cubos; la espinillera va con la bota y la cintura con el pantalón.
+- `Armor3DModels` admite cubos girados, luces que brillan a oscuras y piezas de espalda que se esconden con mochila. Los demás sets no cambian.
+- Sin cambios en estadísticas, habilidad ni receta. Sin ver en el juego.

@@ -130,6 +130,7 @@ Paquete raíz: `src/main/java/com/bryanamaya/tecnocinetico/`. Recursos: `src/mai
 
 ### Tier 2 (`item/armor/Tier2ArmorItem`, `Tier2ArmorEvents`)
 - Armaduras INERCITA / TACTICAL / EXO (enum `Kind` con su material). Bonos de set en `Tier2ArmorEvents` (daño, velocidad, carga del exoesqueleto en `getPersistentData`). Retroceso táctico: `Tier2ArmorItem.recoilMultiplier` (cliente).
+- `client/Armor3DModels`: cada cubo del JSON puede llevar `at` + `rot` (giro), `glow` (se dibuja a plena luz, `GlowingArmor`) y `back` (se esconde con mochila de exoesqueleto o gadget de espalda, `fitBack`).
 - `LongGunItem.Action` (BREAK, BOLT, PUMP, SEMI, AUTO). Recetas de prensa con `powered` en `block/entity/PressRecipes`.
 
 ### Tier 3 (`item/weapon/`, `block/entity/AssemblerRecipes`)
