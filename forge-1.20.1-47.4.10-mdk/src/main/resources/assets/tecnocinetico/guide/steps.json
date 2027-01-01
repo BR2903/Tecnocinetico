@@ -609,17 +609,6 @@
           ]
         },
         {
-          "id": "core_armor",
-          "icon": "tecnocinetico:core_chestplate",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:core_helmet",
-            "tecnocinetico:core_chestplate",
-            "tecnocinetico:core_leggings",
-            "tecnocinetico:core_boots"
-          ]
-        },
-        {
           "id": "drill",
           "icon": "tecnocinetico:combustion_drill",
           "recipe": true,

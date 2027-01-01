@@ -123,6 +123,7 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Parte 3 (adelantada): Tanque de Oxígeno, Carrete de Arrastre del arpón; pelea más difícil. Desde 2026-12-30 los dos se fabrican.
 - [x] Parte 4: Garra de la Draga (diseño A, guantelete). Falta que el usuario la pruebe en el juego.
 - **Receta del Emisor de Vacío, del Rifle de Antimateria y de su munición**: al hacer la dimensión del tier 4 (quitarlos entonces de la lista de excepciones de `tools/check_recipes.py` y de "Aún no se puede fabricar" en los idiomas).
+- **Receta de la armadura del Capataz** (`core_*`): con la dimensión del tier 5 (quitarla entonces de la lista de excepciones de `tools/check_recipes.py`, quitar la línea `no_recipe_yet` de `Tier2ArmorItem` y darle paso en la guía). Faltan por decidir las otras dos armaduras de tier 5.
 
 ## El Supresor (en curso, `docs/PLAN_SUPRESOR.md`)
 - [x] Parte 1: modelo. [x] Parte 2: jefe y ataques (falta que el usuario lo pruebe con el huevo).

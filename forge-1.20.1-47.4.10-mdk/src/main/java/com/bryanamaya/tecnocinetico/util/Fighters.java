@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.util;
 
 import com.bryanamaya.tecnocinetico.entity.custom.PracticeDummyEntity;
+import com.bryanamaya.tecnocinetico.item.armor.CapatazArmor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -35,14 +36,14 @@ public final class Fighters {
         return (int) level.players().stream().filter(p -> valid(p) && box.contains(p.position())).count() + dummies(level, box).size();
     }
 
-    /** El jugador válido más cercano; si no hay ninguno, el maniquí más cercano. */
+    /** El jugador válido más cercano (sin quien esté en tregua con la armadura del Capataz); si no hay ninguno, el maniquí más cercano. */
     @Nullable
     public static LivingEntity nearest(Mob seeker, double range, boolean mustSee) {
         LivingEntity best = null;
         double bestD = range * range;
         for (Player p : seeker.level().players()) {
             double d = p.distanceToSqr(seeker);
-            if (d < bestD && valid(p) && (!mustSee || seeker.getSensing().hasLineOfSight(p))) {
+            if (d < bestD && valid(p) && !CapatazArmor.truce(seeker, p) && (!mustSee || seeker.getSensing().hasLineOfSight(p))) {
                 best = p;
                 bestD = d;
             }

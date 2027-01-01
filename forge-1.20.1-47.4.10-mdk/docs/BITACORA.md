@@ -1700,3 +1700,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Traje antirradiación rediseñado
 - El usuario lo quería sencillo pero no tanto: eligió el clásico mejorado (visor grande, dos filtros, dosímetro, símbolo de radiación, bandas reflectantes, goma en manos y pies) sin las bombonas. `tools/hazmat_armor_gen.py` (nuevo) sustituye al diseño de `armor3d_gen.py`.
 - `tools/plate_armor.py` admite piezas colgadas de otra pieza y su vista previa ya gira los iconos como el juego. Protección y receta sin cambios. Sin ver en el juego.
+
+## 2027-01-01 — Claude — Armadura del Capataz: tier 5, Toma de control y diseño nuevo
+- El usuario pidió rehacerla ("suena importante pero solo es una armadura con titanio"). Pasa a tier 5 y se quitan sus 4 recetas del Ensamblador y su paso de la guía: solo creativo hasta que exista su dimensión.
+- Protección 5/10/8/5 y dureza 4,5 por pieza (la mayor del mod); escudo de 10 corazones (antes 4), que desaparece al quitársela; cada golpe quita como mucho un tercio de la vida.
+- Tregua con máquinas y Lote; golpear a uno, o a un jefe de la IA, la rompe hasta pasar 30 s sin golpearlos. Los jefes no la respetan.
+- Z, Toma de control: 8 enemigos, 20 bloques, 20 s, 90 s de enfriamiento; si no hay a quién controlar no se gasta. Los controlados se apagan sin botín ni experiencia. Los Lote controlados ya pueden herir a otros Lote (golpe cargado y clavos).
+- Diseño elegido tras varias rondas: ver DISENO. `tools/core_armor_gen.py` (nuevo) sustituye al de `armor3d_gen.py`; `plate_armor.py` admite en los objetos cuartos de vuelta también en el eje Y.
+- GameTests nuevos: `foremanTakesControlOfEight`, `foremanControlIsNotPhase`, `foremanTruceUntilYouHit`, `foremanShieldAndHitCap`. Sin ver en el juego.

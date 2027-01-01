@@ -38,8 +38,10 @@ import java.util.function.Supplier;
  *   que empuja a los enemigos) y la mitad de daño por caída.
  * Armaduras de combate (sin habilidades; resistencia y movilidad): Mk I (tier 1), Mk II (tier 2), Mk III (tier 3,
  * Ensamblador, materiales de las tres dimensiones); cada pieza da velocidad, vida y daño de ataque.
- * Tier 3 (Ensamblador; protección de netherita, una por dimensión):
- * - CORE (Overworld, Procesador del Núcleo): escudo de 4 corazones que se recarga tras 8 s sin recibir daño.
+ * Tier 5 (sin receta todavía):
+ * - CORE (armadura del Capataz): escudo de 10 corazones, límite de daño por golpe, tregua con sus máquinas y los Lote y
+ *   Toma de control con la tecla Z (ver {@link CapatazArmor}).
+ * Tier 3 (Ensamblador; protección de netherita):
  * - PIROXITE (Nether): inmune al fuego y la lava; quien te golpea cuerpo a cuerpo arde.
  * - NULLITE (End): 15 % de que un ataque no haga nada, +10 % de velocidad; los enderman no se enfadan; las perlas de
  *   ender no hacen daño. Tecla Z: Desfase (ver {@link ArmorAbilities}).
@@ -53,9 +55,10 @@ public class Tier2ArmorItem extends ArmorItem {
                 SoundEvents.ARMOR_EQUIP_LEATHER),
         EXO("exo", new int[]{3, 7, 6, 3}, 26, 2.0F, 0.05F, () -> Ingredient.of(ModItems.KINETIC_SERVO.get()),
                 SoundEvents.ARMOR_EQUIP_IRON),
-        // ---- tier 3 (Ensamblador de Armas): una por dimensión, protección de netherita
-        CORE("core", new int[]{3, 8, 6, 3}, 37, 3.0F, 0.1F, () -> Ingredient.of(ModItems.INERCITA_PLATE.get()),
+        // ---- tier 5 (sin receta hasta que exista su dimensión): la que más protege del mod
+        CORE("core", new int[]{5, 10, 8, 5}, 60, 4.5F, 0.2F, () -> Ingredient.of(ModItems.CORE_PROCESSOR.get()),
                 SoundEvents.ARMOR_EQUIP_NETHERITE),
+        // ---- tier 3 (Ensamblador de Armas): protección de netherita
         PIROXITE("piroxite", new int[]{3, 8, 6, 3}, 37, 3.0F, 0.1F, () -> Ingredient.of(ModItems.PIROXITE_INGOT.get()),
                 SoundEvents.ARMOR_EQUIP_NETHERITE),
         // Piroxita Abisal (Nether, mejora de la de piroxita con aleación de escoria): completa, inmune al calor del Nether
@@ -229,6 +232,12 @@ public class Tier2ArmorItem extends ArmorItem {
         if (kind == Kind.NULLITE) {
             tooltip.add(Component.translatable("tooltip.tecnocinetico.nullite_ability", Component.keybind("key.tecnocinetico.armor_ability"))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (kind == Kind.CORE) {
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.core_truce").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.core_ability", Component.keybind("key.tecnocinetico.armor_ability"))
+                    .withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.no_recipe_yet").withStyle(ChatFormatting.DARK_GRAY));
         }
         if (kind == Kind.PIROXITE) {
             tooltip.add(Component.translatable("tooltip.tecnocinetico.piroxite_heat").withStyle(ChatFormatting.GRAY));

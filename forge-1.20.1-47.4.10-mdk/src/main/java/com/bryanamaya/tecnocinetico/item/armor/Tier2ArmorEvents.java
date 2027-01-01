@@ -123,9 +123,6 @@ public final class Tier2ArmorEvents {
 
     // ------------------------------------------------------------------ tier 3
 
-    private static final String TAG_CORE_HURT = "TecnoCoreHurt";
-    public static final float CORE_SHIELD = 8.0F;
-
     /** Piroxita: inmune al fuego. Nulita: perlas sin daño (el desfase está en ArmorAbilities). (Antes de que el golpe cuente.) */
     @SubscribeEvent
     public static void onAttack(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
@@ -152,7 +149,7 @@ public final class Tier2ArmorEvents {
         }
     }
 
-    /** Piroxita: quien golpea cuerpo a cuerpo arde. Núcleo: apunta cuándo se recibió daño (para el escudo). */
+    /** Piroxita: quien golpea cuerpo a cuerpo arde. */
     @SubscribeEvent
     public static void onHurtT3(LivingHurtEvent event) {
         LivingEntity e = event.getEntity();
@@ -160,24 +157,6 @@ public final class Tier2ArmorEvents {
         if (src.getEntity() instanceof LivingEntity attacker && src.getDirectEntity() == attacker
                 && Tier2ArmorItem.hasPiroxiteSet(e)) {
             attacker.setSecondsOnFire(4);
-        }
-        if (e instanceof Player p) {
-            p.getPersistentData().putLong(TAG_CORE_HURT, p.level().getGameTime());
-        }
-    }
-
-    /** Núcleo: el escudo (absorción) se recarga 1 corazón por segundo tras 8 s sin recibir daño. */
-    private static void coreShield(Player p) {
-        if (!Tier2ArmorItem.hasFullSet(p, Kind.CORE)) {
-            return;
-        }
-        long since = p.level().getGameTime() - p.getPersistentData().getLong(TAG_CORE_HURT);
-        if (since >= 160 && p.getAbsorptionAmount() < CORE_SHIELD) {
-            boolean empty = p.getAbsorptionAmount() <= 0;
-            p.setAbsorptionAmount(Math.min(CORE_SHIELD, p.getAbsorptionAmount() + 2.0F));
-            if (empty) {
-                p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.4F, 1.8F);
-            }
         }
     }
 
@@ -188,9 +167,6 @@ public final class Tier2ArmorEvents {
             return;
         }
         Player p = event.player;
-        if (p.tickCount % 20 == 0) {
-            coreShield(p);
-        }
         if (Tier2ArmorItem.hasPiroxiteSet(p) && p.isOnFire()) {
             p.clearFire();
         }

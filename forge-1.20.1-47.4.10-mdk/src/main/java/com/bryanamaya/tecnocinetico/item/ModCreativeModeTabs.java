@@ -283,10 +283,6 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.COMBAT_MK3_CHESTPLATE.get());
                         out.accept(ModItems.COMBAT_MK3_LEGGINGS.get());
                         out.accept(ModItems.COMBAT_MK3_BOOTS.get());
-                        out.accept(ModItems.CORE_HELMET.get());
-                        out.accept(ModItems.CORE_CHESTPLATE.get());
-                        out.accept(ModItems.CORE_LEGGINGS.get());
-                        out.accept(ModItems.CORE_BOOTS.get());
                         out.accept(ModItems.PIROXITE_HELMET.get());
                         out.accept(ModItems.PIROXITE_CHESTPLATE.get());
                         out.accept(ModItems.PIROXITE_LEGGINGS.get());
@@ -299,6 +295,11 @@ public class ModCreativeModeTabs {
                         out.accept(ModItems.NULLITE_CHESTPLATE.get());
                         out.accept(ModItems.NULLITE_LEGGINGS.get());
                         out.accept(ModItems.NULLITE_BOOTS.get());
+                        // tier 5
+                        out.accept(ModItems.CORE_HELMET.get());
+                        out.accept(ModItems.CORE_CHESTPLATE.get());
+                        out.accept(ModItems.CORE_LEGGINGS.get());
+                        out.accept(ModItems.CORE_BOOTS.get());
                     })
                     .build());
 

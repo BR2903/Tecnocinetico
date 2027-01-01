@@ -89,13 +89,14 @@ def items(b, uv, name):
             f, t = list(c['xyz']), [a + s for a, s in zip(c['xyz'], c['size'])]
             ax = max(range(3), key=lambda k: abs(rot[k]))
             ang = rot[ax]
-            if ax == 2:                                                            # cuartos de vuelta = caja tumbada; queda el resto
+            if ax:                                                                 # cuartos de vuelta (ejes y, z) = caja tumbada; queda el resto
+                u, v = (0, 1) if ax == 2 else (2, 0)
                 ang = (ang + 180) % 360 - 180
                 while ang > 45.01:
-                    f[0], f[1], t[0], t[1] = -t[1], f[0], -f[1], t[0]
+                    f[u], f[v], t[u], t[v] = -t[v], f[u], -f[v], t[u]
                     ang -= 90
                 while ang < -45.01:
-                    f[0], f[1], t[0], t[1] = f[1], -t[0], t[1], -f[0]
+                    f[u], f[v], t[u], t[v] = f[v], -t[u], t[v], -f[u]
                     ang += 90
             f, t = [v - len(els) * .0023 for v in f], [v + len(els) * .0023 for v in t]      # sin caras en el mismo plano al redondear giros
             ang = max(-45, min(45, round(ang / 22.5) * 22.5))

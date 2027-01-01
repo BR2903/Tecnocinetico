@@ -28,7 +28,7 @@ import java.util.UUID;
 public class NulliteGameTests {
 
     /** Jugador sobre una plataforma en el aire, lejos de las otras pruebas. */
-    private static FakePlayer onPlatform(GameTestHelper h, String name, int height) {
+    static FakePlayer onPlatform(GameTestHelper h, String name, int height) {
         BlockPos c = h.absolutePos(BlockPos.ZERO).above(height);
         for (BlockPos b : BlockPos.betweenClosed(c.offset(-8, -1, -8), c.offset(8, 5, 8))) {
             h.getLevel().setBlock(b, b.getY() == c.getY() - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -59,7 +59,7 @@ public class NulliteGameTests {
         return p;
     }
 
-    private static void clear(GameTestHelper h, int height) {
+    static void clear(GameTestHelper h, int height) {
         BlockPos c = h.absolutePos(BlockPos.ZERO).above(height);
         for (BlockPos b : BlockPos.betweenClosed(c.offset(-8, -1, -8), c.offset(8, 5, 8))) {
             h.getLevel().setBlock(b, Blocks.AIR.defaultBlockState(), 2);

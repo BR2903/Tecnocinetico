@@ -509,18 +509,16 @@ public class AmmoGameTests {
         });
     }
 
-    /** Armaduras tier 3: el Ensamblador hace la coraza del Núcleo; la Piroxita completa anula el daño de la lava. */
+    /** Armaduras tier 3: el Ensamblador hace la coraza de Piroxita; la Piroxita completa anula el daño de la lava. */
     @GameTest(template = "empty")
     public static void tier3Armor(GameTestHelper helper) {
         var inv = new net.minecraftforge.items.ItemStackHandler(6);
-        inv.setStackInSlot(0, new ItemStack(ModItems.CORE_PROCESSOR.get()));
-        inv.setStackInSlot(1, new ItemStack(ModItems.INERCITA_PLATE.get(), 6));
-        inv.setStackInSlot(2, new ItemStack(ModItems.KINETIC_SERVO.get(), 2));
-        inv.setStackInSlot(3, new ItemStack(ModItems.PRECISION_MECHANISM.get(), 2));
-        inv.setStackInSlot(4, new ItemStack(ModItems.CINETRITE_INGOT.get(), 3));
-        inv.setStackInSlot(5, new ItemStack(ModItems.TITANIUM_INGOT.get(), 3));
+        inv.setStackInSlot(0, new ItemStack(ModItems.PIROXITE_INGOT.get(), 7));
+        inv.setStackInSlot(1, new ItemStack(ModItems.INERCITA_PLATE.get(), 2));
+        inv.setStackInSlot(2, new ItemStack(ModItems.KINETIC_SERVO.get(), 1));
+        inv.setStackInSlot(3, new ItemStack(ModItems.BALLISTIC_FABRIC.get(), 2));
         var r = com.bryanamaya.tecnocinetico.block.entity.AssemblerRecipes.find(inv, 6);
-        helper.assertTrue(r != null && r.output().is(ModItems.CORE_CHESTPLATE.get()), "El ensamblador no reconoce la coraza del Núcleo");
+        helper.assertTrue(r != null && r.output().is(ModItems.PIROXITE_CHESTPLATE.get()), "El ensamblador no reconoce la coraza de Piroxita");
 
         Player player = helper.makeMockPlayer();
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.PIROXITE_HELMET.get()));

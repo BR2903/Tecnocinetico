@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/core_armor",
+  "parent": "tecnocinetico:guide/tier3_weapon",
   "display": {
     "icon": {
       "item": "tecnocinetico:combustion_drill"

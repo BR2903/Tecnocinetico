@@ -1,5 +1,6 @@
 package com.bryanamaya.tecnocinetico.entity.corrupted;
 
+import com.bryanamaya.tecnocinetico.end.NetworkHack;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import com.bryanamaya.tecnocinetico.lore.CapatazAdaptation;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -201,11 +202,11 @@ public class CorruptedBrawlerEntity extends Monster implements CorruptedSkin {
 
     // ------------------------------------------------------------------ golpe cargado
 
-    /** Golpea a todo lo que tenga delante (no a otros Lotes). */
+    /** Golpea a todo lo que tenga delante (no a otros Lotes de su bando). */
     public void smash() {
         Vec3 look = Vec3.directionFromRotation(0, getYRot());
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3.0, 1.0, 3.0),
-                e -> e != this && e.isAlive() && !(e instanceof Mob m && CapatazAdaptation.isLote(m)))) {
+                e -> e != this && e.isAlive() && !(e instanceof Mob m && CapatazAdaptation.isLote(m) && NetworkHack.hacked(m) == NetworkHack.hacked(this)))) {
             Vec3 d = e.position().subtract(position()).multiply(1, 0, 1);
             if (d.length() > 3.4 + e.getBbWidth() / 2 || d.lengthSqr() > 0.01 && d.normalize().dot(look) < 0.4 || !hasLineOfSight(e)) {
                 continue;

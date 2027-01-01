@@ -166,7 +166,8 @@ public class HiveMind {
             scan();
         }
         if (target != null && (!target.isAlive() || target.isRemoved() || target.distanceToSqr(node) > GIVE_UP * GIVE_UP
-                || (target instanceof Player p && (p.isCreative() || p.isSpectator())))) {
+                || (target instanceof Player p && (p.isCreative() || p.isSpectator()))
+                || com.bryanamaya.tecnocinetico.item.armor.CapatazArmor.truce(node, target))) {
             target = null;
         }
         if (target == null) {

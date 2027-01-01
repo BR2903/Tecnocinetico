@@ -30,7 +30,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Vector3f;
@@ -49,16 +51,20 @@ import java.util.UUID;
  * <p>
  * Las máquinas con IA de objetivos (Cuerpo de Enjambre, Centinela de Ceniza, Anclador, Cría) se redirigen solas; las que
  * buscan jugadores a mano (torretas, avispas, Espectro) preguntan a {@link #target(Mob)} si están hackeadas.
+ * <p>
+ * La armadura del Capataz usa lo mismo ({@link #control}), también con los Lote; al acabar se apagan para siempre, sin botín.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class NetworkHack {
 
     public static final int RANGE = 16, CHANNEL = 20, DURATION = 300, COOLDOWN = 3600, RETARGET = 20;
     public static final double LEASH = 24.0D;
-    private static final String UNTIL = "TecnoHackedUntil", BY = "TecnoHackedBy", READY = "ReadyAt";
+    private static final String UNTIL = "TecnoHackedUntil", BY = "TecnoHackedBy", READY = "ReadyAt",
+            CONTROL = "TecnoControlled", OFF = "TecnoShutDown";
     public static final TagKey<EntityType<?>> HACKABLE = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "hackable"));
     private static final DustParticleOptions HACK = new DustParticleOptions(new Vector3f(0.49F, 0.85F, 0.38F), 0.8F);
+    private static final DustParticleOptions SIGNAL = new DustParticleOptions(new Vector3f(0.38F, 0.89F, 0.96F), 0.8F);
 
     /** Subidas en curso: jugador -> (id de la máquina, tick de inicio). */
     private record Job(int entity, long start) {}
@@ -198,14 +204,24 @@ public final class NetworkHack {
 
     /** Hackea la máquina: aliada {@link #DURATION} ticks, contorno visible y objetivo nuevo. */
     public static void hack(ServerLevel level, Mob mob, @Nullable Player by) {
-        mob.getPersistentData().putLong(UNTIL, level.getGameTime() + DURATION);
+        take(level, mob, by, DURATION, HACK);
+    }
+
+    /** Armadura del Capataz: igual que hackear, pero al acabar el tiempo se apaga. */
+    public static void control(ServerLevel level, Mob mob, Player by, int ticks) {
+        mob.getPersistentData().putBoolean(CONTROL, true);
+        take(level, mob, by, ticks, SIGNAL);
+    }
+
+    private static void take(ServerLevel level, Mob mob, @Nullable Player by, int ticks, DustParticleOptions dust) {
+        mob.getPersistentData().putLong(UNTIL, level.getGameTime() + ticks);
         if (by != null) {
             mob.getPersistentData().putUUID(BY, by.getUUID());
         }
         mob.setTarget(null);
-        mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, DURATION, 0, false, false));
+        mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false));
         Vec3 c = mob.getBoundingBox().getCenter();
-        level.sendParticles(HACK, c.x, c.y, c.z, 30, 0.5, 0.5, 0.5, 0.0);
+        level.sendParticles(dust, c.x, c.y, c.z, 30, 0.5, 0.5, 0.5, 0.0);
         level.sendParticles(ModParticles.KINETIC_SPARK.get(), c.x, c.y, c.z, 12, 0.3, 0.3, 0.3, 0.15);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.0F, 1.8F);
         mob.setTarget(target(mob));
@@ -218,6 +234,27 @@ public final class NetworkHack {
         Vec3 c = mob.getBoundingBox().getCenter();
         level.sendParticles(ModParticles.DATA_GLITCH.get(), c.x, c.y, c.z, 20, 0.4, 0.4, 0.4, 0.1);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.0F, 1.6F);
+        if (mob.getPersistentData().getBoolean(CONTROL)) {
+            mob.getPersistentData().remove(CONTROL);
+            mob.getPersistentData().putBoolean(OFF, true);
+            mob.setLastHurtByPlayer(null);
+            mob.kill();
+        }
+    }
+
+    /** Lo que se apaga solo no deja botín ni experiencia: si no, la armadura sería una granja. */
+    @SubscribeEvent
+    public static void shutDownDrops(LivingDropsEvent event) {
+        if (event.getEntity().getPersistentData().getBoolean(OFF)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void shutDownExperience(LivingExperienceDropEvent event) {
+        if (event.getEntity().getPersistentData().getBoolean(OFF)) {
+            event.setCanceled(true);
+        }
     }
 
     // ------------------------------------------------------------------ máquinas hackeadas
@@ -243,7 +280,7 @@ public final class NetworkHack {
         }
         if (mob.tickCount % 10 == 0) {
             Vec3 c = mob.getBoundingBox().getCenter();
-            level.sendParticles(HACK, c.x, c.y + mob.getBbHeight() * 0.3, c.z, 2, 0.3, 0.3, 0.3, 0.0);
+            level.sendParticles(mob.getPersistentData().getBoolean(CONTROL) ? SIGNAL : HACK, c.x, c.y + mob.getBbHeight() * 0.3, c.z, 2, 0.3, 0.3, 0.3, 0.0);
         }
     }
 

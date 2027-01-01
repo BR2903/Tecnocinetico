@@ -1,5 +1,6 @@
 package com.bryanamaya.tecnocinetico.entity.corrupted;
 
+import com.bryanamaya.tecnocinetico.end.NetworkHack;
 import com.bryanamaya.tecnocinetico.entity.ModEntities;
 import com.bryanamaya.tecnocinetico.lore.CapatazAdaptation;
 import net.minecraft.sounds.SoundEvent;
@@ -12,7 +13,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Clavo de la clavadora del Armazón: se ve venir y se puede esquivar. No se recoge y no hiere a otros Lotes. */
+/** Clavo de la clavadora del Armazón: se ve venir y se puede esquivar. No se recoge y no hiere a otros Lotes de su bando. */
 public class NailEntity extends AbstractArrow {
 
     public static final float SPEED = 2.2F;
@@ -31,7 +32,8 @@ public class NailEntity extends AbstractArrow {
 
     @Override
     protected boolean canHitEntity(Entity e) {
-        return super.canHitEntity(e) && !(e instanceof Mob m && CapatazAdaptation.isLote(m));
+        return super.canHitEntity(e) && !(e instanceof Mob m && CapatazAdaptation.isLote(m)
+                && NetworkHack.hacked(m) == (getOwner() != null && NetworkHack.hacked(getOwner())));
     }
 
     @Override

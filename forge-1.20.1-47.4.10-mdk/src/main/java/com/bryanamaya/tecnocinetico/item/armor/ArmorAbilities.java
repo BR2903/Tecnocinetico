@@ -35,23 +35,31 @@ import net.minecraftforge.network.PacketDistributor;
  * bloques (como mucho una vez cada {@link #JUMP_EVERY} ticks, a suelo firme y a la vista). Luego {@link #COOLDOWN} ticks
  * de enfriamiento. No protege del vacío, las caídas ni el fuego del suelo. <b>Pasiva</b>: {@link #PASSIVE} de que un
  * ataque no haga nada, sin moverte.
+ * <p><b>Capataz, Toma de control</b>: ver {@link CapatazArmor}. Mismo enfriamiento; sin nadie a quien controlar no se gasta.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class ArmorAbilities {
 
     public static final int ACTIVE = 300, COOLDOWN = 1_800, JUMP_EVERY = 20;
     public static final float PASSIVE = 0.15F;
-    private static final String UNTIL = "TecnoPhaseUntil", READY = "TecnoPhaseReady", JUMP = "TecnoPhaseJump";
+    private static final String UNTIL = "TecnoPhaseUntil", READY = "TecnoPhaseReady", JUMP = "TecnoPhaseJump",
+            CONTROL = "TecnoPhaseControl";
 
     private ArmorAbilities() {}
 
     /** ¿Lleva una armadura con habilidad de tecla? */
     public static boolean hasAbility(LivingEntity e) {
+        return nullite(e) || CapatazArmor.worn(e);
+    }
+
+    private static boolean nullite(LivingEntity e) {
         return Tier2ArmorItem.hasFullSet(e, Kind.NULLITE);
     }
 
+    /** ¿Está en Desfase? (Lo activado con otra armadura no vale al cambiarse a la de nulita.) */
     public static boolean active(Player p) {
-        return p.level().getGameTime() < p.getPersistentData().getLong(UNTIL) && hasAbility(p);
+        CompoundTag d = p.getPersistentData();
+        return p.level().getGameTime() < d.getLong(UNTIL) && !d.getBoolean(CONTROL) && nullite(p);
     }
 
     /** Pulsó la tecla. Devuelve si se activó. */
@@ -68,8 +76,18 @@ public final class ArmorAbilities {
             p.displayClientMessage(Component.translatable("message.tecnocinetico.armor_ability_wait", (d.getLong(READY) - now + 19) / 20), true);
             return false;
         }
-        d.putLong(UNTIL, now + ACTIVE);
-        d.putLong(READY, now + ACTIVE + COOLDOWN);
+        boolean control = CapatazArmor.worn(p);
+        if (control && CapatazArmor.takeControl(p) == 0) {
+            return false;
+        }
+        int time = control ? CapatazArmor.CONTROL : ACTIVE;
+        d.putLong(UNTIL, now + time);
+        d.putLong(READY, now + time + COOLDOWN);
+        d.putBoolean(CONTROL, control);
+        if (control) {
+            sync(p);
+            return true;
+        }
         d.remove(JUMP);
         p.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 60, 0.4, 0.8, 0.4, 0.12);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.6F);
@@ -86,7 +104,7 @@ public final class ArmorAbilities {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onAttack(LivingAttackEvent event) {
         LivingEntity e = event.getEntity();
-        if (!(e.level() instanceof ServerLevel server) || !isAttack(event.getSource()) || !hasAbility(e)) {
+        if (!(e.level() instanceof ServerLevel server) || !isAttack(event.getSource()) || !nullite(e)) {
             return;
         }
         if (e instanceof Player p && active(p)) {
@@ -160,7 +178,7 @@ public final class ArmorAbilities {
         if (p.level().getGameTime() >= d.getLong(UNTIL)) {
             d.remove(UNTIL);
             p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.6F);
-        } else if (hasAbility(p)) {
+        } else if (active(p)) {
             p.serverLevel().sendParticles(ParticleTypes.PORTAL, p.getX(), p.getY() + 0.9, p.getZ(), 5, 0.35, 0.6, 0.35, 0.3);
         }
     }
@@ -188,6 +206,7 @@ public final class ArmorAbilities {
             for (String k : new String[]{UNTIL, READY}) {
                 event.getEntity().getPersistentData().putLong(k, event.getOriginal().getPersistentData().getLong(k));
             }
+            event.getEntity().getPersistentData().putBoolean(CONTROL, event.getOriginal().getPersistentData().getBoolean(CONTROL));
         }
     }
 

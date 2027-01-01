@@ -342,32 +342,7 @@ def exo():
     return s
 
 
-def core():
-    pal = dict(white=(224, 228, 232), grey=(150, 156, 166), dark=(60, 64, 72), glow=(110, 235, 250), visor=(30, 90, 110), visor_hi=(190, 250, 255))
-    s = Set("core", pal, dict(white="plate", grey="plate", dark="plate", glow="glow", visor="visor"))
-    s.helmet_shell("white", 1.0)
-    s.add("head", "head", (-4.0, -6.0, -5.3), (8, 2, 1), "visor")
-    s.add("head", "head", (-4.6, -9.6, -0.5), (9, 1, 1), "glow")                       # halo
-    s.add("head", "head", (-5.3, -6.0, -2.0), (1, 2, 4), "grey")
-    s.add("head", "head", (4.3, -6.0, -2.0), (1, 2, 4), "grey")
-    s.torso("white", 1.0)
-    s.add("chest", "body", (-2.0, 2.0, -3.6), (4, 4, 1), "dark")                       # núcleo
-    s.add("chest", "body", (-1.0, 3.0, -4.2), (2, 2, 1), "glow")
-    s.add("chest", "body", (-4.0, 7.0, -3.2), (8, 1, 1), "grey")
-    s.add("chest", "body", (-2.5, 1.0, 3.2), (5, 7, 2), "grey")                        # generador del escudo
-    s.add("chest", "body", (-1.5, 2.0, 5.2), (3, 5, 1), "glow")
-    s.sleeves("white", 0.8)
-    s.add("chest", "right_arm", (-4.2, -3.0, -2.8), (5, 3, 6), "white")
-    s.add("chest", "right_arm", (-4.3, -1.0, -0.5), (1, 6, 1), "glow")                 # línea de energía
-    s.pants("grey", 0.5)
-    s.add("legs", "right_leg", (-2.4, 0.0, -2.8), (4, 6, 1), "white")
-    s.add("legs", "right_leg", (-2.6, 2.0, -0.5), (1, 6, 1), "glow")
-    s.boots("white", 1.0, 4)
-    s.add("feet", "right_leg", (-2.4, 11.0, -3.2), (5, 1, 6), "dark")
-    return s
-
-
-SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo, core]
+SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo]
 
 
 # =================================================================== salida y vista previa
@@ -498,11 +473,12 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
     hazmat_armor_gen.main(show=False)
+    core_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 
 
