@@ -317,7 +317,7 @@
   "subtitles.tecnocinetico.gun.singularity_pull": "Una singularidad succiona",
   "subtitles.tecnocinetico.gun.singularity_implode": "Una singularidad implosiona",
   "item.tecnocinetico.heavy_launcher": "Lanzamisiles Pesado",
-  "item.tecnocinetico.heavy_launcher.desc": "Mantén el clic 3 segundos para armar el Misil Nuclear y suelta: sube y cae donde miras. Onda de 25 bloques, cráter y radiación. Necesita cielo abierto. Aún no se puede fabricar.",
+  "item.tecnocinetico.heavy_launcher.desc": "Mantén el clic 3 segundos para armar el Misil Nuclear y suelta: sube y cae donde miras. Onda de 25 bloques que ignora la armadura, cráter y Radiación V. Necesita cielo abierto. Aún no se puede fabricar.",
   "item.tecnocinetico.nuclear_missile": "Misil Nuclear",
   "entity.tecnocinetico.nuclear_strike": "Ataque nuclear",
   "message.tecnocinetico.nuke.arming": "ARMANDO %s",

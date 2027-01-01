@@ -317,7 +317,7 @@
   "subtitles.tecnocinetico.gun.singularity_pull": "A singularity pulls",
   "subtitles.tecnocinetico.gun.singularity_implode": "A singularity implodes",
   "item.tecnocinetico.heavy_launcher": "Heavy Missile Launcher",
-  "item.tecnocinetico.heavy_launcher.desc": "Hold click for 3 seconds to arm the Nuclear Missile, then release: it climbs and falls where you look. 25-block blast, crater and radiation. Needs open sky. Not craftable yet.",
+  "item.tecnocinetico.heavy_launcher.desc": "Hold click for 3 seconds to arm the Nuclear Missile, then release: it climbs and falls where you look. 25-block blast that ignores armor, crater and Radiation V. Needs open sky. Not craftable yet.",
   "item.tecnocinetico.nuclear_missile": "Nuclear Missile",
   "entity.tecnocinetico.nuclear_strike": "Nuclear strike",
   "message.tecnocinetico.nuke.arming": "ARMING %s",

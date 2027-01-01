@@ -1,6 +1,7 @@
 """Lanzamisiles Pesado (tier 5), diseño "Silo portátil": cajón blindado con compuerta doble, ventana y tapa trasera de carga.
 
-  models/item/heavy_launcher.json                                              entero, con la compuerta abierta
+  models/item/heavy_launcher.json                                              vacío, con la compuerta abierta
+  models/item/heavy_launcher_loaded.json                                       con el misil dentro (predicado "loaded")
   models/item/fp/heavy_launcher_{frame,door_l,door_r,cap,missile,light}.json   piezas de primera persona (HeavyLauncherFp)
   models/item/nuclear_missile.json                                             Misil Nuclear (munición; también el que vuela y cae)
   textures/entity/nuclear_puff.png                                             nube de la explosión (NuclearStrikeRenderer)
@@ -98,14 +99,16 @@ def main():
     parts = {"frame": frame(), "door_l": door(-1, False), "door_r": door(1, False), "cap": cap(), "missile": missile(), "light": light()}
     for name, els in parts.items():
         gunkit.model(f"fp/{G}_{name}", els, {}, group=G)
-    gunkit.model(G, frame() + door(-1, True) + door(1, True) + cap() + missile() + light(), GUN_DISPLAY, group=G)
+    empty = frame() + door(-1, True) + door(1, True) + cap() + light()
+    gunkit.model(G, empty, GUN_DISPLAY, [{"predicate": {"tecnocinetico:loaded": 1}, "model": f"tecnocinetico:item/{G}_loaded"}], group=G)
+    gunkit.model(f"{G}_loaded", empty + missile(), GUN_DISPLAY, group=G)
     gunkit.model("nuclear_missile", missile(8, 8, -6, 1.9, 24), GUN_DISPLAY, group="nuclear_missile")
     gunkit.flush()
     puff()
     py = sys.executable
-    subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(A), "y-125;x14;z12", G], check=True)
+    subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(A), "y-125;x14;z12", G, f"{G}_loaded"], check=True)
     subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(A), "y-125;x14;z25", "nuclear_missile"], check=True)
-    subprocess.run([py, str(ROOT / "tools/render_model.py"), str(A), str(ROOT / "build/heavy_launcher.png"), f"{G}@gui", "nuclear_missile@gui"], check=True)
+    subprocess.run([py, str(ROOT / "tools/render_model.py"), str(A), str(ROOT / "build/heavy_launcher.png"), f"{G}@gui", f"{G}_loaded@gui", "nuclear_missile@gui"], check=True)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,8 @@ package com.bryanamaya.tecnocinetico.entity.custom;
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import com.bryanamaya.tecnocinetico.block.ModWorldBlocks;
 import com.bryanamaya.tecnocinetico.entity.ModEntities;
+import com.bryanamaya.tecnocinetico.effect.RadiationEvents;
+import com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem;
 import com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem;
 import com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage;
 import com.bryanamaya.tecnocinetico.rules.WeaponTerrain;
@@ -61,9 +63,9 @@ public class NuclearStrikeEntity extends Entity {
 
     public static final int ARMING = 0, INCOMING = 1, BLAST = 2, RISING = 3;
     public static final int FLIGHT = 110, FALL = 40, RISE = 50, FALLOUT = 1800, CLOUD = 320;
-    public static final double RADIUS = 25.0D, CORE = 9.0D, WAVE = 2.5D, CRATER = 13.0D, DEPTH = 7.0D, HOT = 20.0D;
+    public static final double RADIUS = 25.0D, CORE = 12.0D, WAVE = 2.5D, CRATER = 13.0D, DEPTH = 7.0D, HOT = 20.0D;
     /** Un jefe no pierde más de esta parte de su vida por misil. */
-    public static final float BOSS_CAP = 0.12F;
+    public static final float BOSS_CAP = 0.40F;
     private static final int DIG = 90, CLEAR = 14;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("tecnocinetico_nuke", Comparator.comparingLong(ChunkPos::toLong), 400);
 
@@ -244,6 +246,12 @@ public class NuclearStrikeEntity extends Entity {
         if (since >= 4) {
             dig(server);
         }
+        if (since % 20 == 0) {                                                          // a los jugadores los irradia RadiationEvents; a los jefes, solo la onda
+            for (LivingEntity t : server.getEntitiesOfClass(LivingEntity.class, new AABB(position(), position()).inflate(HOT),
+                    e -> e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy && !SingularityEntity.boss(e))) {
+                RadiationEvents.irradiate(t, falloutLevel(server, t.position()), 80, 0);
+            }
+        }
         if (since >= FALLOUT) {
             discard();
         }
@@ -258,7 +266,7 @@ public class NuclearStrikeEntity extends Entity {
             if (dist > reach || !struck.add(t.getUUID())) {
                 continue;
             }
-            double k = dist <= CORE ? 1 : 1 - 0.88 * (dist - CORE) / (RADIUS - CORE);
+            double k = dist <= CORE ? 1 : 1 - 0.8 * (dist - CORE) / (RADIUS - CORE);
             float seen = dist <= CORE ? 1 : Explosion.getSeenPercent(c, t);
             float dmg = (float) (damage * k * (0.4 + 0.6 * seen));
             if (SingularityEntity.boss(t)) {
@@ -267,6 +275,10 @@ public class NuclearStrikeEntity extends Entity {
             t.invulnerableTime = 0;
             if (t.hurt(WeaponDamage.nuclear(server, owner), dmg)) {
                 t.setSecondsOnFire(5);
+                if (t.isAlive()) {
+                    int suit = Tier2ArmorItem.hazmatPieces(t);
+                    RadiationEvents.irradiate(t, suit >= 4 ? 0 : 5 - suit, 200, 1);
+                }
                 double push = 1.9 * k * (1 - Mth.clamp(t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1));
                 Vec3 h = new Vec3(d.x, 0, d.z);
                 h = h.lengthSqr() < 1.0E-4 ? Vec3.ZERO : h.normalize().scale(push);
@@ -381,6 +393,18 @@ public class NuclearStrikeEntity extends Entity {
             }
         }
         return dose;
+    }
+
+    /** Nivel de Radiación en ese punto mientras dura la zona: V dentro del cráter, IV alrededor, 0 fuera. */
+    public static int falloutLevel(Level level, Vec3 at) {
+        int best = 0;
+        if (level instanceof ServerLevel server) {
+            for (NuclearStrikeEntity s : server.getEntitiesOfClass(NuclearStrikeEntity.class, new AABB(at, at).inflate(HOT), e -> e.state() == BLAST)) {
+                double d = s.position().distanceTo(at);
+                best = Math.max(best, d <= CRATER ? 5 : d < HOT ? 4 : 0);
+            }
+        }
+        return best;
     }
 
     // ------------------------------------------------------------------ entidad

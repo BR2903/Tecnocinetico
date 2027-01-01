@@ -1726,3 +1726,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - La carga del Rifle de Riel pasa a ser genérica en `LongGunItem`. Dejar de cargar ahora avisa al servidor (quita la marca).
 - Sonidos nuevos hechos con `sound_gen.py`: sirena, lanzamiento, caída y explosión.
 - GameTest nuevo: `nuclearMissileStrikes` (213 en total). Sin ver en el juego.
+
+## 2027-01-01 — Claude — Misil Nuclear más fuerte, ojiva solo si está cargado y mods de rendimiento
+- El usuario lo lanzó contra una Araña de Asedio y apenas le bajó: el tope por jefe (12 %) se recortaba además con su armadura. Ahora 40 %, ignora la armadura, y 600 de daño en el centro.
+- Radiación V (niveles IV y V nuevos en `RadiationEffect`), mareo y descomposición, en la onda y en la zona. El Lanzamisiles ya no dispara vacío en creativo.
+- Rendimiento: Embeddium 0.3.31, ImmediatelyFast 1.5.7, ModernFix 5.29.2 y FerriteCore 6.0.1 (Modrinth, SHA-512 comprobado) **solo en la instancia de pruebas**; al modpack cuando el usuario confirme que todo se ve igual. Descartados por estética o riesgo: Flerovium, Radium, Canary. Entity Culling y Noisium, para otra ronda.

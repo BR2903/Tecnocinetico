@@ -52,6 +52,12 @@ public class HeavyLauncherItem extends LongGunItem {
         return new Aim(hit, hit.getLocation().subtract(eye).horizontalDistance() < MIN_RANGE ? Problem.CLOSE : Problem.NONE);
     }
 
+    /** También en creativo hay que cargarlo (gratis): la ojiva solo se ve si de verdad está dentro. */
+    @Override
+    public boolean canFireNow(Player player, ItemStack gun) {
+        return getAmmo(gun) > 0 && super.canFireNow(player, gun);
+    }
+
     @Override
     public int fullCharge(ItemStack gun) {
         return ARM;
@@ -99,7 +105,12 @@ public class HeavyLauncherItem extends LongGunItem {
     @Override
     public void tryFire(ServerPlayer player, boolean aiming, float charge) {
         ItemStack gun = player.getMainHandItem();
-        if (gun.getItem() == this && (player.getAbilities().instabuild || getAmmo(gun) > 0)) {
+        if (gun.getItem() == this) {
+            if (getAmmo(gun) <= 0) {
+                NuclearStrikeEntity.cancel(player);
+                startReload(player, gun);
+                return;
+            }
             Problem problem = aim(player, gun).problem();
             if (charge < minCharge() || problem != Problem.NONE) {                       // no gasta el misil
                 NuclearStrikeEntity.cancel(player);
@@ -115,6 +126,9 @@ public class HeavyLauncherItem extends LongGunItem {
         BlockHitResult hit = aim(player, gun).hit();
         if (hit != null) {
             NuclearStrikeEntity.launch((ServerLevel) level, player, hit, WeaponEffects.muzzle(player, gun, aiming), damage(gun));
+            if (player.getAbilities().instabuild) {
+                setAmmo(gun, 0);
+            }
         }
     }
 }

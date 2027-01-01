@@ -207,6 +207,9 @@ public class Tecnocinetico {
                     ItemProperties.register(gun, ResourceLocation.fromNamespaceAndPath(MOD_ID, "reload"),
                             (stack, level, entity, seed) -> com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.isLoading(stack) ? 1.0F : 0.0F);
                 }
+                // Lanzamisiles Pesado: la ojiva solo se ve con el misil dentro
+                ItemProperties.register(ModItems.HEAVY_LAUNCHER.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "loaded"),
+                        (stack, level, entity, seed) -> com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(stack) > 0 ? 1.0F : 0.0F);
                 // Minigun: fotograma de giro de los cañones (0, 0.5, 1) mientras giran; más rápido a plena velocidad
                 ItemProperties.register(ModItems.MINIGUN.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "spin"),
                         (stack, level, entity, seed) -> {

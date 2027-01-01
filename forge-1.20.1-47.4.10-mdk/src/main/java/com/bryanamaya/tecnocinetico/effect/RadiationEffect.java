@@ -28,7 +28,9 @@ public class RadiationEffect extends MobEffect {
         return switch (amplifier) {
             case 0 -> 60;
             case 1 -> 35;
-            default -> 20;
+            case 2 -> 20;
+            case 3 -> 14;
+            default -> 10;                                                    // V: explosión nuclear
         };
     }
 

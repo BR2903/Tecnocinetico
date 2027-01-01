@@ -126,14 +126,29 @@ public final class RadiationEvents {
         return dose;
     }
 
+    /** Radiación de una explosión nuclear: nivel 1 a 5, con mareo y descomposición. Cada pieza del traje baja un nivel; entero, protege del todo. */
+    public static void irradiate(net.minecraft.world.entity.LivingEntity e, int level, int ticks, int wither) {
+        if (level <= 0) {
+            return;
+        }
+        e.addEffect(new MobEffectInstance(ModEffects.RADIATION.get(), ticks, level - 1, false, true, true));
+        e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, ticks + 60, 0, false, false, true));
+        e.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, ticks + 10, wither, false, false, true));   // +10: al renovarlo cada segundo no se salta su golpe
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         Player p = event.player;
         if (event.phase != TickEvent.Phase.END || p.level().isClientSide || p.tickCount % 20 != 0 || p.isCreative() || p.isSpectator()) {
             return;
         }
-        float dose = exposure(p);
         int suit = com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.hazmatPieces(p);
+        int nuclear = suit >= 4 ? 0 : com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.falloutLevel(p.level(), p.position()) - suit;
+        if (nuclear > 0) {
+            irradiate(p, nuclear, 80, 0);
+            return;
+        }
+        float dose = exposure(p);
         dose = suit >= 4 ? 0.0F : dose * (1.0F - 0.2F * suit);                // traje antirradiación
         if (dose < 0.5F) {
             return;

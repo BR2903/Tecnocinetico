@@ -5,7 +5,6 @@ import com.bryanamaya.tecnocinetico.client.PistolInputHandler;
 import com.bryanamaya.tecnocinetico.item.custom.GunAnimState;
 import com.bryanamaya.tecnocinetico.item.weapon.LongGunItem;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -42,8 +41,7 @@ final class HeavyLauncherFp implements FirstPersonGuns.Animator {
         float aim = smooth(GunAnimState.aim(pt)) * (1 - reload), sprint = smooth(s.sprint) * (1 - aim) * (1 - reload);
         float p = s.loading() ? LongGunItem.loadProgress(d.stack, pt) : 0, charge = PistolInputHandler.railCharge();
         float t = GunAnimState.ticksSinceShot((long) Math.floor(now), now - (float) Math.floor(now));
-        var player = Minecraft.getInstance().player;
-        boolean endless = player != null && player.getAbilities().instabuild, fired = t >= 0 && t < 30 && !s.loading();
+        boolean fired = t >= 0 && t < 30 && !s.loading();
 
         Vector3f anchor = new Vector3f(HIP).lerp(new Vector3f(AIM).add(new Vector3f(GRIP).sub(SIGHT).div(16)), aim).lerp(RELOAD, reload).lerp(SPRINT, sprint);
         float pitch = 6 * reload - 20 * sprint, yaw = 50 * reload + 30 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint), roll = 8 * reload - 8 * sprint;
@@ -71,7 +69,7 @@ final class HeavyLauncherFp implements FirstPersonGuns.Animator {
         d.render(DOOR_L, new FpDraw.Part().rotY(4, 13, -10.4F, open));
         d.render(DOOR_R, new FpDraw.Part().rotY(12, 13, -10.4F, -open));
         d.render(CAP, new FpDraw.Part().rotX(8, 9, 12, cap));
-        boolean loaded = LongGunItem.getAmmo(d.stack) > 0 || endless;
+        boolean loaded = LongGunItem.getAmmo(d.stack) > 0;
         boolean lit = charge >= 1 || charge > 0 && Mth.sin(now * (.5F + 1.3F * charge)) > 0 || charge <= 0 && loaded && !fired && now % 40 < 4;
         if (lit) {
             d.renderGlow(LIGHT, null);

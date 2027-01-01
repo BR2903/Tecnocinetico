@@ -798,6 +798,14 @@ public class DredgerGameTests {
         problems += item.aim(p, gun).problem() + " ";                                 // bajo techo
         level.setBlock(p.blockPosition().above(6), Blocks.AIR.defaultBlockState(), 3);
         problems += item.aim(p, gun).problem();
+        ItemStack empty = new ItemStack(ModItems.HEAVY_LAUNCHER.get());                 // en creativo, vacío: recarga en vez de disparar
+        p.getInventory().setItem(0, empty);
+        p.getAbilities().instabuild = true;
+        boolean loads = !item.canFireNow(p, empty);
+        item.tryFire(p, false, 1);
+        loads &= LongGunItem.isLoading(empty) && strike(level, c, 1) == null;
+        p.getAbilities().instabuild = false;
+        p.getInventory().setItem(0, gun);
         item.chargeStarted(p, gun);
         var mark = strike(level, c, 0);
         h.assertTrue(mark != null, "No aparece la marca: " + problems);
@@ -833,6 +841,20 @@ public class DredgerGameTests {
             s.tick();
         }
         float a = 1000 - near.getHealth(), b = 1000 - edge.getHealth(), k = bossHealth - boss.getHealth();
+        var rad = near.getEffect(com.bryanamaya.tecnocinetico.effect.ModEffects.RADIATION.get());
+        boolean sick = rad != null && rad.getAmplifier() == 4 && near.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION) && near.hasEffect(net.minecraft.world.effect.MobEffects.WITHER);
+        var tick = new net.minecraftforge.event.TickEvent.PlayerTickEvent(net.minecraftforge.event.TickEvent.Phase.END, friend);
+        friend.tickCount = 20;
+        com.bryanamaya.tecnocinetico.effect.RadiationEvents.onPlayerTick(tick);           // dentro del cráter sin traje
+        var mineRad = friend.getEffect(com.bryanamaya.tecnocinetico.effect.ModEffects.RADIATION.get());
+        sick &= mineRad != null && mineRad.getAmplifier() == 4 && friend.hasEffect(net.minecraft.world.effect.MobEffects.WITHER);
+        friend.removeAllEffects();
+        friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.HAZMAT_HELMET.get()));
+        friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.HAZMAT_CHESTPLATE.get()));
+        friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.HAZMAT_LEGGINGS.get()));
+        friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.HAZMAT_BOOTS.get()));
+        com.bryanamaya.tecnocinetico.effect.RadiationEvents.onPlayerTick(tick);
+        boolean suited = friend.getActiveEffects().isEmpty();
         for (int i = 0; i < 120; i++) {
             s.tick();
         }
@@ -846,10 +868,10 @@ public class DredgerGameTests {
         }
         boolean gone = s.isRemoved() && com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, at) == 0;
         clear(h, c, p, friend);
-        String all = "antes " + problems + " " + kept + "; marca " + marked + " " + cancelled + "; espera " + waited + " " + wave + "; daño " + a + " " + b + "; jefe " + k + " de " + bossHealth
+        String all = "vacío " + loads + "; efectos " + sick + " " + suited + "; antes " + problems + " " + kept + "; marca " + marked + " " + cancelled + "; espera " + waited + " " + wave + "; daño " + a + " " + b + "; jefe " + k + " de " + bossHealth
                 + "; ilesos " + friend.getHealth() + " " + p.getHealth() + "; cráter " + dug + " " + safe + " " + outside + "; radiación " + hot + " " + cold + " " + gone;
-        h.assertTrue(problems.equals("FAR CLOSE ROOF NONE") && kept && marked && cancelled && waited && wave && unhurt && dug && safe && outside && gone, all);
-        h.assertTrue(a > 300 && b > 90 && b < 170 && k > 0 && k <= bossHealth * .121F && hot > 20 && cold == 0, all);   // a 21 bloques, un tercio
+        h.assertTrue(problems.equals("FAR CLOSE ROOF NONE") && kept && marked && cancelled && loads && sick && suited && waited && wave && unhurt && dug && safe && outside && gone, all);
+        h.assertTrue(a > 550 && b > 150 && b < 350 && k > bossHealth * .35F && k <= bossHealth * .401F && hot > 20 && cold == 0, all);   // a 21 bloques, algo menos de la mitad
         h.succeed();
     }
 
