@@ -75,13 +75,24 @@ public class OverworldGuardianEntity extends Monster {
     /** Matriarca: modos propios para el dibujo (embistiendo y bajando los puños) y crías fuera (cápsulas vacías en la espalda). */
     private static final int MODE_RUSH = 8, MODE_SLAM = 9;
     private static final EntityDataAccessor<Byte> BROOD = SynchedEntityData.defineId(OverworldGuardianEntity.class, EntityDataSerializers.BYTE);
+    /** El secuestro: 10 abre los brazos, 11 se lanza a agarrar. La reja de la incubadora: 0 entera, 1 dañada, 2 rota (sin ella no agarra). */
+    private static final int MODE_REACH = 10, MODE_GRAB = 11;
+    public static final int CAGE_HEALTH = 60, CAGE_MAX_HIT = 12, HOLD_TICKS = 160, CAGE_REPAIR = 600, CAGE_STUN = 80;
+    private static final EntityDataAccessor<Byte> CAGE = SynchedEntityData.defineId(OverworldGuardianEntity.class, EntityDataSerializers.BYTE);
+    /** Orden de sus ataques: 0 embestida, 1 golpe al suelo, 2 secuestro. */
+    private static final int[] MATRIARCH_CYCLE = {0, 1, 2, 1};
+    @Nullable private LivingEntity held;
+    private int holdTicks, cageRepair, matriarchKind;
+    private float cageDamage;
+    public int cage() { return entityData.get(CAGE); }
+    public boolean holds(Entity e) { return held == e && e.getVehicle() == this; }
     public int broodOut() { return entityData.get(BROOD); }
     public int mode() { return entityData.get(MODE); }
     public boolean capacitorBroken(int i) { return (entityData.get(BROKEN) & (1 << i)) != 0; }
     /** Le queda menos de la mitad de vida: parpadea. */
     public boolean capacitorDamaged(int i) { return (entityData.get(BROKEN) & (4 << i)) != 0; }
     private int brokenCapacitors() { return (capacitorBroken(0) ? 1 : 0) + (capacitorBroken(1) ? 1 : 0); }
-    public boolean stunned() { return isWatcher() && stun > 0; }
+    public boolean stunned() { return stun > 0; }
     public boolean ownsMinion(java.util.UUID id) { return minions.contains(id); }
     public int phase() { return getHealth() > getMaxHealth() * .6F ? 1 : getHealth() > getMaxHealth() * .3F ? 2 : 3; }
     public void setConsole(BlockPos p) { console = p; home = blockPosition(); }
@@ -99,7 +110,7 @@ public class OverworldGuardianEntity extends Monster {
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
     @Override protected void defineSynchedData() {
-        super.defineSynchedData(); entityData.define(MODE, (byte) 0); entityData.define(BROKEN, (byte) 0); entityData.define(BROOD, (byte) 0);
+        super.defineSynchedData(); entityData.define(MODE, (byte) 0); entityData.define(BROKEN, (byte) 0); entityData.define(BROOD, (byte) 0); entityData.define(CAGE, (byte) 0);
     }
     @Override public void startSeenByPlayer(ServerPlayer p) { super.startSeenByPlayer(p); bar.addPlayer(p); }
     @Override public void stopSeenByPlayer(ServerPlayer p) { super.stopSeenByPlayer(p); bar.removePlayer(p); }
@@ -116,6 +127,7 @@ public class OverworldGuardianEntity extends Monster {
     }
     @Override public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() != null && isAlliedTo(source.getEntity())) return false;
+        if (held != null && !level().isClientSide && amount > 0) hitCage(source, amount);
         int capacitor = isWatcher() && !stunned() ? capacitorHit(source) : -1;
         boolean hurt = super.hurt(source, stunned() ? amount * 1.5F : amount);
         if (hurt && isWatcher() && !stunned() && source.getEntity() instanceof Player player && enemy(player)) {
@@ -184,7 +196,7 @@ public class OverworldGuardianEntity extends Monster {
     }
 
     private boolean enemy(LivingEntity e) {
-        return e != this && e.isAlive() && !isAlliedTo(e) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
+        return e != this && e != held && e.isAlive() && !isAlliedTo(e) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
     }
 
     private final com.bryanamaya.tecnocinetico.entity.boss.BossAnchor antiAir = new com.bryanamaya.tecnocinetico.entity.boss.BossAnchor(this, 0.85D);   // tira a quien vuele cerca
@@ -197,7 +209,13 @@ public class OverworldGuardianEntity extends Monster {
         boolean players = com.bryanamaya.tecnocinetico.util.Fighters.anyone(level(), new net.minecraft.world.phys.AABB(home).inflate(48));
         lonely = players ? 0 : lonely + 1;
         if (lonely > 1200) { discard(); return; }
+        if (!isWatcher()) tickCage(server);
         LivingEntity t = getTarget();
+        if (held != null && (t == null || t == held)) {                          // con alguien dentro va a por los demás; si no hay nadie, aprieta
+            t = server.players().stream().filter(p -> enemy(p) && p.distanceToSqr(this) < 32 * 32)
+                    .min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(this))).orElse(null);
+            setTarget(t);
+        }
         if (t != null && (!enemy(t) || t.distanceToSqr(Vec3.atCenterOf(home)) > 40 * 40)) {
             setTarget(null); t = null;
         }
@@ -232,10 +250,13 @@ public class OverworldGuardianEntity extends Monster {
         }
         getLookControl().setLookAt(t, 25, 25);
         tickMinions(server);
-        boolean special = attacks % 2 == 1;
+        boolean special = matriarchKind == 1;
         if (rushing > 0) {
             rushing--;
-            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(.8), this::enemy))
+            if (matriarchKind == 2) {
+                for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(.9), this::grabbable))
+                    if (getSensing().hasLineOfSight(e) && grab(e)) return;
+            } else for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(.8), this::enemy))
                 if (rushed.add(e.getUUID())) e.hurt(damageSources().mobAttack(this), 24 + phase() * 3);
             if (rushing == 0 || horizontalCollision) {
                 rushing = 0; setDeltaMovement(Vec3.ZERO); finishAttack();
@@ -247,7 +268,9 @@ public class OverworldGuardianEntity extends Monster {
             getNavigation().stop();
             int preparation = 24 - phase() * 2;
             if (charge <= preparation - 10) lock = CoreShots.aimPoint(t);
-            if (!special) CoreShots.laser(this, getEyePosition(), lock);
+            if (matriarchKind == 2) {
+                if (charge % 2 == 0) ring(server, new Vec3(lock.x, t.getY(), lock.z), 1.8, ParticleTypes.CRIT);
+            } else if (!special) CoreShots.laser(this, getEyePosition(), lock);
             else if (charge % 2 == 0) {
                 for (Vec3 p : bombardmentCenters()) ring(server, p, 5.5, ParticleTypes.ELECTRIC_SPARK);
             }
@@ -262,8 +285,9 @@ public class OverworldGuardianEntity extends Monster {
                     finishAttack();
                 } else {
                     Vec3 dir = lock.subtract(position()).multiply(1, 0, 1).normalize();
-                    setDeltaMovement(dir.scale(1.5).add(0, .1, 0));
-                    rushed.clear(); rushing = 14; charge = 0; entityData.set(MODE, (byte) MODE_RUSH);
+                    boolean grab = matriarchKind == 2;
+                    setDeltaMovement(dir.scale(grab ? 1.25 : 1.5).add(0, .1, 0));
+                    rushed.clear(); rushing = grab ? 11 : 14; charge = 0; entityData.set(MODE, (byte) (grab ? MODE_GRAB : MODE_RUSH));
                 }
                 playSound(ModSounds.ANCHOR_STOMP.get(), 2.5F, .65F);
             }
@@ -274,7 +298,9 @@ public class OverworldGuardianEntity extends Monster {
         else getNavigation().stop();
         if (cooldown <= 0 && getSensing().hasLineOfSight(t) && distanceTo(t) < 20) {
             charge = 1; lock = CoreShots.aimPoint(t);
-            entityData.set(MODE, (byte) (special ? 2 : 1));
+            matriarchKind = MATRIARCH_CYCLE[Math.floorMod(attacks, MATRIARCH_CYCLE.length)];
+            if (matriarchKind == 2 && (held != null || cage() == 2 || !grabbable(t) || distanceTo(t) > 12)) matriarchKind = 0;
+            entityData.set(MODE, (byte) (matriarchKind == 2 ? MODE_REACH : matriarchKind == 1 ? 2 : 1));
             playSound(ModSounds.SENTRY_TURRET_CHARGE.get(), 2, .65F);
         }
     }
@@ -429,6 +455,89 @@ public class OverworldGuardianEntity extends Monster {
         return java.util.List.of(lock.add(-3, 0, -2), lock.add(3, 0, -2), lock.add(0, 0, 3));
     }
 
+    // ---- el secuestro de la Matriarca: encierra a uno en la incubadora del pecho, le quita vida y se cura hasta que rompen la reja
+    private boolean grabbable(LivingEntity e) {
+        return enemy(e) && !e.isPassenger() && !e.isVehicle() && e.getBbWidth() <= 1 && e.getBbHeight() <= 2.3F;
+    }
+    private boolean grab(LivingEntity e) {
+        held = e;
+        if (!e.startRiding(this, true)) { held = null; return false; }
+        holdTicks = HOLD_TICKS; cageDamage = 0; rushing = 0;
+        setDeltaMovement(Vec3.ZERO);
+        e.hurt(damageSources().mobAttack(this), 6);
+        playSound(net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 3, .6F);
+        finishAttack();
+        return true;
+    }
+    private void tickCage(ServerLevel server) {
+        if (cageRepair > 0 && --cageRepair == 0) entityData.set(CAGE, (byte) 0);
+        if (held == null) { if (isVehicle()) ejectPassengers(); return; }         // tras recargar el mundo no queda nadie dentro
+        if (!held.isAlive() || held.getVehicle() != this || held instanceof Player p && (p.isCreative() || p.isSpectator())) { release(); return; }
+        if (holdTicks % 20 == 10) {
+            held.hurt(damageSources().mobAttack(this), 3 + phase());
+            heal(10);
+            server.sendParticles(ParticleTypes.DAMAGE_INDICATOR, held.getX(), held.getY(.6), held.getZ(), 4, .2, .2, .2, .1);
+        }
+        if (held instanceof ServerPlayer p && holdTicks % 5 == 0)
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico.matriarch_caught",
+                    Math.max(0, Math.round(100 - cageDamage * 100 / CAGE_HEALTH))).withStyle(net.minecraft.ChatFormatting.RED), true);
+        if (--holdTicks <= 0) release();                                         // se cansa y lo escupe
+    }
+    /** Cuentan los golpes de quien está dentro y los que le den por delante desde fuera, aunque sean a la vez. */
+    private void hitCage(DamageSource source, float amount) {
+        if (!(source.getEntity() instanceof LivingEntity by)) return;
+        if (by != held) {
+            Vec3 from = (source.getDirectEntity() != null ? source.getDirectEntity() : by).position().subtract(position()).multiply(1, 0, 1);
+            double a = Math.toRadians(yBodyRot);
+            if (from.x * -Math.sin(a) + from.z * Math.cos(a) <= 0) return;
+        }
+        cageDamage += Math.min(CAGE_MAX_HIT, amount);
+        playSound(net.minecraft.sounds.SoundEvents.ANVIL_LAND, .6F, 1.6F);
+        if (cageDamage >= CAGE_HEALTH / 2F) entityData.set(CAGE, (byte) 1);
+        if (cageDamage < CAGE_HEALTH) return;
+        release();
+        entityData.set(CAGE, (byte) 2);
+        cageRepair = CAGE_REPAIR; stun = CAGE_STUN; charge = 0; rushing = 0; cooldown = 20;
+        entityData.set(MODE, (byte) 3);
+        if (level() instanceof ServerLevel server) {
+            Vec3 p = womb();
+            server.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 24, .5, .6, .5, .2);
+        }
+        playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 3, .6F);
+        playSound(ModSounds.ANCHOR_STOMP.get(), 3, .8F);
+    }
+    /** Suelta al que esté dentro (también al desconectarse, al parar el servidor y al morir ella). */
+    public void release() {
+        LivingEntity e = held;
+        held = null;
+        if (cage() == 1) entityData.set(CAGE, (byte) 0);
+        if (e != null && e.getVehicle() == this) e.stopRiding();
+    }
+    private Vec3 womb() {
+        double a = Math.toRadians(yBodyRot);
+        return position().add(-Math.sin(a) * .9, 3.1, Math.cos(a) * .9);
+    }
+    @Override protected void positionRider(Entity rider, Entity.MoveFunction move) {
+        if (!hasPassenger(rider)) return;
+        Vec3 p = womb();
+        move.accept(rider, p.x, getY() + 2.2, p.z);
+    }
+    @Override public Vec3 getDismountLocationForPassenger(LivingEntity e) {
+        double a = Math.toRadians(yBodyRot);
+        for (double r = 3; r > 0; r -= 1) for (int up = 0; up <= 1; up++) {
+            Vec3 p = position().add(-Math.sin(a) * r, up, Math.cos(a) * r);
+            if (level().noCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(p))) return p;
+        }
+        return position();
+    }
+    @Override public boolean shouldRiderSit() { return false; }
+    /** Quien está dentro puede golpearla. */
+    @Override public boolean canRiderInteract() { return true; }
+    /** No es una montura: nadie la dirige ni se la lleva al desconectarse. */
+    @Override @Nullable public LivingEntity getControllingPassenger() { return null; }
+    @Override public boolean hasExactlyOnePlayerPassenger() { return false; }
+
     private void tickMinions(ServerLevel server) {
         minions.removeIf(id -> !(server.getEntity(id) instanceof MatriarchMinionEntity m) || !m.isAlive());
         entityData.set(BROOD, (byte) minions.size());
@@ -520,14 +629,15 @@ public class OverworldGuardianEntity extends Monster {
         }
     }
     // ---- solo dibujo de la Matriarca (cliente): prepara la embestida, embiste, puños en alto y cae de rodillas
-    private final float[] pose = new float[4], poseOld = new float[4];
+    private final float[] pose = new float[7], poseOld = new float[7];          // 4 abre los brazos, 5 se lanza a agarrar, 6 sujeta al que lleva dentro
     private void tickMatriarchPose() {
         int m = mode();
         for (int i = 0; i < pose.length; i++) {
             poseOld[i] = pose[i];
-            boolean on = !isDeadOrDying() && (i == 0 ? m == 1 : i == 1 ? m == MODE_RUSH : i == 2 && m == 2) || i == 3 && isDeadOrDying();
-            float up = i == 1 ? .25F : i == 3 ? .08F : .1F, down = i == 2 ? .34F : .2F;
-            pose[i] = net.minecraft.util.Mth.approach(pose[i], on ? 1 : 0, on ? up : down);
+            float want = i == 3 ? isDeadOrDying() ? 1 : m == 3 ? .75F : 0
+                    : !isDeadOrDying() && (i == 0 ? m == 1 : i == 1 ? m == MODE_RUSH : i == 2 ? m == 2 : i == 4 ? m == MODE_REACH : i == 5 ? m == MODE_GRAB : isVehicle() && m == 0) ? 1 : 0;
+            float up = i == 1 || i == 5 ? .25F : i == 3 ? .08F : .1F, down = i == 2 ? .34F : i == 4 ? .25F : .15F;
+            pose[i] = net.minecraft.util.Mth.approach(pose[i], want, want > pose[i] ? up : down);
         }
     }
     public float matriarchPose(int i, float partial) { return net.minecraft.util.Mth.lerp(partial, poseOld[i], pose[i]); }
@@ -537,6 +647,7 @@ public class OverworldGuardianEntity extends Monster {
     public float watcherPower(float partial) { return net.minecraft.util.Mth.lerp(partial, powerOld, power); }
     @Override public void die(DamageSource source) {
         clearMinions();
+        release();
         super.die(source);
         if (!level().isClientSide && console != null && level().getBlockEntity(console) instanceof CoreConsoleBlockEntity c) c.defeated();
     }

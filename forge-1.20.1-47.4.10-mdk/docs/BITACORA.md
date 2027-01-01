@@ -1674,3 +1674,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Seis cápsulas en la espalda, tantas como crías puede tener: cada cría fuera deja una vacía. Sueltan vapor antes de cada oleada y las crías salen por detrás.
 - Caja de golpes 3,8×5 (antes 2,6 de alto). Vida, daño, tiempos y botín no cambian.
 - Quitados el modelo viejo y sus generadores (`OverworldGuardianModel/Renderer`, `guardian_model.java.template`, `overworld_guardians_gen.py`, que además reescribía textos viejos).
+
+## 2026-12-31 — Claude — Matriarca: el secuestro
+
+- Mecánica elegida por el usuario. Uno de cada cuatro ataques: abre los brazos, marca un círculo y se lanza. A quien toca lo encierra en la incubadora del pecho hasta 8 s: 6 de daño al entrar, 4/5/6 por segundo según la fase, y ella recupera 10 de vida por segundo.
+- Se sale rompiendo la reja (60 de vida, como mucho 12 por golpe): cuentan los golpes de dentro y los que le den por delante desde fuera. Con alguien dentro sigue peleando con los demás.
+- Al romperla suelta al jugador, cae aturdida 4 s (recibe +50 % de daño) y pasa 30 s con la reja rota sin poder agarrar.
+- Agacharse no saca; desconectarse, teletransportarse, morir o parar el servidor sí, sin perder al jefe.
+- GameTest nuevo: `matriarchGrabs`. Orden de ataques: embestida, golpe, secuestro, golpe.

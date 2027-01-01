@@ -28,7 +28,7 @@ public class SwarmMatriarchRenderer extends MobRenderer<OverworldGuardianEntity,
                 if (e.isDeadOrDying() && e.tickCount % 7 > 1) {
                     return;
                 }
-                RenderType rt = (m == 1 || m == 2) && (e.tickCount / 2) % 2 == 0 ? GLOW_CHARGE : e.phase() == 3 ? GLOW_RAGE : GLOW;
+                RenderType rt = (m == 1 || m == 2 || m == 10) && (e.tickCount / 2) % 2 == 0 ? GLOW_CHARGE : e.phase() == 3 ? GLOW_RAGE : GLOW;
                 GlowMask.render(getParentModel(), rt, pose, buffers, 1.0F, 1.0F, 1.0F, 1.0F);
             }
         });

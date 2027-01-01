@@ -188,6 +188,59 @@ public class GuardianGameTests {
         });
     }
 
+    /** El secuestro: agarra, daña y se cura; un golpe enorme no basta; al romper la reja lo suelta, cae aturdida y no vuelve a agarrar. */
+    @GameTest(template = "empty", timeoutTicks = 260, batch = "matriarca_secuestro")
+    public static void matriarchGrabs(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos p = air(h);
+        for (int x = -16; x <= 16; x++) for (int z = -16; z <= 16; z++) level.setBlock(p.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+        var mother = ModEntities.SWARM_MATRIARCH.get().create(level);
+        var tag = mother.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        tag.putInt("Attacks", 2); tag.putInt("SummonCooldown", 240);                // el siguiente es el secuestro; sin crías de por medio
+        mother.load(tag);
+        mother.moveTo(p, 0, 0); mother.setHealth(500); level.addFreshEntity(mother);
+        var target = EntityType.PIG.create(level);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        target.setHealth(1000); target.setNoAi(true);
+        target.moveTo(p.offset(0, 0, 6), 0, 0); level.addFreshEntity(target);
+        mother.setTarget(target);
+        int[] s = new int[4];
+        float[] at = new float[4];
+        for (int t = 1; t < 20; t++) h.runAfterDelay(t, () -> {                      // restos de una ejecución cortada (va sola en su lote)
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(p).inflate(18),
+                    e -> e != mother && e != target && (e instanceof com.bryanamaya.tecnocinetico.entity.boss.OverworldGuardianEntity
+                            || e instanceof com.bryanamaya.tecnocinetico.entity.boss.MatriarchMinionEntity || e instanceof net.minecraft.world.entity.animal.Pig))) {
+                e.discard();
+                s[3]++;
+            }
+        });
+        for (int t = 1; t < 240; t++) h.runAfterDelay(t, () -> {
+            if (s[0] == 0 && mother.holds(target)) { s[0] = 1; s[1] = 0; at[0] = mother.getHealth(); at[1] = target.getHealth(); return; }
+            if (s[0] != 1) return;
+            s[1]++;
+            if (s[1] == 45) {
+                at[2] = mother.getHealth(); at[3] = target.getHealth();
+                boolean carried = mother.holds(target) && target.getY() > mother.getY() + 1.5;
+                mother.hurt(level.damageSources().mobAttack(target), 100);
+                carried &= mother.holds(target) && mother.cage() == 0;                // un solo golpe no la abre
+                for (int i = 0; i < 4; i++) mother.hurt(level.damageSources().mobAttack(target), 12);
+                s[0] = 2;
+                s[2] = carried && mother.cage() == 2 && mother.stunned() && !target.isPassenger() && target.distanceTo(mother) < 5 ? 1 : 0;
+            }
+        });
+        h.runAfterDelay(245, () -> {
+            boolean again = mother.holds(target);
+            mother.discard(); target.discard();
+            for (int x = -16; x <= 16; x++) for (int z = -16; z <= 16; z++) level.removeBlock(p.offset(x, -1, z), false);
+            String m = java.util.Arrays.toString(s) + java.util.Arrays.toString(at);
+            h.assertTrue(s[0] == 2, "No llegó a agarrarlo: " + m);
+            h.assertTrue(at[2] > at[0] && at[3] < at[1], "Dentro no pierde vida o ella no se cura: " + m);
+            h.assertTrue(s[2] == 1, "No lo lleva dentro, la reja cede de un golpe, o al romperla no lo suelta o no cae aturdida: " + m);
+            h.assertFalse(again, "Con la reja rota vuelve a agarrar");
+            h.succeed();
+        });
+    }
+
     /** Debilidad real y persistente del Vigía; ni los impactos frontales ni la Matriarca tienen ese efecto. */
     @GameTest(template = "empty", batch = "guardianes")
     public static void watcherCapacitorsAndMatriarchArmor(GameTestHelper h) {

@@ -46,9 +46,12 @@ def geometry():
         b.beam(t, 'rust', (s * 9.6, -21, 3), (s * 11, -29, 5), 2.4); b.beam(t, 'dark', (s * 10.8, -28, 4.7), (s * 11.2, -30.4, 5.3), 3)
     # incubadora del pecho
     k = b.part('womb', t, (0, -10, -7))
-    octo(b, k, 'steel', 7.4, 6.4, 8.2, axis='y'); octo(b, k, 'steel', 7.4, -9, -7.2, axis='y'); octo(b, k, 'flesh', 5, -7.2, 6.4, axis='y')
+    octo(b, k, 'steel', 7.4, 6.4, 8.2, axis='y'); octo(b, k, 'steel', 7.4, -9, -7.2, axis='y'); octo(b, b.part('lining', k), 'flesh', 5, -7.2, 6.4, axis='y')
+    cage, torn = b.part('cage', k), b.part('torn', k)                                  # reja entera o arrancada (se ve una u otra)
     for q in range(-3, 4):
-        p = b.sub(k, (0, 0, 0), (0, q * 30 + 180, 0)); b.box(p, 'steel', (-.6, -7.2, 6.2), (.6, 6.4, 7.2))
+        p = b.sub(cage, (0, 0, 0), (0, q * 30 + 180, 0)); b.box(p, 'steel', (-.6, -7.2, 6.2), (.6, 6.4, 7.2))
+        p = b.sub(torn, (0, 0, 0), (0, q * 30 + 180, 0))
+        for y, s in ((-7.2, 1), (6.4, -1)): b.box(b.sub(p, (0, y, 6.7), (s * (34 + q % 3 * 12), 0, q * 9)), 'steel', (-.6, 0, -.5), (.6, s * (2.4 + q % 2), .5))
     for s in (-1, 1): b.box(k, 'red', (s * 7, -8.6, -1.6), (s * 8, 7.8, 1.6))
     f = b.part('fetus', k, (0, 0, -4))
     b.plate(f, 'egg', (0, 1.6, -.4), (5.6, 6.6, 3.6), (20, 0, 8)); b.plate(f, 'egg', (.4, -3.6, -.8), (4.8, 4.6, 3.6), (-14, 0, -6)); b.beam(f, 'flesh', (1, 3, -2.2), (-3.4, 6, -1), 1.4)
