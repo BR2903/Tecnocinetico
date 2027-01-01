@@ -1768,3 +1768,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - "Sombra", elegida por el usuario entre tres, con dos lentes en lugar de tres. Solo cambia el aspecto. Generador propio `tools/tactical_armor_gen.py`. Sin ver aún en el juego.
 - `plate_armor.items` sacaba los objetos en espejo (solo se nota en piezas asimétricas, como la bandolera); corregido. Los objetos de las demás armaduras no se han regenerado: son simétricos y se ven igual.
 - El usuario dio por buena la Inercita en el juego y decidió dejar la de Chatarra como está. Falta por rediseñar la de Choque.
+
+## 2027-01-01 — Claude — Armadura de Choque rediseñada
+- "Saltador", elegida en la segunda ronda: la primera se descartó porque las tres opciones se parecían entre sí y a las demás armaduras. Generador propio `tools/shock_armor_gen.py`; lentes y testigos ámbar brillan a oscuras.
+- La barra de carga en pantalla pasa de celeste a dorado. Habilidades y valores, iguales. Sin ver aún en el juego.
+- Con esta termina el rediseño de armaduras: la de Chatarra se queda como está.

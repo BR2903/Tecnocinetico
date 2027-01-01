@@ -198,6 +198,7 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 - **Combate Mk III**: `python tools/combat_mk3_armor_gen.py` (vista previa en `build/jefes/combat_mk3_armadura.png`).
 - **Inercita**: `python tools/inercita_armor_gen.py` (vista previa en `build/jefes/inercita_armadura.png`).
 - **Táctica**: `python tools/tactical_armor_gen.py` (vista previa en `build/jefes/tactical_armadura.png`).
+- **Choque** (`exo`): `python tools/shock_armor_gen.py` (vista previa en `build/jefes/exo_armadura.png`).
 - `python tools/press_model_gen.py`: Prensa Automática estilo Create (atlas, cuerpo, cabezal animado y modelo del objeto).
 
 ## Remodelación de mobs (2026-11-11)

@@ -91,7 +91,7 @@ public final class Tier2ArmorEvents {
     private static void showCharge(ServerPlayer p) {
         int bars = Math.round(exoCharge(p) / EXO_MAX_CHARGE * 10);
         p.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charge")
-                .append(Component.literal(" " + "■".repeat(bars)).withStyle(ChatFormatting.AQUA))
+                .append(Component.literal(" " + "■".repeat(bars)).withStyle(ChatFormatting.GOLD))
                 .append(Component.literal("■".repeat(10 - bars)).withStyle(ChatFormatting.DARK_GRAY)), true);
     }
 
