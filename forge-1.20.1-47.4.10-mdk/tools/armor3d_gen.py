@@ -174,7 +174,7 @@ class Set:
 
 # =================================================================== diseños
 def combat(mk):
-    """Militar realista: Mk I ligera (chaleco portaplacas), Mk II pesada (hombreras, visor), Mk III casi exoesqueleto."""
+    """Diseño ANTIGUO de la línea de Combate (ya no se genera; lo usa exo_frames_gen.py en su vista previa). Militar realista: Mk I ligera (chaleco portaplacas), Mk II pesada (hombreras, visor), Mk III casi exoesqueleto."""
     pal = {1: dict(cloth=(132, 122, 92), plate=(74, 84, 52), strap=(44, 46, 36), pouch=(156, 132, 92), metal=(70, 72, 78),
                    boot=(96, 74, 50), knee=(34, 34, 36), visor=(28, 40, 44), glow=(90, 220, 240), helmet=(82, 92, 58), sole=(30, 26, 22)),
            2: dict(cloth=(74, 82, 62), plate=(80, 84, 92), strap=(40, 42, 40), pouch=(82, 90, 66), metal=(60, 62, 68),
@@ -342,7 +342,7 @@ def exo():
     return s
 
 
-SETS = [lambda: combat(3), scrap, inercita, tactical, exo]
+SETS = [scrap, inercita, tactical, exo]
 
 
 # =================================================================== salida y vista previa
@@ -473,13 +473,14 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen, combat_mk3_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
     hazmat_armor_gen.main(show=False)
     combat_mk1_armor_gen.main(show=False)
     combat_mk2_armor_gen.main(show=False)
+    combat_mk3_armor_gen.main(show=False)
     core_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 

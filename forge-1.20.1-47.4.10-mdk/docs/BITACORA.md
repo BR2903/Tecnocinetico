@@ -1751,3 +1751,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 ## 2027-01-01 — Claude — Armadura de Combate Mk II rediseñada
 - Opción A, "Asalto", elegida por el usuario entre tres. Solo cambia el aspecto. Generador propio `tools/combat_mk2_armor_gen.py`. Sin ver aún en el juego.
+
+## 2027-01-01 — Claude — Armadura de Combate Mk III rediseñada
+- "Vanguardia" en grafito: el usuario eligió la forma entre tres y luego el color entre cuatro, porque no la quería con verde. Solo cambia el aspecto. Generador propio `tools/combat_mk3_armor_gen.py`.
+- Con esto la línea de Combate está completa. Sin ver aún en el juego: las Mk I, II y III nuevas.

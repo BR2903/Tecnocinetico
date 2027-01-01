@@ -195,6 +195,7 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 - `python tools/hazmat_armor_gen.py`: traje antirradiación; vista previa `build/jefes/hazmat_armadura.png`.
 - **Combate Mk I**: `python tools/combat_mk1_armor_gen.py` (sale de `armor3d_gen.combat(1)`; vista previa en `build/jefes/combat_mk1_armadura.png`).
 - **Combate Mk II**: `python tools/combat_mk2_armor_gen.py` (vista previa en `build/jefes/combat_mk2_armadura.png`).
+- **Combate Mk III**: `python tools/combat_mk3_armor_gen.py` (vista previa en `build/jefes/combat_mk3_armadura.png`).
 - `python tools/press_model_gen.py`: Prensa Automática estilo Create (atlas, cuerpo, cabezal animado y modelo del objeto).
 
 ## Remodelación de mobs (2026-11-11)
