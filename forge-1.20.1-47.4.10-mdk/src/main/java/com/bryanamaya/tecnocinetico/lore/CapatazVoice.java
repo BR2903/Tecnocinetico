@@ -47,7 +47,7 @@ public final class CapatazVoice {
         GOLEM("golem"), NETHER("nether"), REACTOR("reactor"), BOSS("boss"), FREED("freed"), HERO("hero"),
         DEATH("death"), DEATH_AGAIN("death_again"), RIVAL_GOOD("rival_good"), RIVAL_BAD("rival_bad"),
         SPECTATOR("spectator"), SPECTATOR_BROKEN("spectator_broken"),
-        BED("bed"), LOTE("lote"), SURVIVOR("survivor"),
+        BED("bed"), LOTE("lote"), SURVIVOR("survivor"), SCULK("sculk"),
         COPIED_RANGED("copied_ranged"), COPIED_MELEE("copied_melee"), COPIED_EXPLOSIVE("copied_explosive"), COPIED_FLIGHT("copied_flight");
 
         public final String id;

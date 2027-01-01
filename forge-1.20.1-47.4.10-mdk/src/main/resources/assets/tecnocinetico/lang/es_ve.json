@@ -1151,6 +1151,8 @@
   "capataz.tecnocinetico.network.few": "Quedan %s. ...Interesante. Sigue. Quiero ver hasta dónde llegas.",
   "capataz.tecnocinetico.network.none": "Me has dejado sin red. Bien. Ya no tengo a dónde huir.",
   "capataz.tecnocinetico.network.lost": "Ese nodo se lo tragó el mundo antes que tú. Quedan %s. No te lo apuntes.",
+  "message.tecnocinetico.shrieker_patrol": "El chillador ha alertado a una patrulla del Lote",
+  "capataz.tecnocinetico.sculk": "¿Buscabas al que vivía aquí? Los maté a todos. Bueno, a casi todos.",
   "capataz.tecnocinetico.survivor": "Ese se me escapó del campo. Dile que todavía le guardo la cama.",
   "item.tecnocinetico.compound_bow": "Arco de Poleas",
   "item.tecnocinetico.scrap_arrow": "Flecha de Chatarra",

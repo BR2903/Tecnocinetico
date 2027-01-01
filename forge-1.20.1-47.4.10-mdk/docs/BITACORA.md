@@ -1739,3 +1739,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Pedido del usuario. No salen de los chillones de sculk ni de generadores, y los de mundos guardados desaparecen al cargar. Huevo y /summon siguen funcionando, como con los demás mobs sustituidos.
 - El usuario probó los mods de rendimiento en la instancia: arranca y todo se ve bien.
 - GameTest nuevo: `wardensAreExtinct` (214 en total).
+
+## 2027-01-01 — Claude — Patrulla del Lote en las ciudades antiguas
+- Idea propuesta y aprobada por el usuario: al aviso máximo de un chillador acude una patrulla del Lote en vez del Warden. La primera vez el Capataz suelta una frase que apunta al Supresor ("a casi todos").
+- Límites para que no sea una granja: una viva a la vez, 3 minutos de espera y los avisos vuelven a cero. Nadie en creativo la provoca.
+- GameTest nuevo: `shriekerCallsLotePatrol` (215 en total). Sin ver en el juego.

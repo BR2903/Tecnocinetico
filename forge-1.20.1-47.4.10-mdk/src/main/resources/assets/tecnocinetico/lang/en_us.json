@@ -1151,6 +1151,8 @@
   "capataz.tecnocinetico.network.few": "%s left. ...Interesting. Keep going. I want to see how far you get.",
   "capataz.tecnocinetico.network.none": "You've left me without a network. Good. I have nowhere left to run.",
   "capataz.tecnocinetico.network.lost": "The world swallowed that node before you did. %s left. Don't take credit.",
+  "message.tecnocinetico.shrieker_patrol": "The shrieker has alerted a Lote patrol",
+  "capataz.tecnocinetico.sculk": "Looking for what used to live here? I killed them all. Well, almost all.",
   "capataz.tecnocinetico.survivor": "That one escaped from my field. Tell them I'm still keeping their bed.",
   "item.tecnocinetico.compound_bow": "Pulley Bow",
   "item.tecnocinetico.scrap_arrow": "Scrap Arrow",

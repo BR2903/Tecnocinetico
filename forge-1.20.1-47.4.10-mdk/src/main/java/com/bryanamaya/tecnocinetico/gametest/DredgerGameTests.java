@@ -1013,6 +1013,38 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    /** El chillador, en vez del Warden, trae una patrulla del Lote: una sola vez, lejos del jugador y nunca por alguien en creativo. */
+    @GameTest(template = "empty", batch = "warden_patrulla")
+    public static void shriekerCallsLotePatrol(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -3, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        FakePlayer p = player(h, c, "sculk", -6, -1.1, 0);
+        var box = new AABB(c).inflate(R, H, R);
+        java.util.function.Supplier<java.util.List<net.minecraft.world.entity.Mob>> shriek = () -> {
+            net.minecraft.util.SpawnUtil.trySpawnMob(net.minecraft.world.entity.EntityType.WARDEN, net.minecraft.world.entity.MobSpawnType.TRIGGERED, level, c.below(2), 20, 5, 6,
+                    net.minecraft.util.SpawnUtil.Strategy.ON_TOP_OF_COLLIDER);
+            return level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box, e -> true);
+        };
+        p.setGameMode(GameType.CREATIVE);
+        int creative = shriek.get().size();
+        p.setGameMode(GameType.SURVIVAL);
+        p.getWardenSpawnTracker().ifPresent(w -> w.setWarningLevel(4));
+        var squad = shriek.get();
+        int size = squad.size(), kinds = (int) squad.stream().map(Entity::getType).distinct().count();
+        boolean good = squad.stream().allMatch(m -> com.bryanamaya.tecnocinetico.entity.corrupted.ShriekerPatrol.member(m) && m.getTarget() == p && m.distanceTo(p) >= 7);
+        int level0 = p.getWardenSpawnTracker().map(net.minecraft.world.entity.monster.warden.WardenSpawnTracker::getWarningLevel).orElse(-1);
+        int again = shriek.get().size();                                                // quedan vivos: no llega otra
+        squad.forEach(Entity::discard);
+        int soon = shriek.get().size();                                                 // muertos, pero demasiado pronto
+        clear(h, c, p);
+        h.assertTrue(creative == 0 && size == 4 && kinds == 4 && good && level0 == 0 && again == 4 && soon == 0,
+                "Patrulla: creativo " + creative + ", tamaño " + size + "/" + kinds + ", bien " + good + ", aviso " + level0 + ", otra " + again + ", pronto " + soon);
+        h.succeed();
+    }
+
     /** Rifle de Singularidad: el segundo clic abre la esfera en el aire (sin gastar otra) y, si no choca con nada, se abre sola. */
     @GameTest(template = "empty", batch = "singularidad_2")
     public static void singularityOpensOnSecondClick(GameTestHelper h) {

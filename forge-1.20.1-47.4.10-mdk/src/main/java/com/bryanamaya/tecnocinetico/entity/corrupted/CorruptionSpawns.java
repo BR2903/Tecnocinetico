@@ -92,6 +92,9 @@ public final class CorruptionSpawns {
             MobSpawnType type = w.getSpawnType();
             if (type != null && type != MobSpawnType.SPAWN_EGG && type != MobSpawnType.COMMAND && type != MobSpawnType.DISPENSER) {
                 event.setCanceled(true);
+                if (type == MobSpawnType.TRIGGERED && !event.loadedFromDisk() && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+                    ShriekerPatrol.summon(level, w.position());                   // lo llamó un chillador: acude una patrulla del Lote
+                }
             }
         }
     }

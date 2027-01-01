@@ -3,7 +3,7 @@
 Idea y láminas del usuario (2026-12-30), en su escritorio: `claude mod/` y la subcarpeta `WhatsApp Unknown…` (las buenas).
 
 ## Decidido por el usuario
-- **Es único**, no de Lote ni en masa. El Capataz exterminó a todos los Warden y dejó vivo a uno, que modificó y encerró en la Mina de Contención. **Los demás Warden desaparecen del juego** (hecho el 2027-01-01: `CorruptionSpawns.noWardens`; quedan el huevo y /summon. Los chillones siguen sonando y oscureciendo).
+- **Es único**, no de Lote ni en masa. El Capataz exterminó a todos los Warden y dejó vivo a uno, que modificó y encerró en la Mina de Contención. **Los demás Warden desaparecen del juego** (hecho el 2027-01-01: `CorruptionSpawns.noWardens`; quedan el huevo y /summon. Los chilladores siguen sonando y oscureciendo, y al aviso máximo traen una patrulla del Lote: `ShriekerPatrol`).
 - Es **el jefe más fuerte** de Overworld, Nether y End.
 - Solo se encuentra **reuniendo información**: de los bandidos y del End. Con ella se fabrica un objeto que se combina con el **Reloj de Navegación** y marca la mina.
 - **Reaparece** (opción B): al caer, el Capataz arrastra el cuerpo por el túnel de servicio, la mina se vuelve a sellar y él hiberna.
