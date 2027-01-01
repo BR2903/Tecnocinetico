@@ -30,7 +30,10 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class Tier2ArmorEvents {
 
-    public static final float INERCITA_BONUS = 0.65F;
+    /** Inercita completa: lo que pasa de balas y explosiones, y del resto de golpes que la armadura puede parar. */
+    public static final float INERCITA_BONUS = 0.65F, INERCITA_MELEE = 0.8F;
+    /** Inercita, por pieza: altura e impulso que pierde el salto. Con las 4 se saltan 1,05 bloques: subir uno siempre se puede. */
+    public static final double INERCITA_JUMP = 0.025D, INERCITA_LEAP = 0.06D;
     public static final float EXO_MAX_CHARGE = 20.0F, EXO_LEAP_COST = 6.0F;
     private static final String TAG_CHARGE = "TecnoExoCharge", TAG_LEAP = "TecnoExoLeap";
     private static final UUID TACTICAL_SPEED = UUID.fromString("0c1d7e52-8f3a-4b2e-b6a1-2d9e4f7a5c10");
@@ -50,9 +53,13 @@ public final class Tier2ArmorEvents {
     public static void onHurt(LivingHurtEvent event) {
         LivingEntity e = event.getEntity();
         var src = event.getSource();
-        // Inercita: blindaje contra balas y explosiones
-        if ((src.is(DamageTypeTags.IS_PROJECTILE) || src.is(DamageTypeTags.IS_EXPLOSION)) && Tier2ArmorItem.hasFullSet(e, Kind.INERCITA)) {
-            event.setAmount(event.getAmount() * INERCITA_BONUS);
+        // Inercita: blindaje contra balas y explosiones, y algo menos contra lo demás (no contra caídas, hambre o veneno)
+        if (Tier2ArmorItem.hasFullSet(e, Kind.INERCITA)) {
+            if (src.is(DamageTypeTags.IS_PROJECTILE) || src.is(DamageTypeTags.IS_EXPLOSION)) {
+                event.setAmount(event.getAmount() * INERCITA_BONUS);
+            } else if (!src.is(DamageTypeTags.BYPASSES_ARMOR)) {
+                event.setAmount(event.getAmount() * INERCITA_MELEE);
+            }
         }
         // Exoesqueleto: acumula la energía de los golpes; con la carga llena, un golpe cuerpo a cuerpo suelta la onda
         if (e instanceof ServerPlayer p && Tier2ArmorItem.hasFullSet(p, Kind.EXO) && !src.is(DamageTypeTags.IS_FALL)) {
@@ -106,6 +113,18 @@ public final class Tier2ArmorEvents {
         p.serverLevel().sendParticles(ModParticles.KINETIC_SPARK.get(), p.getX(), p.getY() + 0.1, p.getZ(), 16, 0.3, 0.05, 0.3, 0.2);
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 0.8F, 1.4F);
         showCharge(p);
+    }
+
+    /** Inercita: salto más bajo y más corto por pieza (el salto lo calcula el cliente del propio jugador; el servidor lo acepta). */
+    @SubscribeEvent
+    public static void onHeavyJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (event.getEntity() instanceof Player p) {
+            int n = Tier2ArmorItem.pieces(p, Kind.INERCITA);
+            if (n > 0) {
+                double far = 1 - INERCITA_LEAP * n;
+                p.setDeltaMovement(p.getDeltaMovement().multiply(far, 1 - INERCITA_JUMP * n, far));
+            }
+        }
     }
 
     @SubscribeEvent

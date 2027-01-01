@@ -407,6 +407,9 @@ public class AmmoGameTests {
 
         // armaduras: set completo y freno de las placas de inercita
         double base = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.jumpFromGround();
+        double jump = player.getDeltaMovement().y;
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.INERCITA_HELMET.get()));
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.INERCITA_CHESTPLATE.get()));
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.INERCITA_LEGGINGS.get()));
@@ -416,7 +419,20 @@ public class AmmoGameTests {
         helper.assertTrue(com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.hasFullSet(player, kind), "Con las 4 piezas hay bono");
         player.tick();                                                         // aplica los modificadores del equipo
         double slow = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        helper.assertTrue(slow < base * 0.9, "Las placas de inercita deberían frenar (" + base + " -> " + slow + ")");
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.jumpFromGround();
+        double heavy = player.getDeltaMovement().y, rise = 0;
+        for (double v = heavy; v > 0; v = (v - 0.08D) * 0.98D) {
+            rise += v;                                                         // altura del salto con la gravedad del juego
+        }
+        helper.assertTrue(heavy < jump * 0.95 && rise > 1.02, "Con inercita se salta menos, pero siempre un bloque: " + jump + " -> " + heavy + ", sube " + rise);
+        var sources = helper.getLevel().damageSources();
+        float blow = net.minecraftforge.common.ForgeHooks.onLivingHurt(player, sources.generic(), 10);
+        float punch = net.minecraftforge.common.ForgeHooks.onLivingHurt(player, sources.cactus(), 10);
+        float blast = net.minecraftforge.common.ForgeHooks.onLivingHurt(player, sources.explosion(null, null), 10);
+        helper.assertTrue(Math.abs(punch - 8) < 0.01 && Math.abs(blast - 6.5) < 0.01 && Math.abs(blow - 10) < 0.01,
+                "Inercita completa: esperaba 8 (golpe), 6,5 (explosión) y 10 (lo que ignora la armadura); hay " + punch + ", " + blast + ", " + blow);
+        helper.assertTrue(slow < base * 0.8, "Las placas de inercita deberían frenar (" + base + " -> " + slow + ")");
         helper.assertTrue(!com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.hasFullSet(player,
                 com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.Kind.EXO), "No es un exoesqueleto");
         helper.succeed();

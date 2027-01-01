@@ -1759,3 +1759,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Armadura de Inercita rediseñada
 - "Yunque", elegida por el usuario entre tres mejoras. Solo cambia el aspecto. Generador propio `tools/inercita_armor_gen.py`; `armor3d_gen.py` y `lote_inercita_gen.py` ya llaman al nuevo.
 - Arregla dos fallos de la anterior: no cubría la parte de atrás de piernas y brazos, y las hombreras tenían caras en el mismo plano. Los tubos de la espalda se ocultan con mochila. Sin ver aún en el juego.
+
+## 2027-01-01 — Claude — Armadura de Inercita: más pesada y más resistente
+- A petición del usuario: velocidad -3 % → -6 % por pieza, salto más bajo y corto (`Tier2ArmorEvents.onHeavyJump`), armadura 20 → 24, dureza 2,5 → 3, empuje 10 % → 20 % por pieza, durabilidad 30 → 36 y, con el set, -20 % de los golpes que antes no reducía.
+- Los números exactos los eligió Claude; el usuario solo pidió la dirección. La prueba de armaduras comprueba velocidad, salto (siempre más de un bloque) y daño.

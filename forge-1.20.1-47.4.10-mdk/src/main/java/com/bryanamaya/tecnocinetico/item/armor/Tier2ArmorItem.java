@@ -30,8 +30,9 @@ import java.util.function.Supplier;
 /**
  * Armaduras tier 2 (sus piezas clave solo salen de la Prensa Cinética Automática, con electricidad). Los bonos
  * de set (4 piezas del mismo tipo) están en {@link Tier2ArmorEvents}:
- * - INERCITA: placas pesadas. Protección de diamante, resistencia al empuje; cada pieza frena un 3 %.
- *   Bono: -35 % de daño de proyectiles (balas incluidas) y explosiones.
+ * - INERCITA: placas muy pesadas. Más protección que la netherita, 80 % contra empujones; cada pieza frena un 6 % y
+ *   acorta el salto (ver {@link Tier2ArmorEvents#onHeavyJump}). Bono: -35 % de daño de proyectiles (balas incluidas) y
+ *   explosiones, -20 % del resto de golpes que la armadura puede parar.
  * - TACTICAL: chaleco y casco con visor, ligera. Protección de hierro. Bono: +15 % de velocidad y -30 % de retroceso.
  * - EXO: exoesqueleto cinético. Protección casi de diamante. Bono: acumula carga cinética al recibir golpes
  *   (agacharse + saltar = salto cinético; con la carga llena, el siguiente golpe cuerpo a cuerpo suelta una onda
@@ -49,8 +50,8 @@ import java.util.function.Supplier;
 public class Tier2ArmorItem extends ArmorItem {
 
     public enum Kind {
-        INERCITA("inercita", new int[]{3, 8, 6, 3}, 30, 2.5F, 0.1F, () -> Ingredient.of(ModItems.INERCITA_PLATE.get()),
-                SoundEvents.ARMOR_EQUIP_NETHERITE, -0.03, 0, 0),
+        INERCITA("inercita", new int[]{4, 9, 7, 4}, 36, 3.0F, 0.2F, () -> Ingredient.of(ModItems.INERCITA_PLATE.get()),
+                SoundEvents.ARMOR_EQUIP_NETHERITE, -0.06, 0, 0),
         TACTICAL("tactical", new int[]{2, 6, 5, 2}, 20, 1.0F, 0.0F, () -> Ingredient.of(ModItems.BALLISTIC_FABRIC.get()),
                 SoundEvents.ARMOR_EQUIP_LEATHER),
         EXO("exo", new int[]{3, 7, 6, 3}, 26, 2.0F, 0.05F, () -> Ingredient.of(ModItems.KINETIC_SERVO.get()),
@@ -165,7 +166,7 @@ public class Tier2ArmorItem extends ArmorItem {
         this.kind = kind;
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
         b.putAll(super.getDefaultAttributeModifiers(type.getSlot()));
-        if (kind.speed != 0) {                                               // inercita: -3 %; combate: +2..4 % por pieza
+        if (kind.speed != 0) {                                               // inercita: -6 %; combate: +2..4 % por pieza
             b.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SLOW_IDS.get(type), "Armadura (velocidad)", kind.speed,
                     AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
@@ -211,9 +212,14 @@ public class Tier2ArmorItem extends ArmorItem {
 
     /** Piezas del traje antirradiación puestas (0-4). Cada una quita un 20 % de radiación; las 4, toda. */
     public static int hazmatPieces(LivingEntity e) {
+        return pieces(e, Kind.HAZMAT);
+    }
+
+    /** Piezas de este tipo puestas (0-4). */
+    public static int pieces(LivingEntity e, Kind kind) {
         int n = 0;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            if (e.getItemBySlot(slot).getItem() instanceof Tier2ArmorItem a && a.kind == Kind.HAZMAT) {
+            if (e.getItemBySlot(slot).getItem() instanceof Tier2ArmorItem a && a.kind == kind) {
                 n++;
             }
         }

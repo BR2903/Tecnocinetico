@@ -174,6 +174,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - **Aspecto de la armadura de Combate Mk II (usuario, 2027-01-01):** "Asalto": el mismo soldado de la Mk I acorazado con inercita; visera blindada, auriculares, peto partido y piernas con placas. Sin celeste (reservado a la cinetrita).
 - **Aspecto de la armadura de Combate Mk III (usuario, 2027-01-01):** "Vanguardia" en grafito: casco cerrado con máscara de dos filtros y visor ámbar, hombreras triples y pistones. El usuario la pidió expresamente **sin verde**; tampoco lleva celeste.
 - **Aspecto de la armadura de Inercita (usuario, 2027-01-01):** "Yunque": la más maciza, con láminas gruesas solapadas y hombros altos. Conserva de la anterior, que también le gustaba, el azul acero, el casco de rendija con cresta y los dos tubos de la espalda.
+- **Peso de la armadura de Inercita (usuario, 2027-01-01):** debe notarse: más lenta, salta menos y aguanta más. Por pieza -6 % de velocidad (set: -22 %, correr equivale a andar normal) y salto más corto; set: 1,05 bloques de alto en vez de 1,25 (**nunca menos de un bloque**). A cambio 24 de armadura, 3 de dureza y 20 % contra empujones por pieza; set completo -35 % de balas y explosiones y -20 % de los demás golpes.
 - **Aspecto del traje antirradiación (usuario, 2027-01-01):** "tiene que ser simple pero es muy simple". Eligió el amarillo clásico mejorado, **sin bombonas en la espalda**.
 - **Impulsor de Nulita (usuario, 2026-12-29):** Impulsor de Esquiva + 4 nulita + perla de ender: sin batería, teletransporta 6 bloques, 1,5 s.
 
