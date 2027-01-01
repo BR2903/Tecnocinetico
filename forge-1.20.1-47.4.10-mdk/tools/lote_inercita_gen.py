@@ -152,8 +152,9 @@ def tools():
 
 
 def armor():
-    s=make_armor();write_armor(s);item_models(s)
-    return s
+    import inercita_armor_gen                                                      # rediseño "Yunque" (2027-01-01)
+    inercita_armor_gen.main(show=False)
+    return make_armor()
 
 
 def ammo():

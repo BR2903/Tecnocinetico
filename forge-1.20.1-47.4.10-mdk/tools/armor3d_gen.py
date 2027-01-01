@@ -282,6 +282,7 @@ def scrap():
 
 
 def inercita():
+    """Diseño ANTIGUO (ya no se genera): el actual está en inercita_armor_gen.py."""
     from inercita_equipment_rig import make_armor
     return make_armor()
 
@@ -342,7 +343,7 @@ def exo():
     return s
 
 
-SETS = [scrap, inercita, tactical, exo]
+SETS = [scrap, tactical, exo]
 
 
 # =================================================================== salida y vista previa
@@ -473,7 +474,7 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen, combat_mk3_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen, combat_mk3_armor_gen, inercita_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
@@ -481,6 +482,7 @@ def main():
     combat_mk1_armor_gen.main(show=False)
     combat_mk2_armor_gen.main(show=False)
     combat_mk3_armor_gen.main(show=False)
+    inercita_armor_gen.main(show=False)
     core_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 

@@ -1755,3 +1755,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Armadura de Combate Mk III rediseñada
 - "Vanguardia" en grafito: el usuario eligió la forma entre tres y luego el color entre cuatro, porque no la quería con verde. Solo cambia el aspecto. Generador propio `tools/combat_mk3_armor_gen.py`.
 - Con esto la línea de Combate está completa. Sin ver aún en el juego: las Mk I, II y III nuevas.
+
+## 2027-01-01 — Claude — Armadura de Inercita rediseñada
+- "Yunque", elegida por el usuario entre tres mejoras. Solo cambia el aspecto. Generador propio `tools/inercita_armor_gen.py`; `armor3d_gen.py` y `lote_inercita_gen.py` ya llaman al nuevo.
+- Arregla dos fallos de la anterior: no cubría la parte de atrás de piernas y brazos, y las hombreras tenían caras en el mismo plano. Los tubos de la espalda se ocultan con mochila. Sin ver aún en el juego.
