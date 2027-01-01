@@ -1763,3 +1763,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Armadura de Inercita: más pesada y más resistente
 - A petición del usuario: velocidad -3 % → -6 % por pieza, salto más bajo y corto (`Tier2ArmorEvents.onHeavyJump`), armadura 20 → 24, dureza 2,5 → 3, empuje 10 % → 20 % por pieza, durabilidad 30 → 36 y, con el set, -20 % de los golpes que antes no reducía.
 - Los números exactos los eligió Claude; el usuario solo pidió la dirección. La prueba de armaduras comprueba velocidad, salto (siempre más de un bloque) y daño.
+
+## 2027-01-01 — Claude — Armadura Táctica rediseñada
+- "Sombra", elegida por el usuario entre tres, con dos lentes en lugar de tres. Solo cambia el aspecto. Generador propio `tools/tactical_armor_gen.py`. Sin ver aún en el juego.
+- `plate_armor.items` sacaba los objetos en espejo (solo se nota en piezas asimétricas, como la bandolera); corregido. Los objetos de las demás armaduras no se han regenerado: son simétricos y se ven igual.
+- El usuario dio por buena la Inercita en el juego y decidió dejar la de Chatarra como está. Falta por rediseñar la de Choque.

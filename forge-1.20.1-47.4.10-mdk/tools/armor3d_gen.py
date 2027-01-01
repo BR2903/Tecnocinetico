@@ -288,6 +288,7 @@ def inercita():
 
 
 def tactical():
+    """Diseño ANTIGUO (ya no se genera): el actual está en tactical_armor_gen.py."""
     pal = dict(cloth=(40, 42, 46), plate=(52, 54, 58), strap=(28, 28, 30), pouch=(48, 50, 54), metal=(70, 72, 78),
                visor=(20, 40, 30), visor_hi=(140, 220, 160), lens=(40, 120, 60), knee=(24, 24, 26))
     s = Set("tactical", pal, dict(cloth="fabric", plate="plate", strap="strap", pouch="pouch", metal="plate", visor="visor", lens="glow", knee="plate"))
@@ -343,7 +344,7 @@ def exo():
     return s
 
 
-SETS = [scrap, tactical, exo]
+SETS = [scrap, exo]
 
 
 # =================================================================== salida y vista previa
@@ -474,7 +475,7 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen, combat_mk3_armor_gen, inercita_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen, combat_mk2_armor_gen, combat_mk3_armor_gen, inercita_armor_gen, tactical_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
@@ -483,6 +484,7 @@ def main():
     combat_mk2_armor_gen.main(show=False)
     combat_mk3_armor_gen.main(show=False)
     inercita_armor_gen.main(show=False)
+    tactical_armor_gen.main(show=False)
     core_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 

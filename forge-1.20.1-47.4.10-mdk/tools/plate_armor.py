@@ -100,10 +100,12 @@ def items(b, uv, name):
                     ang += 90
             f, t = [v - len(els) * .0023 for v in f], [v + len(els) * .0023 for v in t]      # sin caras en el mismo plano al redondear giros
             ang = max(-45, min(45, round(ang / 22.5) * 22.5))
-            e = {'from': [o[0] + f[0], -(o[1] + t[1]), o[2] + f[2]], 'to': [o[0] + t[0], -(o[1] + f[1]), o[2] + t[2]]}
+            # media vuelta sobre Z (X e Y cambian de signo): si solo se voltea Y, el objeto sale como en un espejo
+            e = {'from': [-(o[0] + t[0]), -(o[1] + t[1]), o[2] + f[2]], 'to': [-(o[0] + f[0]), -(o[1] + f[1]), o[2] + t[2]]}
             if ang:
-                e['rotation'] = {'origin': [o[0], -o[1], o[2]], 'axis': 'xyz'[ax], 'angle': ang if ax == 1 else -ang}
-            e['faces'] = {n: {'uv': [round(v * 16 / TEX, 4) for v in q], 'texture': '#0'} for n, q in faces(*uv[key(c)], *c['size']).items()}
+                e['rotation'] = {'origin': [-o[0], -o[1], o[2]], 'axis': 'xyz'[ax], 'angle': ang if ax == 2 else -ang}
+            side = {'east': 'west', 'west': 'east'}
+            e['faces'] = {side.get(n, n): {'uv': [round(v * 16 / TEX, 4) for v in q], 'texture': '#0'} for n, q in faces(*uv[key(c)], *c['size']).items()}
             els.append(e)
         lo, hi = [min(e['from'][k] for e in els) for k in range(3)], [max(e['to'][k] for e in els) for k in range(3)]
         off = [8 - (lo[k] + hi[k]) / 2 for k in range(3)]
