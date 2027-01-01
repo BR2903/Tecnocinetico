@@ -56,7 +56,7 @@ def geometry():
         b.plate(L, 'slag', (0, 6.3, -4.3), (3, 2.6, 1.2), (-8, 0, 0))
         b.plate(L, 'lava', (0, 3, -3.8), (.8, 3.2, .6), (0, 0, s * 28))
         b.slot = 'feet'
-        b.plate(L, 'slag', (0, 11.5, -4.55 - s * .01), (4, 1.7, 1))                       # puntera
+        b.plate(L, 'slag', (0, 11.5, -4.55 - s * .01), (3.7, 1.7, 1))                     # puntera
     return b
 
 
