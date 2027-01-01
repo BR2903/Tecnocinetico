@@ -367,30 +367,6 @@ def core():
     return s
 
 
-def piroxite():
-    pal = dict(char=(46, 34, 30), plate=(150, 58, 28), glow=(255, 150, 50), fin=(80, 44, 30), visor=(60, 20, 10), visor_hi=(255, 180, 90))
-    s = Set("piroxite", pal, dict(char="plate", plate="plate", glow="glow", fin="vent", visor="visor"))
-    s.helmet_shell("char", 1.0)
-    s.add("head", "head", (-3.5, -6.0, -5.3), (7, 2, 1), "visor")
-    for z in (-3.0, 0.0, 2.0):                                                         # aletas de calor
-        s.add("head", "head", (-0.5, -11.0, z), (1, 3, 2), "fin")
-    s.add("head", "head", (-4.4, -3.4, -4.6), (9, 1, 1), "glow")
-    s.torso("char", 1.0)
-    s.add("chest", "body", (-3.5, 1.0, -3.5), (7, 6, 1), "plate")
-    s.add("chest", "body", (-0.5, 1.5, -4.0), (1, 5, 1), "glow")                       # grieta incandescente
-    for x in (-3.5, 2.5):                                                              # disipadores de la espalda
-        s.add("chest", "body", (x, 1.0, 2.6), (1, 8, 3), "fin")
-    s.sleeves("char", 0.8)
-    s.add("chest", "right_arm", (-4.4, -3.0, -3.0), (5, 3, 6), "plate")
-    s.add("chest", "right_arm", (-4.6, -4.4, -1.0), (1, 2, 2), "fin")
-    s.pants("char", 0.5)
-    s.add("legs", "right_leg", (-2.4, 1.0, -2.8), (4, 5, 1), "plate")
-    s.add("legs", "right_leg", (-0.5, 2.0, -3.3), (1, 3, 1), "glow")
-    s.boots("char", 1.0, 5)
-    s.add("feet", "right_leg", (-2.4, 11.0, -3.3), (5, 1, 6), "plate")
-    return s
-
-
 def hazmat():
     pal = dict(suit=(226, 190, 40), fold=(196, 162, 30), rubber=(34, 34, 38), visor=(30, 60, 70), visor_hi=(190, 230, 240),
                stripe=(190, 196, 200), metal=(80, 84, 90))
@@ -413,7 +389,7 @@ def hazmat():
     return s
 
 
-SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo, core, piroxite, hazmat]
+SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo, core, hazmat]
 
 
 # =================================================================== salida y vista previa
@@ -544,8 +520,10 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
+    piroxite_armor_gen.main(show=False)
+    refined_piroxite_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 
 

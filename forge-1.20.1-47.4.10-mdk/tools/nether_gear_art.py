@@ -4,12 +4,11 @@ python tools/preview_nether_gear.py
 """
 import copy,json,math,subprocess,sys
 from pathlib import Path
-from types import SimpleNamespace
+
 from PIL import Image,ImageDraw
 import gunkit
 from nether_gear_rig import layout,paint_color,write_java
 from worn_gear_texture import build
-from armor3d_gen import Cube,item_models
 
 ROOT=Path(__file__).resolve().parent.parent
 A=ROOT/'src/main/resources/assets/tecnocinetico'
@@ -83,26 +82,9 @@ def refills():
 
 
 def armor():
-    data=json.loads((ROOT/'tools/nether_refined_armor_source.json').read_text(encoding='utf-8'))
-    # Las botas importadas se solapaban al estar quieto. Se desplazan hacia fuera sin mover los pivotes.
-    for e in data['slots']['feet']:
-        right=e['bone']=='right_leg'
-        e['from'][0]=-2.6 if right else -1.4
-        e['size'][0]=4
-        if e['size'][1]==5:e['inflate']=.3 if right else .28
-    save(A/'armor_models/refined_piroxite.json',data)
-    slots={}
-    for slot,entries in data['slots'].items():
-        slots[slot]=[]
-        for e in entries:
-            c=Cube(e['bone'],e['from'],e['size'],'plate',e['inflate'],mirror=e['mirror']);c.uv=e['uv'];slots[slot].append(c)
-    item_models(SimpleNamespace(name='refined_piroxite',slots=slots))
-    for piece in ('helmet','chestplate','leggings','boots'):
-        p=A/f'models/item/refined_piroxite_{piece}.json';m=json.loads(p.read_text())
-        for side in ('righthand','lefthand'):
-            m['display']['firstperson_'+side]={'rotation':[0,135,0],'translation':[-1.7,5.1,0],'scale':[.32]*3}
-        save(p,m)
-    return data
+    """La Piroxita Abisal tiene generador propio desde su rediseño (2026-12-31)."""
+    import refined_piroxite_armor_gen
+    refined_piroxite_armor_gen.main(show=False)
 
 
 def main():
@@ -118,8 +100,8 @@ def main():
         overrides=[{'predicate':{'tecnocinetico:level':2},'model':f'tecnocinetico:item/{name}_mk2'}] if (A/f'models/item/{name}_mk2.json').exists() else None
         gunkit.model(name,item_boxes(rig[part],part=='anchor',part=='filter'),display(part=='cooler'),overrides,group='nether_'+name)
     gunkit.flush();refills();armor()
-    for name in (*ITEMS,*(f'refined_piroxite_{p}' for p in ('helmet','chestplate','leggings','boots'))):
-        rotation='22,35,0' if name=='thermal_cooler' else '22,145,0' if name in ITEMS else '18,200,0'
+    for name in ITEMS:
+        rotation='22,35,0' if name=='thermal_cooler' else '22,145,0'
         subprocess.run([sys.executable,str(ROOT/'tools/gui_fit.py'),str(A),rotation,'fill=14',name],check=True)
     save(OUT/'rig.json',rig)
     save(OUT/'integracion.json',{'texture':[128,128],
@@ -128,7 +110,7 @@ def main():
         'pose':'PartPose.ZERO en las tres raíces. GearLayer aplica translateAndRotate del hueso del PlayerModel.',
         'legacy_uv':'Cuadrante superior izquierdo 64x64 de base y glow idéntico; texOffs y cajas anteriores intactos.',
         'glow':'Mismos modelos/pose para entityCutoutNoCull y eyes, como el equipo actual; solo indicadores y refrigerante de control.',
-        'armor':'Solo se estrecharon/desplazaron hacia fuera los cubos de pies de refined_piroxite; pivotes, textura y otras piezas conservados.',
+        'armor':'Piroxita Abisal: tools/refined_piroxite_armor_gen.py.',
         'refills':'coolant_pack/filter_cell/anchor_cell son item/generated de 16x16, sin predicados.'})
     files=['src/main/java/com/bryanamaya/tecnocinetico/client/WornGearModel.java',
            'src/main/resources/assets/tecnocinetico/armor_models/refined_piroxite.json']
@@ -136,7 +118,7 @@ def main():
     files += [f'src/main/resources/assets/tecnocinetico/textures/item/gun/nether_{name}.png' for name in ITEMS]
     files += [f'src/main/resources/assets/tecnocinetico/textures/item/{name}.png' for name in REFILLS]
     files += [f'src/main/resources/assets/tecnocinetico/textures/entity/{name}.png' for name in ('worn_gear','worn_gear_glow')]
-    files += ['tools/nether_gear_art.py','tools/nether_gear_rig.py','tools/preview_nether_gear.py','tools/nether_refined_armor_source.json','tools/worn_gear_texture.py','docs/HERRAMIENTAS.md']
+    files += ['tools/nether_gear_art.py','tools/nether_gear_rig.py','tools/preview_nether_gear.py','tools/refined_piroxite_armor_gen.py','tools/worn_gear_texture.py','docs/HERRAMIENTAS.md']
     save(OUT/'archivos.json',files)
     print('Equipo Nether generado: objetos, recargas planas, armadura ajustada y tres raíces de equipo puesto.')
 

@@ -1,22 +1,9 @@
 """Armadura de Nulita "Desfase" (usuario, 2026-12-31: eligió la propuesta A tal cual): traje negro con placas de cristal
 que flotan sin tocarse y luz violeta en las juntas.
 python tools/nullite_armor_gen.py   -> armor_models/nullite.json, textures/models/armor/3d/nullite.png, models/item/nullite_*.json
-                                       y la vista previa build/jefes/nulita_armadura.png
-Cada placa es un cubo girado ("at" + "rot" en grados); "glow" brilla a oscuras y "back" se esconde con mochila o gadget de espalda
-(lo lee client/Armor3DModels). Coordenadas locales de cada hueso, Y hacia abajo, frente -Z.
-Los modelos de objeto solo admiten giros de un eje en pasos de 22,5 grados: cada placa usa su giro principal redondeado.
+                                       y la vista previa build/jefes/nulita_armadura.png. Lo común está en tools/plate_armor.py.
 """
-import json
-import math
-import random
-
-from PIL import Image, ImageDraw, ImageFont
-
-from nether_remodel_gen import faces, key, verify_surfaces
-from siege_rig import Build
-from suppressor_gen import pack_boxes
-
-from armor3d_gen import PIECE, PIVOT, ROOT, TEX
+from plate_armor import Armor, build
 
 PAL = {'void': (30, 28, 40), 'gun': (74, 74, 92), 'gun2': (48, 48, 62), 'crys': (128, 84, 200), 'crysd': (82, 54, 138), 'nglow': (216, 168, 255)}
 
@@ -35,29 +22,6 @@ def pixel(mat, x, y, w, h, rng):
     if w > 1 and h > 1:
         k *= edge
     return tuple(max(0, min(255, round(v * k))) for v in PAL[mat])
-
-
-class Armor(Build):
-    """Build que apunta a qué pieza (casco, pecho...) pertenece cada cubo."""
-
-    def __init__(self):
-        super().__init__()
-        self.slot, self.back, self.info = 'head', False, {}
-        for bone, at in PIVOT.items():
-            self.part(bone, 'root', at)
-
-    def box(self, p, m, f, t):
-        super().box(p, m, f, t)
-        part = next(q for q in self.r.parts if q['name'] == p)
-        c = part['cubes'][-1]
-        bone = p if p in PIVOT else part['parent']
-        assert bone in PIVOT, 'las placas cuelgan directamente de un hueso'
-        self.info[id(c)] = dict(slot=self.slot, bone=bone, back=self.back, cube=c, part=part if p not in PIVOT else None)
-
-    def octo(self, parent, m, r, z0, z1, at=(0, 0)):
-        for k in range(4):
-            e, s = k * .03, r * .414
-            self.box(self.sub(parent, (at[0], at[1], 0), (0, 0, k * 45)), m, (-r, -s, z0 + e), (r, s, z1 - e))
 
 
 def geometry():
@@ -122,108 +86,8 @@ def geometry():
     return b
 
 
-def atlas(b):
-    keys = list(dict.fromkeys(key(i['cube']) for i in b.info.values()))
-    at = pack_boxes({k: (math.ceil(2 * (k[1] + k[3])) + 1, math.ceil(k[2] + k[3]) + 1) for k in keys})
-    img = Image.new('RGBA', (TEX, TEX))
-    for k in keys:
-        rng = random.Random(str(k))
-        for a in faces(*at[k], *k[1:]).values():
-            x0, x1, y0, y1 = math.floor(a[0]), math.ceil(a[2]), math.floor(a[1]), math.ceil(a[3])
-            for y in range(y0, y1):
-                for x in range(x0, x1):
-                    img.putpixel((x, y), (*pixel(k[0], x - x0, y - y0, x1 - x0, y1 - y0, rng), 255))
-    img.save(ROOT / 'textures/models/armor/3d/nullite.png')
-    return at
-
-
-def worn(b, uv):
-    slots = {s: [] for s in PIECE}
-    for i in b.info.values():
-        c, p = i['cube'], i['part']
-        d = dict(bone=i['bone'], uv=list(uv[key(c)]), **{'from': [round(v, 3) for v in c['xyz']]}, size=[round(v, 3) for v in c['size']])
-        if p:
-            d |= dict(at=[round(v, 3) for v in p['at']], rot=[round(math.degrees(v), 3) for v in p['rot']])
-        if c['material'] == 'nglow':
-            d['glow'] = True
-        if i['back']:
-            d['back'] = True
-        slots[i['slot']].append(d)
-    (ROOT / 'armor_models/nullite.json').write_text(json.dumps({'texture': [TEX, TEX], 'slots': slots}, indent=1) + '\n', encoding='utf-8')
-
-
-def items(b, uv):
-    for slot, piece in PIECE.items():
-        els = []
-        for i in (i for i in b.info.values() if i['slot'] == slot):
-            c, p, piv = i['cube'], i['part'], PIVOT[i['bone']]
-            at, rot = (p['at'], [math.degrees(v) for v in p['rot']]) if p else ((0, 0, 0), (0, 0, 0))
-            o = [piv[k] + at[k] for k in range(3)]
-            f, t = list(c['xyz']), [a + s for a, s in zip(c['xyz'], c['size'])]
-            ax = max(range(3), key=lambda k: abs(rot[k]))
-            ang = rot[ax]
-            if ang > 67.5:                                                         # octógonos: 90 y 135 = caja tumbada + 0 y 45
-                f[0], f[1], t[0], t[1] = -t[1], f[0], -f[1], t[0]
-                ang -= 90
-            f, t = [v - len(els) * .0023 for v in f], [v + len(els) * .0023 for v in t]      # sin caras en el mismo plano al redondear giros
-            ang = max(-45, min(45, round(ang / 22.5) * 22.5))
-            e = {'from': [o[0] + f[0], -(o[1] + t[1]), o[2] + f[2]], 'to': [o[0] + t[0], -(o[1] + f[1]), o[2] + t[2]]}
-            if ang:
-                e['rotation'] = {'origin': [o[0], -o[1], o[2]], 'axis': 'xyz'[ax], 'angle': ang if ax == 1 else -ang}
-            e['faces'] = {n: {'uv': [round(v * 16 / TEX, 4) for v in q], 'texture': '#0'} for n, q in faces(*uv[key(c)], *c['size']).items()}
-            els.append(e)
-        lo, hi = [min(e['from'][k] for e in els) for k in range(3)], [max(e['to'][k] for e in els) for k in range(3)]
-        off = [8 - (lo[k] + hi[k]) / 2 for k in range(3)]
-        for e in els:
-            for v in [e['from'], e['to']] + ([e['rotation']['origin']] if 'rotation' in e else []):
-                v[:] = [round(v[k] + off[k], 3) for k in range(3)]
-        gui = round(12.5 / max(h - l for l, h in zip(lo, hi)), 3)
-        hand = {'rotation': [75, 180, 0], 'translation': [0, 2.5, 0], 'scale': [.3] * 3}
-        first = {'rotation': [0, 135, 0], 'translation': [0, 2, 0], 'scale': [.35] * 3}
-        tex = 'tecnocinetico:models/armor/3d/nullite'
-        (ROOT / f'models/item/nullite_{piece}.json').write_text(json.dumps({
-            'credit': 'Tecnocinetico - nullite_armor_gen.py', 'texture_size': [TEX, TEX], 'textures': {'0': tex, 'particle': tex}, 'elements': els,
-            'display': {'gui': {'rotation': [18, 200, 0], 'translation': [0, 0, 0], 'scale': [gui] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [.3] * 3},
-                        'fixed': {'rotation': [0, 180, 0], 'scale': [round(gui * .9, 3)] * 3}, 'thirdperson_righthand': hand, 'thirdperson_lefthand': hand,
-                        'firstperson_righthand': first, 'firstperson_lefthand': first}}, indent=1), encoding='utf-8')
-
-
-def preview(b, uv):
-    import preview_suppressor as ps
-    import preview_siege                                                          # noqa: F401 (deja usar texturas 'file:')
-    import render_zbuffer as rz
-    tex, out = 'file:' + str(ROOT / 'textures/models/armor/3d/nullite.png'), ps.OUT.parent / 'jefes/nulita_armadura.png'
-    walk = {'right_arm': (35, 0, 4), 'left_arm': (-35, 0, -4), 'right_leg': (-35, 0, 0), 'left_leg': (35, 0, 0)}
-    rest = {'right_arm': (0, 0, 5), 'left_arm': (0, 0, -5)}
-    font, W, Hh = ImageFont.truetype('arial.ttf', 20), 440, 640
-    sheet = Image.new('RGB', (5 * W, Hh + 300), (63, 63, 63))
-    d = ImageDraw.Draw(sheet)
-    cam = [{'from': [-36, -2, -36], 'to': [36, 76, 36], 'faces': {}}]
-    for n, (name, yaw, pose, only, back) in enumerate((('De frente', 206, rest, None, True), ('Por detrás', 32, rest, None, True), ('Andando', 235, walk, None, True),
-                                                       ('Con mochila: sin aletas', 32, rest, None, False), ('Solo peto y botas', 206, rest, ('chest', 'feet'), True))):
-        g = geometry()
-        for i in g.info.values():
-            if only and i['slot'] not in only or i['back'] and not back:
-                q = i['part'] or next(p for p in g.r.parts if p['name'] == i['bone'])
-                q['cubes'] = [c for c in q['cubes'] if c is not i['cube']]
-        els = ps.scene(g.r, lambda c: uv[key(c)], tex, 2.0, pose=pose)
-        verify_surfaces(els)
-        sheet.paste(rz.render({'textures': {}, 'elements': els + cam}, yaw, 10, 7.6, size=Hh).crop(((Hh - W) // 2, 0, (Hh + W) // 2, Hh)), (n * W, 0))
-        d.text((n * W + 12, 10), name, font=font, fill='#ffd9a0')
-    for n, piece in enumerate(PIECE.values()):
-        m = json.loads((ROOT / f'models/item/nullite_{piece}.json').read_text(encoding='utf-8'))
-        sheet.paste(rz.render(m, 200, 18, 290 / 16 * m['display']['gui']['scale'][0], size=290), (n * W + 70, Hh + 5))
-    sheet.save(out)
-
-
 def main(show=True):
-    b = geometry()
-    uv = atlas(b)
-    worn(b, uv)
-    items(b, uv)
-    print('Armadura de Nulita:', len(b.info), 'cubos')
-    if show:
-        preview(b, uv)
+    build('nullite', geometry, pixel, ('nglow',), 'nulita_armadura.png', show)
 
 
 if __name__ == '__main__':

@@ -1688,3 +1688,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `tools/nullite_armor_gen.py` (nuevo) sustituye al diseño de `armor3d_gen.py`: 80 cubos; la espinillera va con la bota y la cintura con el pantalón.
 - `Armor3DModels` admite cubos girados, luces que brillan a oscuras y piezas de espalda que se esconden con mochila. Los demás sets no cambian.
 - Sin cambios en estadísticas, habilidad ni receta. Sin ver en el juego.
+
+## 2026-12-31 — Claude — Armadura de Piroxita rediseñada ("Basalto")
+- El usuario eligió el basalto con grietas encendidas, sin los cuernos de la propuesta. `tools/piroxite_armor_gen.py` (nuevo) sustituye al diseño de `armor3d_gen.py`; lo común con la de Nulita está en `tools/plate_armor.py`.
+- Brillan a oscuras los ojos, la rejilla, las juntas y las grietas; los respiraderos de la espalda se esconden con mochila. Estadísticas y receta sin cambios. Sin ver en el juego.
+
+## 2026-12-31 — Claude — Armadura de Piroxita Abisal rediseñada ("Horno abierto")
+- Antes casi no se distinguía de la normal. El usuario eligió la evolución con horno en el pecho. `tools/refined_piroxite_armor_gen.py` (nuevo) parte de la geometría de la normal y le suma 31 piezas; se retira `nether_refined_armor_source.json`.
+- Estadísticas, calor y receta sin cambios. Sin ver en el juego.

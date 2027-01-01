@@ -189,6 +189,8 @@ Los resultados de los scripts actuales son reproducibles (semillas aleatorias fi
 - `python tools/chamber_model_gen.py`: Cámara de Reacción 2x2x2 (usa el sistema de `reactor_model_gen.py` con su propio atlas), haz y kit.
 - `python tools/armor3d_gen.py [carpeta]`: armaduras 3D (modelos por pieza + texturas); con carpeta, vistas previas de cada set en un maniquí (`render_zbuffer.py <png> <carpeta>/<set>_preview.json 200 15 14`).
 - `python tools/nullite_armor_gen.py`: armadura de Nulita (placas giradas en varios ejes, luces y aletas de espalda): modelo puesto, textura, cuatro objetos y vista previa `build/jefes/nulita_armadura.png`. `armor3d_gen.py` la llama al final.
+- `python tools/piroxite_armor_gen.py`: armadura de Piroxita ("Basalto"), vista previa `build/jefes/piroxita_armadura.png`. Las dos usan `tools/plate_armor.py` (armaduras de placas giradas): para otra, basta una función `geometry()`, una `pixel()` y llamar a `build()`.
+- `python tools/refined_piroxite_armor_gen.py`: Piroxita Abisal ("Horno abierto"), hecha sobre la geometría de la normal; vista previa `build/jefes/abisal_armadura.png`. Sustituye a `nether_refined_armor_source.json`; `nether_gear_art.py` la llama.
 - `python tools/press_model_gen.py`: Prensa Automática estilo Create (atlas, cuerpo, cabezal animado y modelo del objeto).
 
 ## Remodelación de mobs (2026-11-11)
