@@ -986,6 +986,33 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    /** Los Warden ya no salen de los chillones ni vuelven al cargar el mundo; el huevo sigue funcionando. */
+    @GameTest(template = "empty", batch = "warden")
+    public static void wardensAreExtinct(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-8, -3, -8), c.offset(8, -3, 8))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        var box = new AABB(c).inflate(R, H, R);
+        var type = net.minecraft.world.entity.EntityType.WARDEN;
+        boolean tried = net.minecraft.util.SpawnUtil.trySpawnMob(type, net.minecraft.world.entity.MobSpawnType.TRIGGERED, level, c.below(2), 20, 5, 6,
+                net.minecraft.util.SpawnUtil.Strategy.ON_TOP_OF_COLLIDER).isPresent();           // igual que el chillón
+        int shrieker = level.getEntities(type, box, e -> true).size();
+        var old = type.create(level);                                                     // uno guardado de antes
+        old.moveTo(c.getX(), c.getY() - 2, c.getZ(), 0, 0);
+        old.finalizeSpawn(level, level.getCurrentDifficultyAt(c), net.minecraft.world.entity.MobSpawnType.TRIGGERED, null, null);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        old.saveAsPassenger(tag);
+        var loaded = net.minecraft.world.entity.EntityType.create(tag, level).orElseThrow();
+        boolean back = !net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.EntityJoinLevelEvent(loaded, level, true));
+        type.spawn(level, c.below(2), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
+        int egg = level.getEntities(type, box, e -> true).size();
+        clear(h, c);
+        h.assertTrue(tried && shrieker == 0 && !back && egg == 1, "Warden: intento " + tried + ", chillón " + shrieker + ", guardado " + back + ", huevo " + egg);
+        h.succeed();
+    }
+
     /** Rifle de Singularidad: el segundo clic abre la esfera en el aire (sin gastar otra) y, si no choca con nada, se abre sola. */
     @GameTest(template = "empty", batch = "singularidad_2")
     public static void singularityOpensOnSecondClick(GameTestHelper h) {

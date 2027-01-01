@@ -128,5 +128,5 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 
 ## El Supresor (en curso, `docs/PLAN_SUPRESOR.md`)
 - [x] Parte 1: modelo. [x] Parte 2: jefe y ataques (falta que el usuario lo pruebe con el huevo).
-- [x] Parte 3: mina y grúa (falta que el usuario la pruebe). [ ] Parte 4: búsqueda, reloj, retirada de los demás Warden, guía y lore. [ ] Parte 5: botín (el Rifle de Singularidad ya está hecho, sin receta).
+- [x] Parte 3: mina y grúa (falta que el usuario la pruebe). [ ] Parte 4: búsqueda, reloj, guía y lore (la retirada de los demás Warden ya está hecha). [ ] Parte 5: botín (el Rifle de Singularidad ya está hecho, sin receta).
 - `gradlew auditMobModels` está desfasada (2026-12-31): comprueba los jefes del Overworld y luego falla en la avispa (`wing_left_front` ya no existe) y en los humanoides (`soldier_helmet`). Ponerla al día con las piezas actuales.

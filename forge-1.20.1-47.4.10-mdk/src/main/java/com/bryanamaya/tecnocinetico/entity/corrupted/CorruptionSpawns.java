@@ -82,6 +82,20 @@ public final class CorruptionSpawns {
         event.getLevel().addFreshEntityWithPassengers(mob);
     }
 
+    /**
+     * El Capataz exterminó a los Warden: solo queda el Supresor. Ninguno aparece por sí solo (chillones de sculk, generadores) y los que
+     * ya estaban en un mundo guardado desaparecen al cargar. Los huevos y /summon siguen creando uno.
+     */
+    @SubscribeEvent
+    public static void noWardens(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.world.entity.monster.warden.Warden w) {
+            MobSpawnType type = w.getSpawnType();
+            if (type != null && type != MobSpawnType.SPAWN_EGG && type != MobSpawnType.COMMAND && type != MobSpawnType.DISPENSER) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
     /** Creeper Corrupto: al estallar deja una nube de polvo de cinetrita (debilidad y náusea). */
     @SubscribeEvent
     public static void onDetonate(net.minecraftforge.event.level.ExplosionEvent.Detonate event) {

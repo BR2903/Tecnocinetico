@@ -1734,3 +1734,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 ## 2027-01-01 — Claude — Mods de rendimiento en el modpack
 - Pasados al modpack a petición del usuario Embeddium, ImmediatelyFast, ModernFix y FerriteCore (LEEME actualizado). El registro de la instancia de pruebas muestra que aún no se había abierto con ellos: la prueba del usuario fue con `runClient`, que no los lleva. **Falta confirmar en el juego** que arranca y se ve igual.
+
+## 2027-01-01 — Claude — Los Warden normales ya no aparecen
+- Pedido del usuario. No salen de los chillones de sculk ni de generadores, y los de mundos guardados desaparecen al cargar. Huevo y /summon siguen funcionando, como con los demás mobs sustituidos.
+- El usuario probó los mods de rendimiento en la instancia: arranca y todo se ve bien.
+- GameTest nuevo: `wardensAreExtinct` (214 en total).
