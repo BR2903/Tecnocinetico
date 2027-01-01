@@ -1748,3 +1748,6 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Armadura de Combate Mk I rediseñada
 - Opción A, "Infantería", elegida por el usuario entre tres. Solo cambia el aspecto: mismos valores y recetas. Generador propio `tools/combat_mk1_armor_gen.py`.
 - El usuario vio bien en el juego la patrulla del Lote. Sin ver aún en el juego: esta armadura.
+
+## 2027-01-01 — Claude — Armadura de Combate Mk II rediseñada
+- Opción A, "Asalto", elegida por el usuario entre tres. Solo cambia el aspecto. Generador propio `tools/combat_mk2_armor_gen.py`. Sin ver aún en el juego.
