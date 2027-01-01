@@ -367,29 +367,7 @@ def core():
     return s
 
 
-def hazmat():
-    pal = dict(suit=(226, 190, 40), fold=(196, 162, 30), rubber=(34, 34, 38), visor=(30, 60, 70), visor_hi=(190, 230, 240),
-               stripe=(190, 196, 200), metal=(80, 84, 90))
-    s = Set("hazmat", pal, dict(suit="fabric", fold="fabric", rubber="plate", visor="visor", stripe="plate", metal="plate"))
-    s.add("head", "head", (-4.8, -9.2, -4.8), (10, 9, 10), "suit", 0.0)                # capucha abultada
-    s.add("head", "head", (-3.5, -7.0, -5.4), (7, 4, 1), "visor")                      # visor grande
-    s.add("head", "head", (-1.5, -3.0, -6.4), (3, 3, 2), "metal")                      # filtro
-    s.add("head", "head", (-1.0, -2.5, -7.0), (2, 2, 1), "rubber")
-    s.torso("suit", 1.3)
-    s.add("chest", "body", (-4.0, 6.0, -3.5), (8, 1, 1), "stripe")                     # banda reflectante
-    s.add("chest", "body", (-3.0, 1.0, 3.3), (6, 7, 2), "metal")                       # botella de aire
-    s.add("chest", "body", (2.0, 2.0, -3.4), (1, 2, 1), "rubber")                      # dosímetro
-    s.sleeves("suit", 1.1)
-    s.add("chest", "right_arm", (-3.6, 4.0, -2.8), (4, 1, 5), "stripe")
-    s.add("chest", "right_arm", (-3.6, 7.0, -2.6), (4, 3, 5), "rubber")                # guantes
-    s.pants("suit", 0.9)
-    s.add("legs", "right_leg", (-2.6, 4.0, -2.9), (5, 1, 5), "stripe")
-    s.boots("rubber", 1.1, 4)
-    s.add("feet", "right_leg", (-2.6, 11.0, -3.4), (5, 1, 6), "rubber")
-    return s
-
-
-SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo, core, hazmat]
+SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo, core]
 
 
 # =================================================================== salida y vista previa
@@ -520,10 +498,11 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
+    hazmat_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 
 

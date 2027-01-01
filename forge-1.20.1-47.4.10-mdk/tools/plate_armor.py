@@ -9,7 +9,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
-from nether_remodel_gen import faces, key, verify_surfaces
+from nether_remodel_gen import faces, key, transform, verify_surfaces
 from siege_rig import Build
 from suppressor_gen import pack_boxes
 
@@ -24,6 +24,16 @@ class Armor(Build):
         self.slot, self.back, self.info = 'head', False, {}
         for bone, at in PIVOT.items():
             self.part(bone, 'root', at)
+
+    def sub(self, parent, at=(0, 0, 0), rot=(0, 0, 0)):
+        if parent in PIVOT:
+            return super().sub(parent, at, rot)
+        p = next(q for q in self.r.parts if q['name'] == parent)                       # pieza de pieza: se pasa a giro directo del hueso
+        m = transform(p) @ transform(dict(at=at, rot=[math.radians(v) for v in rot]))
+        angles = math.atan2(m[2, 1], m[2, 2]), -math.asin(max(-1, min(1, m[2, 0]))), math.atan2(m[1, 0], m[0, 0])
+        name = super().sub(p['parent'], tuple(float(v) for v in m[:3, 3]), [math.degrees(v) for v in angles])
+        self.r.parts[-1]['own'] = rot                                                 # en el objeto solo cabe un giro: el suyo
+        return name
 
     def box(self, p, m, f, t):
         super().box(p, m, f, t)
@@ -74,14 +84,19 @@ def items(b, uv, name):
         els = []
         for i in (i for i in b.info.values() if i['slot'] == slot):
             c, p, piv = i['cube'], i['part'], PIVOT[i['bone']]
-            at, rot = (p['at'], [math.degrees(v) for v in p['rot']]) if p else ((0, 0, 0), (0, 0, 0))
+            at, rot = (p['at'], p.get('own') or [math.degrees(v) for v in p['rot']]) if p else ((0, 0, 0), (0, 0, 0))
             o = [piv[k] + at[k] for k in range(3)]
             f, t = list(c['xyz']), [a + s for a, s in zip(c['xyz'], c['size'])]
             ax = max(range(3), key=lambda k: abs(rot[k]))
             ang = rot[ax]
-            if ang > 67.5:                                                         # octógonos: 90 y 135 = caja tumbada + 0 y 45
-                f[0], f[1], t[0], t[1] = -t[1], f[0], -f[1], t[0]
-                ang -= 90
+            if ax == 2:                                                            # cuartos de vuelta = caja tumbada; queda el resto
+                ang = (ang + 180) % 360 - 180
+                while ang > 45.01:
+                    f[0], f[1], t[0], t[1] = -t[1], f[0], -f[1], t[0]
+                    ang -= 90
+                while ang < -45.01:
+                    f[0], f[1], t[0], t[1] = f[1], -t[0], t[1], -f[0]
+                    ang += 90
             f, t = [v - len(els) * .0023 for v in f], [v + len(els) * .0023 for v in t]      # sin caras en el mismo plano al redondear giros
             ang = max(-45, min(45, round(ang / 22.5) * 22.5))
             e = {'from': [o[0] + f[0], -(o[1] + t[1]), o[2] + f[2]], 'to': [o[0] + t[0], -(o[1] + f[1]), o[2] + t[2]]}
@@ -103,6 +118,25 @@ def items(b, uv, name):
             'display': {'gui': {'rotation': [18, 200, 0], 'translation': [0, 0, 0], 'scale': [gui] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [.3] * 3},
                         'fixed': {'rotation': [0, 180, 0], 'scale': [round(gui * .9, 3)] * 3}, 'thirdperson_righthand': hand, 'thirdperson_lefthand': hand,
                         'firstperson_righthand': first, 'firstperson_lefthand': first}}, indent=1), encoding='utf-8')
+
+
+def turned(model):
+    """render_zbuffer no aplica "rotation" de los modelos JSON: le damos los vértices ya girados."""
+    from render_zbuffer import corners
+    for e in model['elements']:
+        rot = e.get('rotation')
+        if not rot:
+            continue
+        o, a, (i, j) = rot['origin'], math.radians(rot['angle']), {'x': (1, 2), 'y': (2, 0), 'z': (0, 1)}[rot['axis']]
+        e['preview_vertices'] = {}
+        for f in e['faces']:
+            out = []
+            for v in corners(e['from'], e['to'], f):
+                q, di, dj = list(v), v[i] - o[i], v[j] - o[j]
+                q[i], q[j] = o[i] + di * math.cos(a) - dj * math.sin(a), o[j] + di * math.sin(a) + dj * math.cos(a)
+                out.append(q)
+            e['preview_vertices'][f] = out
+    return model
 
 
 def preview(geometry, uv, name, out):
@@ -129,7 +163,7 @@ def preview(geometry, uv, name, out):
         d.text((n * W + 12, 10), title, font=font, fill='#ffd9a0')
     for n, piece in enumerate(PIECE.values()):
         m = json.loads((ROOT / f'models/item/{name}_{piece}.json').read_text(encoding='utf-8'))
-        sheet.paste(rz.render(m, 200, 18, 290 / 16 * m['display']['gui']['scale'][0], size=290), (n * W + 70, Hh + 5))
+        sheet.paste(rz.render(turned(m), 200, 18, 290 / 16 * m['display']['gui']['scale'][0], size=290), (n * W + 70, Hh + 5))
     sheet.save(out)
 
 

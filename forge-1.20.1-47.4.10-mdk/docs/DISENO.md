@@ -168,6 +168,7 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - **Habilidades activables de armadura (usuario, 2026-12-29):** tecla Z, conjunto completo. Primera, Nulita: 15 s en los que ningún ataque hace efecto y te teletransporta (máx. 1 salto/s), **90 s** de enfriamiento (elegido por el usuario). Su pasiva del 15 % ya no te mueve ("más molesto que útil") y da +10 % de velocidad. Otras armaduras tendrán la suya con la misma tecla.
 - **Aspecto de la armadura de Nulita (usuario, 2026-12-31):** "Desfase": traje negro con placas de cristal que flotan sin tocarse y luz violeta en las juntas. Vio variantes más cargadas (tallada, cristalina, con reactor) y prefirió la sencilla: "Deja nomas la A normal".
 - **Aspecto de la armadura de Piroxita (usuario, 2026-12-31):** "Basalto sin los cuernos": bloques gruesos de piedra volcánica con la piroxita encendida en las grietas. La **Abisal** es la misma más caliente ("Horno abierto"): horno con reja en el pecho, fuego casi blanco y remates de aleación de escoria.
+- **Aspecto del traje antirradiación (usuario, 2027-01-01):** "tiene que ser simple pero es muy simple". Eligió el amarillo clásico mejorado, **sin bombonas en la espalda**.
 - **Impulsor de Nulita (usuario, 2026-12-29):** Impulsor de Esquiva + 4 nulita + perla de ender: sin batería, teletransporta 6 bloques, 1,5 s.
 
 

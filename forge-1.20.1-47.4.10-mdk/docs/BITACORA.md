@@ -1696,3 +1696,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2026-12-31 — Claude — Armadura de Piroxita Abisal rediseñada ("Horno abierto")
 - Antes casi no se distinguía de la normal. El usuario eligió la evolución con horno en el pecho. `tools/refined_piroxite_armor_gen.py` (nuevo) parte de la geometría de la normal y le suma 31 piezas; se retira `nether_refined_armor_source.json`.
 - Estadísticas, calor y receta sin cambios. Sin ver en el juego.
+
+## 2027-01-01 — Claude — Traje antirradiación rediseñado
+- El usuario lo quería sencillo pero no tanto: eligió el clásico mejorado (visor grande, dos filtros, dosímetro, símbolo de radiación, bandas reflectantes, goma en manos y pies) sin las bombonas. `tools/hazmat_armor_gen.py` (nuevo) sustituye al diseño de `armor3d_gen.py`.
+- `tools/plate_armor.py` admite piezas colgadas de otra pieza y su vista previa ya gira los iconos como el juego. Protección y receta sin cambios. Sin ver en el juego.
