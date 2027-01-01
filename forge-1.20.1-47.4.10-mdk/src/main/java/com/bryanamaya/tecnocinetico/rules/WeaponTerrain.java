@@ -26,6 +26,7 @@ import net.minecraftforge.fml.common.Mod;
  *   <li>{@code flamethrowerIgnites}: el lanzallamas prende fuego normal donde da el chorro (se propaga según doFireTick).</li>
  *   <li>{@code explosionBlockRadius}: radio en el que esas explosiones rompen bloques (1 por defecto: el bloque del
  *       impacto y alguno pegado); el daño a criaturas no cambia.</li>
+ *   <li>{@code nuclearCrater}: el Misil Nuclear (tier 5) abre un cráter.</li>
  *   <li>{@code protectMachines}: las explosiones no rompen bloques con datos propios (máquinas de Create y del mod,
  *       cofres, hornos…) ni se prende fuego sobre ellos.</li>
  * </ul>
@@ -33,7 +34,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class WeaponTerrain {
 
-    static ForgeConfigSpec.BooleanValue BREAK_BLOCKS, IGNITE, PROTECT_MACHINES;
+    static ForgeConfigSpec.BooleanValue BREAK_BLOCKS, IGNITE, PROTECT_MACHINES, NUCLEAR_CRATER;
     static ForgeConfigSpec.DoubleValue BLOCK_RADIUS;
 
     private WeaponTerrain() {}
@@ -52,6 +53,18 @@ public final class WeaponTerrain {
         PROTECT_MACHINES = b.comment("Las armas no rompen ni queman bloques con datos (maquinas, cofres, hornos...).",
                         "Weapons don't break or burn blocks with block entities (machines, chests, furnaces...).")
                 .define("protectMachines", true);
+        NUCLEAR_CRATER = b.comment("El Misil Nuclear abre un crater (respeta mobGriefing). Apagado, sigue hiriendo y dejando radiacion.",
+                        "The Nuclear Missile opens a crater (respects mobGriefing). When off, it still deals damage and leaves radiation.")
+                .define("nuclearCrater", true);
+    }
+
+    /** ¿El Misil Nuclear abre cráter? (regla del servidor y mobGriefing) */
+    public static boolean nuclearCrater(ServerLevel level) {
+        return get(NUCLEAR_CRATER, true) && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+    }
+
+    public static boolean protectsMachines() {
+        return get(PROTECT_MACHINES, true);
     }
 
     private static boolean get(ForgeConfigSpec.BooleanValue v, boolean fallback) {

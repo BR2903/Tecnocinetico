@@ -818,6 +818,13 @@ public class ModItems {
     public static final RegistryObject<Item> SINGULARITY_RIFLE = ITEMS.register("singularity_rifle",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.SingularityRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     1, () -> SINGULARITY_SPHERE.get(), 1, 160.0F, 63.0D, 0.0F, 0.0F, 80, 50, 5.0F, 0.6F, 0.6F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Misil Nuclear: munición del Lanzamisiles Pesado. Sin receta hasta que exista su dimensión. */
+    public static final RegistryObject<Item> NUCLEAR_MISSILE = ITEMS.register("nuclear_missile",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Lanzamisiles Pesado (tier 5): 3 s para armar, 140 bloques, 400 de daño en el centro y 25 bloques de onda; 10 s de espera. Solo creativo por ahora. */
+    public static final RegistryObject<Item> HEAVY_LAUNCHER = ITEMS.register("heavy_launcher",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    1, () -> NUCLEAR_MISSILE.get(), 1, 400.0F, 140.0D, 0.0F, 0.0F, 200, 110, 6.0F, 0.6F, 0.5F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
     public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
     /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */

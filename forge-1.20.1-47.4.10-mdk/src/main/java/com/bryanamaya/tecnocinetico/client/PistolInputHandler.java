@@ -76,7 +76,9 @@ public final class PistolInputHandler {
                     if (g.canFireNow(mc.player, mc.player.getMainHandItem())) {
                         railCharge = 0.001F;                                  // empieza a cargar; dispara al soltar
                         ModNetwork.CHANNEL.sendToServer(new ModNetwork.RailChargePacket());   // el servidor mide la carga
-                        mc.player.playSound(com.bryanamaya.tecnocinetico.sound.ModSounds.ANCHOR_CHARGE.get(), 0.6F, 1.8F);
+                        if (g instanceof com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem) {
+                            mc.player.playSound(com.bryanamaya.tecnocinetico.sound.ModSounds.ANCHOR_CHARGE.get(), 0.6F, 1.8F);
+                        }
                     } else {
                         ModNetwork.CHANNEL.sendToServer(new ModNetwork.FirePistolPacket(false));   // vacío: recarga
                     }
@@ -154,16 +156,26 @@ public final class PistolInputHandler {
         if (railCharge > 0) {
             if (!holdingCharge(player) || mc.screen != null) {
                 railCharge = 0;
+                if (player != null && mc.getConnection() != null) {                     // al salir del mundo ya no hay a quién avisar
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.FireChargedPacket(false, 0));
+                }
             } else if (attackHeld) {
-                railCharge = Math.min(1.0F, railCharge + 1.0F / com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.chargeTicks(player.getMainHandItem()));
+                railCharge = Math.min(1.0F, railCharge + 1.0F / ((com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) player.getMainHandItem().getItem()).fullCharge(player.getMainHandItem()));
                 int bars = Math.round(railCharge * 10);
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("▮".repeat(bars) + "▯".repeat(10 - bars))
+                var own = ((com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) player.getMainHandItem().getItem()).chargeText(player, player.getMainHandItem(), railCharge);
+                player.displayClientMessage(own != null ? own : net.minecraft.network.chat.Component.literal("▮".repeat(bars) + "▯".repeat(10 - bars))
                         .withStyle(railCharge >= 1.0F ? net.minecraft.ChatFormatting.AQUA : railCharge
                                 >= com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.MIN_CHARGE
                                 ? net.minecraft.ChatFormatting.DARK_AQUA : net.minecraft.ChatFormatting.DARK_GRAY), true);
             } else {
-                if (railCharge >= com.bryanamaya.tecnocinetico.item.weapon.RailRifleItem.MIN_CHARGE) {
-                    var g = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) player.getMainHandItem().getItem();
+                var g = (com.bryanamaya.tecnocinetico.item.weapon.LongGunItem) player.getMainHandItem().getItem();
+                if (railCharge < g.minCharge() || g instanceof com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem h
+                        && h.aim(player, player.getMainHandItem()).problem() != com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem.Problem.NONE) {
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.FireChargedPacket(false, 0));
+                    if (g instanceof com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.tecnocinetico.nuke.cancelled").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                    }
+                } else {
                     float mult = 1.0F
                             * com.bryanamaya.tecnocinetico.item.armor.Tier2ArmorItem.recoilMultiplier(player)
                             * Mth.lerp(GunAnimState.aim, 1.0F, AIM_RECOIL_FACTOR) * railCharge;

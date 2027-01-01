@@ -764,6 +764,95 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    private static com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity strike(ServerLevel level, BlockPos c, int state) {
+        return level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.class, new AABB(c).inflate(R + 6), e -> e.isAlive() && e.state() == state)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** Lanzamisiles Pesado: solo sale armado, a cielo abierto y lejos; avisa antes de herir, respeta a jefes, cofres y roca madre, abre cráter y deja radiación. */
+    @GameTest(template = "empty", batch = "nuclear_1")
+    public static void nuclearMissileStrikes(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -9, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        BlockPos chest = c.offset(4, -3, 12), bedrock = c.offset(-3, -3, 12);
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
+        level.setBlock(bedrock, Blocks.BEDROCK.defaultBlockState(), 2);
+        FakePlayer p = player(h, c, "nuclear", 0, -1.1, -17), friend = player(h, c, "nuclear2", 6, -1.1, 4);
+        ItemStack gun = new ItemStack(ModItems.HEAVY_LAUNCHER.get());
+        gun.getOrCreateTag().putInt("Ammo", 1);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        var item = (com.bryanamaya.tecnocinetico.item.weapon.HeavyLauncherItem) gun.getItem();
+        p.setYRot(0);
+        p.setXRot(-30);
+        String problems = item.aim(p, gun).problem() + " ";                            // al cielo
+        p.setXRot(60);
+        problems += item.aim(p, gun).problem() + " ";                                 // a sus pies
+        item.tryFire(p, false, 1);
+        boolean kept = LongGunItem.getAmmo(gun) == 1;
+        p.setXRot((float) Math.toDegrees(Math.atan2(p.getEyeHeight(), 31.5)));
+        level.setBlock(p.blockPosition().above(6), Blocks.STONE.defaultBlockState(), 3);
+        problems += item.aim(p, gun).problem() + " ";                                 // bajo techo
+        level.setBlock(p.blockPosition().above(6), Blocks.AIR.defaultBlockState(), 3);
+        problems += item.aim(p, gun).problem();
+        item.chargeStarted(p, gun);
+        var mark = strike(level, c, 0);
+        h.assertTrue(mark != null, "No aparece la marca: " + problems);
+        mark.tick();
+        boolean marked = mark.shown() && mark.getZ() > c.getZ() + 12 && mark.getZ() < c.getZ() + 17;
+        item.tryFire(p, false, .5F);                                                    // suelta antes de tiempo
+        boolean cancelled = mark.isRemoved() && LongGunItem.getAmmo(gun) == 1 && strike(level, c, 1) == null;
+        item.chargeStarted(p, gun);
+        item.tryFire(p, false, 1);
+        var s = strike(level, c, 1);
+        boolean launched = s != null && LongGunItem.getAmmo(gun) == 0 && strike(level, c, 0) == null && strike(level, c, 3) != null;
+        h.assertTrue(launched, "No sale el misil: " + problems);
+        Vec3 at = s.position();
+        var near = mob(level, at.add(-5, 0, -3));
+        var edge = mob(level, at.add(-6, 0, -20));
+        for (var z : new net.minecraft.world.entity.monster.Zombie[]{near, edge}) {
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            z.setHealth(1000);
+        }
+        var boss = ModEntities.SIEGE_SPIDER.get().create(level);
+        boss.moveTo(at.x + 2, at.y, at.z - 9, 0, 0);
+        boss.setNoAi(true);
+        level.addFreshEntity(boss);
+        float bossHealth = boss.getHealth(), friendHealth = friend.getHealth(), mine = p.getHealth();
+        for (int i = 1; i < com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.FLIGHT; i++) {
+            s.tick();
+        }
+        boolean waited = s.state() == 1 && near.getHealth() == 1000 && com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, at) == 0;
+        s.tick();
+        s.tick();
+        boolean wave = s.state() == 2 && edge.getHealth() == 1000;                       // la onda aún no llega al borde
+        for (int i = 0; i < 12; i++) {
+            s.tick();
+        }
+        float a = 1000 - near.getHealth(), b = 1000 - edge.getHealth(), k = bossHealth - boss.getHealth();
+        for (int i = 0; i < 120; i++) {
+            s.tick();
+        }
+        BlockPos hole = BlockPos.containing(at).below(4);
+        boolean dug = level.getBlockState(hole).isAir(), safe = level.getBlockState(chest).is(Blocks.CHEST) && level.getBlockState(bedrock).is(Blocks.BEDROCK),
+                outside = level.getBlockState(c.offset(0, -3, -8)).is(Blocks.STONE);
+        float hot = com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, at), cold = com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, p.position());
+        boolean unhurt = friend.getHealth() == friendHealth && p.getHealth() == mine;
+        for (int i = 0; i < 1800 && !s.isRemoved(); i++) {
+            s.tick();
+        }
+        boolean gone = s.isRemoved() && com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, at) == 0;
+        clear(h, c, p, friend);
+        String all = "antes " + problems + " " + kept + "; marca " + marked + " " + cancelled + "; espera " + waited + " " + wave + "; daño " + a + " " + b + "; jefe " + k + " de " + bossHealth
+                + "; ilesos " + friend.getHealth() + " " + p.getHealth() + "; cráter " + dug + " " + safe + " " + outside + "; radiación " + hot + " " + cold + " " + gone;
+        h.assertTrue(problems.equals("FAR CLOSE ROOF NONE") && kept && marked && cancelled && waited && wave && unhurt && dug && safe && outside && gone, all);
+        h.assertTrue(a > 300 && b > 90 && b < 170 && k > 0 && k <= bossHealth * .121F && hot > 20 && cold == 0, all);   // a 21 bloques, un tercio
+        h.succeed();
+    }
+
     private static com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity sphere(ServerLevel level, BlockPos c) {
         var all = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity.class, new AABB(c).inflate(R + 2), Entity::isAlive);
         return all.size() == 1 ? all.get(0) : null;

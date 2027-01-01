@@ -547,6 +547,42 @@
       }
     ]
   },
+  "item.gun.nuke_siren": {
+    "subtitle": "subtitles.tecnocinetico.gun.nuke_siren",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/nuke_siren",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.gun.nuke_launch": {
+    "subtitle": "subtitles.tecnocinetico.gun.nuke_launch",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/nuke_launch",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "item.gun.nuke_fall": {
+    "subtitle": "subtitles.tecnocinetico.gun.nuke_fall",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/nuke_fall",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "item.gun.nuke_blast": {
+    "subtitle": "subtitles.tecnocinetico.gun.nuke_blast",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/nuke_blast",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "item.gun.arc": {
     "subtitle": "subtitles.tecnocinetico.gun.arc",
     "sounds": [

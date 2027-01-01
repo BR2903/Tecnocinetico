@@ -181,6 +181,8 @@ public class ModCreativeModeTabs {
                                     out.accept(ModItems.NULLITE_CAPSULE.get());
                                 } else if (gun == ModItems.SINGULARITY_RIFLE.get()) {
                                     out.accept(ModItems.SINGULARITY_SPHERE.get());
+                                } else if (gun == ModItems.HEAVY_LAUNCHER.get()) {
+                                    out.accept(ModItems.NUCLEAR_MISSILE.get());
                                 }
                             }
                         }

@@ -400,7 +400,7 @@ public class LongGunItem extends Item {
             case "arc_caster" -> ModSounds.ARC_FIRE.get();
             case "grenade_launcher" -> ModSounds.GRENADE_LAUNCH.get();
             case "rocket_launcher" -> ModSounds.ROCKET_LAUNCH.get();
-            case "flamethrower" -> null;
+            case "flamethrower", "heavy_launcher" -> null;                       // el Lanzamisiles Pesado suena al salir el misil
             default -> ModSounds.PISTOL_FIRE.get();
         };
     }
@@ -413,6 +413,30 @@ public class LongGunItem extends Item {
             case "light_machine_gun" -> 0.86F;
             default -> 0.97F;
         };
+    }
+
+    // ------------------------------------------------------------------ armas de carga (Action.CHARGE)
+
+    /** Ticks que hay que mantener el clic para la carga completa. */
+    public int fullCharge(ItemStack gun) {
+        return 30;
+    }
+
+    /** Carga mínima (0..1) con la que dispara al soltar. */
+    public float minCharge() {
+        return 0.3F;
+    }
+
+    /** Servidor: el jugador empieza a cargar. */
+    public void chargeStarted(ServerPlayer player, ItemStack gun) {}
+
+    /** Servidor: soltó antes de la carga mínima o dejó de cargar. */
+    public void chargeCancelled(ServerPlayer player) {}
+
+    /** Cliente: texto propio mientras carga (null = la barra de siempre). */
+    @Nullable
+    public Component chargeText(Player player, ItemStack gun, float charge) {
+        return null;
     }
 
     /** ¿Puede disparar ya? (la minigun necesita girar antes). Se llama en cada intento de disparo. */

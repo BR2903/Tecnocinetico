@@ -78,7 +78,7 @@ public final class RadiationEvents {
                 dose += k / (1.0F + (float) Math.sqrt(q.distSqr(c)));
             }
         }
-        return dose + reactorDose(level, c);
+        return dose + reactorDose(level, c) + com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity.fallout(level, p.position());
     }
 
     /** ¿Alguna sección de chunk alrededor tiene bloques u menas de uranio en su paleta? */

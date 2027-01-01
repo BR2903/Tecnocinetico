@@ -51,6 +51,16 @@ public class RailRifleItem extends LongGunItem {
         return WeaponModule.has(gun, WeaponModule.QUICK_CAPACITORS) ? 20 : CHARGE_TICKS;
     }
 
+    @Override
+    public int fullCharge(ItemStack gun) {
+        return chargeTicks(gun);
+    }
+
+    @Override
+    public float minCharge() {
+        return MIN_CHARGE;
+    }
+
     /** Bloque que la bala atraviesa (casi sin dureza). */
     public static boolean soft(BlockState st, Level level, BlockPos pos) {
         float h = st.getDestroySpeed(level, pos);

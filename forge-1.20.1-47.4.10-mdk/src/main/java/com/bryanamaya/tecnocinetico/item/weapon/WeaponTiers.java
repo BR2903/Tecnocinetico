@@ -32,7 +32,8 @@ public final class WeaponTiers {
                     ModItems.ROCKET_LAUNCHER.get(), ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.THERMAL_LANCE.get(),
                     ModItems.COMBUSTION_DRILL.get());
             case 4 -> List.of(ModItems.ANTIMATTER_RIFLE.get(), ModItems.VOID_EMITTER.get(), ModItems.SINGULARITY_RIFLE.get());                         // sin receta hasta que exista su dimensión
-            default -> List.of();                                                       // 5: con las dimensiones nuevas
+            case 5 -> List.of(ModItems.HEAVY_LAUNCHER.get());                           // igual: sin receta
+            default -> List.of();
         };
     }
 

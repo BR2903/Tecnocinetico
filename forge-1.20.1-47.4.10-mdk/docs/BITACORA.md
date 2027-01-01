@@ -1719,3 +1719,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 ## 2027-01-01 — Claude — Emisor y Rifle de Singularidad: rectos en la mano, y el Emisor ya apunta
 - El usuario los vio muy inclinados: el giro en la cadera baja de 8° y 13° a 3°.
 - Emisor de Vacío: el clic derecho ahora apunta (pose nueva por encima del plato, con punto de mira y algo de zoom). Disparar sin apuntar abre la burbuja alrededor; apuntando, donde se mira.
+
+## 2027-01-01 — Claude — Lanzamisiles Pesado y Misil Nuclear (tier 5, solo creativo)
+- El usuario eligió el diseño C (Silo portátil) y que el misil se marque y caiga del cielo. Cifras y reglas en DISENO.
+- Primera arma de tier 5 y única con cráter. El cráter pasa por los eventos de explosión de Forge, así que los cofres de jefe y las protecciones de otros mods cuentan; no suelta bloques.
+- La carga del Rifle de Riel pasa a ser genérica en `LongGunItem`. Dejar de cargar ahora avisa al servidor (quita la marca).
+- Sonidos nuevos hechos con `sound_gen.py`: sirena, lanzamiento, caída y explosión.
+- GameTest nuevo: `nuclearMissileStrikes` (213 en total). Sin ver en el juego.

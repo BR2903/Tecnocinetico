@@ -847,6 +847,53 @@ def singularity_implode():
     return reverb(mix(1.8, (clap, 0.06, 1.0), (boom, 0.06, 1.0), (glass / (np.abs(glass).max() + 1e-9), 0.06, 0.25)), seed + 3, tail=1.6, wet=0.3, damp=2200)
 
 
+def nuke_siren():
+    """Sirena de ataque: dos motores ligeramente desafinados que suben y bajan (un ciclo de 1,25 s, encadenable)."""
+    dur = 1.25
+    n = n_of(dur)
+    t = np.arange(n) / SR
+    f = 330 + 190 * np.sin(np.pi * t / dur) ** 1.4
+    a, b = (np.cumsum(f * k) / SR for k in (1.0, 1.012))
+    saw = sum(np.sin(2 * np.pi * h * a) / h + np.sin(2 * np.pi * h * b) / h for h in range(1, 7))
+    return reverb(mix(dur, (band(saw, 250, 3200) * env(n, 0.06, 1.5), 0, 1.0)), 5300, tail=0.7, wet=0.3, damp=2400)
+
+
+def nuke_launch():
+    """El misil sale del silo: golpe de gas y un motor que ruge y se aleja hacia arriba."""
+    seed = 5310
+    dur = 3.0
+    n = n_of(dur)
+    k = np.arange(n) / n
+    thump = np.tanh(low(noise(0.8, seed), 150, order=4) * decay(n_of(0.8), 0.12) * 7)
+    roar = low(noise(dur, seed + 1), 900, order=3) * (1 - k) ** 1.3 + low(noise(dur, seed + 2), 260, order=4) * 2.2 * (1 - k) ** 0.8
+    hiss = band(noise(dur, seed + 3), 1800, 8000) * np.exp(-k * 7) * 0.7
+    return reverb(mix(dur, (thump, 0, 1.0), (roar * np.minimum(1, k * 30), 0.03, 0.9), (hiss, 0, 0.6)), seed + 4, tail=1.2, wet=0.25, damp=2600)
+
+
+def nuke_fall():
+    """El misil cae: silbido que baja de tono y crece hasta cortarse (2 s, igual que la caída visible)."""
+    dur = 2.0
+    n = n_of(dur)
+    k = np.arange(n) / n
+    phase = 2 * np.pi * np.cumsum(1500 - 950 * k) / SR
+    tone = np.sin(phase) * 0.4 + np.sin(phase * 1.5) * 0.12
+    wind = band(noise(dur, 5320), 500, 3500) * 0.9
+    return mix(dur, ((tone + wind) * (0.08 + 0.92 * k ** 2) * np.minimum(1, (1 - k) * 40), 0, 1.0))
+
+
+def nuke_blast():
+    """Explosión nuclear: chasquido, golpe saturado y un trueno de varios segundos que va y vuelve."""
+    seed = 5330
+    dur = 7.0
+    n = n_of(dur)
+    t = np.arange(n) / SR
+    crack = impulse(0.4, seed, tau=0.002, hp=700) * 2.2
+    hit = np.tanh(low(noise(2.0, seed + 1), 420, order=4) * decay(n_of(2.0), 0.3) * 9)
+    roll = low(noise(dur, seed + 2), 85, order=4) * 4.5 * np.exp(-t / 2.3) * (1 + 0.45 * np.sin(2 * np.pi * 0.9 * t) * np.exp(-t / 3))
+    debris = band(noise(dur, seed + 3), 300, 2600) * 0.3 * np.exp(-((t - 1.3) / 1.1) ** 2)
+    return reverb(mix(dur, (crack, 0, 0.9), (hit, 0, 1.0), (np.tanh(roll), 0.05, 1.0), (debris, 0, 0.6)), seed + 4, tail=2.5, wet=0.35, damp=1800)
+
+
 def arc_fire(i):
     """Arco voltaico: chasquido de chispa enorme + zumbido de 50/100 Hz rasposo + crepitar."""
     seed = 5200 + 31 * i
@@ -923,6 +970,10 @@ def generate_weapons():
     save("singularity_fire", singularity_fire(), "guns", drive=1.4)
     save("singularity_pull", singularity_pull(), "guns", peak=0.8)
     save("singularity_implode", singularity_implode(), "guns", drive=1.6)
+    save("nuke_siren", nuke_siren(), "guns", peak=0.7)
+    save("nuke_launch", nuke_launch(), "guns", drive=1.5)
+    save("nuke_fall", nuke_fall(), "guns", peak=0.8)
+    save("nuke_blast", nuke_blast(), "guns", drive=1.8)
     save("antimatter", antimatter_fire(), "guns", drive=1.7)
     save("annihilation", annihilation(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)

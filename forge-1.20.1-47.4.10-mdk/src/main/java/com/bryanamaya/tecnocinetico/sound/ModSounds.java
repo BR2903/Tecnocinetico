@@ -92,6 +92,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> VOID_EMIT = register("item.gun.void_emit"), VOID_OPEN = register("item.gun.void_open");
     public static final RegistryObject<SoundEvent> SINGULARITY_FIRE = register("item.gun.singularity_fire"), SINGULARITY_PULL = register("item.gun.singularity_pull"),
             SINGULARITY_IMPLODE = register("item.gun.singularity_implode");
+    public static final RegistryObject<SoundEvent> NUKE_SIREN = register("item.gun.nuke_siren"), NUKE_LAUNCH = register("item.gun.nuke_launch"),
+            NUKE_FALL = register("item.gun.nuke_fall"), NUKE_BLAST = register("item.gun.nuke_blast");
     public static final RegistryObject<SoundEvent> GRAVITY_FIRE = register("item.gun.gravity");
     public static final RegistryObject<SoundEvent> ARC_FIRE = register("item.gun.arc");
     public static final RegistryObject<SoundEvent> GRENADE_LAUNCH = register("item.gun.grenade_launch");

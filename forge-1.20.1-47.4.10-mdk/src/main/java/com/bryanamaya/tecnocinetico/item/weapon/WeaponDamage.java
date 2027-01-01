@@ -22,6 +22,9 @@ public final class WeaponDamage {
     /** Rifle de Antimateria: ignora armadura y encantamientos de protección (etiquetas bypasses_armor y bypasses_enchantments). */
     public static final ResourceKey<DamageType> ANTIMATTER = key("antimatter");
 
+    /** Misil Nuclear: cuenta como explosión (etiqueta is_explosion). */
+    public static final ResourceKey<DamageType> NUCLEAR = key("nuclear");
+
     private WeaponDamage() {}
 
     private static ResourceKey<DamageType> key(String id) {
@@ -38,6 +41,10 @@ public final class WeaponDamage {
 
     public static DamageSource antimatter(Level level, Entity shooter) {
         return of(level, ANTIMATTER, shooter);
+    }
+
+    public static DamageSource nuclear(Level level, @javax.annotation.Nullable Entity shooter) {
+        return of(level, NUCLEAR, shooter);
     }
 
     public static DamageSource energy(Level level, Entity shooter) {

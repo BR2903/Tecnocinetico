@@ -199,6 +199,12 @@ public class ModEntities {
                             com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(8).updateInterval(2).build("singularity"));
 
+    /** Ataque del Misil Nuclear: marca, misil que cae, explosión y radiación (temporal: no se guarda). */
+    public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity>> NUCLEAR_STRIKE =
+            ENTITY_TYPES.register("nuclear_strike", () -> EntityType.Builder.<com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity>of(
+                            com.bryanamaya.tecnocinetico.entity.custom.NuclearStrikeEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).noSave().fireImmune().clientTrackingRange(20).updateInterval(1).build("nuclear_strike"));
+
     /** La Draga: jefe acuático opcional del Astillero Sumergido, y la chatarra que lanza. */
     public static final RegistryObject<EntityType<com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity>> DREDGER =
             ENTITY_TYPES.register("dredger", () -> EntityType.Builder.of(com.bryanamaya.tecnocinetico.entity.boss.DredgerEntity::new, MobCategory.MONSTER)

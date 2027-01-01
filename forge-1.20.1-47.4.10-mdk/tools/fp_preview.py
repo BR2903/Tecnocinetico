@@ -734,6 +734,36 @@ def singularity(aim=0., reload=0., sprint=0., t=None, p=None, orb=True):
     return q
 
 
+def heavy(aim=0., reload=0., sprint=0., open_=0., t=None, p=None, loaded=True):
+    """Como HeavyLauncherFp.java."""
+    GR = np.array([8, 7.2, 8.6]); FO = np.array([8, 7.6, -5.0]); SI = np.array([8, 21.6, 8.6])
+    aim *= 1 - reload; sprint *= (1 - aim) * (1 - reload)
+    anchor = np.array([.50, -.84, -.98]); anchor = anchor + (np.array([0, 0, -.62]) + (GR - SI) / 16 - anchor) * aim
+    anchor = anchor + (np.array([.34, -.66, -1.50]) - anchor) * reload
+    anchor = anchor + (np.array([.34, -.94, -.80]) - anchor) * sprint
+    pitch = 6 * reload - 20 * sprint; yaw = 50 * reload + 30 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint); roll = 8 * reload - 8 * sprint
+    if t is not None:
+        kick = math.exp(-t * .18); pitch += 9 * kick; anchor = anchor + np.array([0, .02, .2]) * kick; loaded = False
+    off = np.zeros(3); hand = FO; cap = 0.
+    if p is not None:
+        cap = smooth(p / .14) * (1 - smooth((p - .84) / .12))
+        pouch, behind = np.array([-3, -15, 20.0]), np.array([0, 0, 20.5])
+        off = pouch + (behind - pouch) * smooth((p - .16) / .3) if p < .5 else behind * (1 - smooth((p - .5) / .28))
+        push = np.array([8, 11.4, 2.0]) + off
+        hand = FO + (push - FO) * smooth(p / .16) if p < .16 else push if p < .78 else push + (FO - push) * smooth((p - .8) / .18)
+        loaded = p > .16
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/heavy_launcher_frame", root) + model_quads("fp/heavy_launcher_light", root)
+    q += model_quads("fp/heavy_launcher_door_l", root @ rot_about((4, 13, -10.4), "y", 100 * open_)) + model_quads("fp/heavy_launcher_door_r", root @ rot_about((12, 13, -10.4), "y", -100 * open_))
+    q += model_quads("fp/heavy_launcher_cap", root @ rot_about((8, 9, 12), "x", 105 * cap))
+    if loaded: q += model_quads("fp/heavy_launcher_missile", root @ T(*(off / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    q += arm_quads(True, gp(*GR), np.array([.56, -1.35, 0]), gd(-1, 0, 0))
+    q += arm_quads(False, gp(*hand), np.array([-.24, -1.25, -.30]), gd(0, 1, 0))
+    return q
+
+
 CLAW = {  # como DredgerClawFp.java: t, mano x, y, z, cierre
     "HIT": [(0, .52, -.62, -.72, .25), (.22, .60, -.66, -.60, -.1), (.42, .16, -.34, -1.02, .1), (.55, .12, -.36, -1.05, 1), (.7, .14, -.38, -1.0, 1), (1, .52, -.62, -.72, .25)],
     "THROW": [(0, .40, -.52, -.62, .55), (.3, .34, -.36, -1.12, -.4), (.6, .36, -.42, -1.0, -.4), (1, .52, -.62, -.72, .25)],
@@ -1119,6 +1149,10 @@ if __name__ == "__main__":
         shots = [("cadera", singularity()), ("apuntando", singularity(aim=1)), ("disparo: la esfera sale", singularity(t=2)), ("disparo: retroceso", singularity(t=3.5)),
                  ("recarga: trae", singularity(reload=1, p=.34)), ("recarga: al lado", singularity(reload=1, p=.52)), ("recarga: dentro", singularity(reload=1, p=.75)),
                  ("recarga: vuelve", singularity(reload=.6, p=.93)), ("corriendo", singularity(sprint=1))]
+    if len(sys.argv) > 1 and sys.argv[1] == "heavy":
+        shots = [("cadera", heavy()), ("armando", heavy(open_=1)), ("apuntando y armado", heavy(aim=1, open_=1)), ("disparo", heavy(open_=1, t=1)),
+                 ("recarga: abre y trae", heavy(reload=1, p=.3)), ("recarga: detras", heavy(reload=1, p=.5)), ("recarga: entra", heavy(reload=1, p=.66)),
+                 ("recarga: cierra", heavy(reload=1, p=.9)), ("corriendo", heavy(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "antimatter":
         shots = [("cadera", antimatter()), ("disparo", antimatter(t=1.2, core=False)), ("abre", antimatter(back=1, hob=1, cage=False, core=False)),
                  ("recarga: trae", antimatter(reload=1, back=1, p=.35)), ("recarga: al lado", antimatter(reload=1, back=1, p=.5)),
