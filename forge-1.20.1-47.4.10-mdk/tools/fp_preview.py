@@ -508,7 +508,7 @@ def ac(aim=0., reload=0., sprint=0., cell=(0, 0, 0), hand=None, mods=0, arc=Fals
     anchor = anchor + (aa - anchor) * aim
     anchor = anchor + (np.array([.10, -.30, -.68]) - anchor) * reload
     anchor = anchor + (np.array([.22, -.44, -.30]) - anchor) * sprint
-    pitch = 10 * reload - 26 * sprint; yaw = 22 * reload + 40 * sprint + 13 * (1 - aim) * (1 - reload) * (1 - sprint); roll = -30 * reload - 12 * sprint
+    pitch = 10 * reload - 26 * sprint; yaw = 22 * reload + 40 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint); roll = -30 * reload - 12 * sprint
     root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
     q = model_quads("fp/arc_caster_frame", root)
     for bit, nm in ((1, "chain"), (2, "ionizer"), (4, "capacitor")):
@@ -681,13 +681,14 @@ def antimatter(aim=0., reload=0., sprint=0., back=0., hob=0., t=None, p=None, ca
     return q
 
 
-def void(reload=0., sprint=0., lift=0., sink=0., p=None):
+def void(aim=0., reload=0., sprint=0., lift=0., sink=0., p=None):
     """Como VoidEmitterFp.java."""
     GR = np.array([8, 9.6, 8.4]); FO = np.array([8, 8.6, -2.4]); CAP = np.array([4.7, 12.4, 5.5])
-    sprint *= 1 - reload
-    anchor = np.array([.36, -.60, -.62]); anchor = anchor + (np.array([.10, -.36, -1.20]) - anchor) * reload
+    aim *= 1 - reload; sprint *= (1 - aim) * (1 - reload)
+    anchor = np.array([.36, -.60, -.62]); anchor = anchor + (np.array([0, 0, -.62]) + (GR - np.array([8, 18.75, 8.4])) / 16 - anchor) * aim
+    anchor = anchor + (np.array([.10, -.36, -1.20]) - anchor) * reload
     anchor = anchor + (np.array([.24, -.62, -.40]) - anchor) * sprint + np.array([-.08, .14, -.05]) * lift
-    pitch = -24 * sprint + 5 * lift; yaw = 66 * reload + 40 * sprint + 8 * (1 - reload) * (1 - sprint) * (1 - lift); roll = 22 * reload - 12 * sprint
+    pitch = -24 * sprint + 5 * lift; yaw = 66 * reload + 40 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint) * (1 - lift); roll = 22 * reload - 12 * sprint
     root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
     out, pouch = np.array([-1.6, .5, 0]), np.array([-2.0, -7.5, 4.0]); off = np.zeros(3); hand = FO
     if p is not None:
@@ -709,7 +710,7 @@ def singularity(aim=0., reload=0., sprint=0., t=None, p=None, orb=True):
     anchor = np.array([.42, -.50, -.92]); anchor = anchor + (np.array([0, 0, -.36]) + (GR - SI) / 16 - anchor) * aim
     anchor = anchor + (np.array([.14, -.38, -1.00]) - anchor) * reload
     anchor = anchor + (np.array([.26, -.56, -.66]) - anchor) * sprint
-    pitch = 4 * reload - 24 * sprint; yaw = 58 * reload + 42 * sprint + 13 * (1 - aim) * (1 - reload) * (1 - sprint); roll = 16 * reload - 12 * sprint
+    pitch = 4 * reload - 24 * sprint; yaw = 58 * reload + 42 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint); roll = 16 * reload - 12 * sprint
     off = np.zeros(3); hand = None
     if t is not None:
         kick = math.exp(-max(0, t - 2) * .3) if t >= 2 else 0
@@ -1112,7 +1113,7 @@ if __name__ == "__main__":
             CBP.update(v)
             shots += [("reposo", cb()), ("tensando", cb(draw=.4)), ("tensado", cb(draw=1, mods=2))]
     if len(sys.argv) > 1 and sys.argv[1] == "void":
-        shots = [("cadera", void()), ("disparo: se hunde", void(lift=.8, sink=2.2)), ("disparo: suelta", void(lift=1, sink=-.8)),
+        shots = [("cadera", void()), ("apuntando", void(aim=1)), ("disparo: se hunde", void(lift=.8, sink=2.2)), ("disparo: suelta", void(lift=1, sink=-.8)),
                  ("recarga: saca", void(reload=1, p=.28)), ("recarga: trae", void(reload=1, p=.48)), ("recarga: encaja", void(reload=1, p=.68)), ("corriendo", void(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "singularity":
         shots = [("cadera", singularity()), ("apuntando", singularity(aim=1)), ("disparo: la esfera sale", singularity(t=2)), ("disparo: retroceso", singularity(t=3.5)),

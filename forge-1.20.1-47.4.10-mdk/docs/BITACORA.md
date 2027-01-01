@@ -1715,3 +1715,7 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Cada enemigo va a un hueco propio alrededor del centro: todos en el mismo punto se asfixiarían entre ellos. Un proyectil arrastrado ya no hiere a nadie.
 - Error encontrado por la prueba: `Level.isLoaded(pos)` también es falso por encima de la altura máxima; para saber si hay chunk, `hasChunk`.
 - Se hace antes que el botín del Supresor: falta la receta. GameTests nuevos: `singularityPullsAndImplodes`, `singularityOpensOnSecondClick` (212 en total). Sin ver en el juego.
+
+## 2027-01-01 — Claude — Emisor y Rifle de Singularidad: rectos en la mano, y el Emisor ya apunta
+- El usuario los vio muy inclinados: el giro en la cadera baja de 8° y 13° a 3°.
+- Emisor de Vacío: el clic derecho ahora apunta (pose nueva por encima del plato, con punto de mira y algo de zoom). Disparar sin apuntar abre la burbuja alrededor; apuntando, donde se mira.

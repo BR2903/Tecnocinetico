@@ -53,7 +53,7 @@ final class SingularityRifleFp implements FirstPersonGuns.Animator {
 
         Vector3f aimAnchor = new Vector3f(AIM).add(new Vector3f(GRIP).sub(SIGHT).div(16));
         Vector3f anchor = new Vector3f(HIP).lerp(aimAnchor, aim).lerp(RELOAD, reload).lerp(SPRINT, sprint);
-        float pitch = 4 * reload - 24 * sprint, yaw = 58 * reload + 42 * sprint + 13 * (1 - aim) * (1 - reload) * (1 - sprint), roll = 16 * reload - 12 * sprint;
+        float pitch = 4 * reload - 24 * sprint, yaw = 58 * reload + 42 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint), roll = 16 * reload - 12 * sprint;
         if (t >= 2 && t < 22) {
             float kick = (float) Math.exp(-(t - 2) * .3F);
             pitch += 6 * kick * (1 - aim * .5F);

@@ -39,6 +39,7 @@ def frame():
     for z, r in ((-2.6, 2.4), (-3.6, 3.6), (-4.6, 4.7), (-5.6, 5.6)):                    # plato por escalones
         e += oct_ring(*C, z, z + 1.0, r, 1.3, "inercita")
     e += oct_ring(*C, -6.0, -5.6, 5.75, .5, "brass")
+    e.append(box(7.8, 18.0, -6.0, 8.2, 18.85, -5.6, "steel_hi"))                             # punto de mira sobre el plato
     # trípode que sujeta el cristal delante
     for x0, x1 in ((3.0, 3.5), (12.5, 13.0)):
         e.append(box(x0, 12.15, -9.3, x1, 12.65, -6.0, "steel"))

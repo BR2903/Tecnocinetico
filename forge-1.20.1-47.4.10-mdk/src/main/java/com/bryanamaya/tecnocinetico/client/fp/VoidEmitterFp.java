@@ -14,7 +14,7 @@ import java.util.List;
 import static com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.smooth;
 
 /**
- * Emisor de Vacío en primera persona, bajo para que el plato no tape la vista.
+ * Emisor de Vacío en primera persona, bajo para que el plato no tape la vista; al apuntar se mira por encima del plato.
  * <ul>
  *   <li>El cristal gira despacio en el foco; durante la espera entre usos se queda parado y apagado.</li>
  *   <li>Disparo: el emisor se levanta, el cristal se hunde hacia el plato encendido y sale empujado; luego vuelve a su sitio.</li>
@@ -28,6 +28,7 @@ final class VoidEmitterFp implements FirstPersonGuns.Animator {
             CAPSULE = FpDraw.part("void_emitter_capsule"), LIGHT = FpDraw.part("void_emitter_light");
     private static final Vector3f GRIP = new Vector3f(8, 9.6F, 8.4F), FORE = new Vector3f(8, 8.6F, -2.4F), CAP = new Vector3f(4.7F, 12.4F, 5.5F);
     private static final Vector3f HIP = new Vector3f(.36F, -.60F, -.62F), RELOAD = new Vector3f(.10F, -.36F, -1.20F), SPRINT = new Vector3f(.24F, -.62F, -.40F),
+            SIGHT = new Vector3f(8, 18.75F, 8.4F), AIM = new Vector3f(0, 0, -.62F),
             R_SHOULDER = new Vector3f(.52F, -1.10F, 0F), L_SHOULDER = new Vector3f(-.22F, -1.10F, -.30F), L_SHOULDER_RELOAD = new Vector3f(-.55F, -1.25F, -.40F);
 
     @Override
@@ -38,7 +39,7 @@ final class VoidEmitterFp implements FirstPersonGuns.Animator {
     @Override
     public void render(FpDraw d, FirstPersonGuns.State s, float now, float pt, float equip) {
         float reload = s.loading() ? smooth((now - s.loadStart) / 7) : s.loadEnd > s.loadStart ? 1 - smooth((now - s.loadEnd) / 8) : 0;
-        float sprint = smooth(s.sprint) * (1 - reload);
+        float aim = smooth(GunAnimState.aim(pt)) * (1 - reload), sprint = smooth(s.sprint) * (1 - aim) * (1 - reload);
         float p = s.loading() ? LongGunItem.loadProgress(d.stack, pt) : 0;
         float t = GunAnimState.ticksSinceShot((long) Math.floor(now), now - (float) Math.floor(now));
         var player = Minecraft.getInstance().player;
@@ -49,8 +50,9 @@ final class VoidEmitterFp implements FirstPersonGuns.Animator {
         float lift = t >= 0 && t < 22 ? smooth(t / 4) * (1 - smooth((t - 9) / 12)) : 0;
         float sink = t >= 0 && t < 14 ? smooth(t / 3) * (1 - smooth((t - 3) / 2)) * 2.2F - smooth((t - 4) / 2) * (1 - smooth((t - 6) / 7)) * .8F : 0;
 
-        Vector3f anchor = new Vector3f(HIP).lerp(RELOAD, reload).lerp(SPRINT, sprint).add(-.08F * lift, .14F * lift, -.05F * lift);
-        float pitch = -24 * sprint + 5 * lift, yaw = 66 * reload + 40 * sprint + 8 * (1 - reload) * (1 - sprint) * (1 - lift), roll = 22 * reload - 12 * sprint;
+        Vector3f anchor = new Vector3f(HIP).lerp(new Vector3f(AIM).add(new Vector3f(GRIP).sub(SIGHT).div(16)), aim).lerp(RELOAD, reload).lerp(SPRINT, sprint)
+                .add(-.08F * lift * (1 - aim), .14F * lift * (1 - aim), -.05F * lift);
+        float pitch = -24 * sprint + 5 * lift * (1 - aim), yaw = 66 * reload + 40 * sprint + 3 * (1 - aim) * (1 - reload) * (1 - sprint) * (1 - lift), roll = 22 * reload - 12 * sprint;
         if (t >= 4 && t < 16) {                                                         // empujón al soltarla
             float kick = (float) Math.exp(-(t - 4) * .4F);
             pitch += 5 * kick;
@@ -59,7 +61,7 @@ final class VoidEmitterFp implements FirstPersonGuns.Animator {
         if (s.loading() && p > .62F && p < .7F) {
             pitch += 3 * Mth.sin((p - .62F) / .08F * Mth.PI);
         }
-        anchor.y += -.7F * equip + Mth.sin(now * .07F) * .003F;
+        anchor.y += -.7F * equip + Mth.sin(now * .07F) * .003F * (1 - aim * .7F);
         d.root.identity().translate(anchor)
                 .rotate(Axis.YP.rotationDegrees(yaw)).rotate(Axis.XP.rotationDegrees(pitch)).rotate(Axis.ZP.rotationDegrees(roll))
                 .translate(-(GRIP.x / 16 - .5F), -(GRIP.y / 16 - .5F), -(GRIP.z / 16 - .5F));

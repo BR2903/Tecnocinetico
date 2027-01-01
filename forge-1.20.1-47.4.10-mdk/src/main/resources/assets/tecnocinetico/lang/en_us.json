@@ -304,7 +304,7 @@
   "item.tecnocinetico.pulse_cannon": "Pulse Cannon",
   "item.tecnocinetico.pulse_cannon.desc": "Kinetic wave cone: hurts, launches and stuns. 6 shots per Pulse Cell.",
   "item.tecnocinetico.void_emitter": "Void Emitter",
-  "item.tecnocinetico.void_emitter.desc": "Bubble that stops projectiles and leaves enemies floating. Left click: around you. Right click: where you look. Not craftable yet.",
+  "item.tecnocinetico.void_emitter.desc": "Bubble that stops projectiles and leaves enemies floating. Fire without aiming: around you. While aiming: where you look. Not craftable yet.",
   "item.tecnocinetico.nullite_capsule": "Nullite Capsule",
   "subtitles.tecnocinetico.gun.void_emit": "Void emitter fires",
   "subtitles.tecnocinetico.gun.void_open": "A void bubble opens",

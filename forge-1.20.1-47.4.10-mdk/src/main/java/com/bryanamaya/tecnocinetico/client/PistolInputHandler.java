@@ -87,9 +87,6 @@ public final class PistolInputHandler {
         } else if (event.isUseItem() && !lookingAtControl()) {
             event.setCanceled(true);      // clic derecho = solo apuntar
             event.setSwingHand(false);
-            if (holdingEmitter(mc.player) && !com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.isLoading(mc.player.getMainHandItem())) {
-                tryFire(mc.player, true); // Emisor de Vacío: lanza la burbuja donde mira
-            }
         }
     }
 
@@ -98,15 +95,8 @@ public final class PistolInputHandler {
         return scoped() ? 0.45F : 1.0F;
     }
 
-    private static boolean holdingEmitter(LocalPlayer player) {
-        return player != null && player.getMainHandItem().getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.VoidEmitterItem;
-    }
-
     private static void tryFire(LocalPlayer player) {
-        tryFire(player, GunAnimState.aim > 0.5F);
-    }
-
-    private static void tryFire(LocalPlayer player, boolean aimed) {
+        boolean aimed = GunAnimState.aim > 0.5F;
         ItemStack pistol = player.getMainHandItem();
         if (pistol.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.LongGunItem gun) {
             boolean spinning = gun instanceof com.bryanamaya.tecnocinetico.item.weapon.MinigunItem
@@ -194,7 +184,7 @@ public final class PistolInputHandler {
             tryFire(player);
         }
 
-        boolean aiming = (holdingPistol(player) || LanceInput.holdingLance(player)) && mc.screen == null && mc.options.keyUse.isDown() && !holdingEmitter(player)
+        boolean aiming = (holdingPistol(player) || LanceInput.holdingLance(player)) && mc.screen == null && mc.options.keyUse.isDown()
                 && !(LanceInput.holdingLance(player) && com.bryanamaya.tecnocinetico.item.weapon.ThermalLanceItem.reloading(player.getMainHandItem()))
                 && !KineticPistolItem.isReloading(player.getMainHandItem())
                 && !com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.isLoading(player.getMainHandItem());

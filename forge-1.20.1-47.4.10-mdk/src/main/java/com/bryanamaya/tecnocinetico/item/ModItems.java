@@ -810,7 +810,7 @@ public class ModItems {
     /** Emisor de Vacío (tier 4): burbuja de 5 bloques durante 8 s, sin daño; 15 s de espera. Solo creativo por ahora. */
     public static final RegistryObject<Item> VOID_EMITTER = ITEMS.register("void_emitter",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.VoidEmitterItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
-                    3, () -> NULLITE_CAPSULE.get(), 1, 0.0F, 24.0D, 0.0F, 0.0F, 300, 40, 1.5F, 0.4F, 1.0F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
+                    3, () -> NULLITE_CAPSULE.get(), 1, 0.0F, 24.0D, 0.0F, 0.0F, 300, 40, 1.5F, 0.4F, 0.8F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Esfera de Singularidad: carga del Rifle de Singularidad (un tiro). Sin receta hasta que exista su dimensión. */
     public static final RegistryObject<Item> SINGULARITY_SPHERE = ITEMS.register("singularity_sphere",
             () -> new Item(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));

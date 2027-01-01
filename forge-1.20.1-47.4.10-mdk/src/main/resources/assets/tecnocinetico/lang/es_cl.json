@@ -304,7 +304,7 @@
   "item.tecnocinetico.pulse_cannon": "Cañón de Impulso",
   "item.tecnocinetico.pulse_cannon.desc": "Onda cinética en cono: hiere, lanza y aturde. 6 disparos por Célula de Impulso.",
   "item.tecnocinetico.void_emitter": "Emisor de Vacío",
-  "item.tecnocinetico.void_emitter.desc": "Burbuja que para proyectiles y deja flotando a los enemigos. Clic izquierdo: a tu alrededor. Clic derecho: donde miras. Aún no se puede fabricar.",
+  "item.tecnocinetico.void_emitter.desc": "Burbuja que para proyectiles y deja flotando a los enemigos. Dispara sin apuntar: a tu alrededor. Apuntando: donde miras. Aún no se puede fabricar.",
   "item.tecnocinetico.nullite_capsule": "Cápsula de Nulita",
   "subtitles.tecnocinetico.gun.void_emit": "Emisor de vacío",
   "subtitles.tecnocinetico.gun.void_open": "Se abre una burbuja de vacío",

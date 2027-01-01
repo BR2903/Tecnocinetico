@@ -20,8 +20,7 @@ import org.joml.Vector3f;
 
 /**
  * Emisor de Vacío (tier 4): no hace daño. Crea una {@link VoidBubbleEntity burbuja} que para los proyectiles enemigos y deja
- * flotando a los enemigos. Clic izquierdo, alrededor de quien lo usa; clic derecho, donde mira (hasta 24 bloques): en este objeto
- * {@code aiming} significa eso, no se apunta. Sin receta hasta que exista su dimensión.
+ * flotando a los enemigos. Sin apuntar, alrededor de quien lo usa; apuntando, donde mira (hasta 24 bloques). Sin receta hasta que exista su dimensión.
  */
 public class VoidEmitterItem extends LongGunItem {
 
