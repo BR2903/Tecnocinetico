@@ -1708,3 +1708,10 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Z, Toma de control: 8 enemigos, 20 bloques, 20 s, 90 s de enfriamiento; si no hay a quién controlar no se gasta. Los controlados se apagan sin botín ni experiencia. Los Lote controlados ya pueden herir a otros Lote (golpe cargado y clavos).
 - Diseño elegido tras varias rondas: ver DISENO. `tools/core_armor_gen.py` (nuevo) sustituye al de `armor3d_gen.py`; `plate_armor.py` admite en los objetos cuartos de vuelta también en el eje Y.
 - GameTests nuevos: `foremanTakesControlOfEight`, `foremanControlIsNotPhase`, `foremanTruceUntilYouHit`, `foremanShieldAndHitCap`. Sin ver en el juego.
+
+## 2027-01-01 — Claude — Rifle de Singularidad (tier 4, solo creativo)
+- Diseño elegido entre tres: B, Acelerador (esfera en una cámara abierta y cañón de anillos). El usuario eligió que se abra al chocar o con otro clic.
+- Arrastra 2,5 s a enemigos y proyectiles en 10 bloques e implosiona (160 de daño en el centro). No afecta a jefes, jugadores, mascotas, máquinas controladas ni animales pacíficos; no atraviesa paredes ni rompe bloques. Munición: Esfera de Singularidad.
+- Cada enemigo va a un hueco propio alrededor del centro: todos en el mismo punto se asfixiarían entre ellos. Un proyectil arrastrado ya no hiere a nadie.
+- Error encontrado por la prueba: `Level.isLoaded(pos)` también es falso por encima de la altura máxima; para saber si hay chunk, `hasChunk`.
+- Se hace antes que el botín del Supresor: falta la receta. GameTests nuevos: `singularityPullsAndImplodes`, `singularityOpensOnSecondClick` (212 en total). Sin ver en el juego.

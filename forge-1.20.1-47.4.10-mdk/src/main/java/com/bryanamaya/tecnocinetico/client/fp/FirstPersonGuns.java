@@ -52,6 +52,7 @@ public final class FirstPersonGuns {
             Map.entry(ModItems.MINIGUN::get, new MinigunFp()),
             Map.entry(ModItems.RAIL_RIFLE::get, new RailRifleFp()),
             Map.entry(ModItems.PULSE_CANNON::get, new PulseCannonFp()),
+            Map.entry(ModItems.SINGULARITY_RIFLE::get, new SingularityRifleFp()),
             Map.entry(ModItems.VOID_EMITTER::get, new VoidEmitterFp()),
             Map.entry(ModItems.ANTIMATTER_RIFLE::get, new AntimatterRifleFp()),
             Map.entry(ModItems.GRAVITY_SHOTGUN::get, new GravityShotgunFp()),

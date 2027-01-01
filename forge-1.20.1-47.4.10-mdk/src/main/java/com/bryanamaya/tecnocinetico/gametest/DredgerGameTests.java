@@ -764,6 +764,167 @@ public class DredgerGameTests {
         h.succeed();
     }
 
+    private static com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity sphere(ServerLevel level, BlockPos c) {
+        var all = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity.class, new AABB(c).inflate(R + 2), Entity::isAlive);
+        return all.size() == 1 ? all.get(0) : null;
+    }
+
+    /** Rifle de Singularidad: junta a los enemigos y se traga la flecha, hiere solo a los que ve y deja en paz a jefes, compañeros, mascotas y vacas. */
+    @GameTest(template = "empty", batch = "singularidad_1")
+    public static void singularityPullsAndImplodes(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R, -3, -R), c.offset(R, -3, R))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (BlockPos b : BlockPos.betweenClosed(c.offset(-R + 1, -2, 8), c.offset(R - 1, 4, 8))) {       // pared al fondo
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        FakePlayer p = player(h, c, "singular", 0, -1.5, -8);
+        p.setYRot(0);
+        p.setXRot(0);
+        FakePlayer friend = player(h, c, "singular2", 2, -1.5, 3);
+        ItemStack gun = new ItemStack(ModItems.SINGULARITY_RIFLE.get());
+        gun.getOrCreateTag().putInt("Ammo", 1);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        ((LongGunItem) gun.getItem()).tryFire(p, true);
+        var s = sphere(level, c);
+        h.assertTrue(s != null && LongGunItem.getAmmo(gun) == 0, "No sale la esfera o no gasta");
+        int flown = 0;
+        while (s.state() == 0 && flown++ < 80) {
+            s.tick();
+        }
+        Vec3 at = s.position();
+        double floor = c.getY() - 2;
+        boolean opened = s.state() == 1 && at.z > c.getZ() + 5.5 && at.z < c.getZ() + 8;
+        var near = new java.util.ArrayList<net.minecraft.world.entity.monster.Zombie>();
+        for (int i = 0; i < 6; i++) {
+            var z = mob(level, new Vec3(at.x - 6 + i * 2.4, floor, at.z - 6));
+            z.setNoAi(false);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            z.setHealth(1000);
+            near.add(z);
+        }
+        var behind = mob(level, new Vec3(at.x, floor, c.getZ() + 11));                // al otro lado de la pared
+        var far = mob(level, new Vec3(at.x, floor, at.z - 12));
+        var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+        cow.moveTo(at.x + 3, floor, at.z - 3, 0, 0);
+        cow.setNoAi(true);
+        level.addFreshEntity(cow);
+        var wolf = net.minecraft.world.entity.EntityType.WOLF.create(level);
+        wolf.moveTo(at.x - 3, floor, at.z - 3, 0, 0);
+        wolf.tame(p);
+        wolf.setTarget(friend);
+        level.addFreshEntity(wolf);
+        var spider = ModEntities.SIEGE_SPIDER.get().create(level);
+        spider.moveTo(at.x - 7, floor, at.z - 4, 0, 0);
+        spider.setNoAi(true);
+        level.addFreshEntity(spider);
+        var turret = ModEntities.SENTRY_TURRET.get().create(level);
+        turret.moveTo(at.x + 7, floor, at.z - 2, 0, 0);
+        turret.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        turret.setHealth(1000);
+        level.addFreshEntity(turret);
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(level, near.get(0));
+        arrow.setPos(at.add(5, 1, -6));
+        arrow.setDeltaMovement(0.2, 0, -2);
+        level.addFreshEntity(arrow);
+        float friendHealth = friend.getHealth(), spiderHealth = spider.getHealth();
+        Vec3 friendAt = friend.position(), spiderAt = spider.position(), turretAt = turret.position();
+        boolean swallowed = false, early = false;
+        double worst = 0;
+        for (int i = 0; i < 49; i++) {
+            s.tick();
+            near.forEach(Entity::tick);
+            if (!arrow.isRemoved()) {
+                arrow.tick();
+            }
+            swallowed |= arrow.isRemoved();
+        }
+        for (var z : near) {
+            worst = Math.max(worst, z.getBoundingBox().getCenter().distanceTo(at));
+            early |= z.getHealth() < 1000;
+        }
+        String where = s.state() + " " + s.since();
+        for (int i = 0; i < 3; i++) {
+            s.tick();
+        }
+        float least = 1000;
+        for (var z : near) {
+            least = Math.min(least, 1000 - z.getHealth());
+        }
+        boolean others = behind.getHealth() == behind.getMaxHealth() && far.getHealth() == far.getMaxHealth() && cow.getHealth() == cow.getMaxHealth()
+                && wolf.getHealth() == wolf.getMaxHealth() && cow.getDeltaMovement().horizontalDistance() < 0.3;
+        boolean untouched = friend.getHealth() == friendHealth && friend.position().distanceTo(friendAt) < 0.01
+                && spider.getHealth() == spiderHealth && spider.position().distanceTo(spiderAt) < 0.5;
+        boolean anchored = turret.position().distanceTo(turretAt) < 0.1 && turret.getHealth() < 1000;
+        boolean wall = level.getBlockState(c.offset(0, 0, 8)).is(Blocks.STONE) && level.getBlockState(c.offset(0, -3, 6)).is(Blocks.STONE);
+        for (int i = 0; i < 10 && !s.isRemoved(); i++) {
+            s.tick();
+        }
+        boolean gone = s.isRemoved();
+        clear(h, c, p, friend);
+        h.assertTrue(opened, "No se abre junto a la pared: " + at + " " + flown);
+        h.assertTrue(worst < 3.2 && !early, "No junta a los enemigos o hiere antes: " + worst + " " + early + " " + where);
+        h.assertTrue(least > 130, "Poco daño: " + least);
+        h.assertTrue(swallowed, "No se traga la flecha");
+        h.assertTrue(others, "Hiere a quien no debe: pared " + behind.getHealth() + " lejos " + far.getHealth() + " vaca " + cow.getHealth() + " lobo " + wolf.getHealth());
+        h.assertTrue(untouched, "Afecta al compañero o al jefe: " + friend.getHealth() + " " + spider.getHealth() + "/" + spiderHealth);
+        h.assertTrue(anchored && wall && gone, "Torreta, bloques o final: " + anchored + " " + wall + " " + gone);
+        h.succeed();
+    }
+
+    /** Rifle de Singularidad: el segundo clic abre la esfera en el aire (sin gastar otra) y, si no choca con nada, se abre sola. */
+    @GameTest(template = "empty", batch = "singularidad_2")
+    public static void singularityOpensOnSecondClick(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = tank(h, false);
+        FakePlayer p = player(h, c, "singular", 0, 0, -12), other = player(h, c, "singular2", 3, 0, -12);
+        p.setYRot(0);
+        p.setXRot(0);
+        ItemStack gun = new ItemStack(ModItems.SINGULARITY_RIFLE.get()), second = gun.copy();
+        gun.getOrCreateTag().putInt("Ammo", 1);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        other.getInventory().selected = 0;
+        other.getInventory().setItem(0, second);
+        var item = (LongGunItem) gun.getItem();
+        item.tryFire(p, true);
+        var s = sphere(level, c);
+        h.assertTrue(s != null, "No sale la esfera");
+        for (int i = 0; i < 10; i++) {
+            s.tick();
+        }
+        double flown = s.getZ() - p.getZ();
+        item.tryFire(other, true);                                                      // el clic de otro jugador no la abre
+        boolean mine = s.state() == 0;
+        item.tryFire(p, true);
+        boolean open = s.state() == 1 && !LongGunItem.isLoading(gun);
+        Vec3 at = s.position();
+        item.tryFire(p, true);                                                          // ya abierta: no pasa nada
+        s.tick();
+        boolean still = s.position().distanceTo(at) < 0.01 && sphere(level, c) == s;
+        s.discard();
+        p.getCooldowns().removeCooldown(gun.getItem());
+        p.setXRot(-90);
+        gun.getOrCreateTag().putBoolean("Loading", false);
+        gun.getOrCreateTag().putInt("Ammo", 1);
+        item.tryFire(p, true);
+        var up = level.getEntitiesOfClass(com.bryanamaya.tecnocinetico.entity.custom.SingularityEntity.class, new AABB(c).inflate(R + 2), Entity::isAlive);
+        int ticks = 0;
+        while (!up.isEmpty() && up.get(0).state() == 0 && ticks < 90) {
+            up.get(0).tick();
+            ticks++;
+        }
+        up.forEach(Entity::discard);
+        clear(h, c, p, other);
+        h.assertTrue(flown > 7 && flown < 12, "Velocidad de vuelo: " + flown);
+        h.assertTrue(mine && open && still, "El segundo clic: " + mine + " " + open + " " + still);
+        h.assertTrue(ticks == 70, "No se abre al final de su alcance: " + ticks);
+        h.succeed();
+    }
+
     /** Rifle de Antimateria: el mismo daño con y sin armadura encantada, gasta la ampolla y se para en el primero que toca. */
     @GameTest(template = "empty", batch = "antimateria_1")
     public static void antimatterIgnoresArmor(GameTestHelper h) {

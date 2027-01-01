@@ -394,6 +394,7 @@ public class LongGunItem extends Item {
             case "rail_rifle" -> ModSounds.RAIL_FIRE.get();
             case "pulse_cannon" -> ModSounds.PULSE_FIRE.get();
             case "void_emitter" -> ModSounds.VOID_EMIT.get();
+            case "singularity_rifle" -> ModSounds.SINGULARITY_FIRE.get();
             case "antimatter_rifle" -> ModSounds.ANTIMATTER_FIRE.get();
             case "gravity_shotgun" -> ModSounds.GRAVITY_FIRE.get();
             case "arc_caster" -> ModSounds.ARC_FIRE.get();

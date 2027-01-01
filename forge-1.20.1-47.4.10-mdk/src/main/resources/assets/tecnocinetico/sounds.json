@@ -523,6 +523,30 @@
       "tecnocinetico:guns/void_open"
     ]
   },
+  "item.gun.singularity_fire": {
+    "subtitle": "subtitles.tecnocinetico.gun.singularity_fire",
+    "sounds": [
+      "tecnocinetico:guns/singularity_fire"
+    ]
+  },
+  "item.gun.singularity_pull": {
+    "subtitle": "subtitles.tecnocinetico.gun.singularity_pull",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/singularity_pull",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "item.gun.singularity_implode": {
+    "subtitle": "subtitles.tecnocinetico.gun.singularity_implode",
+    "sounds": [
+      {
+        "name": "tecnocinetico:guns/singularity_implode",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "item.gun.arc": {
     "subtitle": "subtitles.tecnocinetico.gun.arc",
     "sounds": [

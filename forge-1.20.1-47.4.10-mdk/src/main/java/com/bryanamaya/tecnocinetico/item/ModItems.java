@@ -811,6 +811,13 @@ public class ModItems {
     public static final RegistryObject<Item> VOID_EMITTER = ITEMS.register("void_emitter",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.VoidEmitterItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
                     3, () -> NULLITE_CAPSULE.get(), 1, 0.0F, 24.0D, 0.0F, 0.0F, 300, 40, 1.5F, 0.4F, 1.0F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Esfera de Singularidad: carga del Rifle de Singularidad (un tiro). Sin receta hasta que exista su dimensión. */
+    public static final RegistryObject<Item> SINGULARITY_SPHERE = ITEMS.register("singularity_sphere",
+            () -> new Item(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Rifle de Singularidad (tier 4): succiona 2,5 s en 10 bloques e implosiona, 160 de daño en el centro; 4 s de espera. Solo creativo por ahora. */
+    public static final RegistryObject<Item> SINGULARITY_RIFLE = ITEMS.register("singularity_rifle",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.SingularityRifleItem(new com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Stats(
+                    1, () -> SINGULARITY_SPHERE.get(), 1, 160.0F, 63.0D, 0.0F, 0.0F, 80, 50, 5.0F, 0.6F, 0.6F, 1.0F), new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Cartucho de Inercita: munición de la Escopeta de Gravedad. */
     public static final RegistryObject<Item> INERCITA_SHELL = ITEMS.register("inercita_shell", () -> new Item(new Item.Properties().stacksTo(32)));
     /** Escopeta de Gravedad (tier 3): anillo que tira al suelo a los voladores y frena a los demás; 5 cartuchos, 24 de daño, 18 bloques. */

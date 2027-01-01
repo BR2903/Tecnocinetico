@@ -31,4 +31,4 @@ Idea y láminas del usuario (2026-12-30), en su escritorio: `claude mod/` y la s
 Escudo → 3 anclas → expuesto → Anclaje Sónico, en bucle. Al 50 %: furia (más rápido, rugido sónico, embestida + pulso, menos tiempo en las anclas y menos rato expuesto). En la mina, además, la carga de la grúa lo aturde y en furia hay que volver a subirla con una palanca.
 
 ## Partes (1, 2 y 3 hechas el 2026-12-31)
-1. Modelo (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`). 2. Jefe y ataques. 3. Mina y mecanismos. 4. Búsqueda, reloj y retirada de los Warden. 5. Botín y Rifle de Singularidad. Lore al cerrar la parte 4.
+1. Modelo (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`). 2. Jefe y ataques. 3. Mina y mecanismos. 4. Búsqueda, reloj y retirada de los Warden. 5. Botín (el Rifle de Singularidad se adelantó: hecho el 2027-01-01, falta su receta). Lore al cerrar la parte 4.

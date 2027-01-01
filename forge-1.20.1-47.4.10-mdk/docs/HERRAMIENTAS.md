@@ -387,6 +387,7 @@ Textura de la prensa manual (tier 1) pintada por cara a 1 px por unidad en un at
 - `python tools/preview_dredger.py`: `build/draga/comparativa.png`, 12 poses. Compila `DredgerPose.java` suelto (no depende de Minecraft) y usa sus ángulos: para cambiar una pose, edita esa clase y vuelve a ejecutarlo.
 - **Escopeta de Gravedad**: `python tools/gravity_shotgun_gen.py` (modelo, piezas, cartucho, anillo y `build/gravity_shotgun.png`); primera persona: `python tools/fp_preview.py gravity`. Sonido: `gravity_fire` en `sound_gen.py`.
 - **Rifle de Antimateria**: `python tools/antimatter_rifle_gen.py` (modelo, piezas, ampolla, fogonazo y `build/antimatter_rifle.png`); primera persona: `python tools/fp_preview.py antimatter`. Sonidos: `antimatter_fire` y `annihilation` en `sound_gen.py`.
+- **Rifle de Singularidad**: `python tools/singularity_rifle_gen.py` (modelo, piezas, munición, textura de la esfera y `build/singularity_rifle.png`); primera persona: `python tools/fp_preview.py singularity`; esfera en vuelo, abierta e implosionando: `python tools/preview_singularity.py` (copia la geometría de `SingularityRenderer`: si cambias uno, cambia el otro). Sonidos: `singularity_*` en `sound_gen.py`.
 - **Emisor de Vacío**: `python tools/void_emitter_gen.py` (modelo, piezas, cápsula, piel de la burbuja y `build/void_emitter.png`); primera persona: `python tools/fp_preview.py void`. Sonidos: `void_emit` y `void_open` en `sound_gen.py`.
 
 ## El Supresor (`tools/suppressor_rig.py`, `suppressor_gen.py`, `preview_suppressor.py`)

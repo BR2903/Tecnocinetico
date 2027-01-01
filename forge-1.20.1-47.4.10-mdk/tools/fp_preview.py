@@ -702,6 +702,37 @@ def void(reload=0., sprint=0., lift=0., sink=0., p=None):
     return q
 
 
+def singularity(aim=0., reload=0., sprint=0., t=None, p=None, orb=True):
+    """Como SingularityRifleFp.java."""
+    GR = np.array([8, 9.3, 9.6]); FO = np.array([8, 8.5, -4.6]); OR = np.array([8, 12.4, 2.6]); SI = np.array([8, 16.8, 8.5])
+    aim *= 1 - reload; sprint *= (1 - aim) * (1 - reload)
+    anchor = np.array([.42, -.50, -.92]); anchor = anchor + (np.array([0, 0, -.36]) + (GR - SI) / 16 - anchor) * aim
+    anchor = anchor + (np.array([.14, -.38, -1.00]) - anchor) * reload
+    anchor = anchor + (np.array([.26, -.56, -.66]) - anchor) * sprint
+    pitch = 4 * reload - 24 * sprint; yaw = 58 * reload + 42 * sprint + 13 * (1 - aim) * (1 - reload) * (1 - sprint); roll = 16 * reload - 12 * sprint
+    off = np.zeros(3); hand = None
+    if t is not None:
+        kick = math.exp(-max(0, t - 2) * .3) if t >= 2 else 0
+        pitch += 6 * kick; anchor = anchor + np.array([0, .01, .11]) * kick
+        off = np.array([0, 0, -16.5]) * (min(1, t / 3) ** 2); orb = t < 3
+    if p is not None:
+        pouch, beside = np.array([-4.5, -8.0, 3.5]), np.array([-3.6, 0, 0])
+        off = pouch + (beside - pouch) * smooth((p - .12) / .38) if p < .5 else beside * (1 - smooth((p - .54) / .2))
+        hand = OR + off + np.array([-1.2, -1.5, 0])
+        if p < .12: hand = FO + (hand - FO) * smooth(p / .12)
+        if p > .76: hand = hand + (FO - hand) * smooth((p - .78) / .2)
+        orb = p > .12
+    root = T(*anchor) @ R("y", yaw) @ R("x", pitch) @ R("z", roll) @ T(*(-cen(GR)))
+    q = model_quads("fp/singularity_rifle_frame", root)
+    for i in range(4): q += model_quads(f"fp/singularity_rifle_ring{i}", root)
+    if orb: q += model_quads("fp/singularity_rifle_orb", root @ T(*(off / 16)))
+    gp = lambda x, y, z: xf(root, cen((x, y, z)))
+    gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
+    q += arm_quads(True, gp(*GR), np.array([.52, -1.10, 0]), gd(-1, 0, 0))
+    q += arm_quads(False, gp(*(FO if hand is None else hand)), np.array([-.24, -1.12, -.30]) + np.array([-.31, -.13, -.10]) * reload, gd(0, 1, 0) if hand is None else gd(.6, 1, 0))
+    return q
+
+
 CLAW = {  # como DredgerClawFp.java: t, mano x, y, z, cierre
     "HIT": [(0, .52, -.62, -.72, .25), (.22, .60, -.66, -.60, -.1), (.42, .16, -.34, -1.02, .1), (.55, .12, -.36, -1.05, 1), (.7, .14, -.38, -1.0, 1), (1, .52, -.62, -.72, .25)],
     "THROW": [(0, .40, -.52, -.62, .55), (.3, .34, -.36, -1.12, -.4), (.6, .36, -.42, -1.0, -.4), (1, .52, -.62, -.72, .25)],
@@ -1083,6 +1114,10 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "void":
         shots = [("cadera", void()), ("disparo: se hunde", void(lift=.8, sink=2.2)), ("disparo: suelta", void(lift=1, sink=-.8)),
                  ("recarga: saca", void(reload=1, p=.28)), ("recarga: trae", void(reload=1, p=.48)), ("recarga: encaja", void(reload=1, p=.68)), ("corriendo", void(sprint=1))]
+    if len(sys.argv) > 1 and sys.argv[1] == "singularity":
+        shots = [("cadera", singularity()), ("apuntando", singularity(aim=1)), ("disparo: la esfera sale", singularity(t=2)), ("disparo: retroceso", singularity(t=3.5)),
+                 ("recarga: trae", singularity(reload=1, p=.34)), ("recarga: al lado", singularity(reload=1, p=.52)), ("recarga: dentro", singularity(reload=1, p=.75)),
+                 ("recarga: vuelve", singularity(reload=.6, p=.93)), ("corriendo", singularity(sprint=1))]
     if len(sys.argv) > 1 and sys.argv[1] == "antimatter":
         shots = [("cadera", antimatter()), ("disparo", antimatter(t=1.2, core=False)), ("abre", antimatter(back=1, hob=1, cage=False, core=False)),
                  ("recarga: trae", antimatter(reload=1, back=1, p=.35)), ("recarga: al lado", antimatter(reload=1, back=1, p=.5)),

@@ -179,6 +179,8 @@ public class ModCreativeModeTabs {
                                     out.accept(ModItems.ANTIMATTER_AMPOULE.get());
                                 } else if (gun == ModItems.VOID_EMITTER.get()) {
                                     out.accept(ModItems.NULLITE_CAPSULE.get());
+                                } else if (gun == ModItems.SINGULARITY_RIFLE.get()) {
+                                    out.accept(ModItems.SINGULARITY_SPHERE.get());
                                 }
                             }
                         }

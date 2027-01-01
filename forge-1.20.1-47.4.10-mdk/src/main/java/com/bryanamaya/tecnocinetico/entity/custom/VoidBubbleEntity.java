@@ -119,7 +119,7 @@ public class VoidBubbleEntity extends Entity {
     }
 
     /** Quien no es un jugador (ni una máquina hackeada por uno). Un proyectil sin dueño también se para. */
-    private static boolean hostile(@Nullable Entity shooter) {
+    static boolean hostile(@Nullable Entity shooter) {
         return !(shooter instanceof Player) && (shooter == null || !NetworkHack.hacked(shooter));
     }
 

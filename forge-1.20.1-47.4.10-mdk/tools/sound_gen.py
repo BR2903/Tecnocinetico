@@ -814,6 +814,39 @@ def void_open():
     return reverb(mix(dur, (glass / (np.abs(glass).max() + 1e-9), 0, 0.8), (hush, 0, 0.7)), seed + 2, tail=1.4, wet=0.35, damp=2600)
 
 
+def singularity_fire():
+    """Rifle de Singularidad: los cuatro anillos se encienden en escalera y la esfera sale con un golpe grave y redondo."""
+    seed = 5230
+    rings = [(clank(0.25, 300 + 110 * i, seed + i, tau=0.0015, q=(50, 120)) * 0.5, 0.045 * i, 0.5) for i in range(4)]
+    push = np.tanh(low(noise(1.0, seed + 5), 180, order=4) * decay(n_of(1.0), 0.18) * 6)
+    air = band(noise(0.5, seed + 6), 400, 4000) * decay(n_of(0.5), 0.07) * 0.8
+    return reverb(mix(1.3, (push, 0.15, 1.0), (air, 0.15, 0.6), *rings), seed + 7, tail=1.0, wet=0.28, damp=2600)
+
+
+def singularity_pull():
+    """Singularidad abierta (2,5 s): rugido de aire que crece y sube de tono hasta cortarse justo antes de la implosión."""
+    seed = 5240
+    dur = 2.5
+    n = n_of(dur)
+    t = np.arange(n) / SR
+    k = t / dur
+    phase = 2 * np.pi * np.cumsum(38 + 74 * k ** 2) / SR
+    hum = (np.sin(phase) + 0.5 * np.sin(2 * phase) + 0.25 * np.sin(3.01 * phase)) * 0.5
+    wind = band(noise(dur, seed), 180, 1400) * (1 - k) + band(noise(dur, seed + 1), 700, 5200) * k ** 2
+    shape = (0.25 + 0.75 * k ** 1.6) * np.minimum(1, t / 0.12) * np.minimum(1, (dur - t) / 0.05)
+    flutter = 1 + 0.35 * np.sin(2 * np.pi * np.cumsum(5 + 17 * k ** 2) / SR)
+    return mix(dur, (hum * shape, 0, 0.8), (wind * shape * flutter, 0, 1.0))
+
+
+def singularity_implode():
+    """Implosión: un instante de silencio, golpe seco hacia dentro y un trueno muy hondo que rueda."""
+    seed = 5250
+    clap = np.tanh(band(noise(0.5, seed), 70, 1900) * decay(n_of(0.5), 0.03) * 9)
+    boom = np.tanh(low(noise(1.7, seed + 1), 95, order=4) * decay(n_of(1.7), 0.34) * 6)
+    glass = resonate(noise(0.8, seed + 2) * decay(n_of(0.8), 0.06), [(311, 150, 0.6), (740, 200, 0.35), (1480, 240, 0.15)])
+    return reverb(mix(1.8, (clap, 0.06, 1.0), (boom, 0.06, 1.0), (glass / (np.abs(glass).max() + 1e-9), 0.06, 0.25)), seed + 3, tail=1.6, wet=0.3, damp=2200)
+
+
 def arc_fire(i):
     """Arco voltaico: chasquido de chispa enorme + zumbido de 50/100 Hz rasposo + crepitar."""
     seed = 5200 + 31 * i
@@ -887,6 +920,9 @@ def generate_weapons():
     save("rocket_launch", rocket_launch(), "guns", drive=1.4)
     save("void_emit", void_emit(), "guns")
     save("void_open", void_open(), "guns", peak=0.6)
+    save("singularity_fire", singularity_fire(), "guns", drive=1.4)
+    save("singularity_pull", singularity_pull(), "guns", peak=0.8)
+    save("singularity_implode", singularity_implode(), "guns", drive=1.6)
     save("antimatter", antimatter_fire(), "guns", drive=1.7)
     save("annihilation", annihilation(), "guns", drive=1.4)
     save("minigun_spin", minigun_spin(), "guns", peak=0.6)
