@@ -1498,7 +1498,7 @@
   "advancements.tecnocinetico.guide.watcher.title": "Network Watcher",
   "advancements.tecnocinetico.guide.watcher.description": "Defeat the Network Watcher and get the Vector Thruster.",
   "guide.tecnocinetico.watcher.where": "At the Relay Antenna, in the mountains (Antenna Peaks, Fractured Lands; in a normal world: peaks, snowy slopes, groves and windswept hills): activate its Foreman Console.",
-  "guide.tecnocinetico.watcher.use": "Weak spot: the 2 capacitors on its back (frontal shots don't count). It always watches you, but after its EMP pulse it stays still with its eye shut: get behind it. Breaking one drops it to the ground for a few seconds, then it flies lower and slower; without both there are no more pulses. Don't fly close: the ring cuts.",
+  "guide.tecnocinetico.watcher.use": "Weak spot: the 2 capacitors on its back (frontal shots don't count). It always watches you, but after its EMP pulse it stays still with its eye shut: get behind it. Breaking one drops it to the ground for a few seconds, then it flies lower and slower; without both there are no more pulses. When it marks a circle at your feet, move: it dives with its ring of blades.",
   "advancements.tecnocinetico.guide.matriarch.title": "Swarm Matriarch",
   "advancements.tecnocinetico.guide.matriarch.description": "Defeat the Matriarch and get the Adaptive Flight Core.",
   "guide.tecnocinetico.matriarch.where": "In the Swarm Laboratory, deep underground in the Deep Installation (in a normal world: the Deep Dark, under mountains): activate its Foreman Console.",

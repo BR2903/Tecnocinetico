@@ -355,7 +355,7 @@ public class NetworkWatcherModel extends EntityModel<OverworldGuardianEntity> {
         int lean = (e.capacitorBroken(0) ? 1 : 0) - (e.capacitorBroken(1) ? 1 : 0);          // se vence hacia el lado del condensador roto
 
         body.y += Mth.sin(age * 0.09F) * 0.6F * (1 - down) - 4F * down;                                    // en el suelo se apoya, no se hunde
-        body.xRot += 0.2F * speed + 0.22F * down;
+        body.xRot += 0.2F * speed + 0.22F * down + 0.35F * e.watcherDive(partial);        // en el picado baja el morro
         body.zRot += lean * 0.13F + 0.2F * down + Mth.sin(age * 0.8F) * 0.04F * down;
         ring.yRot = e.watcherSpin(partial);
         eye.yRot += Mth.clamp(yaw, -16, 16) * Mth.DEG_TO_RAD * (1 - down);

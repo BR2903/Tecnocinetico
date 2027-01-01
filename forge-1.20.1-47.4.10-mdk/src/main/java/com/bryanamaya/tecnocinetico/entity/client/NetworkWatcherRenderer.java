@@ -28,7 +28,7 @@ public class NetworkWatcherRenderer extends MobRenderer<OverworldGuardianEntity,
                 if ((m == 3 || e.isDeadOrDying()) && e.tickCount % 7 > 1) {
                     return;
                 }
-                RenderType rt = (m == 1 || m == 2 || m == 4 || m == 5) && (e.tickCount / 2) % 2 == 0 ? GLOW_CHARGE : e.phase() == 3 ? GLOW_RAGE : GLOW;
+                RenderType rt = (m == 1 || m == 2 || m == 4 || m == 5 || m == 7) && (e.tickCount / 2) % 2 == 0 ? GLOW_CHARGE : e.phase() == 3 ? GLOW_RAGE : GLOW;
                 GlowMask.render(getParentModel(), rt, pose, buffers, 1.0F, 1.0F, 1.0F, 1.0F);
             }
         });

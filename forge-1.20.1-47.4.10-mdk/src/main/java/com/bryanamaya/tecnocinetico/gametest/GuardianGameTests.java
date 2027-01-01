@@ -48,7 +48,7 @@ public class GuardianGameTests {
                         target.setPos(nx, p.getY(), nz);
                     }
                 }
-                if (time > 100) lowest[0] = Math.min(lowest[0], watcher.getY() - target.getY());
+                if (time > 100 && watcher.mode() != 7) lowest[0] = Math.min(lowest[0], watcher.getY() - target.getY());
             });
         }
         h.runAfterDelay(700, () -> {
@@ -58,8 +58,41 @@ public class GuardianGameTests {
                     + ", vida objetivo " + target.getHealth() + ")";
             watcher.discard(); target.discard();
             h.assertTrue(alive && lowest[0] > 5, "El Vigía bajó a distancia de espada durante un ataque: altura " + lowest[0]);
-            h.assertTrue(seen.containsAll(java.util.Set.of(1, 2, 4, 5, 6)), "No se observaron ráfaga, bombardeo, barrido, EMP y ojo cerrado: " + seen + state);
+            h.assertTrue(seen.containsAll(java.util.Set.of(1, 2, 4, 5, 6, 7)), "No se observaron ráfaga, picado, bombardeo, barrido, EMP y ojo cerrado: " + seen + state);
             h.assertTrue(hit[0], "El Vigía voló y animó ataques, pero no logró dañar al objetivo real");
+            h.succeed();
+        });
+    }
+
+    /** Picado: baja hasta el objetivo, lo corta con el anillo una vez y vuelve a subir. */
+    @GameTest(template = "empty", timeoutTicks = 260, batch = "vigia_picado")
+    public static void watcherDives(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos p = air(h, 30, 24);
+        for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) level.setBlock(p.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+        var watcher = ModEntities.NETWORK_WATCHER.get().create(level);
+        var tag = watcher.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        tag.putInt("Attacks", 1);                                            // el siguiente es el picado
+        watcher.load(tag);
+        watcher.moveTo(p.getX() + .5, p.getY() + 7, p.getZ() + .5, 0, 0);
+        level.addFreshEntity(watcher);
+        var target = EntityType.PIG.create(level);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+        target.setHealth(2000); target.setNoAi(true); target.setNoGravity(true);
+        target.moveTo(p.offset(6, 0, -6), 0, 0); level.addFreshEntity(target);
+        watcher.setTarget(target);
+        double[] y = {99, 0, 0};
+        for (int t = 1; t < 200; t++) h.runAfterDelay(t, () -> {
+            if (y[2] == 2) return;
+            if (watcher.mode() == 7) { y[2] = 1; y[0] = Math.min(y[0], watcher.getY() - p.getY()); }
+            else if (y[2] == 1) { y[2] = 2; y[1] = watcher.getY() - p.getY(); y[0] = Math.min(y[0], 99); target.setInvulnerable(true); }
+        });
+        h.runAfterDelay(200, () -> {
+            float lost = target.getMaxHealth() - target.getHealth();
+            watcher.discard(); target.discard();
+            for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) level.setBlock(p.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
+            h.assertTrue(y[2] == 2 && y[0] < 2 && y[1] > 5, "El picado no baja o no vuelve a subir: " + java.util.Arrays.toString(y));
+            h.assertTrue(lost >= 15 && lost <= 25, "El picado debe cortar una sola vez: " + lost);
             h.succeed();
         });
     }
@@ -93,8 +126,8 @@ public class GuardianGameTests {
             watcher.setTarget(target);
         });
         h.runAfterDelay(150, () -> { y[2] = watcher.getY() - p.getY(); watcher.setTarget(target); });
+        for (int t = 230; t < 330; t++) h.runAfterDelay(t, () -> y[3] = Math.max(y[3], watcher.getY() - p.getY()));   // lo más alto: puede pillarlo en un picado
         h.runAfterDelay(330, () -> {
-            y[3] = watcher.getY() - p.getY();
             boolean broken = watcher.capacitorBroken(0), up = !watcher.stunned();
             watcher.discard(); target.discard();
             for (int x = -30; x <= 30; x++) for (int z = -30; z <= 30; z++) level.setBlock(p.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);

@@ -1658,3 +1658,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Vida, armadura, daño de los ataques y botín no cambian. El modelo de la Matriarca se separó del suyo sin cambios.
 - GameTests: `watcherFacesAndFalls` nuevo; ampliados los de condensadores y de ataques.
 - Caza del Núcleo: al saltar de dimensión podía aparecer dentro de la roca si su hueco quedaba entre dos chunks y el vecino no estaba cargado (se tomaba por vacío). Ahora carga todos los que ocupa (`ShipJump.free`).
+
+## 2026-12-31 — Claude — Vigía de la Red más agresivo
+
+- Pedido por el usuario tras probar el diseño ("ya se ve bien").
+- Ataque nuevo, **picado**: marca un círculo en el suelo, baja en línea recta con el anillo (20/22/24 de daño según la fase, una vez por pasada), pasa de largo y vuelve a subir. Sale dos veces por ciclo: ráfaga, picado, bombardeo, barrido, picado, EMP.
+- Pausa entre ataques 1 / 0,7 / 0,4 s según la fase (antes 2,1 / 1,7 / 1,3); avisos algo más cortos; ráfagas de 4 / 5 / 6 disparos (antes 3 / 3 / 4) y más seguidas.
+- Vuela a unos 9 bloques (antes 12), más rápido y rodeando al jugador; tras caer ataca antes. No cambian vida, daño de los otros ataques ni la pausa con el ojo cerrado.
+- GameTest nuevo: `watcherDives`.

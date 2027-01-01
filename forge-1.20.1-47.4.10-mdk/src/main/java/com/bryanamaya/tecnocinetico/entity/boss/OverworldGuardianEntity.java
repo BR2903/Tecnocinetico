@@ -52,7 +52,12 @@ public class OverworldGuardianEntity extends Monster {
     /** Vigía: vida propia de cada condensador, tope por golpe y lo que tarda en volver a volar tras perder uno. */
     public static final int CAPACITOR_HEALTH = 60, CAPACITOR_MAX_HIT = 25, WATCHER_STUN = 100;
     /** Tras el pulso EMP sigue con los párpados cerrados (no ve ni gira): la ocasión de ponerse detrás. */
-    private static final int WATCHER_BLIND = 50, MODE_BLIND = 6;
+    private static final int WATCHER_BLIND = 50, MODE_BLIND = 6, MODE_DIVE = 7;
+    /** Orden de sus ataques: 0 ráfaga, 1 bombardeo, 2 barrido, 3 EMP, 4 picado. */
+    private static final int[] WATCHER_CYCLE = {0, 4, 1, 2, 4, 3};
+    private static final int DIVE_TICKS = 60;
+    private Vec3 diveDir = Vec3.ZERO;
+    private boolean climbing;
     /** Boca (eje del cañón) y centro del condensador en el modelo; tools/watcher_gen.py comprueba que coinciden con el dibujo. */
     private static final Vec3 WATCHER_GUN = new Vec3(10, 23.4, -4), WATCHER_CAPACITOR = new Vec3(7.6, 4.2, 16.6);
     private int blind;
@@ -125,7 +130,7 @@ public class OverworldGuardianEntity extends Monster {
                 entityData.set(BROKEN, (byte) (entityData.get(BROKEN) | (1 << capacitor)));
                 stun = WATCHER_STUN; charge = 0; volley = 0; rushing = 0; blind = 0;
                 entityData.set(MODE, (byte) 3);
-                cooldown = 32;
+                cooldown = isWatcher() ? 12 : 32;
                 if (level() instanceof ServerLevel server) {
                     Vec3 p = capacitorPosition(capacitor);
                     server.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 1, 0, 0, 0, 0);
@@ -212,12 +217,12 @@ public class OverworldGuardianEntity extends Monster {
         if (isWatcher()) {
             boolean closed = mode() == 5 || mode() == MODE_BLIND;
             if (closed) setDeltaMovement(getDeltaMovement().scale(.85));                   // con el ojo cerrado se queda donde está
-            else {
+            else if (rushing == 0) {
                 getLookControl().setLookAt(t, 25, 60);
                 watcherTurn(t);
                 watcherFlight(t);
             }
-            bladeRing();
+            if (rushing == 0) bladeRing();
             watcherCombat(server, t);
             return;
         }
@@ -272,7 +277,7 @@ public class OverworldGuardianEntity extends Monster {
     /** Mira siempre a su objetivo; mientras prepara o dispara gira mucho más despacio. (Volando, el juego no gira el cuerpo solo.) */
     private void watcherTurn(LivingEntity t) {
         float want = (float) (Math.toDegrees(Math.atan2(t.getZ() - getZ(), t.getX() - getX())) - 90);
-        setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), want, charge > 0 || volley > 0 ? 2 : 6));
+        setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), want, charge > 0 || volley > 0 ? 3 : 8));
         yBodyRot = getYRot();
     }
 
@@ -297,8 +302,8 @@ public class OverworldGuardianEntity extends Monster {
         } else {
             if (retreatTicks > 0) retreatTicks--;
             Vec3 away = position().subtract(target.position()).multiply(1, 0, 1);
-            double angle = away.lengthSqr() < .1 ? tickCount * .04 : Math.atan2(away.z, away.x) + .12;
-            double radius = retreatTicks > 0 || away.lengthSqr() < 100 ? 16 : 12;
+            double angle = away.lengthSqr() < .1 ? tickCount * .04 : Math.atan2(away.z, away.x) + .3;      // lo rodea sin parar
+            double radius = retreatTicks > 0 || away.lengthSqr() < 49 ? 13 : 9;
             Vec3 horizontal = target.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius)
                     .subtract(anchor).multiply(1, 0, 1);
             if (horizontal.length() > 28) horizontal = horizontal.normalize().scale(28);
@@ -306,7 +311,7 @@ public class OverworldGuardianEntity extends Monster {
                     anchor.z + horizontal.z);
         }
         Vec3 delta = want.subtract(position());
-        Vec3 velocity = delta.lengthSqr() < .01 ? Vec3.ZERO : delta.normalize().scale(Math.min(.65 - .15 * broken, delta.length() * .15));
+        Vec3 velocity = delta.lengthSqr() < .01 ? Vec3.ZERO : delta.normalize().scale(Math.min(.85 - .15 * broken, delta.length() * .15));
         if (!level().noCollision(this, getBoundingBox().move(velocity.scale(3)))) {
             Vec3 evade = new Vec3(-velocity.z, .55, velocity.x);
             velocity = level().noCollision(this, getBoundingBox().move(evade.scale(3))) ? evade
@@ -321,7 +326,8 @@ public class OverworldGuardianEntity extends Monster {
             if (--blind == 0) entityData.set(MODE, (byte) 0);
             return;
         }
-        int kind = Math.floorMod(attacks, 4); // ráfaga, bombardeo, barrido y EMP
+        if (rushing > 0) { dive(server, target); return; }
+        int kind = WATCHER_CYCLE[Math.floorMod(attacks, WATCHER_CYCLE.length)];
         if (kind == 3 && brokenCapacitors() == 2) { attacks++; return; }                  // sin condensadores no hay pulso
         if (volley > 0) {
             if (kind == 0 && volleyTimer > 5) lock = CoreShots.aimPoint(target);
@@ -332,17 +338,18 @@ public class OverworldGuardianEntity extends Monster {
                 CoreShots.fire(this, mouth, aim.subtract(mouth), 56, 14 + phase() * 2, 0,
                         OverworldGuardianEntity.class, true);
                 playSound(ModSounds.PISTOL_FIRE.get(), 2, kind == 2 ? 1.3F : .7F);
-                volley--; volleyTimer = kind == 2 ? 3 : 10;
+                volley--; volleyTimer = kind == 2 ? 3 : 9 - phase();
                 if (volley == 0) finishAttack();
             }
             return;
         }
         if (charge > 0) {
             charge++;
-            int preparation = kind == 3 ? 30 : 26 - phase() * 2;
-            if (kind != 3 && charge <= (kind == 1 ? 6 : preparation - 10)) lock = CoreShots.aimPoint(target);
+            int preparation = kind == 3 ? 28 : 22 - phase() * 2;
+            if (kind != 3 && charge <= (kind == 1 ? 6 : preparation - 8)) lock = CoreShots.aimPoint(target);
             if (tickCount % 2 == 0) {
-                if (kind == 0 || kind == 2) {
+                if (kind == 4) ring(server, lock.add(0, -.8, 0), 3.2, ParticleTypes.CRIT);
+                else if (kind == 0 || kind == 2) {
                     CoreShots.laser(this, getEyePosition(), lock);
                     if (kind == 2) for (int side : new int[]{-1, 1})
                         CoreShots.laser(this, getEyePosition(), getEyePosition().add(lock.subtract(getEyePosition()).yRot(side * .52F)));
@@ -352,8 +359,12 @@ public class OverworldGuardianEntity extends Monster {
             }
             if (charge >= preparation) {
                 if (kind == 0 || kind == 2) {
-                    volley = kind == 2 ? (phase() == 3 ? 9 : 7) : (phase() == 3 ? 4 : 3);
-                    volleyTimer = 8; charge = 0;
+                    volley = kind == 2 ? (phase() == 3 ? 9 : 7) : 3 + phase();
+                    volleyTimer = 6; charge = 0;
+                } else if (kind == 4) {
+                    diveDir = lock.add(0, -1.2, 0).subtract(position()).normalize();
+                    rushing = DIVE_TICKS; climbing = false; charge = 0; rushed.clear();
+                    playSound(ModSounds.SIEGE_ROAR.get(), 2, 1.7F);
                 } else {
                     if (kind == 1) for (Vec3 p : watcherBombardment()) {
                         ring(server, p, 3, ParticleTypes.EXPLOSION);
@@ -377,9 +388,32 @@ public class OverworldGuardianEntity extends Monster {
         if (cooldown > 0) cooldown--;
         if (cooldown <= 0 && getSensing().hasLineOfSight(target)) {
             charge = 1; lock = CoreShots.aimPoint(target);
-            entityData.set(MODE, (byte) (kind == 0 ? 1 : kind == 1 ? 2 : kind == 2 ? 4 : 5));
+            entityData.set(MODE, (byte) (kind == 0 ? 1 : kind == 1 ? 2 : kind == 2 ? 4 : kind == 3 ? 5 : MODE_DIVE));
             playSound(ModSounds.SENTRY_TURRET_CHARGE.get(), 2, kind == 3 ? .6F : 1.1F);
         }
+    }
+    /** Picado: baja en línea recta al punto fijado cortando con el anillo, pasa de largo y vuelve a subir. */
+    private void dive(ServerLevel server, LivingEntity target) {
+        rushing--;
+        double speed = 1.15 - .15 * brokenCapacitors();
+        if (!climbing) {
+            setDeltaMovement(diveDir.scale(speed));
+            Vec3 left = lock.subtract(position()).multiply(1, 0, 1);
+            if (DIVE_TICKS - rushing > 3 && (verticalCollision || horizontalCollision)
+                    || left.dot(diveDir.multiply(1, 0, 1)) <= 0 && getY() <= lock.y || DIVE_TICKS - rushing > 30) climbing = true;
+        } else {
+            Vec3 flat = diveDir.multiply(1, 0, 1);
+            flat = flat.lengthSqr() < .01 ? Vec3.ZERO : flat.normalize().scale(horizontalCollision ? -.4 : .55);
+            setDeltaMovement(getDeltaMovement().lerp(new Vec3(flat.x, .75, flat.z), .3));
+        }
+        Vec3 c = position().add(0, 1.1, 0);
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(3.2, 1.8, 3.2), this::enemy)) {
+            if (e.getBoundingBox().getCenter().subtract(c).horizontalDistance() < 3.2 && getSensing().hasLineOfSight(e) && rushed.add(e.getUUID())
+                    && e.hurt(damageSources().mobAttack(this), 18 + phase() * 2))
+                e.knockback(1.5, getX() - e.getX(), getZ() - e.getZ());
+        }
+        if (tickCount % 2 == 0) server.sendParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 3, 1.8, .2, 1.8, 0);
+        if (rushing == 0 || climbing && getY() > target.getY() + 6) { rushing = 0; finishAttack(); }
     }
     private Vec3 sweepPoint() {
         int total = phase() == 3 ? 9 : 7;
@@ -433,7 +467,7 @@ public class OverworldGuardianEntity extends Monster {
 
     private void finishAttack() {
         charge = 0; attacks++;
-        cooldown = isWatcher() ? 50 - phase() * 8 : 40 - phase() * 8;
+        cooldown = isWatcher() ? 26 - phase() * 6 : 40 - phase() * 8;
         entityData.set(MODE, (byte) 0);
     }
     private java.util.List<Vec3> bombardmentCenters() {
@@ -458,17 +492,18 @@ public class OverworldGuardianEntity extends Monster {
     }
 
     // ---- solo dibujo del Vigía (cliente): párpados, giro del anillo y fuerza con la que gira
-    private float lids = 1, lidsOld = 1, spin, spinOld, power = 1, powerOld = 1;
+    private float lids = 1, lidsOld = 1, spin, spinOld, power = 1, powerOld = 1, dive, diveOld;
     @Override public void tick() {
         super.tick();
         if (!level().isClientSide || !isWatcher()) return;
-        lidsOld = lids; spinOld = spin; powerOld = power;
+        lidsOld = lids; spinOld = spin; powerOld = power; diveOld = dive;
         int m = mode();
         boolean off = m == 3 || isDeadOrDying();
-        float want = m == 5 || m == MODE_BLIND || isDeadOrDying() || (tickCount + getId()) % 97 < 4 ? 1 : off ? .75F : m == 1 || m == 4 ? .35F : .05F;
+        float want = m == 5 || m == MODE_BLIND || isDeadOrDying() || (tickCount + getId()) % 97 < 4 ? 1 : off ? .75F : m == 1 || m == 4 || m == MODE_DIVE ? .35F : .05F;
         lids = net.minecraft.util.Mth.approach(lids, want, .2F);
         power = net.minecraft.util.Mth.approach(power, off ? 0 : 1, .08F);
-        spin += power * (m == 0 ? .3F : .42F) * (1 - .25F * brokenCapacitors());
+        dive = net.minecraft.util.Mth.approach(dive, m == MODE_DIVE ? 1 : 0, .1F);
+        spin += power * (m == 0 ? .3F : m == MODE_DIVE ? .75F : .42F) * (1 - .25F * brokenCapacitors());
         for (int i = 0; i < 2; i++) if (capacitorBroken(i) && random.nextInt(3) == 0) {
             Vec3 p = capacitorPosition(i);
             level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 0, .03, 0);
@@ -476,6 +511,7 @@ public class OverworldGuardianEntity extends Monster {
     }
     public float watcherLids(float partial) { return net.minecraft.util.Mth.lerp(partial, lidsOld, lids); }
     public float watcherSpin(float partial) { return net.minecraft.util.Mth.lerp(partial, spinOld, spin); }
+    public float watcherDive(float partial) { return net.minecraft.util.Mth.lerp(partial, diveOld, dive); }
     public float watcherPower(float partial) { return net.minecraft.util.Mth.lerp(partial, powerOld, power); }
     @Override public void die(DamageSource source) {
         clearMinions();
