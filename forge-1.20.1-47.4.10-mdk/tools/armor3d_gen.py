@@ -342,7 +342,7 @@ def exo():
     return s
 
 
-SETS = [lambda: combat(1), lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo]
+SETS = [lambda: combat(2), lambda: combat(3), scrap, inercita, tactical, exo]
 
 
 # =================================================================== salida y vista previa
@@ -473,11 +473,12 @@ def main():
         names.append(s.name)
         if out:
             (out / f"{s.name}_preview.json").write_text(json.dumps(preview_model(s, cubes)), encoding="utf-8")
-    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen                                                       # placas giradas: generador propio
+    import nullite_armor_gen, piroxite_armor_gen, refined_piroxite_armor_gen, hazmat_armor_gen, core_armor_gen, combat_mk1_armor_gen                                                       # placas giradas: generador propio
     nullite_armor_gen.main(show=False)
     piroxite_armor_gen.main(show=False)
     refined_piroxite_armor_gen.main(show=False)
     hazmat_armor_gen.main(show=False)
+    combat_mk1_armor_gen.main(show=False)
     core_armor_gen.main(show=False)
     print("ok: armaduras 3D:", ", ".join(names))
 
