@@ -105,9 +105,12 @@ def model_quads(name, M):
         if "rotation" in e:
             r = e["rotation"]; o = np.array(r["origin"]) / 16
             em = T(*o) @ R(r["axis"], r["angle"]) @ T(*(-o))
-        for f, pts, col in box_quads(np.array(e["from"]) / 16, np.array(e["to"]) / 16,
-                                     lambda f: face_color(img, e["faces"][f]["uv"])):
-            quads.append([xf(M @ T(-.5, -.5, -.5) @ em, p) for p in pts] + [col])
+        y0, y1 = e["from"][1], e["to"][1]
+        n = max(1, int((y1 - y0) // 6)) if y1 - y0 > 24 else 1                # las piezas larguísimas, a trozos: las que cruzan la cámara no se pintan
+        for k in range(n):
+            lo = [e["from"][0], y0 + (y1 - y0) * k / n, e["from"][2]]; hi = [e["to"][0], y0 + (y1 - y0) * (k + 1) / n, e["to"][2]]
+            for f, pts, col in box_quads(np.array(lo) / 16, np.array(hi) / 16, lambda f: face_color(img, e["faces"][f]["uv"])):
+                quads.append([xf(M @ T(-.5, -.5, -.5) @ em, p) for p in pts] + [col])
     return quads
 
 
@@ -792,6 +795,8 @@ def claw(keys="HIT", t=0.):
 MELEE = {  # mismos fotogramas que MeleeFp.java: t, mano x, y, z, cabeceo, guiñada, alabeo
     "slash": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.14, 0.42, -0.24, -0.62, -5, -5, -35), (0.28, 0.24, -0.4, -0.8, -80, 0, 45), (0.42, -0.04, -0.62, -0.7, 40, 0, 125), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
     "wave": [(0, 0.4, -0.46, -0.62, -40, 10, 25), (0.16, 0.36, -0.34, -0.72, 0, 25, -55), (0.5, -0.14, -0.34, -0.72, 0, 155, -55), (1, 0.4, -0.46, -0.62, -40, 10, 25)],
+    "pike": [(0, .46, -.42, -.70, -52, 20, 0), (.16, .50, -.36, -.46, -66, 16, 0), (.34, .30, -.34, -1.02, -73, 13, 0), (.5, .30, -.34, -.98, -73, 13, 0), (1, .46, -.42, -.70, -52, 20, 0)],
+    "pike_run": [(0, .46, -.50, -.60, -22, 20, 12), (1, .46, -.50, -.60, -22, 20, 12)],
     "hammer": [(0, 0.42, -0.62, -0.85, -35, 15, 18), (0.24, 0.36, -0.22, -0.5, 55, 5, 6), (0.5, 0.14, -0.6, -0.9, -100, 5, 4), (1, 0.42, -0.62, -0.85, -35, 15, 18)],
 }
 
@@ -804,9 +809,11 @@ def melee(model, style, t=0., hammer=False, grip_y=2.6):
             f = (t - a[0]) / max(1e-4, b[0] - a[0]); f = f * f * (3 - 2 * f)
             k = [a[i] + (b[i] - a[i]) * f for i in range(7)]
             break
+    pike = style.startswith("pike")
     G = (8, 3.2, 8) if hammer else (8, grip_y, 8)
     root = T(k[1], k[2], k[3]) @ R("y", k[5]) @ R("x", k[4]) @ R("z", k[6]) @ T(*(-cen(G)))
     up = rot_about((8, 8, 8), "y", 90) if hammer else rot_about((8, 8, 8), "y", -90) @ rot_about((8, 8, 8), "z", 45)
+    if pike: up = np.eye(4)
     q = model_quads(model, root @ up)
     gp = lambda x, y, z: xf(root, cen((x, y, z)))
     gd = lambda x, y, z: (lambda v: v / np.linalg.norm(v))(root[:3, :3] @ np.array([x, y, z], float))
@@ -1137,6 +1144,9 @@ if __name__ == "__main__":
                  ("onda: barrido", melee("kinetic_blade", "wave", .33)), ("machete guardia", melee("scrap_machete", "slash", 0, grip_y=2.7)),
                  ("martillo", melee("kinetic_hammer_3d", "hammer", 0, True)), ("martillo arriba", melee("kinetic_hammer_3d", "hammer", .24, True)),
                  ("martillo golpe", melee("kinetic_hammer_3d", "hammer", .45, True))]
+    if len(sys.argv) > 1 and sys.argv[1] == "pike":
+        pk = lambda s, t=0: melee("rebar_pike_full", s, t, grip_y=7.3)
+        shots = [("guardia", pk("pike")), ("atras", pk("pike", .16)), ("estocada", pk("pike", .34)), ("vuelve", pk("pike", .75)), ("corriendo", pk("pike_run"))]
     if len(sys.argv) > 1 and sys.argv[1] == "cbv":                            # probar tamaños del arco y de los brazos
         shots = []
         for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):

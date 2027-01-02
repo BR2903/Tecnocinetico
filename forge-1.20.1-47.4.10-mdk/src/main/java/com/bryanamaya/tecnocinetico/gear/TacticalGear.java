@@ -101,6 +101,8 @@ public class TacticalGear {
     /** Pionero ({@link ExoPioneerEvents}): túnel a medio abrir (null = ninguno). */
     @Nullable
     public ExoPioneerEvents.Tunnel tunnel;
+    /** Pica de Varilla: recuperación del ataque (0-1) justo antes del último golpe. */
+    public float pikeSwing;
     public float absorbed;
     public int meteorTicks = -1;
     /** Racha: golpes seguidos, cuándo caduca y el tick del último. */

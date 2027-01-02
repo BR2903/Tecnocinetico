@@ -226,6 +226,22 @@ Monstruo del Overworld (peso 15, de noche/cuevas). 34 vida, 6 daño, 6 armadura.
 - **Disparador de Plasma Nuclear** (5): los tiros rápidos, con daño de tier 4; la esfera cargada, de tier 5, gasta casi toda la munición.
 - Las de tier 4 y 5 se hacen **junto con sus dimensiones**. Orden: arreglos de tiers → Escopeta de Gravedad → el resto.
 
+## Tiers cuerpo a cuerpo (usuario, 2027-01-01)
+
+El usuario no quiere medir las armas cuerpo a cuerpo con la tabla de las de rango. Aprobada esta: a cuántos enemigos encima aguantas y qué te deja hacer el arma.
+
+| Tier | Nombre | Enemigos encima | Daño/s | Qué gana el arma | Armas |
+|---|---|---|---|---|---|
+| 1 | Pelea | 1-2 | ~10 | Solo golpea | Machete de Chatarra, **Pica de Varilla** (hecha) |
+| 2 | Técnica | 3-4 | 18-22 | Carga con los golpes y suelta un especial | Cuchilla Cinética, Guantes Cinéticos, Motosierra |
+| 3 | Dominio | 5-8 | 30-36 | Protege, acerca o controla al grupo | Escudo Hidráulico, Hacha de Fundición, Gancho de Cadena (por hacer) |
+| 4 | Quiebre | 10-15 | 50-60 | Zona; rompe escudos y partes de jefes. Pide el exo de Combatiente | Martillo de Inercita, Hojas de Nulita (por hacer, solo creativo) |
+| 5 | Ejecución | 15-25 | 80-100 | Remate con preparación visible y tope a los jefes | Martinete (por hacer, solo creativo) |
+
+- El daño es menor que el de las de rango a propósito: no gastan munición y el árbol del Combatiente lo sube ~65 %.
+- En código: `WeaponTiers.melee` decide qué nombre de tier se enseña.
+- **Pica de Varilla** (diseño A, Encofrado; manejo "mantener distancia"): 4,5 bloques, 8 de daño, 1,25 golpes/s; empuja solo con el ataque recuperado; a menos de 2 bloques, la mitad de daño y sin empujón. A una mano, con el hormigón de contrapeso.
+
 ## Balance de armas y munición (usuario, 2026-12-23)
 - **Una munición para cada enemigo**: las balas normales son para la carne (Lote, saqueadores, mobs) y en las máquinas de la IA (etiqueta `machines`: drones, torretas, Enjambre, Anclador, Espectador, torreta-repetidor, Centinela de Ceniza, Proyección de Datos y los jefes mecánicos) hacen la mitad. Las cinéticas son para las máquinas (daño completo + impacto que atraviesa la armadura: ×1,85 en total) y a la carne la atraviesan (60 %, solo empujan). Las flechas también hacen la mitad a las máquinas. Las armas de energía, fuego y explosivos no cambian.
 - La **Pistola** hace mucho daño: no se bajó, pasó a **tier 2** (2 placas de inercita + cañón reforzado + mecanismo de disparo + hierro).

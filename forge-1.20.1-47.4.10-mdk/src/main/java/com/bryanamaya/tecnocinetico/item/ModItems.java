@@ -490,6 +490,9 @@ public class ModItems {
             () -> new com.bryanamaya.tecnocinetico.item.weapon.ScrapArrowItem(new Item.Properties()));
     public static final RegistryObject<Item> SCRAP_MACHETE = ITEMS.register("scrap_machete",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.MacheteItem(new Item.Properties()));
+    /** Pica de Varilla (tier 1): larga, empuja y mantiene lejos a los enemigos. */
+    public static final RegistryObject<Item> REBAR_PIKE = ITEMS.register("rebar_pike",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.RebarPikeItem(new Item.Properties()));
     /** Munición en paquetes (el objeto es 1; el modelo muestra varias): cartuchos 6, balas de rifle 5, cinta 15. */
     public static final RegistryObject<Item> SHOTGUN_SHELL = ITEMS.register("shotgun_shell",
             () -> new com.bryanamaya.tecnocinetico.item.custom.AmmoPackItem(6, new Item.Properties()));

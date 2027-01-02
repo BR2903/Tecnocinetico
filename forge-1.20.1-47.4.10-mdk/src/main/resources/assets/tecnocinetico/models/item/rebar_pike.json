@@ -1,0 +1,12 @@
+{
+ "loader": "forge:separate_transforms",
+ "gui_light": "side",
+ "base": {
+  "parent": "tecnocinetico:item/rebar_pike_full"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "tecnocinetico:item/rebar_pike_gui"
+  }
+ }
+}

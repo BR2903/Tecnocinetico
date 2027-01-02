@@ -16,6 +16,7 @@ import static com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.smooth;
  * <ul>
  *   <li>Hojas, a una mano: en guardia; al golpear (o picar), tajo en diagonal de arriba a la derecha hacia abajo a la
  *       izquierda. Cuchilla Cinética: al soltar el tajo de onda (la carga pasa de llena a 0), barrido horizontal amplio.</li>
+ *   <li>Pica, a una mano: tumbada hacia delante; al golpear, estocada recta.</li>
  *   <li>Martillo, a dos manos: apoyado; al golpear (o picar), lo levanta por encima del hombro y lo deja caer.</li>
  * </ul>
  * El golpe sigue la animación de ataque de Minecraft ({@code getAttackAnim}); la recuperación del ataque ya baja el arma
@@ -23,7 +24,7 @@ import static com.bryanamaya.tecnocinetico.client.fp.FirstPersonGuns.smooth;
  */
 final class MeleeFp implements FirstPersonGuns.Animator {
 
-    enum Style { SLASH, HAMMER }
+    enum Style { SLASH, HAMMER, PIKE }
 
     private final Style style;
     /** Lleva el modelo del objeto a la orientación común (mango abajo, filo hacia -Z). */
@@ -47,6 +48,14 @@ final class MeleeFp implements FirstPersonGuns.Animator {
             {0.24F, 0.36F, -0.22F, -0.5F, 55, 5, 6},
             {0.5F, 0.14F, -0.6F, -0.9F, -100, 5, 4},
             {1, 0.42F, -0.62F, -0.85F, -35, 15, 18}};
+    /** Pica: se encoge, estocada recta hasta la mira y vuelve. */
+    private static final float[][] PIKE_STAB = {
+            {0, .46F, -.42F, -.70F, -52, 20, 0},
+            {.16F, .50F, -.36F, -.46F, -66, 16, 0},
+            {.34F, .30F, -.34F, -1.02F, -73, 13, 0},
+            {.5F, .30F, -.34F, -.98F, -73, 13, 0},
+            {1, .46F, -.42F, -.70F, -52, 20, 0}};
+    private static final float[] PIKE_SPRINT = {0, .46F, -.50F, -.60F, -22, 20, 12};
     private static final float[] SLASH_SPRINT = {0, .34F, -.62F, -.48F, 10, 35, 55};
     private static final float[] HAMMER_SPRINT = {0, .30F, -.66F, -.50F, 30, 40, 45};
     private static final Vector3f R_SHOULDER = new Vector3f(.42F, -.80F, .12F), L_SHOULDER = new Vector3f(-.34F, -.82F, .02F);
@@ -72,6 +81,11 @@ final class MeleeFp implements FirstPersonGuns.Animator {
         return new MeleeFp(Style.HAMMER, new FpDraw.Part().rotY(8, 8, 8, 90), new Vector3f(8, 3.2F, 8), new Vector3f(8, 7.6F, 8));
     }
 
+    /** Pica de pie con la punta hacia +Y, cogida con una mano por la cinta: el hormigón de atrás hace de contrapeso. */
+    static MeleeFp pike() {
+        return new MeleeFp(Style.PIKE, new FpDraw.Part(), new Vector3f(8, 7.3F, 8), null);
+    }
+
     @Override
     public List<ResourceLocation> models() {
         return List.of();                                                     // usa el modelo del propio objeto
@@ -88,7 +102,7 @@ final class MeleeFp implements FirstPersonGuns.Animator {
             lastCharge = c;
         }
         float a = d.player.getAttackAnim(pt);
-        float[][] swing = style == Style.HAMMER ? HAMMER_SWING : SLASH_SWING;
+        float[][] swing = style == Style.HAMMER ? HAMMER_SWING : style == Style.PIKE ? PIKE_STAB : SLASH_SWING;
         float sinceWave = now - waveAt;
         if (sinceWave >= 0 && sinceWave < WAVE_TICKS) {
             swing = WAVE_SWING;
@@ -96,7 +110,7 @@ final class MeleeFp implements FirstPersonGuns.Animator {
         }
         float[] k = sample(swing, a);
         float sprint = smooth(s.sprint) * (a > 0 ? 0 : 1);
-        float[] run = style == Style.HAMMER ? HAMMER_SPRINT : SLASH_SPRINT;
+        float[] run = style == Style.HAMMER ? HAMMER_SPRINT : style == Style.PIKE ? PIKE_SPRINT : SLASH_SPRINT;
         for (int i = 1; i < 7; i++) {
             k[i] = Mth.lerp(sprint, k[i], run[i]);
         }

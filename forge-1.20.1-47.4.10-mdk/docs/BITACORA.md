@@ -1799,3 +1799,9 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 
 - El Túnel también funciona con el Taladro de Combustión (`CombustionDrillItem.blockByBlock`: sin abrir su propio 3x3 en cada bloque).
 - **Trampa de pruebas:** añadir tests mueve a los demás en la cuadrícula. `pumpExtractsOil` empezó a fallar porque el agua de un test vecino inundaba el petróleo; ahora va encerrado en piedra. La bomba no tenía ningún fallo.
+
+## 2027-01-01 — Claude — Tiers cuerpo a cuerpo y Pica de Varilla
+- Tabla propia de tiers para las armas cuerpo a cuerpo (Pelea, Técnica, Dominio, Quiebre, Ejecución), aprobada por el usuario; su descripción ya enseña esos nombres.
+- **Pica de Varilla** (`RebarPikeItem`, tier 1): larga, empuja y de cerca pierde la mitad del daño. Estocada propia en primera persona (`MeleeFp.pike`) y en tercera (`client/PikeClientExtensions`, que descuenta el tajo de Minecraft).
+- En el inventario usa un modelo más corto y grueso (`forge:separate_transforms`).
+- `fp_preview.py` parte las piezas muy largas: las que cruzaban la cámara no se pintaban.

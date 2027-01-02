@@ -585,4 +585,39 @@ public class ExoTreeGameTests {
         DredgerGameTests.clear(h, c, foe);
         h.succeed();
     }
+
+    /** Pica de Varilla: llega a 4,5 bloques, empuja con el golpe entero, y de cerca hace la mitad sin empujar. */
+    @GameTest(template = "empty", batch = "pica_1")
+    public static void rebarPikeKeepsDistance(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        floor(level, c);
+        var p = DredgerGameTests.player(h, c, "pica1", 0, -1.1, 0);
+        ItemStack pike = new ItemStack(ModItems.REBAR_PIKE.get());
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, pike);
+        p.getAttributes().addTransientAttributeModifiers(pike.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
+        h.assertTrue(near(p.getEntityReach(), 4.5) && near(p.getAttributeValue(Attributes.ATTACK_DAMAGE), 8) && near(p.getAttributeValue(Attributes.ATTACK_SPEED), 1.25),
+                "Alcance 4,5, daño 8 y 1,25 golpes/s: " + p.getEntityReach());
+        // golpe flojo (el jugador de prueba no recupera el ataque): daña algo y no empuja de más
+        Mob far = target(level, p.position().add(0, 0, 3.5), 0);
+        p.attack(far);
+        double weak = far.getDeltaMovement().z;
+        p.getAttribute(Attributes.ATTACK_SPEED).setBaseValue(1000);                    // ataque siempre recuperado
+        far.setDeltaMovement(0, 0, 0);
+        far.invulnerableTime = 0;
+        float before = far.getHealth();
+        p.attack(far);
+        double strong = far.getDeltaMovement().z;
+        h.assertTrue(near(before - far.getHealth(), 8) && strong > weak + .3 && strong > .7, "De lejos: 8 de daño y empuja: " + (before - far.getHealth()) + ", " + weak + " -> " + strong);
+        Mob near = target(level, p.position().add(0, 0, 1), 0);
+        before = near.getHealth();
+        p.attack(near);
+        h.assertTrue(near(before - near.getHealth(), 4) && near.getDeltaMovement().z < .5, "De cerca: la mitad y sin empujón: " + (before - near.getHealth()) + ", " + near.getDeltaMovement().z);
+        h.assertTrue(pike.getDamageValue() == 3, "Se gasta 1 por golpe: " + pike.getDamageValue());
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c, far, near);
+        h.succeed();
+    }
 }
