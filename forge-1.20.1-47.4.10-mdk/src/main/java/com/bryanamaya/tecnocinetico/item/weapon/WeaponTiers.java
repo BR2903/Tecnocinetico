@@ -3,6 +3,8 @@ package com.bryanamaya.tecnocinetico.item.weapon;
 import com.bryanamaya.tecnocinetico.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import com.bryanamaya.tecnocinetico.gear.ExoClass;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,6 +42,22 @@ public final class WeaponTiers {
     /** Armas únicas: las suelta un jefe y no se fabrican. */
     public static List<Item> unique() {
         return List.of(ModItems.DREDGER_CLAW.get());
+    }
+
+    /** Clase de exoesqueleto que pide (usuario, 2027-01-01): hasta el tier 3, ninguna; desde el 4, la suya. Todas las de ahora son del Tirador. */
+    @Nullable
+    public static ExoClass required(Item item) {
+        return of(4).contains(item) || of(5).contains(item) ? ExoClass.SHOOTER : null;
+    }
+
+    /** ¿Puede usarla? Basta con llevar puesto un marco de su clase; en creativo, siempre. */
+    public static boolean canUse(Player p, Item item) {
+        ExoClass c = required(item);
+        return c == null || p.getAbilities().instabuild || c.wornTier(p) > 0;
+    }
+
+    public static Component needs(ExoClass c) {
+        return Component.translatable("message.tecnocinetico.weapon_needs_exo", Component.translatable("exo_class.tecnocinetico." + c.id()));
     }
 
     /** Línea de la descripción, o null si no es un arma. */

@@ -226,6 +226,14 @@
           ]
         },
         {
+          "id": "exo_workshop",
+          "icon": "tecnocinetico:exo_workshop",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:exo_workshop"
+          ]
+        },
+        {
           "id": "dash",
           "icon": "tecnocinetico:dash_thruster",
           "recipe": true,
@@ -371,7 +379,6 @@
           "recipe": true,
           "jei": [
             "tecnocinetico:exo_frame_shooter_mk2",
-            "tecnocinetico:exo_frame_melee_mk2",
             "tecnocinetico:exo_frame_explorer_mk2",
             "tecnocinetico:exo_frame_engineer_mk2"
           ]
@@ -694,7 +701,6 @@
           "recipe": true,
           "jei": [
             "tecnocinetico:exo_frame_shooter_mk3",
-            "tecnocinetico:exo_frame_melee_mk3",
             "tecnocinetico:exo_frame_explorer_mk3",
             "tecnocinetico:exo_frame_engineer_mk3"
           ]

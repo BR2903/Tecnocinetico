@@ -3,7 +3,6 @@ package com.bryanamaya.tecnocinetico.gear;
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -28,14 +27,16 @@ import java.util.UUID;
 
 /**
  * Bonos de clase del exoesqueleto ({@link ExoClass}): atributos (armadura, velocidad, empuje, vida, alcance) puestos
- * en el tick del jugador en el servidor, daño cuerpo a cuerpo y de flechas, arco que tensa antes y picado más rápido.
+ * en el tick del jugador en el servidor, daño de flechas, arco que tensa antes y picado más rápido. Los golpes del
+ * Combatiente están en {@link ExoMeleeEvents}.
  * Los de las armas de fuego (recarga, retroceso, dispersión, freno) los aplican las propias armas.
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
 public final class ExoClassEvents {
 
     private static final UUID ARMOR = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b01");
-    private static final UUID TOUGHNESS = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b02");
+    private static final UUID ATTACK_SPEED = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b08");
+    private static final UUID ATTACK_REACH = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b09");
     private static final UUID HEALTH = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b03");
     private static final UUID SPEED = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b04");
     private static final UUID KNOCKBACK = UUID.fromString("0b6d3f1e-2a51-4c7e-9f3b-5e7a1d2c4b05");
@@ -57,17 +58,21 @@ public final class ExoClassEvents {
 
     /** Pone los atributos de la clase del marco (servidor) y gasta el mantenimiento. */
     public static void apply(Player p) {
-        ExoClass worn = ExoFrameItem.classOf(ExoClass.frame(p));
-        int wornTier = worn == null ? 0 : worn.wornTier(p);
+        ItemStack frame = p.isSpectator() ? ItemStack.EMPTY : ExoClass.frame(p);
+        ExoClass worn = ExoFrameItem.classOf(frame);
         int shooter = ExoClass.SHOOTER.tier(p), melee = ExoClass.MELEE.tier(p), engineer = ExoClass.ENGINEER.tier(p);
         int explorer = ExoClass.EXPLORER.tier(p);
 
-        set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(wornTier), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.ARMOR_TOUGHNESS, TOUGHNESS, "Exoesqueleto", worn == null ? 0 : worn.toughness(wornTier), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(wornTier), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter] + ExoClass.RUN[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(frame), AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(frame), AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter] + ExoClass.RUN[explorer]
+                + (ExoTree.has(p, ExoTree.Node.LEGS) ? .10 : 0), AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", ExoClass.SWIM[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
-        set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoClass.KNOCKBACK[melee], AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoMeleeEvents.unstoppable(p) ? 1 : ExoTree.has(p, ExoTree.Node.FOOTING) ? .8 : 0,
+                AttributeModifier.Operation.ADDITION);
+        set(p, Attributes.ATTACK_SPEED, ATTACK_SPEED, "Exoesqueleto", (ExoTree.has(p, ExoTree.Node.PISTONS) ? .15 : 0) + (ExoMeleeEvents.fury(p) ? .50 : 0),
+                AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, ForgeMod.ENTITY_REACH.get(), ATTACK_REACH, "Exoesqueleto", ExoTree.has(p, ExoTree.Node.FOOTING) ? .5 : 0, AttributeModifier.Operation.ADDITION);
         set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer]
                 + (TacticalGear.hasModule(p, com.bryanamaya.tecnocinetico.item.ModItems.MAGNETIC_ARM) ? 1.5 : 0), AttributeModifier.Operation.ADDITION);
         if (p.getHealth() > p.getMaxHealth()) {
@@ -96,7 +101,7 @@ public final class ExoClassEvents {
         }
     }
 
-    // ------------------------------------------------------------------ Combatiente: golpes, flechas y arco
+    // ------------------------------------------------------------------ Explorador: caídas, fuego y arco
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
@@ -114,22 +119,20 @@ public final class ExoClassEvents {
         if (!(src.getEntity() instanceof Player p) || event.getEntity() == p) {
             return;
         }
-        boolean melee = src.is(DamageTypes.PLAYER_ATTACK) && src.getDirectEntity() == p;
-        boolean arrow = src.getDirectEntity() instanceof AbstractArrow;
-        int t = ExoClass.MELEE.tier(p);
-        if (t > 0 && (melee || arrow)) {
-            event.setAmount(event.getAmount() * (1 + ExoClass.MELEE_DMG[t]));
+        int t = ExoClass.EXPLORER.tier(p);
+        if (t > 0 && src.getDirectEntity() instanceof AbstractArrow) {
+            event.setAmount(event.getAmount() * (1 + ExoClass.BOW[t]));
             ExoClass.use(p, ExoClass.USE_FE);
         }
     }
 
-    /** El arco y la ballesta tensan antes: de cada 10 ticks, el Combatiente gana uno por tier (en los dos lados igual). */
+    /** El arco y la ballesta tensan antes: de cada 10 ticks, el Explorador gana uno por tier (en los dos lados igual). */
     @SubscribeEvent
     public static void onUseTick(LivingEntityUseItemEvent.Tick event) {
         if (!(event.getEntity() instanceof Player p) || !(event.getItem().getItem() instanceof BowItem || event.getItem().getItem() instanceof CrossbowItem)) {
             return;
         }
-        int t = ExoClass.MELEE.tier(p);
+        int t = ExoClass.EXPLORER.tier(p);
         if (t > 0 && event.getDuration() > 1 && event.getDuration() % 10 < t) {
             event.setDuration(event.getDuration() - 1);
         }

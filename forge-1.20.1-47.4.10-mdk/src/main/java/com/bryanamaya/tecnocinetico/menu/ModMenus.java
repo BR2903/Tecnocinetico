@@ -17,6 +17,9 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<WeaponBenchMenu>> WEAPON_BENCH =
             MENUS.register("weapon_bench", () -> new MenuType<>(WeaponBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final RegistryObject<MenuType<ExoWorkshopMenu>> EXO_WORKSHOP =
+            MENUS.register("exo_workshop", () -> new MenuType<>(ExoWorkshopMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public static final RegistryObject<MenuType<AutoKineticPressMenu>> AUTO_KINETIC_PRESS =
             MENUS.register("auto_kinetic_press", () -> IForgeMenuType.create(AutoKineticPressMenu::new));
 

@@ -56,13 +56,41 @@ public class ExoFrameItem extends Item {
         return capacity;
     }
 
+    /** Capacidad de este marco (la del Combatiente depende de sus mejoras). */
+    public static int capacity(ItemStack s) {
+        return ExoTree.usesTree(s) ? ExoTree.capacity(s) : s.getItem() instanceof ExoFrameItem f ? f.capacity : 0;
+    }
+
+    /** Bolsillos (1-3) que abre: el tier, o la ampliación del árbol. */
+    public static int pockets(ItemStack s) {
+        return ExoTree.usesTree(s) ? 1 + ExoTree.pocketLevel(s) : s.getItem() instanceof ExoFrameItem f ? f.tier : 0;
+    }
+
+    /** Aspecto (1-3) con el que se dibuja puesto. */
+    public static int lookTier(ItemStack s) {
+        return ExoTree.usesTree(s) ? ExoTree.look(s) : s.getItem() instanceof ExoFrameItem f ? f.tier : 1;
+    }
+
+    /** Los Mk II y Mk III de Combatiente de antes se convierten solos en el marco único, con sus mejoras abiertas. */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide && ExoTree.isOld(stack) && entity instanceof net.minecraft.world.entity.player.Player p) {
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                if (p.getInventory().getItem(i) == stack) {
+                    p.getInventory().setItem(i, ExoTree.convert(stack));
+                    return;
+                }
+            }
+        }
+    }
+
     public static int energy(ItemStack s) {
-        return s.getItem() instanceof ExoFrameItem f ? Mth.clamp(s.getTag() == null ? 0 : s.getTag().getInt(TAG), 0, f.capacity) : 0;
+        return s.getItem() instanceof ExoFrameItem ? Mth.clamp(s.getTag() == null ? 0 : s.getTag().getInt(TAG), 0, capacity(s)) : 0;
     }
 
     public static void setEnergy(ItemStack s, int fe) {
-        if (s.getItem() instanceof ExoFrameItem f) {
-            s.getOrCreateTag().putInt(TAG, Mth.clamp(fe, 0, f.capacity));
+        if (s.getItem() instanceof ExoFrameItem) {
+            s.getOrCreateTag().putInt(TAG, Mth.clamp(fe, 0, capacity(s)));
         }
     }
 
@@ -72,6 +100,9 @@ public class ExoFrameItem extends Item {
             return ItemStack.EMPTY;
         }
         ItemStack out = new ItemStack(s.getItem());
+        if (ExoTree.usesTree(s)) {
+            out.setTag(s.getTag() == null ? null : s.getTag().copy());                 // su aspecto depende de las mejoras
+        }
         setEnergy(out, energy(s) > 0 ? 1 : 0);
         return out;
     }
@@ -97,7 +128,7 @@ public class ExoFrameItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * energy(stack) / capacity);
+        return Math.round(13.0F * energy(stack) / capacity(stack));
     }
 
     @Override
@@ -107,7 +138,9 @@ public class ExoFrameItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_frame", tier).withStyle(ChatFormatting.GRAY));
+        boolean tree = exoClass == ExoClass.MELEE;
+        tooltip.add((tree ? Component.translatable("tooltip.tecnocinetico.exo_frame_tree") : Component.translatable("tooltip.tecnocinetico.exo_frame", tier))
+                .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_class." + exoClass.id()).withStyle(ChatFormatting.GOLD));
         int t = tier;
         switch (exoClass) {
@@ -116,23 +149,30 @@ public class ExoFrameItem extends Item {
                 tooltip.add(bonus("shooter_2", pct(ExoClass.HEAVY[t]), pct(ExoClass.SPEED[t])));
             }
             case MELEE -> {
-                tooltip.add(bonus("melee_1", pct(ExoClass.MELEE_DMG[t])));
-                tooltip.add(bonus("melee_2", pct(ExoClass.KNOCKBACK[t]), t * 10));
+                tooltip.add(bonus("melee_1", pct(ExoMeleeEvents.BASE_DAMAGE)));
+                tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_count", ExoTree.count(stack), ExoTree.Node.values().length)
+                        .withStyle(ChatFormatting.GREEN));
+                ExoTree.Active a = ExoTree.active(stack);
+                if (a != ExoTree.Active.NONE) {
+                    tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_active", ExoTree.name(ExoTree.ACTIVE_BUTTON + a.ordinal() - 1),
+                            Component.keybind("key.tecnocinetico.exo_ability")).withStyle(ChatFormatting.GOLD));
+                }
             }
             case EXPLORER -> {
                 tooltip.add(bonus("explorer_1", pct(ExoClass.FALL[t]), pct(ExoClass.FIRE[t])));
                 tooltip.add(bonus("explorer_2", pct(ExoClass.RUN[t]), pct(ExoClass.SWIM[t])));
+                tooltip.add(bonus("explorer_3", pct(ExoClass.BOW[t])));
             }
             case ENGINEER -> {
                 tooltip.add(bonus("engineer_1", pct(ExoClass.MINING[t]), ExoClass.REACH[t]));
                 tooltip.add(bonus("engineer_2", pct(ExoClass.SAVING[t])));
             }
         }
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_armor", exoClass.armor(t), exoClass.toughness(t), exoClass.health(t) / 2)
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_armor", exoClass.armor(stack), exoClass.health(stack) / 2)
                 .withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_energy", energy(stack), capacity).withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_energy", energy(stack), capacity(stack)).withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_pockets",
-                TacticalGear.ammoPockets(tier), TacticalGear.foodPockets(tier)).withStyle(ChatFormatting.DARK_GRAY));
+                TacticalGear.ammoPockets(pockets(stack)), TacticalGear.foodPockets(pockets(stack))).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_frame_help").withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -160,7 +200,7 @@ public class ExoFrameItem extends Item {
     private record Battery(ItemStack stack) implements IEnergyStorage {
         @Override
         public int receiveEnergy(int max, boolean simulate) {
-            int cap = ((ExoFrameItem) stack.getItem()).capacity, e = energy(stack);
+            int cap = capacity(stack), e = energy(stack);
             int in = Math.min(max, cap - e);
             if (!simulate && in > 0) {
                 setEnergy(stack, e + in);

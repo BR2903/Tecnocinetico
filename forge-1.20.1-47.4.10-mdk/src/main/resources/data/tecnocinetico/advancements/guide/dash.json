@@ -1,5 +1,5 @@
 {
-  "parent": "tecnocinetico:guide/exo_frame",
+  "parent": "tecnocinetico:guide/exo_workshop",
   "display": {
     "icon": {
       "item": "tecnocinetico:dash_thruster"

@@ -21,6 +21,12 @@ public final class AmmoTooltips {
         var tier = com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.line(event.getItemStack());
         if (tier != null) {
             event.getToolTip().add(Math.min(1, event.getToolTip().size()), tier);             // justo debajo del nombre
+            var needs = com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.required(event.getItemStack().getItem());
+            if (needs != null) {
+                event.getToolTip().add(Math.min(2, event.getToolTip().size()), net.minecraft.network.chat.Component.translatable(
+                        "tooltip.tecnocinetico.weapon_needs_exo", net.minecraft.network.chat.Component.translatable("exo_class.tecnocinetico." + needs.id()))
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+            }
         }
         Item item = event.getItemStack().getItem();
         String key = null;

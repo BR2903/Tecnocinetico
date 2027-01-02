@@ -26,6 +26,7 @@ public class ModCreativeModeTabs {
                         out.accept(ModBlocks.KINETIC_ASSEMBLY_PRESS.get());
                         out.accept(ModBlocks.AUTO_KINETIC_PRESS.get());
                         out.accept(ModBlocks.WEAPON_BENCH.get());
+                        out.accept(ModBlocks.EXO_WORKSHOP.get());
                         out.accept(ModBlocks.WEAPON_ASSEMBLER.get());
                         // máquinas eléctricas
                         out.accept(ModBlocks.ELECTRIC_REFINER.get());
@@ -49,8 +50,6 @@ public class ModCreativeModeTabs {
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK2.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK3.get()).full());
-                        out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK2.get()).full());
-                        out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK3.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK2.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK3.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_ENGINEER_MK2.get()).full());

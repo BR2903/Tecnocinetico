@@ -160,7 +160,7 @@ public class MachineRecipeCategory implements IRecipeCategory<MachineRecipeCateg
                         Component.translatable("jei.tecnocinetico.charger_gadget", ChargerBlockEntity.GADGET_FE_PER_POINT),
                         Component.translatable("jei.tecnocinetico.charger_any")));
             }
-            if (item instanceof ExoFrameItem f) {                                 // marcos del exoesqueleto
+            if (item instanceof ExoFrameItem f && !com.bryanamaya.tecnocinetico.gear.ExoTree.isOld(new ItemStack(item))) {                                 // marcos del exoesqueleto
                 ItemStack empty = new ItemStack(item), full = new ItemStack(item);
                 ExoFrameItem.setEnergy(empty, 0);
                 ExoFrameItem.setEnergy(full, f.capacity());

@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/exo_frame",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:exo_workshop"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.exo_workshop.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.exo_workshop.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:exo_workshop"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

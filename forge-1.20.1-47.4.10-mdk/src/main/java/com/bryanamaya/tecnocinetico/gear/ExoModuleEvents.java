@@ -15,7 +15,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -45,7 +44,8 @@ import java.util.List;
  * <ul>
  *   <li>Tirador: Brazos Estabilizadores (retroceso y apuntado: {@link ExoClass#recoilFactor} y el cliente), Computadora
  *       de Tiro (cliente), Recargador Automático (aquí), Recarga en carrera (cliente: sin él no se corre recargando).</li>
- *   <li>Combatiente: Placas de Blindaje, Embestida (tecla), Puños Hidráulicos, Adrenalina.</li>
+ *   <li>Combatiente: Placas de Blindaje, Puños Hidráulicos y Adrenalina, que ya son mejoras de su árbol ({@link ExoTree});
+ *       el resto de sus golpes y su habilidad activa, en {@link ExoMeleeEvents}.</li>
  *   <li>Explorador: Garras de Escalada, Escáner de Terreno (tecla), Amortiguadores, Campo de Sigilo (tecla).</li>
  *   <li>Ingeniero: Servos de Fuerza ({@link ExoEvents}), Brazo Magnético, Dinamo Cinética, Soldador de Campo.</li>
  * </ul>
@@ -54,8 +54,6 @@ import java.util.List;
 public final class ExoModuleEvents {
 
     public static final float PLATES = 0.20F;                 // daño menos de golpes, proyectiles y explosiones
-    public static final int RAM_FE = 150, RAM_TICKS = 8, RAM_COOLDOWN = 120;
-    public static final float RAM_DAMAGE = 6.0F;
     public static final int ADRENALINE_FE = 300, ADRENALINE_COOLDOWN = 1200;
     public static final int SCAN_FE = 200, SCAN_COOLDOWN = 300, SCAN_RADIUS = 12, SCAN_MAX = 160;
     public static final int STEALTH_MIN_FE = 100, STEALTH_FE_PER_HALF_SECOND = 8;
@@ -93,6 +91,7 @@ public final class ExoModuleEvents {
         if (p.tickCount % 20 == 0) {
             returnForeignModules(sp, g);
         }
+        ExoMeleeEvents.tick(sp, g);
         BioScan.tick(sp);
         if (p.tickCount % 40 == 0 && !p.getAbilities().instabuild) {                     // Bioescáner: gasta su batería
             for (int slot : new int[]{TacticalGear.WRIST, TacticalGear.WRIST_RIGHT}) {
@@ -101,17 +100,6 @@ public final class ExoModuleEvents {
                     GadgetItem.drain(s, 1);
                     g.setChanged();
                     break;
-                }
-            }
-        }
-        // Embestida en curso
-        if (g.ramTicks > 0) {
-            g.ramTicks--;
-            for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(0.8), e -> e instanceof LivingEntity && e.isAlive())) {
-                if (g.ramHit.add(e.getId())) {
-                    e.hurt(p.damageSources().playerAttack(p), RAM_DAMAGE);
-                    Vec3 dir = e.position().subtract(p.position()).multiply(1, 0, 1).normalize();
-                    ((LivingEntity) e).knockback(1.6, -dir.x, -dir.z);
                 }
             }
         }
@@ -171,7 +159,26 @@ public final class ExoModuleEvents {
 
     /** Módulos de clase que no son de la clase del marco puesto: vuelven al inventario. */
     private static void returnForeignModules(ServerPlayer p, TacticalGear g) {
+        if (ExoTree.isOld(g.get(TacticalGear.FRAME))) {
+            g.items().setStackInSlot(TacticalGear.FRAME, ExoTree.convert(g.get(TacticalGear.FRAME)));
+        }
         ExoClass cls = ExoFrameItem.classOf(g.get(TacticalGear.FRAME));
+        if (cls == ExoClass.MELEE) {                                                 // de antes del árbol: pasan a ser mejoras
+            for (int port : TacticalGear.CLASS_PORTS) {
+                ItemStack s = g.get(port);
+                if (!s.isEmpty()) {
+                    g.items().setStackInSlot(port, ItemStack.EMPTY);
+                    ExoTree.Node n = ExoTree.nodeOf(s.getItem());
+                    if (n != null && !ExoTree.owns(g.get(TacticalGear.FRAME), n)) {
+                        ExoTree.grant(g.get(TacticalGear.FRAME), n);
+                        g.setChanged();
+                    } else {
+                        p.getInventory().placeItemBackInInventory(s);
+                    }
+                }
+            }
+            return;
+        }
         if (cls == null) {
             return;                                                                  // sin marco: los puertos están cerrados
         }
@@ -286,25 +293,15 @@ public final class ExoModuleEvents {
 
     // ------------------------------------------------------------------ habilidades con tecla
 
-    /** Tecla de habilidad de clase (servidor): Embestida (Combatiente) o Escáner de Terreno (Explorador). */
+    /** Tecla de habilidad de clase (servidor): la activa del Combatiente o el Escáner de Terreno (Explorador). */
     public static void ability(ServerPlayer p) {
         TacticalGear g = TacticalGear.of(p).orElse(null);
         if (g == null || p.isSpectator()) {
             return;
         }
         long now = p.level().getGameTime();
-        if (g.hasModule(p, ModItems.CHARGE_RAM.get())) {
-            if (now < g.ramCooldownUntil || !g.drain(RAM_FE)) {
-                p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.4F);
-                return;
-            }
-            g.ramCooldownUntil = now + RAM_COOLDOWN;
-            g.ramTicks = RAM_TICKS;
-            g.ramHit.clear();
-            Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
-            p.setDeltaMovement(look.x * 1.7, 0.15, look.z * 1.7);
-            p.hurtMarked = true;                                                     // manda el empujón al cliente
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 1.0F, 0.6F);
+        if (ExoTree.usesTree(g.get(TacticalGear.FRAME))) {
+            ExoMeleeEvents.activate(p, g);
             return;
         }
         if (g.hasModule(p, ModItems.TERRAIN_SCANNER.get())) {

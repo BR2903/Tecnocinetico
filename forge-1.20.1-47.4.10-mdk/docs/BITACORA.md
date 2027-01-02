@@ -1773,3 +1773,12 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - "Saltador", elegida en la segunda ronda: la primera se descartó porque las tres opciones se parecían entre sí y a las demás armaduras. Generador propio `tools/shock_armor_gen.py`; lentes y testigos ámbar brillan a oscuras.
 - La barra de carga en pantalla pasa de celeste a dorado. Habilidades y valores, iguales. Sin ver aún en el juego.
 - Con esta termina el rediseño de armaduras: la de Chatarra se queda como está.
+
+## 2027-01-01 — Claude — Árbol de mejoras del Combatiente y Taller de Exoesqueletos
+- **Un solo Marco de Combatiente** en lugar de Mk I/II/III, con un árbol (`gear/ExoTree`) guardado en el NBT del marco: 12 pasivas en tres filas, batería, bolsillos y una habilidad activa. Se ve más blindado según las mejoras (4 y 9).
+- **Taller de Exoesqueletos** (bloque sin energía, `ExoWorkshopBlock/Menu/Screen`): trabaja sobre el marco puesto; cada mejora se paga con materiales del inventario y el servidor lo comprueba.
+- **Activas** (`gear/ExoMeleeEvents`, tecla V): Furia, Inamovible y Meteoro, con partículas, sonido e indicador en pantalla. La Racha se ve en cinco marcas bajo la mira. Solo hieren a enemigos.
+- **Conversión sin pérdidas:** el Mk II pasa a marco único con la primera columna; el Mk III, con las tres primeras; conservan carga, batería y bolsillos. Los módulos instalados pasan a ser mejoras y la Embestida vuelve al inventario (es la pieza del Meteoro).
+- El arco (daño y tensado) pasa al **Explorador**.
+- Las armas de **tier 4 y 5** piden llevar puesto un exoesqueleto de su clase (`WeaponTiers.required`); ahora todas son del Tirador. En creativo no.
+- Generador `tools/exo_workshop_gen.py`; pruebas nuevas en `ExoTreeGameTests`.

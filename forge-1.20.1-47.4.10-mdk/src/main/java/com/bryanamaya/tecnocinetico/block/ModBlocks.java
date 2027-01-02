@@ -128,6 +128,9 @@ public class ModBlocks {
     public static final RegistryObject<Block> WEAPON_BENCH = registerBlock("weapon_bench",
             WeaponBenchBlock::new);
 
+    public static final RegistryObject<Block> EXO_WORKSHOP = registerBlock("exo_workshop",
+            com.bryanamaya.tecnocinetico.block.custom.ExoWorkshopBlock::new);
+
     // --- PLOMO, ESTAÑO Y TITANIO ---
     public static final RegistryObject<Block> LEAD_ORE = ore("lead_ore", Blocks.STONE, 3.0f);
     public static final RegistryObject<Block> DEEPSLATE_LEAD_ORE = ore("deepslate_lead_ore", Blocks.DEEPSLATE, 4.5f);

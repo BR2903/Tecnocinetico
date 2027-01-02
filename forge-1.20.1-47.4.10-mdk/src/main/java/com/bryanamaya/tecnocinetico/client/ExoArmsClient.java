@@ -36,11 +36,11 @@ public final class ExoArmsClient {
     public static void onRenderArm(RenderArmEvent event) {
         var player = event.getPlayer();
         ItemStack frame = ExoClass.frame(player);
-        if (drawing || !(frame.getItem() instanceof ExoFrameItem f) || GearLayer.armored(player, EquipmentSlot.CHEST)
+        if (drawing || !(frame.getItem() instanceof ExoFrameItem) || GearLayer.armored(player, EquipmentSlot.CHEST)
                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
         }
-        String id = GearLayer.frameId(f);
+        String id = GearLayer.frameId(frame);
         HumanoidModel<LivingEntity> model = Armor3DModels.get("exo_frame_" + id, EquipmentSlot.LEGS);
         if (model == null) {
             return;

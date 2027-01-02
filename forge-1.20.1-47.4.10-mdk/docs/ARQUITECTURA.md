@@ -271,3 +271,9 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 ## Maniquí de Práctica
 - `entity/custom/PracticeDummyEntity` (solo creativo, `PracticeDummyItem`, `PracticeDummyRenderer`): inmortal y clavado en el sitio. Mide el daño en `LivingHurtEvent` (sin armadura) y `LivingDamageEvent` (final, que cancela).
 - `util/Fighters`: **quién cuenta como jugador** (los de supervivencia y el maniquí). Un jefe o máquina que busque objetivo o se reinicie por falta de jugadores debe usar `Fighters.nearest/anyone/count`, no `getNearestPlayer` ni `players()`. A los enemigos con metas de vanilla los llama el propio maniquí (`callEnemies`).
+
+## Árbol del exoesqueleto (Combatiente)
+- `gear/ExoTree`: mejoras, costes, compra (`buy`, solo servidor) y conversión de marcos antiguos; todo en el NBT del marco. `usesTree(frame)` dice si ese marco va por árbol.
+- `gear/ExoMeleeEvents`: daño, Racha, Perforación, curación y las tres activas (estado en `TacticalGear`, no se guarda). `ExoClassEvents.apply` pone los atributos.
+- `menu/ExoWorkshopMenu` usa la ranura real del marco puesto; los botones llegan por `clickMenuButton`. `client/ExoAbilityHud` dibuja el indicador (paquete `ExoAbilityStatePacket`).
+- La capacidad, los bolsillos y el aspecto dependen de la pila: usa `ExoFrameItem.capacity/pockets/lookTier(stack)`, no `tier()`.

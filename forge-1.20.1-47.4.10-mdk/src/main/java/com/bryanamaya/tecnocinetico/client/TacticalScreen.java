@@ -49,8 +49,8 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
                 leftPos + 61 - mouseX, topPos + 45 - mouseY, minecraft.player);
         // batería del marco (de abajo arriba)
         ItemStack frame = menu.getSlot(TacticalGear.FRAME).getItem();
-        if (frame.getItem() instanceof com.bryanamaya.tecnocinetico.gear.ExoFrameItem f) {
-            int h = Math.round(95.0F * com.bryanamaya.tecnocinetico.gear.ExoFrameItem.energy(frame) / f.capacity());
+        if (frame.getItem() instanceof com.bryanamaya.tecnocinetico.gear.ExoFrameItem) {
+            int h = Math.round(95.0F * com.bryanamaya.tecnocinetico.gear.ExoFrameItem.energy(frame) / com.bryanamaya.tecnocinetico.gear.ExoFrameItem.capacity(frame));
             g.fill(leftPos + 88, topPos + 115 - h, leftPos + 92, topPos + 115, 0xFFE8C547);
         }
         // huecos cerrados por el marco: velados, con un candado
@@ -83,7 +83,9 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         // ayuda al pasar por una ranura vacía del equipo
         var slot = getSlotUnderMouse();
         if (slot != null && slot.index < TacticalGear.SIZE && !slot.hasItem() && menu.getCarried().isEmpty()) {
-            String key = !TacticalGear.unlocked(menu.gear(), slot.index) ? (slot.index >= TacticalGear.FACE
+            String key = !TacticalGear.unlocked(menu.gear(), slot.index) ? (TacticalGear.isClassPort(slot.index)
+                    && com.bryanamaya.tecnocinetico.gear.ExoTree.usesTree(menu.getSlot(TacticalGear.FRAME).getItem()) ? "gui.tecnocinetico.gear.hint.tree"
+                    : slot.index >= TacticalGear.FACE
                     ? "gui.tecnocinetico.gear.hint.locked_port" : "gui.tecnocinetico.gear.hint.locked")
                     : slot.index < TacticalGear.FOOD_START ? "gui.tecnocinetico.gear.hint.ammo"
                     : slot.index < TacticalGear.FACE ? "gui.tecnocinetico.gear.hint.food"

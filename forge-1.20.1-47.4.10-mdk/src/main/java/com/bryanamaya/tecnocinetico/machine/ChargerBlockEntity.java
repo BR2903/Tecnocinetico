@@ -57,7 +57,7 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
     @Override
     public void onUsed(Player player) {
         TacticalGear.of(player).ifPresent(g -> {
-            if (g.get(TacticalGear.FRAME).getItem() instanceof ExoFrameItem f && g.energy() < f.capacity()) {
+            if (g.get(TacticalGear.FRAME).getItem() instanceof ExoFrameItem && g.energy() < ExoFrameItem.capacity(g.get(TacticalGear.FRAME))) {
                 wearers.add(player.getUUID());
             }
         });
@@ -66,14 +66,15 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
     /** Un paso de carga del exo puesto. Devuelve si el jugador sigue conectado. */
     public boolean chargeWorn(Player player) {
         TacticalGear g = TacticalGear.of(player).orElse(null);
-        if (g == null || !player.isAlive() || !(g.get(TacticalGear.FRAME).getItem() instanceof ExoFrameItem f)) {
+        if (g == null || !player.isAlive() || !(g.get(TacticalGear.FRAME).getItem() instanceof ExoFrameItem)) {
             return false;
         }
+        int capacity = ExoFrameItem.capacity(g.get(TacticalGear.FRAME));
         if (player.distanceToSqr(worldPosition.getCenter()) > WORN_RANGE * WORN_RANGE) {
             player.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charge_far"), true);
             return false;
         }
-        if (g.energy() < f.capacity()) {
+        if (g.energy() < capacity) {
             int in = g.charge(Math.min(WORN_FE_PER_STEP, energy.getEnergyStored()));
             if (in <= 0) {
                 player.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charge_no_power"), true);
@@ -81,12 +82,12 @@ public class ChargerBlockEntity extends ElectricMachineBlockEntity {
             }
             energy.drain(in);
         }
-        if (g.energy() >= f.capacity()) {
+        if (g.energy() >= capacity) {
             player.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charge_full"), true);
             level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.3F, 2.0F);
             return false;
         }
-        player.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charging", (int) (100L * g.energy() / f.capacity())), true);
+        player.displayClientMessage(Component.translatable("message.tecnocinetico.exo_charging", (int) (100L * g.energy() / capacity)), true);
         return true;
     }
 

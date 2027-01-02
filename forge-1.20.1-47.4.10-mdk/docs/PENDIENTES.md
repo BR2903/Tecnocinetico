@@ -103,6 +103,9 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 
 
 ## Exoesqueleto (usuario, 2026-12-25) — por partes
+- [x] Árbol del Combatiente y Taller de Exoesqueletos (2027-01-01). Falta que el usuario lo pruebe y ajustar números.
+- [ ] **Armas cuerpo a cuerpo** para el Combatiente, una a una con opciones: primero una de tier 3; después el Martillo de inercita (4, al hacerlo cambiar `WeaponTiers.required` para que pida el Combatiente).
+- [ ] Árboles del Tirador, Ingeniero y Explorador (quitar entonces sus Mk II/III y los puertos de clase).
 - [x] Parte 1: quitar habilidades; Marco Mk I (batería común 20 000 FE), cinturón básico sin marco, pantalla J; Servos de Fuerza.
 - [ ] Parte 2: los gadgets actuales gastan la batería del marco (adiós a baterías/combustibles sueltos; decidir qué pasa con jetpack, refrigerador y filtro, y con las recargas que ya tienen los jugadores).
 - [x] Clases, parte A (2026-12-26): marcos Mk I de Tirador, Combatiente, Explorador e Ingeniero (el Mk I antiguo) con sus bonos.

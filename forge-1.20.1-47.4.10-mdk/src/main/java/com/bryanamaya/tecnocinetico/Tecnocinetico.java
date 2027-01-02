@@ -129,6 +129,7 @@ public class Tecnocinetico {
             // Fotogramas de recarga de la pistola: el modelo cambia según el progreso (0 = normal)
             event.enqueueWork(() -> {
                 MenuScreens.register(ModMenus.WEAPON_BENCH.get(), WeaponBenchScreen::new);
+                MenuScreens.register(ModMenus.EXO_WORKSHOP.get(), com.bryanamaya.tecnocinetico.client.ExoWorkshopScreen::new);
                 MenuScreens.register(ModMenus.AUTO_KINETIC_PRESS.get(), AutoKineticPressScreen::new);
                 MenuScreens.register(ModMenus.WEAPON_ASSEMBLER.get(), com.bryanamaya.tecnocinetico.client.WeaponAssemblerScreen::new);
                 MenuScreens.register(ModMenus.TACTICAL_GEAR.get(), com.bryanamaya.tecnocinetico.client.TacticalScreen::new);

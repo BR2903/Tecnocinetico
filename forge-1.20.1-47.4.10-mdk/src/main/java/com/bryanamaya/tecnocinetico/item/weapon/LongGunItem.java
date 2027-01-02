@@ -298,7 +298,7 @@ public class LongGunItem extends Item {
     }
 
     public boolean canFireNow(Player player, ItemStack s) {
-        return !player.getCooldowns().isOnCooldown(this) && (player.getAbilities().instabuild || getAmmo(s) > 0);
+        return WeaponTiers.canUse(player, this) && !player.getCooldowns().isOnCooldown(this) && (player.getAbilities().instabuild || getAmmo(s) > 0);
     }
 
     @Override
@@ -322,6 +322,10 @@ public class LongGunItem extends Item {
     public void tryFire(ServerPlayer player, boolean aiming, float charge) {
         ItemStack gun = player.getMainHandItem();
         if (gun.getItem() != this) {
+            return;
+        }
+        if (!WeaponTiers.canUse(player, this)) {
+            player.displayClientMessage(WeaponTiers.needs(WeaponTiers.required(this)).copy().withStyle(net.minecraft.ChatFormatting.RED), true);
             return;
         }
         long now = player.level().getGameTime();

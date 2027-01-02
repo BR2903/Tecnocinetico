@@ -30,6 +30,7 @@ $A = "src\main\resources\assets\tecnocinetico"
 | `tools/check_zfight.py` | Busca caras coplanares que parpadean (z-fighting) en los modelos; `gunkit.resolve_zfight` las corrige solas en armas, pistola y munición | — |
 | `tools/gui_fit.py` | Calcula la vista de inventario (`display.gui`) para que el modelo llene la casilla | — |
 | `tools/render_model.py` | **Vista previa** de modelos JSON en PNG, sin abrir el juego | — |
+| `tools/exo_workshop_gen.py` | Taller de Exoesqueletos: bloque, interfaz e iconos del árbol (`[preview_gui.png]` imita la pantalla) | `textures/gui/exo_tree/`, `exo_workshop` |
 
 ## gui_fit.py (vista de inventario)
 

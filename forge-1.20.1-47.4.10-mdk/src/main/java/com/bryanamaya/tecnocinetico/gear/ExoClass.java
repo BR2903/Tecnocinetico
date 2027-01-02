@@ -11,11 +11,10 @@ import net.minecraft.world.item.ItemStack;
  * <ul>
  *   <li>{@link #SHOOTER Tirador}: recarga, retroceso y dispersión menores, las armas pesadas frenan menos, algo más de
  *       velocidad y armadura ligera.</li>
- *   <li>{@link #MELEE Combatiente}: más daño cuerpo a cuerpo y con el arco (tensa más rápido), resistencia al empuje y
- *       más armadura.</li>
+ *   <li>{@link #MELEE Combatiente}: cuerpo a cuerpo. No tiene tiers: un solo marco con un árbol de mejoras ({@link ExoTree}).</li>
  *   <li>{@link #ENGINEER Ingeniero}: pica, tala y cava más rápido, más alcance para construir y los gadgets y módulos
  *       gastan menos batería.</li>
- *   <li>{@link #EXPLORER Explorador}: menos daño de caída y de fuego, salta más, corre y nada más rápido.</li>
+ *   <li>{@link #EXPLORER Explorador}: menos daño de caída y de fuego, salta más, corre y nada más rápido, y mejora el arco.</li>
  * </ul>
  * Solo lee el equipo (sincronizado al cliente), así que vale en los dos lados. Sin estado propio: multijugador seguro.
  */
@@ -28,8 +27,7 @@ public enum ExoClass {
     public static final float[] SPREAD = {0, .10F, .20F, .30F};          // menos dispersión (Tirador)
     public static final float[] HEAVY = {0, .25F, .45F, .65F};           // las armas pesadas frenan menos (Tirador)
     public static final float[] SPEED = {0, .05F, .075F, .10F};          // velocidad (Tirador)
-    public static final float[] MELEE_DMG = {0, .10F, .20F, .30F};       // daño cuerpo a cuerpo y flechas (Combatiente)
-    public static final float[] KNOCKBACK = {0, .10F, .20F, .30F};       // resistencia al empuje (Combatiente)
+    public static final float[] BOW = {0, .10F, .20F, .30F};             // daño de flechas (Explorador; además tensa antes)
     public static final float[] MINING = {0, .15F, .30F, .45F};          // picar/talar/cavar (Ingeniero)
     public static final float[] REACH = {0, .5F, 1F, 1.5F};             // alcance de bloques (Ingeniero)
     public static final float[] SAVING = {0, .10F, .20F, .30F};          // gadgets y módulos gastan menos (Ingeniero)
@@ -55,18 +53,13 @@ public enum ExoClass {
     }
 
     /** Armadura extra del marco (no necesita batería). */
-    public int armor(int tier) {
-        return tier <= 0 ? 0 : this == MELEE ? 2 * tier : tier;
+    public int armor(ItemStack frame) {
+        return !(frame.getItem() instanceof ExoFrameItem f) ? 0 : this == MELEE ? ExoTree.owns(frame, ExoTree.Node.ARMOR) ? 6 : 2 : f.tier();
     }
 
-    /** Dureza de armadura extra (Combatiente). */
-    public int toughness(int tier) {
-        return this == MELEE ? Math.max(0, tier - 1) : 0;
-    }
-
-    /** Vida extra (Combatiente Mk III). */
-    public int health(int tier) {
-        return this == MELEE && tier >= 3 ? 4 : 0;
+    /** Vida extra (Combatiente con Vitalidad). */
+    public int health(ItemStack frame) {
+        return ExoTree.owns(frame, ExoTree.Node.VITALITY) ? 8 : 0;
     }
 
     // ------------------------------------------------------------------ consultas

@@ -33,7 +33,7 @@ public class DredgerGameTests {
     private static final int R = 18, H = 9;
 
     /** Tanque de 37x19x37 lleno de agua; devuelve el centro. Cada prueba usa su altura y su lote (van de una en una). */
-    private static BlockPos tank(GameTestHelper h, boolean fill) {
+    static BlockPos tank(GameTestHelper h, boolean fill) {
         BlockPos c = h.absolutePos(BlockPos.ZERO).atY(h.getLevel().getMaxBuildHeight() - 40);
         BlockState water = Blocks.WATER.defaultBlockState(), glass = Blocks.GLASS.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
         for (int pass = fill ? 1 : 0; pass < 2; pass++) {                             // al vaciar: primero el agua, luego el cristal
@@ -47,7 +47,7 @@ public class DredgerGameTests {
         return c;
     }
 
-    private static void clear(GameTestHelper h, BlockPos c, Entity... mine) {
+    static void clear(GameTestHelper h, BlockPos c, Entity... mine) {
         for (Entity e : mine) {
             e.discard();
         }
@@ -62,7 +62,13 @@ public class DredgerGameTests {
         return d;
     }
 
-    private static FakePlayer player(GameTestHelper h, BlockPos c, String name, double dx, double dy, double dz) {
+    /** Las armas de tier 4 y 5 piden un exoesqueleto de Tirador puesto (sin batería: no cambia nada más). */
+    static void shooter(FakePlayer p) {
+        com.bryanamaya.tecnocinetico.gear.TacticalGear.of(p).orElseThrow().items().setStackInSlot(
+                com.bryanamaya.tecnocinetico.gear.TacticalGear.FRAME, new ItemStack(ModItems.EXO_FRAME_SHOOTER_MK1.get()));
+    }
+
+    static FakePlayer player(GameTestHelper h, BlockPos c, String name, double dx, double dy, double dz) {
         FakePlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), "[" + name + "]")) {
             @Override
             public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
@@ -657,6 +663,7 @@ public class DredgerGameTests {
         FakePlayer p = player(h, c, "vacio", 0, -1.1, 0);
         p.setYRot(0);
         p.setXRot(0);
+        shooter(p);
         ItemStack gun = new ItemStack(ModItems.VOID_EMITTER.get());
         gun.getOrCreateTag().putInt("Ammo", 3);
         p.getInventory().selected = 0;
@@ -781,6 +788,7 @@ public class DredgerGameTests {
         level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
         level.setBlock(bedrock, Blocks.BEDROCK.defaultBlockState(), 2);
         FakePlayer p = player(h, c, "nuclear", 0, -1.1, -17), friend = player(h, c, "nuclear2", 6, -1.1, 4);
+        shooter(p);
         ItemStack gun = new ItemStack(ModItems.HEAVY_LAUNCHER.get());
         gun.getOrCreateTag().putInt("Ammo", 1);
         p.getInventory().selected = 0;
@@ -895,6 +903,7 @@ public class DredgerGameTests {
         p.setYRot(0);
         p.setXRot(0);
         FakePlayer friend = player(h, c, "singular2", 2, -1.5, 3);
+        shooter(p);
         ItemStack gun = new ItemStack(ModItems.SINGULARITY_RIFLE.get());
         gun.getOrCreateTag().putInt("Ammo", 1);
         p.getInventory().selected = 0;
@@ -1053,6 +1062,8 @@ public class DredgerGameTests {
         FakePlayer p = player(h, c, "singular", 0, 0, -12), other = player(h, c, "singular2", 3, 0, -12);
         p.setYRot(0);
         p.setXRot(0);
+        shooter(p);
+        shooter(other);
         ItemStack gun = new ItemStack(ModItems.SINGULARITY_RIFLE.get()), second = gun.copy();
         gun.getOrCreateTag().putInt("Ammo", 1);
         p.getInventory().selected = 0;
@@ -1125,6 +1136,7 @@ public class DredgerGameTests {
                 front.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20);
             }
             for (int k = 0; k < 2; k++) {
+                shooter(p);
                 ItemStack gun = new ItemStack(k == 0 ? ModItems.KINETIC_SNIPER.get() : ModItems.ANTIMATTER_RIFLE.get());
                 gun.getOrCreateTag().putInt("Ammo", 1);
                 p.getInventory().setItem(0, gun);

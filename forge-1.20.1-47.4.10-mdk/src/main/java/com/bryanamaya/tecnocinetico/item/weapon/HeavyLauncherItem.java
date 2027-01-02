@@ -105,7 +105,7 @@ public class HeavyLauncherItem extends LongGunItem {
     @Override
     public void tryFire(ServerPlayer player, boolean aiming, float charge) {
         ItemStack gun = player.getMainHandItem();
-        if (gun.getItem() == this) {
+        if (gun.getItem() == this && WeaponTiers.canUse(player, this)) {
             if (getAmmo(gun) <= 0) {
                 NuclearStrikeEntity.cancel(player);
                 startReload(player, gun);

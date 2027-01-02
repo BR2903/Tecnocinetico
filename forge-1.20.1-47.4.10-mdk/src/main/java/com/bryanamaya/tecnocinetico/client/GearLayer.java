@@ -121,10 +121,10 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
      */
     private void drawFrame(PoseStack pose, MultiBufferSource buffers, AbstractClientPlayer player, ItemStack frame,
                            boolean hideBack, boolean hideFeet, int light, int overlay) {
-        if (!(frame.getItem() instanceof ExoFrameItem f)) {
+        if (!(frame.getItem() instanceof ExoFrameItem)) {
             return;
         }
-        String id = frameId(f);
+        String id = frameId(frame);
         ResourceLocation tex = frameTexture(id, ""), glow = frameTexture(id, "_glow");
         hideBack |= player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem;
         boolean chest = armored(player, EquipmentSlot.CHEST), legs = armored(player, EquipmentSlot.LEGS);
@@ -167,8 +167,8 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         }
     }
 
-    static String frameId(ExoFrameItem f) {
-        return f.exoClass().id() + "_mk" + f.tier();
+    static String frameId(ItemStack frame) {
+        return ((ExoFrameItem) frame.getItem()).exoClass().id() + "_mk" + ExoFrameItem.lookTier(frame);
     }
 
     static ResourceLocation frameTexture(String id, String suffix) {

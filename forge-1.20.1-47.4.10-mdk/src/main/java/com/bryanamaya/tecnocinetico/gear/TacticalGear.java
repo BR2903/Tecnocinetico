@@ -90,9 +90,14 @@ public class TacticalGear {
     private final boolean[] enabled = {true, true, true, true, true, true, true, true};
     private boolean dirty = true;
     /** Estado de las habilidades de los módulos de clase (no se guarda; cada jugador tiene el suyo). */
-    public long ramCooldownUntil, scanCooldownUntil, adrenalineReadyAt;
-    public int ramTicks;
-    public final java.util.Set<Integer> ramHit = new java.util.HashSet<>();
+    public long scanCooldownUntil, adrenalineReadyAt;
+    /** Habilidad activa del Combatiente ({@link ExoMeleeEvents}): hasta cuándo dura, cuándo se puede repetir, daño guardado y vuelo del Meteoro (-1 = no). */
+    public long abilityUntil, abilityReadyAt;
+    public float absorbed;
+    public int meteorTicks = -1;
+    /** Racha: golpes seguidos, cuándo caduca y el tick del último. */
+    public int streak;
+    public long streakUntil, streakAt;
     public boolean stealth;
     /** Recargador Automático: ticks acumulados por hueco de la barra rápida. */
     public final int[] autoLoad = new int[9];
@@ -141,6 +146,11 @@ public class TacticalGear {
         return tier(items);
     }
 
+    /** Nivel de bolsillos (0 = sin marco). */
+    private static int pockets(net.minecraftforge.items.IItemHandler h) {
+        return h.getSlots() > FRAME ? ExoFrameItem.pockets(h.getStackInSlot(FRAME)) : 0;
+    }
+
     /** ¿Está abierto este hueco con el marco que hay en {@code h}? */
     public static boolean unlocked(net.minecraftforge.items.IItemHandler h, int slot) {
         if (slot == FRAME) {
@@ -148,10 +158,13 @@ public class TacticalGear {
         }
         int tier = tier(h);
         if (slot < FOOD_START) {
-            return slot - AMMO_START < ammoPockets(tier);
+            return slot - AMMO_START < ammoPockets(pockets(h));
         }
         if (slot < FACE) {
-            return slot - FOOD_START < foodPockets(tier);
+            return slot - FOOD_START < foodPockets(pockets(h));
+        }
+        if (isClassPort(slot) && ExoFrameItem.classOf(h.getStackInSlot(FRAME)) == ExoClass.MELEE) {
+            return false;                                                            // el Combatiente no usa módulos: tiene su árbol
         }
         if (slot == CLASS_2) {
             return tier >= 2;
@@ -189,10 +202,10 @@ public class TacticalGear {
     /** Carga la batería del marco (Dinamo Cinética); devuelve lo que entró. */
     public int charge(int fe) {
         ItemStack frame = get(FRAME);
-        if (!(frame.getItem() instanceof ExoFrameItem f) || fe <= 0) {
+        if (!(frame.getItem() instanceof ExoFrameItem) || fe <= 0) {
             return 0;
         }
-        int e = ExoFrameItem.energy(frame), in = Math.min(fe, f.capacity() - e);
+        int e = ExoFrameItem.energy(frame), in = Math.min(fe, ExoFrameItem.capacity(frame) - e);
         if (in > 0) {
             ExoFrameItem.setEnergy(frame, e + in);
             dirty = true;
@@ -262,6 +275,7 @@ public class TacticalGear {
         ItemStack frame = get(FRAME);                                                    // marco: cuál es y si tiene luz
         sig = sig * 31 + (frame.isEmpty() ? 0 : net.minecraft.world.item.Item.getId(frame.getItem()));
         sig = sig * 31 + (ExoFrameItem.energy(frame) > 0 ? 1 : 0);
+        sig = sig * 31 + ExoFrameItem.lookTier(frame);
         boolean changed = sig != wornSignature;
         wornSignature = sig;
         return changed;
@@ -334,6 +348,10 @@ public class TacticalGear {
     public boolean hasModule(Player p, net.minecraft.world.item.Item module) {
         if (!(module instanceof ExoModuleItem m) || m.exoClass().tier(p) <= 0) {
             return false;
+        }
+        if (m.exoClass() == ExoClass.MELEE) {                                        // sus módulos ahora son mejoras del árbol
+            ExoTree.Node n = ExoTree.nodeOf(module);
+            return n != null && ExoTree.owns(get(FRAME), n);
         }
         for (int port : CLASS_PORTS) {
             if (unlocked(port) && get(port).is(module)) {
@@ -437,6 +455,9 @@ public class TacticalGear {
         } else {                                                                     // formato antiguo: solo el visor
             java.util.Arrays.fill(enabled, true);
             enabled[0] = !tag.contains("VisorOn") || tag.getBoolean("VisorOn");
+        }
+        if (ExoTree.isOld(items.getStackInSlot(FRAME))) {
+            items.setStackInSlot(FRAME, ExoTree.convert(items.getStackInSlot(FRAME)));
         }
         if (savedSize < PRE_CLASS_SIZE && items.getStackInSlot(FRAME).isEmpty() && usedBeyondBelt()) {
             // llegó el exoesqueleto: quien ya usaba gadgets o más bolsillos recibe un marco Mk I cargado

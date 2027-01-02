@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 /** Canal de red del mod: el cliente avisa al servidor de acciones con teclas (p. ej. recargar). */
 public final class ModNetwork {
 
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Tecnocinetico.MOD_ID, "main"),
@@ -106,6 +106,8 @@ public final class ModNetwork {
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(34, BioPartnersPacket.class, (m, b) -> {}, b -> new BioPartnersPacket(), BioPartnersPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(35, ExoAbilityStatePacket.class, (m, b) -> { b.writeVarInt(m.active()); b.writeVarInt(m.ready()); b.writeVarInt(m.streak()); },
+                b -> new ExoAbilityStatePacket(b.readVarInt(), b.readVarInt(), b.readVarInt()), ExoAbilityStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(13, DashPacket.class, (m, b) -> { b.writeFloat(m.dx()); b.writeFloat(m.dz()); },
                 b -> new DashPacket(b.readFloat(), b.readFloat()), DashPacket::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
@@ -134,7 +136,8 @@ public final class ModNetwork {
                         // el servidor. Por aquí solo se acepta la petición de recarga cuando está vacía.
                         if (gun.action() == com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.Action.CHARGE
                                 && (player.getAbilities().instabuild
-                                || com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(player.getMainHandItem()) > 0)) {
+                                || com.bryanamaya.tecnocinetico.item.weapon.LongGunItem.getAmmo(player.getMainHandItem()) > 0)
+                                && com.bryanamaya.tecnocinetico.item.weapon.WeaponTiers.canUse(player, gun)) {
                             return;
                         }
                         gun.tryFire(player, msg.aiming());
@@ -557,6 +560,15 @@ public final class ModNetwork {
         public static void handle(ArmorAbilityStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
                     () -> () -> com.bryanamaya.tecnocinetico.client.ArmorAbilityHud.set(msg.active, msg.ready)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Servidor -> cliente: habilidad activa del exoesqueleto (ticks que dura y que faltan) y golpes de la Racha. */
+    public record ExoAbilityStatePacket(int active, int ready, int streak) {
+        public static void handle(ExoAbilityStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.bryanamaya.tecnocinetico.client.ExoAbilityHud.set(msg.active, msg.ready, msg.streak)));
             ctx.get().setPacketHandled(true);
         }
     }
