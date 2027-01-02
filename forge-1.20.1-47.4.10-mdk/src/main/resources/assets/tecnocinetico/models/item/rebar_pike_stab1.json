@@ -1,0 +1,56 @@
+{
+ "loader": "forge:separate_transforms",
+ "gui_light": "side",
+ "base": {
+  "parent": "tecnocinetico:item/rebar_pike_full"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "tecnocinetico:item/rebar_pike_gui"
+  },
+  "thirdperson_righthand": {
+   "parent": "tecnocinetico:item/rebar_pike_full",
+   "display": {
+    "thirdperson_righthand": {
+     "rotation": [
+      -76.87,
+      0,
+      0
+     ],
+     "translation": [
+      0,
+      0,
+      -1.0
+     ],
+     "scale": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    }
+   }
+  },
+  "thirdperson_lefthand": {
+   "parent": "tecnocinetico:item/rebar_pike_full",
+   "display": {
+    "thirdperson_lefthand": {
+     "rotation": [
+      -76.87,
+      0,
+      0
+     ],
+     "translation": [
+      0,
+      0,
+      -1.0
+     ],
+     "scale": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    }
+   }
+  }
+ }
+}

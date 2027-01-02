@@ -29,6 +29,7 @@ def pose(stab):
 
 
 def figure(stab):
+    n = round(stab * 6)
     W = R("z", 180) @ T(0, -24, 0); els = []                                # espacio del modelo (y hacia abajo) -> mundo
     skin = "minecraft:block/white_terracotta"; cloth = "minecraft:block/gray_concrete"; dark = "minecraft:block/blue_terracotta"
     body = .2 * stab
@@ -40,7 +41,7 @@ def figure(stab):
     def arm(s, r):
         return T(s * 5 * math.cos(body), 2, -s * 5 * math.sin(body)) @ R("z", r[2], True) @ R("y", r[1], True) @ R("x", r[0], True)
     AR = arm(-1, right); part(AR, [-3, -2, -2, 1, 10, 2], skin); part(arm(1, left), [-1, -2, -2, 3, 10, 2], skin)
-    m = json.loads((A / "models/item/rebar_pike_full.json").read_text(encoding="utf-8")); d = m["display"]["thirdperson_righthand"]; k = d["scale"][0]
+    m = json.loads((A / "models/item/rebar_pike_full.json").read_text(encoding="utf-8")); d = m["display"]["thirdperson_righthand"] if not n else json.loads((A / f"models/item/rebar_pike_stab{n}.json").read_text(encoding="utf-8"))["perspectives"]["thirdperson_righthand"]["display"]["thirdperson_righthand"]; k = d["scale"][0]
     I = AR @ R("x", -90) @ R("y", 180) @ T(1, 2, -10) @ T(*d["translation"]) @ R("x", d["rotation"][0]) @ R("y", d["rotation"][1]) @ R("z", d["rotation"][2]) @ np.diag([k, k, k, 1]) @ T(-8, -8, -8)
     for e in m["elements"]:
         for f, q in e["faces"].items(): els.append(quad(W @ I, e["from"], e["to"], f, q["uv"], m["textures"]["0"], e.get("rotation")))

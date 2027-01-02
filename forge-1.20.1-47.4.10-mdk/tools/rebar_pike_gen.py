@@ -82,21 +82,33 @@ def stretched(els, kxz, ky):
     return out
 
 
-DISPLAY = {"thirdperson_righthand": {"rotation": [-80, 0, 0], "translation": [0, 0, 0.5], "scale": [.9, .9, .9]},
-           "thirdperson_lefthand": {"rotation": [-80, 0, 0], "translation": [0, 0, 0.5], "scale": [.9, .9, .9]},
+DISPLAY = {"thirdperson_righthand": {"rotation": [-74, 0, 0], "translation": [0, 0, 0.5], "scale": [.9, .9, .9]},
+           "thirdperson_lefthand": {"rotation": [-74, 0, 0], "translation": [0, 0, 0.5], "scale": [.9, .9, .9]},
            "firstperson_righthand": {"rotation": [-75, 0, 0], "translation": [0, 3, -5], "scale": [.68, .68, .68]},
            "firstperson_lefthand": {"rotation": [-75, 0, 0], "translation": [0, 3, -5], "scale": [.68, .68, .68]},
            "ground": {"rotation": [0, 0, 90], "translation": [0, 1, 0], "scale": [.5, .5, .5]},
            "fixed": {"rotation": [0, 180, 45], "scale": [.6, .6, .6]}}
 
 
+STAB_STEPS = 6
+
+
 def main():
     gunkit.model("rebar_pike_full", pike(), DISPLAY, group=GROUP)
     gunkit.model("rebar_pike_gui", stretched(pike(False), 1.25, .6), {}, group=GROUP + "_gui")
     gunkit.flush()
-    (ASSETS / "models/item/rebar_pike.json").write_text(json.dumps({
-        "loader": "forge:separate_transforms", "gui_light": "side", "base": {"parent": "tecnocinetico:item/rebar_pike_full"},
-        "perspectives": {"gui": {"parent": "tecnocinetico:item/rebar_pike_gui"}}}, indent=1), encoding="utf-8")
+    # estocada en tercera persona: el brazo sube 17° y cada tramo desliza la pica y le quita esa inclinación (predicado "stab")
+    gui = {"parent": "tecnocinetico:item/rebar_pike_gui"}
+    def write(name, base, third, **extra):
+        hands = {f"thirdperson_{s}hand": {"parent": base, "display": {f"thirdperson_{s}hand": third}} for s in ("right", "left")} if third else {}
+        (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"loader": "forge:separate_transforms", "gui_light": "side",
+            "base": {"parent": base}, "perspectives": {"gui": gui, **hands}, **extra}, indent=1), encoding="utf-8")
+    full, over = "tecnocinetico:item/rebar_pike_full", []
+    for n in range(1, STAB_STEPS + 1):
+        s = n / STAB_STEPS
+        write(f"rebar_pike_stab{n}", full, {"rotation": [round(-74 - 17.2 * s, 2), 0, 0], "translation": [0, 0, round(.5 - 9 * s, 2)], "scale": [.9, .9, .9]})
+        over.append({"predicate": {"tecnocinetico:stab": round(s - .5 / STAB_STEPS, 3)}, "model": f"tecnocinetico:item/rebar_pike_stab{n}"})
+    write("rebar_pike", full, None, overrides=over)
     py = sys.executable
     subprocess.run([py, str(ROOT / "tools/gui_fit.py"), str(ASSETS), "y25;z-45", "rebar_pike_gui"], check=True)
     subprocess.run([py, str(ROOT / "tools/render_model.py"), str(ASSETS), str(ROOT / "build/rebar_pike.png"), "rebar_pike_gui@gui"], check=True)

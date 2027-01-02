@@ -1826,7 +1826,7 @@
   "display": {
     "thirdperson_righthand": {
       "rotation": [
-        -80,
+        -74,
         0,
         0
       ],
@@ -1843,7 +1843,7 @@
     },
     "thirdperson_lefthand": {
       "rotation": [
-        -80,
+        -74,
         0,
         0
       ],

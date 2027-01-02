@@ -67,6 +67,9 @@ public final class PlayerAnimatorCompat {
             return Keep.NOTHING;                                                    // nadando o a gatas: los brazos, libres
         }
         ItemStack held = p.getMainHandItem();
+        if (held.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.RebarPikeItem) {
+            return Keep.ARMS;                                                       // su estocada, no el tajo del otro mod
+        }
         if (!held.isEmpty() && IClientItemExtensions.of(held).getArmPose(p, InteractionHand.MAIN_HAND, held) == HumanoidModel.ArmPose.CROSSBOW_HOLD) {
             return Keep.ARMS;                                                       // armas y herramientas a dos manos
         }

@@ -8,5 +8,43 @@
   "gui": {
    "parent": "tecnocinetico:item/rebar_pike_gui"
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.083
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab1"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.25
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab2"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.417
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab3"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.583
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab4"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.75
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab5"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:stab": 0.917
+   },
+   "model": "tecnocinetico:item/rebar_pike_stab6"
+  }
+ ]
 }

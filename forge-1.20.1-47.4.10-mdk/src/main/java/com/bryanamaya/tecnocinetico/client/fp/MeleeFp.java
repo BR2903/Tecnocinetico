@@ -48,13 +48,13 @@ final class MeleeFp implements FirstPersonGuns.Animator {
             {0.24F, 0.36F, -0.22F, -0.5F, 55, 5, 6},
             {0.5F, 0.14F, -0.6F, -0.9F, -100, 5, 4},
             {1, 0.42F, -0.62F, -0.85F, -35, 15, 18}};
-    /** Pica: se encoge, estocada recta hasta la mira y vuelve. */
+    /** Pica: avanza y vuelve sobre su propio eje, sin girar (si gira, parece un golpe hacia abajo); la punta acaba en la mira. */
     private static final float[][] PIKE_STAB = {
-            {0, .46F, -.42F, -.70F, -52, 20, 0},
-            {.16F, .50F, -.36F, -.46F, -66, 16, 0},
-            {.34F, .30F, -.34F, -1.02F, -73, 13, 0},
-            {.5F, .30F, -.34F, -.98F, -73, 13, 0},
-            {1, .46F, -.42F, -.70F, -52, 20, 0}};
+            {0, .46F, -.44F, -.62F, -78, 13, 0},
+            {.25F, .33F, -.315F, -1.19F, -78, 13, 0},
+            {.4F, .33F, -.315F, -1.19F, -78, 13, 0},
+            {.75F, .51F, -.49F, -.41F, -78, 13, 0},
+            {1, .46F, -.44F, -.62F, -78, 13, 0}};
     private static final float[] PIKE_SPRINT = {0, .46F, -.50F, -.60F, -22, 20, 12};
     private static final float[] SLASH_SPRINT = {0, .34F, -.62F, -.48F, 10, 35, 55};
     private static final float[] HAMMER_SPRINT = {0, .30F, -.66F, -.50F, 30, 40, 45};

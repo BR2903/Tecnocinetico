@@ -1805,3 +1805,8 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - **Pica de Varilla** (`RebarPikeItem`, tier 1): larga, empuja y de cerca pierde la mitad del daño. Estocada propia en primera persona (`MeleeFp.pike`) y en tercera (`client/PikeClientExtensions`, que descuenta el tajo de Minecraft).
 - En el inventario usa un modelo más corto y grueso (`forge:separate_transforms`).
 - `fp_preview.py` parte las piezas muy largas: las que cruzaban la cámara no se pintaban.
+
+### Estocada de la pica rehecha (el usuario: "al atacar solo se hace hacia abajo no me gusta")
+- Primera persona: cabeceo y guiñada fijos; la pica avanza y vuelve sobre su propio eje. Antes la punta bajaba hasta la mira y parecía un tajo.
+- Tercera persona: Custom Player Animations sustituía la pose por su golpe; `PlayerAnimatorCompat` ahora la respeta (`RebarPikeItem`). El avance lo dan seis modelos `rebar_pike_stab1..6` (predicado `tecnocinetico:stab`), que deslizan el arma sin inclinarla.
+- **Regla para armas de punta:** en una estocada el arma no debe girar. Y las poses nuevas de tercera persona hay que añadirlas a `PlayerAnimatorCompat.keep`, porque el modpack lleva CPA.
