@@ -620,4 +620,57 @@ public class ExoTreeGameTests {
         DredgerGameTests.clear(h, c, far, near);
         h.succeed();
     }
+
+    /** Escudo Hidráulico: para de frente, guarda el golpe y lo devuelve al soltar; por la espalda no cubre y con armas de fuego no se levanta. */
+    @GameTest(template = "empty", batch = "escudo_1")
+    public static void hydraulicShieldReturnsHits(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        floor(level, c);
+        var p = DredgerGameTests.player(h, c, "escudo1", 0, -1.1, 0);                  // mira a +Z
+        p.setYRot(0);
+        p.setXRot(0);
+        p.setYHeadRot(0);
+        ItemStack shield = new ItemStack(ModItems.HYDRAULIC_SHIELD.get());
+        var off = net.minecraft.world.InteractionHand.OFF_HAND;
+        p.setItemInHand(off, shield);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, new ItemStack(ModItems.REVOLVER.get()));
+        h.assertFalse(shield.use(level, p, off).getResult().consumesAction(), "Con un arma de fuego no se levanta");
+        p.getInventory().setItem(0, new ItemStack(ModItems.SCRAP_MACHETE.get()));
+        h.assertTrue(shield.use(level, p, off).getResult().consumesAction() && p.isUsingItem(), "Con el machete, sí");
+        try {                                                                          // el jugador de prueba no corre ticks: ya lleva 10 cubriéndose
+            var f = LivingEntity.class.getDeclaredField("useItemRemaining");
+            f.setAccessible(true);
+            f.setInt(p, f.getInt(p) - 10);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        Mob front = target(level, p.position().add(0, 0, 2.5), 0), side = target(level, p.position().add(1.5, 0, 2.5), 0), back = target(level, p.position().add(0, 0, -2), 0);
+        var villager = EntityType.VILLAGER.create(level);
+        villager.setNoAi(true);
+        villager.moveTo(p.getX() - 1.5, p.getY(), p.getZ() + 2.5, 0, 0);
+        level.addFreshEntity(villager);
+        var type = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem.DAMAGE);      // se puede parar y no cambia con la dificultad
+        var blow = new net.minecraft.world.damagesource.DamageSource(type, front);
+        float life = p.getHealth();
+        p.hurt(blow, 12);
+        p.hurt(blow, 8);
+        float pressure = com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem.pressure(p.getOffhandItem());
+        h.assertTrue(p.getHealth() == life && near(pressure, 20), "De frente para y guarda 20: vida " + life + " -> " + p.getHealth() + ", presión " + pressure);
+        p.hurt(new net.minecraft.world.damagesource.DamageSource(type, back), 4);
+        h.assertTrue(p.getHealth() < life && near(com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem.pressure(p.getOffhandItem()), 20), "Por la espalda no cubre: " + p.getHealth());
+        p.releaseUsingItem();
+        h.assertTrue(near(1000 - front.getHealth(), 24) && near(1000 - side.getHealth(), 24), "Devuelve 20 + 4 a los de delante: " + front.getHealth() + ", " + side.getHealth());
+        h.assertTrue(front.getDeltaMovement().z > .8, "Los lanza: " + front.getDeltaMovement().z);
+        h.assertTrue(back.getHealth() == 1000 && villager.getHealth() == villager.getMaxHealth(), "Ni al de atrás ni al aldeano");
+        h.assertTrue(com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem.pressure(p.getOffhandItem()) == 0
+                && p.getCooldowns().isOnCooldown(shield.getItem()) && shield.getDamageValue() > 0, "Gasta la presión, se enfría y se desgasta: " + shield.getDamageValue());
+        p.setItemInHand(off, ItemStack.EMPTY);
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c, front, side, back, villager);
+        h.succeed();
+    }
 }

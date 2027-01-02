@@ -234,7 +234,7 @@ El usuario no quiere medir las armas cuerpo a cuerpo con la tabla de las de rang
 |---|---|---|---|---|---|
 | 1 | Pelea | 1-2 | ~10 | Solo golpea | Machete de Chatarra, **Pica de Varilla** (hecha) |
 | 2 | Técnica | 3-4 | 18-22 | Carga con los golpes y suelta un especial | Cuchilla Cinética, Guantes Cinéticos, Motosierra |
-| 3 | Dominio | 5-8 | 30-36 | Protege, acerca o controla al grupo | Escudo Hidráulico, Hacha de Fundición, Gancho de Cadena (por hacer) |
+| 3 | Dominio | 5-8 | 30-36 | Protege, acerca o controla al grupo | Escudo Hidráulico; Hacha de Fundición y Gancho de Cadena (por hacer) |
 | 4 | Quiebre | 10-15 | 50-60 | Zona; rompe escudos y partes de jefes. Pide el exo de Combatiente | Martillo de Inercita, Hojas de Nulita (por hacer, solo creativo) |
 | 5 | Ejecución | 15-25 | 80-100 | Remate con preparación visible y tope a los jefes | Martinete (por hacer, solo creativo) |
 

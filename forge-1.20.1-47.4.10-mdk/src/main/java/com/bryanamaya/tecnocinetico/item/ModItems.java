@@ -493,6 +493,9 @@ public class ModItems {
     /** Pica de Varilla (tier 1): larga, empuja y mantiene lejos a los enemigos. */
     public static final RegistryObject<Item> REBAR_PIKE = ITEMS.register("rebar_pike",
             () -> new com.bryanamaya.tecnocinetico.item.weapon.RebarPikeItem(new Item.Properties()));
+    /** Escudo Hidráulico (tier 3, otra mano): guarda los golpes que para y los devuelve en un empujón. */
+    public static final RegistryObject<Item> HYDRAULIC_SHIELD = ITEMS.register("hydraulic_shield",
+            () -> new com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem(new Item.Properties()));
     /** Munición en paquetes (el objeto es 1; el modelo muestra varias): cartuchos 6, balas de rifle 5, cinta 15. */
     public static final RegistryObject<Item> SHOTGUN_SHELL = ITEMS.register("shotgun_shell",
             () -> new com.bryanamaya.tecnocinetico.item.custom.AmmoPackItem(6, new Item.Properties()));

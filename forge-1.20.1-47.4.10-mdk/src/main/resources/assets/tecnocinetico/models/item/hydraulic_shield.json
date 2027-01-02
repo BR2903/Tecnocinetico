@@ -1,0 +1,29 @@
+{
+ "parent": "tecnocinetico:item/hydraulic_shield_full",
+ "overrides": [
+  {
+   "predicate": {
+    "tecnocinetico:blocking": 1
+   },
+   "model": "tecnocinetico:item/hydraulic_shield_block"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:push": 0.167
+   },
+   "model": "tecnocinetico:item/hydraulic_shield_push1"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:push": 0.5
+   },
+   "model": "tecnocinetico:item/hydraulic_shield_push2"
+  },
+  {
+   "predicate": {
+    "tecnocinetico:push": 0.833
+   },
+   "model": "tecnocinetico:item/hydraulic_shield_push3"
+  }
+ ]
+}

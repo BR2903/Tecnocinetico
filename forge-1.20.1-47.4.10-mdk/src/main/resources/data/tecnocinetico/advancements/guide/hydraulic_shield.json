@@ -1,0 +1,36 @@
+{
+  "parent": "tecnocinetico:guide/uranium_cell",
+  "display": {
+    "icon": {
+      "item": "tecnocinetico:hydraulic_shield"
+    },
+    "title": {
+      "translate": "advancements.tecnocinetico.guide.hydraulic_shield.title"
+    },
+    "description": {
+      "translate": "advancements.tecnocinetico.guide.hydraulic_shield.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "tecnocinetico:hydraulic_shield"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ]
+}

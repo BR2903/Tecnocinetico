@@ -590,6 +590,14 @@
           ]
         },
         {
+          "id": "hydraulic_shield",
+          "icon": "tecnocinetico:hydraulic_shield",
+          "recipe": true,
+          "jei": [
+            "tecnocinetico:hydraulic_shield"
+          ]
+        },
+        {
           "id": "tier3_weapon",
           "icon": "tecnocinetico:assault_rifle",
           "recipe": true,

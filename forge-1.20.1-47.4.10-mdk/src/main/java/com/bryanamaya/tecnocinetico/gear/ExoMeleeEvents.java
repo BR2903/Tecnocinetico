@@ -373,7 +373,7 @@ public final class ExoMeleeEvents {
     }
 
     /** Solo enemigos: ni jugadores, ni mascotas, ni máquinas controladas, ni animales tranquilos. */
-    static boolean foe(Player p, LivingEntity t) {
+    public static boolean foe(Player p, LivingEntity t) {
         return t != p && t.isAlive() && (t instanceof Enemy || t instanceof PracticeDummyEntity || t instanceof Mob m && m.getTarget() instanceof Player)
                 && !NetworkHack.hacked(t) && !(t instanceof TamableAnimal a && a.isTame()) && !t.hasPassenger(e -> e instanceof Player);
     }

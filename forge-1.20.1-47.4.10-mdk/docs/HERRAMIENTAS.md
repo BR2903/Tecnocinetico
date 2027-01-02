@@ -31,6 +31,7 @@ $A = "src\main\resources\assets\tecnocinetico"
 | `tools/gui_fit.py` | Calcula la vista de inventario (`display.gui`) para que el modelo llene la casilla | — |
 | `tools/render_model.py` | **Vista previa** de modelos JSON en PNG, sin abrir el juego | — |
 | `tools/rebar_pike_gen.py` | Pica de Varilla: modelo entero y versión corta para el inventario | `rebar_pike*`, `build/rebar_pike.png` |
+| `tools/hydraulic_shield_gen.py` | Escudo Hidráulico: piezas, modelos de guardia y empujón con las vistas de tercera persona calculadas. Primera persona: `fp_preview.py shield` | `hydraulic_shield*`, `build/hydraulic_shield_tp.png` |
 | `tools/preview_pike_tp.py <png>` | Pica en tercera persona (guardia y estocada); la primera persona, con `fp_preview.py pike` | – |
 | `tools/exo_workshop_gen.py` | Taller de Exoesqueletos: bloque, interfaz e iconos del árbol (`[preview_gui.png]` imita la pantalla) | `textures/gui/exo_tree/`, `exo_workshop` |
 | `tools/preview_workshop.py` | Vista del Taller entero (las dos mitades) por cuatro lados | `<salida.png>` |

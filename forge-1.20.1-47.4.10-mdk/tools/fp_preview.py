@@ -822,6 +822,17 @@ def melee(model, style, t=0., hammer=False, grip_y=2.6):
     return q
 
 
+SHIELD = {"rest": (-.50, -.50, -.66, 0, 38, 8), "guard": (-.25, -.36, -.62, 0, 6, 0)}                 # como ShieldFp.java
+
+
+def shield(pose, push=0., needle=0.):
+    k = SHIELD[pose]; hand = np.array([k[0], k[1], k[2] - .1 * push])
+    root = T(*hand) @ R("y", k[4]) @ R("x", k[3]) @ R("z", k[5]) @ np.diag([.5, .5, .5, 1]) @ T(0, 0, -(13.1 / 16 - .5))
+    q = model_quads("fp/hydraulic_shield_frame", root) + model_quads("fp/hydraulic_shield_plate", root @ T(0, 0, -3.7 * push / 16))
+    q += model_quads("fp/hydraulic_shield_needle", root @ rot_about((8, 17.3, 13), "z", 55 * (1 - 2 * needle)))
+    return q + arm_quads(False, hand, np.array([-.42, -.80, .12]), root[:3, :3] @ np.array([1., 0, 0]))
+
+
 TOOLS = {  # como PoweredToolFp.java: agarre, palma dcha., mano izq., palma izq., tapa, cadera, giro
     "chainsaw": ((8, 10.85, 14.5), (0, -1, 0), (3.85, 13.2, 5.2), (1, 0, 0), (8.1, 15.8, 9.1), (.38, -.42, -.85), (2, 8, -8)),
     "combustion_drill": ((8, 9.6, 12.1), (-1, 0, 0), (4.5, 14.0, 3.1), (1, 0, 0), (5.4, 8.6, 7.3), (.36, -.50, -.80), (2, 8, 0)),
@@ -1147,6 +1158,10 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "pike":
         pk = lambda s, t=0: melee("rebar_pike_full", s, t, grip_y=7.3)
         shots = [("guardia", pk("pike")), ("sale", pk("pike", .12)), ("estocada", pk("pike", .3)), ("recoge", pk("pike", .75)), ("corriendo", pk("pike_run"))]
+    if len(sys.argv) > 1 and sys.argv[1] == "shield":
+        mac = lambda: melee("scrap_machete", "slash", 0, grip_y=2.7)
+        shots = [("recogido", shield("rest") + mac()), ("cubriendo", shield("guard") + mac()), ("cubriendo, a tope", shield("guard", 0, 1) + mac()),
+                 ("empujon", shield("guard", 1) + mac()), ("con la pica", shield("guard", 0, .5) + melee("rebar_pike_full", "pike", 0, grip_y=7.3))]
     if len(sys.argv) > 1 and sys.argv[1] == "cbv":                            # probar tamaños del arco y de los brazos
         shots = []
         for v in (dict(ARM=.85), dict(ARM=1.), dict(ARM=1., L_SH=(-.34, -1.25, -.35), R_SH_DRAW=(.52, -1.05, -.05))):

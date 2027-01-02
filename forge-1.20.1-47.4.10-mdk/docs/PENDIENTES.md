@@ -104,7 +104,7 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 
 ## Exoesqueleto (usuario, 2026-12-25) — por partes
 - [x] Árbol del Combatiente y Taller de Exoesqueletos (2027-01-01). Falta que el usuario lo pruebe y ajustar números.
-- [ ] **Armas cuerpo a cuerpo** del Combatiente, una a una con opciones (tabla en DISENO, "Tiers cuerpo a cuerpo"). Hecha: Pica de Varilla (falta que el usuario la pruebe). Siguen: Escudo Hidráulico, Hacha de Fundición, Gancho de Cadena (3); Martillo de Inercita y Hojas de Nulita (4, cambiar `WeaponTiers.required` para que pidan el Combatiente); Martinete (5).
+- [ ] **Armas cuerpo a cuerpo** del Combatiente, una a una con opciones (tabla en DISENO, "Tiers cuerpo a cuerpo"). Hechas: Pica de Varilla (aprobada) y Escudo Hidráulico (falta que el usuario lo pruebe). Siguen: Hacha de Fundición, Gancho de Cadena (3); Martillo de Inercita y Hojas de Nulita (4, cambiar `WeaponTiers.required` para que pidan el Combatiente); Martinete (5).
 - [x] Árbol del Tirador y Taller de dos bloques y medio (2027-01-01). Falta que el usuario lo pruebe.
 - [x] Ingeniero y Explorador unidos en el Pionero, con su árbol (2027-01-01). Falta que el usuario lo pruebe.
 - [x] Parte 1: quitar habilidades; Marco Mk I (batería común 20 000 FE), cinturón básico sin marco, pantalla J; Servos de Fuerza.

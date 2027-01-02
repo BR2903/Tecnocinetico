@@ -76,7 +76,7 @@ public final class FirstPersonGuns {
 
     /** Modelos de las piezas, para registrarlos como modelos adicionales. */
     public static List<ResourceLocation> models() {
-        return ANIMATORS.values().stream().flatMap(a -> a.models().stream()).toList();
+        return java.util.stream.Stream.concat(ANIMATORS.values().stream().flatMap(a -> a.models().stream()), ShieldFp.MODELS.stream()).toList();
     }
 
     static Animator animator(ItemStack stack) {
@@ -97,6 +97,14 @@ public final class FirstPersonGuns {
         }
         ItemStack main = player.getMainHandItem();
         Animator anim = animator(main);
+        ItemStack off = player.getOffhandItem();
+        if (event.getHand() == InteractionHand.OFF_HAND && off.is(ModItems.HYDRAULIC_SHIELD.get())
+                && !com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem.needsBothHands(main)) {
+            event.setCanceled(true);
+            ShieldFp.render(new FpDraw(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), off, player),
+                    mc.level.getGameTime() + event.getPartialTick(), event.getEquipProgress());
+            return;
+        }
         if (anim == null) {
             return;
         }

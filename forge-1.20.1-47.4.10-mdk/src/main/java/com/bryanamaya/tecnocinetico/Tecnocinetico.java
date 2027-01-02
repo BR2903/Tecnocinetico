@@ -163,6 +163,10 @@ public class Tecnocinetico {
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
                 ItemProperties.register(ModItems.REBAR_PIKE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "stab"), (stack, lvl, entity, seed) ->
                         entity != null && entity.getMainHandItem() == stack ? com.bryanamaya.tecnocinetico.client.PikeClientExtensions.stab(entity) : 0);
+                ItemProperties.register(ModItems.HYDRAULIC_SHIELD.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "blocking"), (stack, lvl, entity, seed) ->
+                        com.bryanamaya.tecnocinetico.client.ShieldClientExtensions.raised(stack, entity) ? 1 : 0);
+                ItemProperties.register(ModItems.HYDRAULIC_SHIELD.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "push"), (stack, lvl, entity, seed) ->
+                        com.bryanamaya.tecnocinetico.client.ShieldClientExtensions.push(stack, entity));
                 ItemProperties.register(ModItems.DREDGER_CLAW.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "grip"), (stack, lvl, entity, seed) ->
                         com.bryanamaya.tecnocinetico.item.weapon.DredgerClawItem.holding(stack) ? 1 : 0);
                 ItemProperties.register(ModItems.THERMAL_LANCE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "lance_state"),

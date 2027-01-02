@@ -1810,3 +1810,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - Primera persona: cabeceo y guiñada fijos; la pica avanza y vuelve sobre su propio eje. Antes la punta bajaba hasta la mira y parecía un tajo.
 - Tercera persona: Custom Player Animations sustituía la pose por su golpe; `PlayerAnimatorCompat` ahora la respeta (`RebarPikeItem`). El avance lo dan seis modelos `rebar_pike_stab1..6` (predicado `tecnocinetico:stab`), que deslizan el arma sin inclinarla.
 - **Regla para armas de punta:** en una estocada el arma no debe girar. Y las poses nuevas de tercera persona hay que añadirlas a `PlayerAnimatorCompat.keep`, porque el modpack lleva CPA.
+
+## 2027-01-01 — Claude — Escudo Hidráulico (tier 3, cuerpo a cuerpo)
+- Diseño elegido por el usuario: "A2: Alas" (le gustaba el estilo de la compuerta, pero no que pareciera una puerta). Uso elegido: **en la otra mano**.
+- `HydraulicShieldItem` (extiende `ShieldItem`): cada golpe parado suma presión (NBT `Pressure`, tope 40). Al soltar, 4 + presión de daño a los enemigos de delante (4,5 bloques) y los lanza; 1 s de enfriamiento. Por debajo de 3 de presión no hay empujón. A los 5 s sin golpes ni guardia, la presión se escapa. 1500 usos; se repara con placas de inercita.
+- No se levanta con armas de dos manos (`needsBothHands`: las de fuego, motosierra, martillo, guantes, granadas). No toca a mascotas, aldeanos ni jugadores sin PvP.
+- Daño propio `hydraulic_shove`: respeta la armadura y no cuenta como golpe del arma que se lleva (la pica lo habría reducido a la mitad de cerca).
+- Primera persona `ShieldFp` (manómetro con aguja); tercera persona `ShieldClientExtensions`. `tools/hydraulic_shield_gen.py` calcula las vistas a partir de la pose del brazo.
+- Receta en el Ensamblador de Armas, paso de la guía y prueba `hydraulicShieldReturnsHits`.

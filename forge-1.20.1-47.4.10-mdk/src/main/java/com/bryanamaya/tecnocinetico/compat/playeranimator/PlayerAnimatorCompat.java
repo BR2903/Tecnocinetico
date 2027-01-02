@@ -66,6 +66,10 @@ public final class PlayerAnimatorCompat {
         if (p.isVisuallySwimming() || p.isFallFlying() || p.isSleeping()) {
             return Keep.NOTHING;                                                    // nadando o a gatas: los brazos, libres
         }
+        if (com.bryanamaya.tecnocinetico.client.ShieldClientExtensions.raised(p.getOffhandItem(), p)
+                && p.getOffhandItem().getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.HydraulicShieldItem) {
+            return Keep.ARMS;                                                       // cubriéndose o empujando con el Escudo Hidráulico
+        }
         ItemStack held = p.getMainHandItem();
         if (held.getItem() instanceof com.bryanamaya.tecnocinetico.item.weapon.RebarPikeItem) {
             return Keep.ARMS;                                                       // su estocada, no el tajo del otro mod

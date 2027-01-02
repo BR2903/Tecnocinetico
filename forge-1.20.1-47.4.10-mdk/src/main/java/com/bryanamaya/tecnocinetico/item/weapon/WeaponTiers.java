@@ -32,7 +32,7 @@ public final class WeaponTiers {
                     ModItems.KINETIC_BLADE.get(), ModItems.KINETIC_GLOVES.get());
             case 3 -> List.of(ModItems.ASSAULT_RIFLE.get(), ModItems.RAIL_RIFLE.get(), ModItems.GRENADE_LAUNCHER.get(), ModItems.PULSE_CANNON.get(), ModItems.GRAVITY_SHOTGUN.get(),
                     ModItems.ROCKET_LAUNCHER.get(), ModItems.ARC_CASTER.get(), ModItems.MINIGUN.get(), ModItems.THERMAL_LANCE.get(),
-                    ModItems.COMBUSTION_DRILL.get());
+                    ModItems.COMBUSTION_DRILL.get(), ModItems.HYDRAULIC_SHIELD.get());
             case 4 -> List.of(ModItems.ANTIMATTER_RIFLE.get(), ModItems.VOID_EMITTER.get(), ModItems.SINGULARITY_RIFLE.get());                         // sin receta hasta que exista su dimensión
             case 5 -> List.of(ModItems.HEAVY_LAUNCHER.get());                           // igual: sin receta
             default -> List.of();
@@ -45,7 +45,8 @@ public final class WeaponTiers {
      */
     public static boolean melee(ItemStack s) {
         return s.is(ModItems.SCRAP_MACHETE.get()) || s.is(ModItems.REBAR_PIKE.get()) || s.is(ModItems.KINETIC_BLADE.get())
-                || s.is(ModItems.KINETIC_GLOVES.get()) || s.is(ModItems.CHAINSAW.get());
+                || s.is(ModItems.KINETIC_GLOVES.get()) || s.is(ModItems.CHAINSAW.get())
+                || s.is(ModItems.HYDRAULIC_SHIELD.get());
     }
 
     /** Armas únicas: las suelta un jefe y no se fabrican. */
