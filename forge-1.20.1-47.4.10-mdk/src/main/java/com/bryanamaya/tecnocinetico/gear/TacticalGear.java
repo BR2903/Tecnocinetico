@@ -43,8 +43,8 @@ public class TacticalGear {
     public static final int FOOD_START = 16, FOOD_COUNT = 9;
     public static final int FACE = 25, BACK = 26, FEET = 27, BELT = 28, WRIST = 29, WRIST_RIGHT = 30, FRAME = 31, ARMS = 32;
     /**
-     * Puertos de clase: ARMS (el antiguo puerto de brazos) abre con el Mk I, CLASS_2 con el Mk II y CLASS_3 con el Mk III.
-     * Solo admiten módulos de la clase del marco puesto ({@link ExoModuleItem#exoClass()}), sin repetir.
+     * Puertos de módulos de antes de los árboles de mejoras ({@link ExoTree}): cerrados. Solo se conservan para devolver
+     * lo que tuvieran ({@link ExoModuleEvents}).
      */
     public static final int CLASS_2 = 33, CLASS_3 = 34;
     public static final int[] CLASS_PORTS = {ARMS, CLASS_2, CLASS_3};
@@ -78,7 +78,7 @@ public class TacticalGear {
     private final ItemStackHandler items = new ItemStackHandler(SIZE) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return accepts(slot, stack) && unlocked(this, slot) && fits(this, slot, stack);
+            return accepts(slot, stack) && unlocked(this, slot);
         }
 
         @Override
@@ -90,7 +90,7 @@ public class TacticalGear {
     private final boolean[] enabled = {true, true, true, true, true, true, true, true};
     private boolean dirty = true;
     /** Estado de las habilidades de los módulos de clase (no se guarda; cada jugador tiene el suyo). */
-    public long scanCooldownUntil, adrenalineReadyAt;
+    public long adrenalineReadyAt;
     /** Habilidad activa ({@link ExoMeleeEvents}, {@link ExoShooterEvents}): hasta cuándo dura, cuándo se puede repetir, daño guardado y vuelo del Meteoro (-1 = no). */
     public long abilityUntil, abilityReadyAt;
     /** La habilidad que está en marcha (cambiar de marco o de habilidad a medias la corta). */
@@ -98,6 +98,9 @@ public class TacticalGear {
     /** Tirador ({@link ExoShooterEvents}): enemigos del Marcado y misiles de la Salva en el aire o por salir. */
     public final java.util.Set<java.util.UUID> marked = new java.util.HashSet<>();
     public final List<ExoShooterEvents.Missile> missiles = new ArrayList<>();
+    /** Pionero ({@link ExoPioneerEvents}): túnel a medio abrir (null = ninguno). */
+    @Nullable
+    public ExoPioneerEvents.Tunnel tunnel;
     public float absorbed;
     public int meteorTicks = -1;
     /** Racha: golpes seguidos, cuándo caduca y el tick del último. */
@@ -168,17 +171,7 @@ public class TacticalGear {
         if (slot < FACE) {
             return slot - FOOD_START < foodPockets(pockets(h));
         }
-        ExoClass cls = ExoFrameItem.classOf(h.getStackInSlot(FRAME));
-        if (isClassPort(slot) && cls != null && cls.tree()) {
-            return false;                                                            // Combatiente y Tirador no usan módulos: tienen su árbol
-        }
-        if (slot == CLASS_2) {
-            return tier >= 2;
-        }
-        if (slot == CLASS_3) {
-            return tier >= 3;
-        }
-        return tier >= 1;                                                            // puertos: desde el Mk I
+        return tier >= 1 && !isClassPort(slot);                                      // puertos de gadgets; los de módulos ya no se usan
     }
 
     public boolean unlocked(int slot) {
@@ -194,8 +187,8 @@ public class TacticalGear {
     public boolean drain(int fe) {
         ItemStack frame = get(FRAME);
         int e = ExoFrameItem.energy(frame);
-        if (frame.getItem() instanceof ExoFrameItem f && f.exoClass() == ExoClass.ENGINEER && fe > 1) {
-            fe = Math.max(1, Math.round(fe * (1 - ExoClass.SAVING[f.tier()])));          // Ingeniero: gasta menos
+        if (frame.getItem() instanceof ExoFrameItem f && f.exoClass() == ExoClass.PIONEER && fe > 1) {
+            fe = Math.max(1, Math.round(fe * (1 - ExoClass.saving(frame))));          // Pionero: gasta menos
         }
         if (frame.isEmpty() || e < fe) {
             return false;
@@ -331,40 +324,13 @@ public class TacticalGear {
         return s.getItem() instanceof GadgetItem g && (g.slot() == slot || g.slot() == WRIST && slot == WRIST_RIGHT);
     }
 
-    /**
-     * Además de {@link #accepts}: un módulo de clase solo entra si es de la clase del marco puesto en {@code h} y no está
-     * ya en otro puerto de clase.
-     */
-    public static boolean fits(net.minecraftforge.items.IItemHandler h, int slot, ItemStack s) {
-        if (!(s.getItem() instanceof ExoModuleItem m)) {
-            return true;
-        }
-        if (h.getSlots() <= CLASS_3 || ExoFrameItem.classOf(h.getStackInSlot(FRAME)) != m.exoClass()) {
-            return false;
-        }
-        for (int port : CLASS_PORTS) {
-            if (port != slot && h.getStackInSlot(port).is(s.getItem())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** ¿Lleva este módulo de clase funcionando? (puerto abierto, marco de su clase con batería y sin EMP). */
+    /** ¿Tiene instalada la mejora que da este módulo? (marco de su clase con batería y sin EMP). */
     public boolean hasModule(Player p, net.minecraft.world.item.Item module) {
         if (!(module instanceof ExoModuleItem m) || m.exoClass().tier(p) <= 0) {
             return false;
         }
-        if (m.exoClass().tree()) {                                        // sus módulos ahora son mejoras del árbol
-            ExoTree.Node n = ExoTree.nodeOf(module);
-            return n != null && ExoTree.owns(get(FRAME), n);
-        }
-        for (int port : CLASS_PORTS) {
-            if (unlocked(port) && get(port).is(module)) {
-                return true;
-            }
-        }
-        return false;
+        ExoTree.Node n = ExoTree.nodeOf(module);
+        return n != null && ExoTree.owns(get(FRAME), n);
     }
 
     public static boolean hasModule(Player p, java.util.function.Supplier<? extends net.minecraft.world.item.Item> module) {
@@ -467,7 +433,7 @@ public class TacticalGear {
         }
         if (savedSize < PRE_CLASS_SIZE && items.getStackInSlot(FRAME).isEmpty() && usedBeyondBelt()) {
             // llegó el exoesqueleto: quien ya usaba gadgets o más bolsillos recibe un marco Mk I cargado
-            items.setStackInSlot(FRAME, ((ExoFrameItem) com.bryanamaya.tecnocinetico.item.ModItems.EXO_FRAME_MK1.get()).full());
+            items.setStackInSlot(FRAME, ((ExoFrameItem) com.bryanamaya.tecnocinetico.item.ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
         }
         dirty = true;
     }

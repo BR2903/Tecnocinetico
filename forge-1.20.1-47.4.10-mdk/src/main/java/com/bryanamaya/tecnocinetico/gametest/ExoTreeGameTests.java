@@ -444,4 +444,145 @@ public class ExoTreeGameTests {
         DredgerGameTests.clear(h, c);
         h.succeed();
     }
+
+    private static TacticalGear pioneer(ServerPlayer p, int active, ExoTree.Node... nodes) {
+        TacticalGear g = wear(p);
+        ItemStack f = ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full();
+        for (ExoTree.Node n : nodes) {
+            ExoTree.grant(f, n);
+        }
+        g.items().setStackInSlot(TacticalGear.FRAME, f);
+        setActive(g, active);
+        ExoClassEvents.apply(p);
+        return g;
+    }
+
+    @GameTest(template = "empty", batch = "arbol_9")
+    public static void pioneerJoinsEngineerAndScout(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        // conversión: los dos marcos de antes acaban en el mismo, sin perder carga ni lo que daban
+        for (var old : java.util.List.of(ModItems.EXO_FRAME_MK1, ModItems.EXO_FRAME_ENGINEER_MK2, ModItems.EXO_FRAME_ENGINEER_MK3, ModItems.EXO_FRAME_EXPLORER_MK2, ModItems.EXO_FRAME_EXPLORER_MK3)) {
+            ItemStack s = new ItemStack(old.get());
+            ExoFrameItem.setEnergy(s, 15_000);
+            int tier = ((ExoFrameItem) old.get()).tier();
+            ItemStack n = ExoTree.convert(s);
+            h.assertTrue(n.is(ModItems.EXO_FRAME_EXPLORER_MK1.get()) && ExoTree.usesTree(n) && ExoFrameItem.energy(n) == 15_000
+                    && ExoFrameItem.capacity(n) == 10_000 << tier && ExoTree.count(n) == (tier == 1 ? 0 : tier == 2 ? 3 : 10), "Conversión de " + s.getItem());
+        }
+        var p = DredgerGameTests.player(h, c, "arbol9", 0, 0, 0);
+        TacticalGear g = wear(p);
+        g.items().setStackInSlot(TacticalGear.FRAME, new ItemStack(ModItems.EXO_FRAME_MK1.get()));
+        g.items().setStackInSlot(TacticalGear.ARMS, new ItemStack(ModItems.MAGNETIC_ARM.get()));
+        g.items().setStackInSlot(TacticalGear.CLASS_2, new ItemStack(ModItems.STEALTH_FIELD.get()));
+        g.items().setStackInSlot(TacticalGear.CLASS_3, new ItemStack(ModItems.TERRAIN_SCANNER.get()));
+        p.tickCount = 20;
+        net.minecraftforge.event.ForgeEventFactory.onPlayerPostTick(p);
+        ItemStack f = g.get(TacticalGear.FRAME);
+        h.assertTrue(ExoTree.owns(f, ExoTree.Node.MAGNET) && ExoTree.active(f) == ExoTree.Active.STEALTH && p.getInventory().countItem(ModItems.TERRAIN_SCANNER.get()) == 1
+                && g.get(TacticalGear.ARMS).isEmpty() && g.get(TacticalGear.CLASS_3).isEmpty(), "Los módulos puestos pasan al árbol; el que no cabe vuelve al inventario");
+        // pasivas
+        g = pioneer(p, 0);
+        double reach = p.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get());
+        g = pioneer(p, 0, ExoTree.Node.DRILLING, ExoTree.Node.MAGNET, ExoTree.Node.INSULATION, ExoTree.Node.EFFICIENCY);
+        h.assertTrue(near(p.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()) - reach, 2.5) && near(p.getAttributeValue(Attributes.ARMOR), 4), "Alcance y armadura");
+        int fe = g.energy();
+        g.drain(100);
+        h.assertTrue(fe - g.energy() == 70, "Eficiencia: gasta un 30 % menos en total: " + (fe - g.energy()));
+        p.invulnerableTime = 0;
+        p.setHealth(20);
+        p.hurt(level.damageSources().inFire(), 10);
+        h.assertTrue(p.getHealth() > 14.4F, "Aislamiento: 10 de fuego quitan menos de 5,6: " + p.getHealth());
+        // Prospección: 400 menas de verdad
+        pioneer(p, 0, ExoTree.Node.PROSPECTING);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, new ItemStack(Items.NETHERITE_PICKAXE));
+        BlockPos ore = p.blockPosition().offset(0, 0, 2);
+        int got = 0;
+        for (int i = 0; i < 400; i++) {
+            level.setBlock(ore, Blocks.IRON_ORE.defaultBlockState(), 2);
+            p.gameMode.destroyBlock(ore);
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(ore).inflate(2))) {
+                got += e.getItem().getCount();
+                e.discard();
+            }
+        }
+        h.assertTrue(got > 450 && got < 550, "Prospección: de 400 menas deberían salir unas 500: " + got);
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "arbol_10")
+    public static void pioneerActivesWork(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        floor(level, c);
+        var p = DredgerGameTests.player(h, c, "arbol10", 0, -1.1, -12);
+        TacticalGear g = pioneer(p, 1);
+        BlockPos feet = p.blockPosition();
+        for (BlockPos b : BlockPos.betweenClosed(feet.offset(-3, 0, 1), feet.offset(3, 4, 11))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        level.setBlock(feet.offset(0, 0, 3), Blocks.CHEST.defaultBlockState(), 2);
+        level.setBlock(feet.offset(1, 1, 3), Blocks.BEDROCK.defaultBlockState(), 2);
+        p.setYRot(0);
+        p.setXRot(10);
+        h.assertTrue(!com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.activate(p, g) && g.abilityReadyAt == 0, "Sin herramienta no hay Túnel");
+        ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, pick);
+        int fe = g.energy();
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.activate(p, g), "El Túnel debería activarse");
+        for (int i = 0; i < 40; i++) {
+            com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.tick(p, g);
+        }
+        int open = 0, out = 0;
+        for (BlockPos b : BlockPos.betweenClosed(feet.offset(-3, 0, 1), feet.offset(3, 4, 11))) {
+            int dx = Math.abs(b.getX() - feet.getX()), dy = b.getY() - feet.getY(), dz = b.getZ() - feet.getZ();
+            if (level.getBlockState(b).isAir()) {
+                if (dx <= 1 && dy <= 2 && dz <= 8) {
+                    open++;
+                } else {
+                    out++;
+                }
+            }
+        }
+        h.assertTrue(open == 70 && out == 0 && level.getBlockState(feet.offset(0, 0, 3)).is(Blocks.CHEST) && level.getBlockState(feet.below()).is(Blocks.STONE),
+                "Túnel de 3x3x8 menos cofre y roca madre: " + open + " dentro, " + out + " fuera");
+        h.assertTrue(pick.getDamageValue() == 70 && Math.abs(fe - g.energy() - 540) <= 2, "Gasta la herramienta y solo la batería de la habilidad: " + pick.getDamageValue() + " " + (fe - g.energy()));
+        // con el Taladro de Combustión: gasta gasolina y no abre de más
+        for (BlockPos b : BlockPos.betweenClosed(feet.offset(-3, 0, 1), feet.offset(3, 4, 11))) {
+            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2);
+        }
+        ItemStack drill = new ItemStack(ModItems.COMBUSTION_DRILL.get());
+        com.bryanamaya.tecnocinetico.item.custom.CombustionDrillItem.setFuel(drill, 200);
+        p.getInventory().setItem(0, drill);
+        g.abilityReadyAt = 0;
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.activate(p, g), "El Túnel también va con el taladro");
+        for (int i = 0; i < 40; i++) {
+            com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.tick(p, g);
+        }
+        long air = BlockPos.betweenClosedStream(feet.offset(-3, 0, 1), feet.offset(3, 4, 11)).filter(b -> level.getBlockState(b).isAir()).count();
+        h.assertTrue(air == 72 && com.bryanamaya.tecnocinetico.item.custom.CombustionDrillItem.fuel(drill) == 128, "Túnel con taladro: " + air + " bloques");
+        // Sigilo: te pierden, el primer golpe pega más y lo rompe
+        g = pioneer(p, 3);
+        g.abilityReadyAt = g.abilityUntil = 0;
+        Mob foe = target(level, p.position().add(3, 0, 0), 0);
+        foe.setTarget(p);
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.activate(p, g) && g.stealth, "Sigilo encendido");
+        foe.setTarget(null);
+        foe.setTarget(p);
+        h.assertTrue(foe.getTarget() == null, "En sigilo no se le puede fijar");
+        h.assertTrue(near(hit(p, foe, 10), 16) && !g.stealth && near(hit(p, foe, 10), 10) && g.abilityReadyAt > level.getGameTime(), "El primer golpe hace +60 % y acaba el sigilo");
+        // Escáner
+        g = pioneer(p, 2);
+        g.abilityReadyAt = g.abilityUntil = 0;
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoPioneerEvents.activate(p, g) && g.abilityReadyAt == level.getGameTime() + 300, "El Escáner funciona y espera 15 s");
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c, foe);
+        h.succeed();
+    }
 }

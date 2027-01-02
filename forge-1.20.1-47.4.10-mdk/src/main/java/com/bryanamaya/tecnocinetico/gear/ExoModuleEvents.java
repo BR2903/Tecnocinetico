@@ -47,8 +47,8 @@ import java.util.List;
  *       ya son mejoras de su árbol ({@link ExoTree}); lo demás, en {@link ExoShooterEvents}.</li>
  *   <li>Combatiente: Placas de Blindaje, Puños Hidráulicos y Adrenalina, que ya son mejoras de su árbol ({@link ExoTree});
  *       el resto de sus golpes y su habilidad activa, en {@link ExoMeleeEvents}.</li>
- *   <li>Explorador: Garras de Escalada, Escáner de Terreno (tecla), Amortiguadores, Campo de Sigilo (tecla).</li>
- *   <li>Ingeniero: Servos de Fuerza ({@link ExoEvents}), Brazo Magnético, Dinamo Cinética, Soldador de Campo.</li>
+ *   <li>Pionero: Garras de Escalada, Amortiguadores, Servos de Fuerza ({@link ExoEvents}), Brazo Magnético, Dinamo Cinética y
+ *       Soldador de Campo; sus habilidades, en {@link ExoPioneerEvents}.</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Tecnocinetico.MOD_ID)
@@ -56,8 +56,7 @@ public final class ExoModuleEvents {
 
     public static final float PLATES = 0.20F;                 // daño menos de golpes, proyectiles y explosiones
     public static final int ADRENALINE_FE = 300, ADRENALINE_COOLDOWN = 1200;
-    public static final int SCAN_FE = 200, SCAN_COOLDOWN = 300, SCAN_RADIUS = 12, SCAN_MAX = 160;
-    public static final int STEALTH_MIN_FE = 100, STEALTH_FE_PER_HALF_SECOND = 8;
+    public static final int SCAN_RADIUS = 24, SCAN_MAX = 240;
     public static final float ABSORB_FREE = 10.0F;            // bloques de caída sin daño
     public static final int DYNAMO_FE_PER_BLOCK = 3, DYNAMO_FE_PER_MINED = 4;
     public static final int WELD_FE = 15, WELD_EVERY = 40;
@@ -90,10 +89,11 @@ public final class ExoModuleEvents {
             return;
         }
         if (p.tickCount % 20 == 0) {
-            returnForeignModules(sp, g);
+            convertOld(sp, g);
         }
         ExoMeleeEvents.tick(sp, g);
         ExoShooterEvents.tick(sp, g);
+        ExoPioneerEvents.tick(sp, g);
         BioScan.tick(sp);
         if (p.tickCount % 40 == 0 && !p.getAbilities().instabuild) {                     // Bioescáner: gasta su batería
             for (int slot : new int[]{TacticalGear.WRIST, TacticalGear.WRIST_RIGHT}) {
@@ -105,9 +105,9 @@ public final class ExoModuleEvents {
                 }
             }
         }
-        // Campo de Sigilo: los enemigos que te tenían como objetivo te pierden; gasta mucha batería
-        if (g.stealth && p.tickCount % 10 == 0) {
-            if (!has(p, g, ModItems.STEALTH_FIELD) || !g.drain(STEALTH_FE_PER_HALF_SECOND)) {
+        // Campo de Sigilo: los enemigos que te tenían como objetivo te pierden
+        if (g.stealth && (p.tickCount % 10 == 0 || !ExoPioneerEvents.hidden(p, g))) {
+            if (!ExoPioneerEvents.hidden(p, g)) {
                 setStealth(sp, g, false);
             } else {
                 for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(32), m -> m.getTarget() == p)) {
@@ -159,35 +159,25 @@ public final class ExoModuleEvents {
         }
     }
 
-    /** Módulos de clase que no son de la clase del marco puesto: vuelven al inventario. */
-    private static void returnForeignModules(ServerPlayer p, TacticalGear g) {
+    /** Marcos y módulos de antes del árbol: el marco se convierte y los módulos pasan a ser mejoras o vuelven al inventario. */
+    private static void convertOld(ServerPlayer p, TacticalGear g) {
         if (ExoTree.isOld(g.get(TacticalGear.FRAME))) {
             g.items().setStackInSlot(TacticalGear.FRAME, ExoTree.convert(g.get(TacticalGear.FRAME)));
         }
-        ExoClass cls = ExoFrameItem.classOf(g.get(TacticalGear.FRAME));
-        if (cls != null && cls.tree()) {                                                 // de antes del árbol: pasan a ser mejoras
-            for (int port : TacticalGear.CLASS_PORTS) {
-                ItemStack s = g.get(port);
-                if (!s.isEmpty()) {
-                    g.items().setStackInSlot(port, ItemStack.EMPTY);
-                    ExoTree.Node n = ExoTree.nodeOf(s.getItem());
-                    if (n != null && !ExoTree.owns(g.get(TacticalGear.FRAME), n)) {
-                        ExoTree.grant(g.get(TacticalGear.FRAME), n);
-                        g.setChanged();
-                    } else {
-                        p.getInventory().placeItemBackInInventory(s);
-                    }
-                }
-            }
-            return;
-        }
-        if (cls == null) {
-            return;                                                                  // sin marco: los puertos están cerrados
-        }
+        ItemStack frame = g.get(TacticalGear.FRAME);
         for (int port : TacticalGear.CLASS_PORTS) {
             ItemStack s = g.get(port);
-            if (s.getItem() instanceof ExoModuleItem m && m.exoClass() != cls) {
-                g.items().setStackInSlot(port, ItemStack.EMPTY);
+            if (s.isEmpty()) {
+                continue;
+            }
+            g.items().setStackInSlot(port, ItemStack.EMPTY);
+            ExoTree.Node n = ExoTree.nodeOf(s.getItem());
+            if (n != null && n.exoClass() == ExoFrameItem.classOf(frame) && !ExoTree.owns(frame, n)) {
+                ExoTree.grant(frame, n);
+                g.setChanged();
+            } else if (ExoTree.grantActive(frame, s.getItem())) {
+                g.setChanged();
+            } else {
                 p.getInventory().placeItemBackInInventory(s);
             }
         }
@@ -219,7 +209,8 @@ public final class ExoModuleEvents {
         if (src.getEntity() instanceof ServerPlayer att && att != event.getEntity()) {
             TacticalGear.of(att).ifPresent(g -> {
                 if (g.stealth) {
-                    setStealth(att, g, false);
+                    event.setAmount(event.getAmount() * (1 + ExoPioneerEvents.AMBUSH));   // el golpe por sorpresa
+                    ExoPioneerEvents.reveal(att, g);
                 }
             });
             // Puños Hidráulicos: los golpes críticos aturden y lanzan lejos
@@ -295,46 +286,40 @@ public final class ExoModuleEvents {
 
     // ------------------------------------------------------------------ habilidades con tecla
 
-    /** Tecla de habilidad de clase (servidor): la activa del árbol o el Escáner de Terreno (Explorador). */
+    /** Tecla de habilidad (servidor): la activa del árbol de su marco. */
     public static void ability(ServerPlayer p) {
         TacticalGear g = TacticalGear.of(p).orElse(null);
         if (g == null || p.isSpectator()) {
             return;
         }
-        long now = p.level().getGameTime();
         if (ExoTree.usesTree(g.get(TacticalGear.FRAME))) {
-            if (ExoFrameItem.classOf(g.get(TacticalGear.FRAME)) == ExoClass.SHOOTER) {
-                ExoShooterEvents.activate(p, g);
-            } else {
-                ExoMeleeEvents.activate(p, g);
+            switch (ExoFrameItem.classOf(g.get(TacticalGear.FRAME))) {
+                case SHOOTER -> ExoShooterEvents.activate(p, g);
+                case MELEE -> ExoMeleeEvents.activate(p, g);
+                case PIONEER -> ExoPioneerEvents.activate(p, g);
             }
-            return;
-        }
-        if (g.hasModule(p, ModItems.TERRAIN_SCANNER.get())) {
-            if (now < g.scanCooldownUntil || !g.drain(SCAN_FE)) {
-                p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.4F);
-                return;
-            }
-            g.scanCooldownUntil = now + SCAN_COOLDOWN;
-            scan(p);
         }
     }
 
     /** Busca menas y contenedores cerca y se los manda al cliente para marcarlos a través de las paredes. */
-    private static void scan(ServerPlayer p) {
+    static void scan(ServerPlayer p) {
         List<BlockPos> ores = new ArrayList<>(), boxes = new ArrayList<>();
         BlockPos c = p.blockPosition();
         int r = SCAN_RADIUS;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int x = -r; x <= r && ores.size() < SCAN_MAX; x++) {
-            for (int y = -r; y <= r && ores.size() < SCAN_MAX; y++) {
-                for (int z = -r; z <= r && ores.size() < SCAN_MAX; z++) {
+        for (int x = -r; x <= r; x++) {
+            for (int y = -r; y <= r; y++) {
+                for (int z = -r; z <= r; z++) {
                     m.set(c.getX() + x, c.getY() + y, c.getZ() + z);
                     if (p.level().getBlockState(m).is(Tags.Blocks.ORES)) {
                         ores.add(m.immutable());
                     }
                 }
             }
+        }
+        ores.sort(java.util.Comparator.comparingDouble(c::distSqr));                      // las más cercanas primero
+        if (ores.size() > SCAN_MAX) {
+            ores = new ArrayList<>(ores.subList(0, SCAN_MAX));
         }
         for (BlockEntity be : nearbyBlockEntities(p, r)) {
             if (be instanceof Container && boxes.size() < SCAN_MAX) {
@@ -365,23 +350,7 @@ public final class ExoModuleEvents {
         return out;
     }
 
-    /** Tecla de sigilo (servidor): enciende o apaga el Campo de Sigilo. */
-    public static void toggleStealth(ServerPlayer p) {
-        TacticalGear g = TacticalGear.of(p).orElse(null);
-        if (g == null) {
-            return;
-        }
-        if (g.stealth) {
-            setStealth(p, g, false);
-        } else if (g.hasModule(p, ModItems.STEALTH_FIELD.get()) && g.energy() >= STEALTH_MIN_FE) {
-            setStealth(p, g, true);
-            for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(32), m -> m.getTarget() == p)) {
-                m.setTarget(null);
-            }
-        }
-    }
-
-    private static void setStealth(ServerPlayer p, TacticalGear g, boolean on) {
+    static void setStealth(ServerPlayer p, TacticalGear g, boolean on) {
         if (g.stealth == on) {
             return;
         }

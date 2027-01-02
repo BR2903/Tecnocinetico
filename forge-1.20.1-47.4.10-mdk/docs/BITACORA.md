@@ -1790,3 +1790,12 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - `TacticalGear.abilityKind`: cambiar de marco o de habilidad a medias corta la activa.
 - **Taller**: dos mitades (`half`), la de arriba de 24 píxeles; pide tres huecos libres. Un taller ya colocado de la versión anterior se completa al usarlo.
 - Pruebas nuevas: pasivas y activas del Tirador y bloque de dos mitades.
+
+## 2027-01-01 — Claude — Pionero: Ingeniero y Explorador en una sola clase
+- `ExoClass` queda en tres: `SHOOTER`, `MELEE` y `PIONEER` (conserva el id `explorer` en modelos y texturas). El marco es `exo_frame_explorer_mk1`; `exo_frame_mk1` y todos los Mk II y III son antiguos: se convierten solos y ya no tienen receta.
+- Árbol con 12 pasivas y tres activas (`gear/ExoPioneerEvents`): Túnel (rompe por capas con la herramienta del jugador y respeta protecciones), Escáner de Terreno (24 bloques) y Campo de Sigilo (+60 % en el primer golpe).
+- **Sin puertos de módulos ni tiers:** los tres huecos se ocultan en la pantalla J, los módulos puestos pasan a ser mejoras (o la activa, con el Escáner o el Sigilo) y lo que no cabe vuelve al inventario. Se quitan la tecla B y los pasos Mk II y Mk III de la guía.
+- Los Mk III conservan todo lo que daban: el de Ingeniero recibe además Eficiencia y el de Explorador, Amortiguadores.
+
+- El Túnel también funciona con el Taladro de Combustión (`CombustionDrillItem.blockByBlock`: sin abrir su propio 3x3 en cada bloque).
+- **Trampa de pruebas:** añadir tests mueve a los demás en la cuadrícula. `pumpExtractsOil` empezó a fallar porque el agua de un test vecino inundaba el petróleo; ahora va encerrado en piedra. La bomba no tenía ningún fallo.

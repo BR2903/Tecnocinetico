@@ -30,7 +30,7 @@ public class ExoGameTests {
     }
 
     private static ItemStack frame() {
-        return ((ExoFrameItem) ModItems.EXO_FRAME_MK1.get()).full();
+        return ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full();
     }
 
     @GameTest(template = "empty")
@@ -76,7 +76,7 @@ public class ExoGameTests {
         h.assertFalse(ExoEvents.servosHelp(p, stone), "Sin marco ni servos no hay ayuda");
         ItemStack f = frame();
         g.items().setStackInSlot(TacticalGear.FRAME, f);
-        g.items().setStackInSlot(TacticalGear.ARMS, new ItemStack(ModItems.POWER_SERVOS.get()));
+        com.bryanamaya.tecnocinetico.gear.ExoTree.grant(f, com.bryanamaya.tecnocinetico.gear.ExoTree.Node.SERVOS);
         h.assertTrue(ExoEvents.servosHelp(p, stone), "Los servos deberían ayudar a picar piedra con un pico");
         h.assertFalse(ExoEvents.servosHelp(p, Blocks.OAK_LOG.defaultBlockState()), "Un pico no tala: sin ayuda");
         int before = g.energy();
@@ -87,7 +87,6 @@ public class ExoGameTests {
         int got = g.get(TacticalGear.FRAME).getCapability(ForgeCapabilities.ENERGY).map(e -> e.receiveEnergy(1000, false)).orElse(0);
         h.assertTrue(got == 1000 && g.energy() == 1005, "El marco no recibe energía");
         g.items().setStackInSlot(TacticalGear.FRAME, ItemStack.EMPTY);
-        g.items().setStackInSlot(TacticalGear.ARMS, ItemStack.EMPTY);
         h.succeed();
     }
 
@@ -100,9 +99,9 @@ public class ExoGameTests {
         g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
         h.assertTrue(ExoClass.reloadFactor(p) < 1.0F && ExoClass.recoilFactor(p) < 1.0F && ExoClass.heavyFactor(p) < 1.0F,
                 "El Tirador debería recargar antes y tener menos retroceso");
-        h.assertTrue(ExoClass.MELEE.tier(p) == 0 && ExoClass.ENGINEER.tier(p) == 0, "El Tirador no da bonos de otras clases");
+        h.assertTrue(ExoClass.MELEE.tier(p) == 0 && ExoClass.PIONEER.tier(p) == 0, "El Tirador no da bonos de otras clases");
         g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
-        h.assertTrue(ExoClass.EXPLORER.tier(p) == 1 && ExoClass.reloadFactor(p) == 1.0F, "El Explorador da sus bonos y no los del Tirador");
+        h.assertTrue(ExoClass.PIONEER.tier(p) == 1 && ExoClass.reloadFactor(p) == 1.0F, "El Pionero da sus bonos y no los del Tirador");
         double armor0 = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
         g.items().setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK1.get()).full());
         ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 0);
@@ -116,9 +115,9 @@ public class ExoGameTests {
         h.succeed();
     }
 
-    /** Puertos de clase: se abren por tier y solo admiten módulos de la clase del marco, sin repetir. */
+    /** Lo que ven los demás del marco, y la carga con la Dinamo. */
     @GameTest(template = "empty")
-    public static void classPorts(GameTestHelper h) {
+    public static void frameLook(GameTestHelper h) {
         var p = h.makeMockPlayer();
         TacticalGear g = TacticalGear.of(p).orElseThrow();
         var items = g.items();
@@ -130,26 +129,7 @@ public class ExoGameTests {
         h.assertTrue(!g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 1, "Gastar batería no debería avisar");
         ExoFrameItem.setEnergy(worn, 0);
         h.assertTrue(g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 0, "Quedarse sin batería debería avisar");
-        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
-        h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.POWER_SERVOS.get()), true).getCount() == 1,
-                "Un módulo de Ingeniero no debería entrar en un marco de Explorador");
-        h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.CLIMBING_CLAWS.get()), false).isEmpty(),
-                "Un módulo de Explorador debería entrar en el primer puerto");
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.TERRAIN_SCANNER.get()), true).getCount() == 1,
-                "El segundo puerto debería estar cerrado con el Mk I");
-        h.assertTrue(g.hasModule(p, ModItems.CLIMBING_CLAWS.get()),
-                "Un módulo en su puerto debería funcionar");
-        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK3.get()).full());
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.CLIMBING_CLAWS.get()), true).getCount() == 1,
-                "No se puede repetir un módulo");
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_3, new ItemStack(ModItems.TERRAIN_SCANNER.get()), false).isEmpty(),
-                "El Mk III abre el tercer puerto");
-        ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 0);
-        h.assertFalse(g.hasModule(p, ModItems.TERRAIN_SCANNER.get()), "Sin batería los módulos no funcionan");
         h.assertTrue(g.charge(100) == 100 && g.energy() == 100, "La Dinamo debería poder cargar el marco");
-        for (int port : TacticalGear.CLASS_PORTS) {
-            items.setStackInSlot(port, ItemStack.EMPTY);
-        }
         items.setStackInSlot(TacticalGear.FRAME, ItemStack.EMPTY);
         h.succeed();
     }

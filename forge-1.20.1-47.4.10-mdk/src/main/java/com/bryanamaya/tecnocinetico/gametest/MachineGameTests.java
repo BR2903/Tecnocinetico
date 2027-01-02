@@ -66,7 +66,7 @@ public class MachineGameTests {
         var p = helper.makeMockPlayer();
         p.setPos(be.getBlockPos().getCenter().add(1, 0, 0));
         var gear = com.bryanamaya.tecnocinetico.gear.TacticalGear.of(p).orElseThrow();
-        ItemStack frame = new ItemStack(ModItems.EXO_FRAME_MK1.get());
+        ItemStack frame = new ItemStack(ModItems.EXO_FRAME_EXPLORER_MK1.get());
         com.bryanamaya.tecnocinetico.gear.ExoFrameItem.setEnergy(frame, 15_000);
         gear.items().setStackInSlot(com.bryanamaya.tecnocinetico.gear.TacticalGear.FRAME, frame);
         int before = be.getEnergy().getEnergyStored();
@@ -77,7 +77,7 @@ public class MachineGameTests {
         p.setPos(be.getBlockPos().getCenter().add(1, 0, 0));
         helper.assertTrue(be.chargeWorn(p) && !be.chargeWorn(p) && gear.energy() == 20_000
                 && be.getEnergy().getEnergyStored() == before - 5_000, "Debería llenarse sin pasarse y desconectarse: " + gear.energy());
-        be.getItems().insertItem(0, new ItemStack(ModItems.EXO_FRAME_MK1.get()), false);
+        be.getItems().insertItem(0, new ItemStack(ModItems.EXO_FRAME_EXPLORER_MK1.get()), false);
         helper.succeedWhen(() -> {
             ItemStack out = be.getItems().getStackInSlot(1);
             helper.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoFrameItem.energy(out) == 20_000, "El marco debería salir cargado: " + out);

@@ -18,7 +18,7 @@ CODE = ["block/entity/PressRecipes.java", "block/entity/AssemblerRecipes.java", 
         "compat/jei/TecnocineticoJeiPlugin.java", "compat/jei/FluidMachineRecipeCategory.java"]
 # solo creativo, antiguos (ya no se consiguen), piezas internas y bloques de las estructuras de la IA
 IGNORE = re.compile(r"spawn_egg$|_egg$|^incomplete_|^(creative_energy_source|jetpack_fuel|propulsor_cell|core_missile|core_barrier|"
-                    r"core_console|exo_frame_melee_mk2|exo_frame_melee_mk3|exo_frame_shooter_mk2|exo_frame_shooter_mk3|practice_dummy|network_node_core|antimatter_rifle|antimatter_ampoule|void_emitter|nullite_capsule|singularity_rifle|singularity_sphere|heavy_launcher|nuclear_missile|"
+                    r"core_console|exo_frame_mk1|exo_frame_engineer_mk2|exo_frame_engineer_mk3|exo_frame_explorer_mk2|exo_frame_explorer_mk3|exo_frame_melee_mk2|exo_frame_melee_mk3|exo_frame_shooter_mk2|exo_frame_shooter_mk3|practice_dummy|network_node_core|antimatter_rifle|antimatter_ampoule|void_emitter|nullite_capsule|singularity_rifle|singularity_sphere|heavy_launcher|nuclear_missile|"
                     r"core_helmet|core_chestplate|core_leggings|core_boots)$")                    # tiers 4 y 5: sin receta hasta su dimensión
 
 

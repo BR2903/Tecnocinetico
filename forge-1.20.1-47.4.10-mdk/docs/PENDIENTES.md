@@ -106,7 +106,7 @@ Bryan lo probará más adelante; no dar por aprobado hasta entonces.
 - [x] Árbol del Combatiente y Taller de Exoesqueletos (2027-01-01). Falta que el usuario lo pruebe y ajustar números.
 - [ ] **Armas cuerpo a cuerpo** para el Combatiente, una a una con opciones: primero una de tier 3; después el Martillo de inercita (4, al hacerlo cambiar `WeaponTiers.required` para que pida el Combatiente).
 - [x] Árbol del Tirador y Taller de dos bloques y medio (2027-01-01). Falta que el usuario lo pruebe.
-- [ ] Árboles del Ingeniero y Explorador (quitar entonces sus Mk II/III y los puertos de clase).
+- [x] Ingeniero y Explorador unidos en el Pionero, con su árbol (2027-01-01). Falta que el usuario lo pruebe.
 - [x] Parte 1: quitar habilidades; Marco Mk I (batería común 20 000 FE), cinturón básico sin marco, pantalla J; Servos de Fuerza.
 - [ ] Parte 2: los gadgets actuales gastan la batería del marco (adiós a baterías/combustibles sueltos; decidir qué pasa con jetpack, refrigerador y filtro, y con las recargas que ya tienen los jugadores).
 - [x] Clases, parte A (2026-12-26): marcos Mk I de Tirador, Combatiente, Explorador e Ingeniero (el Mk I antiguo) con sus bonos.

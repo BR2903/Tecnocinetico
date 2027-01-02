@@ -219,7 +219,6 @@
           "icon": "tecnocinetico:exo_frame_shooter_mk1",
           "recipe": true,
           "jei": [
-            "tecnocinetico:exo_frame_mk1",
             "tecnocinetico:exo_frame_shooter_mk1",
             "tecnocinetico:exo_frame_melee_mk1",
             "tecnocinetico:exo_frame_explorer_mk1"
@@ -371,15 +370,6 @@
             "tecnocinetico:combat_mk2_chestplate",
             "tecnocinetico:combat_mk2_leggings",
             "tecnocinetico:combat_mk2_boots"
-          ]
-        },
-        {
-          "id": "exo_mk2",
-          "icon": "tecnocinetico:exo_frame_explorer_mk2",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:exo_frame_explorer_mk2",
-            "tecnocinetico:exo_frame_engineer_mk2"
           ]
         },
         {
@@ -692,15 +682,6 @@
           "icon": "tecnocinetico:thruster_elytra",
           "jei": [
             "tecnocinetico:thruster_elytra"
-          ]
-        },
-        {
-          "id": "exo_mk3",
-          "icon": "tecnocinetico:exo_frame_explorer_mk3",
-          "recipe": true,
-          "jei": [
-            "tecnocinetico:exo_frame_explorer_mk3",
-            "tecnocinetico:exo_frame_engineer_mk3"
           ]
         },
         {

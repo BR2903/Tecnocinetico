@@ -5,37 +5,27 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Clase del exoesqueleto: la decide el marco puesto ({@link ExoFrameItem#exoClass()}). Cada clase da bonos que crecen
- * con el tier del marco (Mk I/II/III). Los bonos de rendimiento necesitan batería en el marco y gastan unos pocos FE
+ * Clase del exoesqueleto: la decide el marco puesto ({@link ExoFrameItem#exoClass()}). Cada clase da
+ * unos bonos de base que crecen con las mejoras de su árbol ({@link ExoTree}). Los bonos de rendimiento necesitan batería en el marco y gastan unos pocos FE
  * por uso; la protección (armadura) se mantiene aunque la batería esté vacía. El Pulso EMP apaga los bonos.
  * <ul>
  *   <li>{@link #SHOOTER Tirador}: recarga, retroceso y dispersión menores, las armas pesadas frenan menos y algo más de
- *       velocidad. Como el Combatiente, no tiene tiers sino un árbol de mejoras ({@link ExoTree}).</li>
- *   <li>{@link #MELEE Combatiente}: cuerpo a cuerpo. No tiene tiers: un solo marco con un árbol de mejoras ({@link ExoTree}).</li>
- *   <li>{@link #ENGINEER Ingeniero}: pica, tala y cava más rápido, más alcance para construir y los gadgets y módulos
- *       gastan menos batería.</li>
- *   <li>{@link #EXPLORER Explorador}: menos daño de caída y de fuego, salta más, corre y nada más rápido, y mejora el arco.</li>
+ *       velocidad. </li>
+ *   <li>{@link #MELEE Combatiente}: cuerpo a cuerpo. La única con vida extra.</li>
+ *   <li>{@link #PIONEER Pionero} (une a los antiguos Ingeniero y Explorador): pica más rápido, llega más lejos, gasta menos
+ *       batería, aguanta caídas y fuego, corre, salta y nada más, y mejora el arco.</li>
  * </ul>
  * Solo lee el equipo (sincronizado al cliente), así que vale en los dos lados. Sin estado propio: multijugador seguro.
  */
 public enum ExoClass {
-    SHOOTER("shooter"), MELEE("melee"), ENGINEER("engineer"), EXPLORER("explorer");
+    SHOOTER("shooter"), MELEE("melee"), PIONEER("explorer");           // el id "explorer" se conserva: nombra modelos y texturas
 
-    // por tier del marco (índice 0 sin usar)
-    public static final float[] BOW = {0, .10F, .20F, .30F};             // daño de flechas (Explorador; además tensa antes)
-    public static final float[] MINING = {0, .15F, .30F, .45F};          // picar/talar/cavar (Ingeniero)
-    public static final float[] REACH = {0, .5F, 1F, 1.5F};             // alcance de bloques (Ingeniero)
-    public static final float[] SAVING = {0, .10F, .20F, .30F};          // gadgets y módulos gastan menos (Ingeniero)
-    public static final float[] FALL = {0, .25F, .50F, .75F};            // menos daño de caída (Explorador)
-    public static final float[] FIRE = {0, .15F, .30F, .45F};            // menos daño de fuego y lava (Explorador)
-    public static final float[] JUMP = {0, .06F, .10F, .14F};            // impulso extra al saltar (Explorador; ~+1/2 bloque en Mk III)
-    public static final float[] RUN = {0, .10F, .15F, .20F};             // velocidad (Explorador)
-    public static final float[] SWIM = {0, .15F, .30F, .45F};            // nado (Explorador)
+
 
     /** Armadura de un marco con árbol recién hecho. */
     private static final int TREE_ARMOR = 2;
 
-    /** FE por recarga (Tirador), por golpe o flecha (Combatiente) y por bloque (Ingeniero). */
+    /** FE por recarga (Tirador), por golpe (Combatiente) y por flecha o bloque (Pionero). */
     public static final int USE_FE = 3;
     /** FE por segundo mientras los bonos pasivos (velocidad, empuje, alcance) están activos. */
     public static final int IDLE_FE = 1;
@@ -50,15 +40,9 @@ public enum ExoClass {
         return id;
     }
 
-    /** ¿Esta clase va por árbol de mejoras ({@link ExoTree}) en lugar de Mk I/II/III y módulos? */
-    public boolean tree() {
-        return this == MELEE || this == SHOOTER;
-    }
-
     /** Armadura extra del marco (no necesita batería). */
     public int armor(ItemStack frame) {
-        return !(frame.getItem() instanceof ExoFrameItem f) ? 0 : !tree() ? f.tier()
-                : TREE_ARMOR + (ExoTree.owns(frame, ExoTree.Node.ARMOR) ? 4 : ExoTree.owns(frame, ExoTree.Node.HARNESS) ? 2 : 0);
+        return !(frame.getItem() instanceof ExoFrameItem) ? 0 : TREE_ARMOR + (ExoTree.owns(frame, ExoTree.Node.ARMOR) ? 4 : ExoTree.owns(frame, ExoTree.Node.HARNESS) || ExoTree.owns(frame, ExoTree.Node.INSULATION) ? 2 : 0);
     }
 
     /** Vida extra (Combatiente con Vitalidad). */
@@ -119,6 +103,51 @@ public enum ExoClass {
     /** Velocidad al andar. */
     public static float speed(ItemStack frame) {
         return with(frame, .05F, ExoTree.Node.HARNESS, .05F);
+    }
+
+    // ------------------------------------------------------------------ Pionero
+
+    /** Picar, talar y cavar más rápido. */
+    public static float mining(ItemStack frame) {
+        return with(frame, .15F, ExoTree.Node.DRILLING, .30F);
+    }
+
+    /** Alcance para construir. */
+    public static float reach(ItemStack frame) {
+        return with(frame, .5F, ExoTree.Node.DRILLING, 1.0F);
+    }
+
+    /** Los gadgets y mejoras gastan menos batería. */
+    public static float saving(ItemStack frame) {
+        return with(frame, .10F, ExoTree.Node.EFFICIENCY, .20F);
+    }
+
+    /** Menos daño de caída (los Amortiguadores quitan además los primeros bloques). */
+    public static float fall(ItemStack frame) {
+        return .25F;
+    }
+
+    /** Menos daño de fuego y lava. */
+    public static float fire(ItemStack frame) {
+        return with(frame, .15F, ExoTree.Node.INSULATION, .30F);
+    }
+
+    public static float swim(ItemStack frame) {
+        return with(frame, .15F, ExoTree.Node.INSULATION, .30F);
+    }
+
+    public static float run(ItemStack frame) {
+        return with(frame, .10F, ExoTree.Node.STRIDE, .10F);
+    }
+
+    /** Impulso extra al saltar. */
+    public static float jump(ItemStack frame) {
+        return with(frame, .06F, ExoTree.Node.STRIDE, .08F);
+    }
+
+    /** Daño de flechas. */
+    public static float bow(ItemStack frame) {
+        return with(frame, .10F, ExoTree.Node.ARCHERY, .20F);
     }
 
     // ------------------------------------------------------------------ multiplicadores para las armas

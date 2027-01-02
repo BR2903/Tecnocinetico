@@ -1,4 +1,4 @@
-"""Taller de Exoesqueletos: bloque (modelo + textura), interfaz e iconos de los árboles (Combatiente y Tirador).
+"""Taller de Exoesqueletos: bloque (modelo + textura), interfaz e iconos de los árboles (Combatiente, Tirador y Pionero).
 
 Uso (desde forge-1.20.1-47.4.10-mdk):  python tools/exo_workshop_gen.py [preview_gui.png]
 - Iconos 16x16 en textures/gui/exo_tree/<id>.png (los ids de ExoTree). Color de acento según la fila.
@@ -395,10 +395,138 @@ NEW = {
 ....++........
 ...++.........
 .............."""),
+    # Pionero
+    "drilling": (RED, """
+..............
+...#######....
+..###...####..
+.........####.
+........++.##.
+.......++..##.
+......++...##.
+.....++....##.
+....++.....##.
+...++.......#.
+..++..........
+.++...........
+.+............
+.............."""),
+    "servos": (RED, """
+..............
+.####.........
+######........
+##++####......
+##++######....
+######.####...
+.####...####..
+.........###..
+.......#####..
+......######..
+......#++###..
+......#++###..
+......######..
+.......####..."""),
+    "prospecting": (RED, """
+..............
+.....####.....
+...########...
+..###++#####..
+.####++######.
+.######...###.
+.#####..+..##.
+.##++#.+++.##.
+.##++#..+..##.
+.######...###.
+.##++########.
+..#++#######..
+....######....
+.............."""),
+    "stride": (BLUE, """
+..............
+.......##.....
+......####....
+.......##.....
+.+...####.....
+....######....
+.++.##.##.##..
+....##.####...
+.+.....##.....
+......####....
+.++..##..##...
+....##....##..
+...##.....##..
+.............."""),
+    "insulation": (BLUE, """
+..............
+.############.
+.############.
+.####.++.####.
+.####.++.####.
+.###.++++.###.
+.###.++++.###.
+.##.++++++.##.
+.##.++++++.##.
+.##.++++++.##.
+..##.++++.##..
+...##....##...
+....######....
+......##......"""),
+    "archery": (YEL, """
+....######....
+......+..##...
+......+...##..
+......+....##.
+......+.....#.
+...#..+.....#.
+..############
+..############
+...#..+.....#.
+......+.....#.
+......+....##.
+......+...##..
+......+..##...
+....######...."""),
+    "efficiency": (YEL, """
+..............
+....##..##....
+..##########..
+..#........#..
+..#....++..#..
+..#...++...#..
+..#..++....#..
+..#.++++++.#..
+..#....++..#..
+..#...++...#..
+..#..++....#..
+..#........#..
+..##########..
+.............."""),
+    "tunnel": (ORA, """
+##############
+##############
+###........###
+##..........##
+##..........##
+##.....+....##
+##.....++...##
+##..++++++..##
+##..++++++..##
+##.....++...##
+##.....+....##
+##..........##
+##..........##
+##############"""),
 }
 OLD = {"fists": ("exo_hydraulic_fists", RED), "plates": ("exo_armor_plates", BLUE), "adrenaline": ("exo_adrenaline", YEL),
        "fire_computer": ("exo_fire_computer", RED), "sprint_reload": ("exo_sprint_reload", BLUE), "auto_loader": ("exo_auto_loader", BLUE),
-       "stabilizers": ("exo_stabilizer_arms", YEL)}
+       "stabilizers": ("exo_stabilizer_arms", YEL),
+       "magnet": ("exo_magnetic_arm", RED), "claws": ("exo_climbing_claws", BLUE), "absorbers": ("exo_shock_absorbers", BLUE),
+       "welder": ("exo_field_welder", YEL), "dynamo": ("exo_kinetic_dynamo", YEL), "scanner": ("exo_terrain_scanner", ORA), "stealth": ("exo_stealth_field", ORA)}
+TREES = {                                                                 # para la vista previa: pasivas, activas y rótulos
+    "combatiente": ("melee", "strength fists streak pierce armor plates vitality leech legs pistons footing adrenaline", "fury unstoppable meteor", "Daño Resistencia Velocidad"),
+    "tirador": ("shooter", "caliber fire_computer headshot armor_piercing quick_hands sprint_reload auto_loader saver stability stabilizers harness trigger", "barrage mark salvo", "Daño Recarga Control"),
+    "pionero": ("explorer", "drilling servos magnet prospecting stride claws insulation absorbers archery welder dynamo efficiency", "tunnel scanner stealth", "Trabajo Movimiento Supervivencia"),
+}
 
 
 def symbols():
@@ -629,10 +757,8 @@ def main():
     block()
     if len(sys.argv) > 1:                                                # imita ExoWorkshopScreen con un árbol a medias
         p = g.crop((0, 0, 238, 220)); d = ImageDraw.Draw(p)
-        shooter = "tirador" in sys.argv[2:]
-        order = ["caliber", "fire_computer", "headshot", "armor_piercing", "quick_hands", "sprint_reload", "auto_loader", "saver",
-                 "stability", "stabilizers", "harness", "trigger"] if shooter else ["strength", "fists", "streak", "pierce", "armor", "plates", "vitality", "leech", "legs", "pistons", "footing", "adrenaline"]
-        own = {"strength", "fists", "streak", "pierce", "armor", "legs", "battery", "fury", "caliber", "fire_computer", "headshot", "armor_piercing", "quick_hands", "stability", "barrage"}
+        cls, order, actives, labels = (v.split() if i else v for i, v in enumerate(TREES[sys.argv[2] if len(sys.argv) > 2 else "combatiente"]))
+        own = set(order[:5]) | {order[8], "battery", actives[0]}
         rc = [(214, 96, 60), (106, 148, 204), (226, 178, 64)]; dark = (74, 78, 86)
         d.rectangle((50, 40, 65, 41), fill=GREY); d.rectangle((64, 40, 65, 109), fill=GREY); d.rectangle((198, 40, 199, 109), fill=dark)
         for r in range(3):
@@ -642,17 +768,17 @@ def main():
                 x = 78 + c * 29 + 22
                 d.rectangle((x, y - 1, 198 if c == 3 else x + 6, y), fill=rc[r] if order[r * 4 + c] in own else dark)
             d.rectangle((199, y - 1, 205, y), fill=ORA if r == 0 else dark)
-            d.text((78, y - 22), (("Daño", "Recarga", "Control") if shooter else ("Daño", "Resistencia", "Velocidad"))[r], fill=rc[r])
+            d.text((78, y - 22), labels[r], fill=rc[r])
 
         def node(n, x, y, col):
             d.rectangle((x, y, x + 21, y + 21), fill=(16, 17, 20)); d.rectangle((x + 1, y + 1, x + 20, y + 20), fill=col if n in own else (232, 232, 232))
             d.rectangle((x + 2, y + 2, x + 19, y + 19), fill=(58, 49, 40) if n in own else (36, 38, 43)); p.alpha_composite(icons[n], (x + 3, y + 3))
         for i, n in enumerate(order):
             node(n, 78 + i % 4 * 29, 30 + i // 4 * 34, rc[i // 4])
-        for i, n in enumerate(("barrage", "mark", "salvo") if shooter else ("fury", "unstoppable", "meteor")):
+        for i, n in enumerate(actives):
             node(n, 206, 30 + i * 34, ORA)
         node("battery", 14, 64, GREY); node("pockets", 14, 98, GREY)
-        fr = Image.open(A / f"textures/item/exo_frame_{'shooter' if shooter else 'melee'}_mk1.png").convert("RGBA").resize((16, 16), Image.NEAREST); p.alpha_composite(fr, (27, 31))
+        fr = Image.open(A / f"textures/item/exo_frame_{cls}_mk1.png").convert("RGBA").resize((16, 16), Image.NEAREST); p.alpha_composite(fr, (27, 31))
         p.resize((238 * 4, 220 * 4), Image.NEAREST).save(sys.argv[1])
     print(f"ok: {len(icons)} iconos, interfaz y bloque del Taller")
 

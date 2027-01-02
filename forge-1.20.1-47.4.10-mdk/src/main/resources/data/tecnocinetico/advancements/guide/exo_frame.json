@@ -21,7 +21,7 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:exo_frame_mk1"
+              "tecnocinetico:exo_frame_shooter_mk1"
             ]
           }
         ]
@@ -33,25 +33,13 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:exo_frame_shooter_mk1"
-            ]
-          }
-        ]
-      }
-    },
-    "has_2": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
               "tecnocinetico:exo_frame_melee_mk1"
             ]
           }
         ]
       }
     },
-    "has_3": {
+    "has_2": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -68,8 +56,7 @@
     [
       "has_0",
       "has_1",
-      "has_2",
-      "has_3"
+      "has_2"
     ]
   ]
 }

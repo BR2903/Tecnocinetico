@@ -278,4 +278,6 @@ Automático para cualquier mob cuyo modelo tenga 40 cubos o más: en `RenderLivi
 - `menu/ExoWorkshopMenu` usa la ranura real del marco puesto; los botones llegan por `clickMenuButton`. `client/ExoAbilityHud` dibuja el indicador (paquete `ExoAbilityStatePacket`).
 - La capacidad, los bolsillos y el aspecto dependen de la pila: usa `ExoFrameItem.capacity/pockets/lookTier(stack)`, no `tier()`.
 
-- **Tirador**: `gear/ExoShooterEvents` (daño de disparos, munición gratis, cadencia y activas); las armas le preguntan con `freeShot`, `cooldown` y `spread`. Para añadir otra clase al árbol: 12 `Node` y 3 `Active` nuevos, `ExoClass.tree()`, `ExoTree.set` y sus costes, textos e iconos.
+- **Tirador**: `gear/ExoShooterEvents` (daño de disparos, munición gratis, cadencia y activas); las armas le preguntan con `freeShot`, `cooldown` y `spread`. Para añadir otra clase al árbol: 12 `Node` y 3 `Active` nuevos, `ExoTree.TREES`, `ExoTree.set` y sus costes, textos e iconos.
+
+- **Pionero**: `gear/ExoPioneerEvents` (Prospección, Túnel, Escáner y Sigilo). Las tres clases van por árbol; `CLASS_PORTS` solo existe para devolver módulos de partidas antiguas.

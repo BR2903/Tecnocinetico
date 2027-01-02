@@ -38,7 +38,6 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
             addRenderableWidget(new GadgetToggle(leftPos + s[1] + 19, topPos + s[2] + 2, s[0]));
         }
         addRenderableWidget(new GadgetToggle(leftPos + 101, topPos + 92, TacticalGear.WRIST_RIGHT));   // encima de su ranura
-        // los puertos de clase no tienen interruptor: sus módulos se usan solos o con su tecla
     }
 
     @Override
@@ -55,7 +54,10 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         }
         // huecos cerrados por el marco: velados, con un candado
         for (int i = 0; i < TacticalGear.SIZE; i++) {
-            if (!TacticalGear.unlocked(menu.gear(), i)) {
+            if (TacticalGear.isClassPort(i) && !menu.getSlot(i).hasItem()) {             // puertos de módulos de antes: fuera de la vista
+                int x = leftPos + TacticalMenu.POS[i][0] - 1, y = topPos + TacticalMenu.POS[i][1] - 1;
+                g.fill(x, y, x + 18, y + 18, 0xFFC6C6C6);
+            } else if (!TacticalGear.unlocked(menu.gear(), i)) {
                 int x = leftPos + TacticalMenu.POS[i][0], y = topPos + TacticalMenu.POS[i][1];
                 g.fill(x, y, x + 16, y + 16, 0xA0303236);
                 g.fill(x + 5, y + 8, x + 11, y + 13, 0xFF8A8F96);                    // candado
@@ -83,9 +85,7 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
         // ayuda al pasar por una ranura vacía del equipo
         var slot = getSlotUnderMouse();
         if (slot != null && slot.index < TacticalGear.SIZE && !slot.hasItem() && menu.getCarried().isEmpty()) {
-            String key = !TacticalGear.unlocked(menu.gear(), slot.index) ? (TacticalGear.isClassPort(slot.index)
-                    && com.bryanamaya.tecnocinetico.gear.ExoTree.usesTree(menu.getSlot(TacticalGear.FRAME).getItem()) ? "gui.tecnocinetico.gear.hint.tree"
-                    : slot.index >= TacticalGear.FACE
+            String key = !TacticalGear.unlocked(menu.gear(), slot.index) ? (slot.index >= TacticalGear.FACE
                     ? "gui.tecnocinetico.gear.hint.locked_port" : "gui.tecnocinetico.gear.hint.locked")
                     : slot.index < TacticalGear.FOOD_START ? "gui.tecnocinetico.gear.hint.ammo"
                     : slot.index < TacticalGear.FACE ? "gui.tecnocinetico.gear.hint.food"
@@ -96,7 +96,7 @@ public class TacticalScreen extends AbstractContainerScreen<TacticalMenu> {
 
     /** Icono de la pestaña del equipo. */
     static ItemStack tabIcon() {
-        return new ItemStack(ModItems.EXO_FRAME_MK1.get());
+        return new ItemStack(ModItems.EXO_FRAME_EXPLORER_MK1.get());
     }
 
     static ItemStack inventoryIcon() {

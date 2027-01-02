@@ -138,11 +138,9 @@ public class ExoFrameItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        boolean tree = exoClass.tree();
-        tooltip.add((tree ? Component.translatable("tooltip.tecnocinetico.exo_frame_tree") : Component.translatable("tooltip.tecnocinetico.exo_frame", tier))
+        tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_frame_tree")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_class." + exoClass.id()).withStyle(ChatFormatting.GOLD));
-        int t = tier;
         switch (exoClass) {
             case SHOOTER -> {
                 tooltip.add(bonus("shooter_1", pct(ExoClass.reload(stack)), pct(ExoClass.steady(stack)), pct(ExoClass.steady(stack))));
@@ -151,17 +149,15 @@ public class ExoFrameItem extends Item {
             case MELEE -> {
                 tooltip.add(bonus("melee_1", pct(ExoMeleeEvents.BASE_DAMAGE)));
             }
-            case EXPLORER -> {
-                tooltip.add(bonus("explorer_1", pct(ExoClass.FALL[t]), pct(ExoClass.FIRE[t])));
-                tooltip.add(bonus("explorer_2", pct(ExoClass.RUN[t]), pct(ExoClass.SWIM[t])));
-                tooltip.add(bonus("explorer_3", pct(ExoClass.BOW[t])));
-            }
-            case ENGINEER -> {
-                tooltip.add(bonus("engineer_1", pct(ExoClass.MINING[t]), ExoClass.REACH[t]));
-                tooltip.add(bonus("engineer_2", pct(ExoClass.SAVING[t])));
+            case PIONEER -> {
+                tooltip.add(bonus("explorer_1", pct(ExoClass.fall(stack)), pct(ExoClass.fire(stack))));
+                tooltip.add(bonus("explorer_2", pct(ExoClass.run(stack)), pct(ExoClass.swim(stack))));
+                tooltip.add(bonus("explorer_3", pct(ExoClass.bow(stack))));
+                tooltip.add(bonus("engineer_1", pct(ExoClass.mining(stack)), ExoClass.reach(stack)));
+                tooltip.add(bonus("engineer_2", pct(ExoClass.saving(stack))));
             }
         }
-        if (tree) {
+        if (ExoTree.usesTree(stack)) {
             tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_count", ExoTree.count(stack), ExoTree.NODES_PER_CLASS)
                     .withStyle(ChatFormatting.GREEN));
             ExoTree.Active a = ExoTree.active(stack);

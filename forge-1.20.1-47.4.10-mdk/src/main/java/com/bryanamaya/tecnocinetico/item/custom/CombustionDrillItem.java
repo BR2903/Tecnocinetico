@@ -218,6 +218,18 @@ public class CombustionDrillItem extends Item {
         return true;
     }
 
+    /** Hace {@code dig} sin que cada bloque roto abra su 3x3 (el Túnel del Pionero ya elige los suyos). */
+    public static void blockByBlock(ServerPlayer player, Runnable dig) {
+        boolean mine = BREAKING.add(player.getUUID());
+        try {
+            dig.run();
+        } finally {
+            if (mine) {
+                BREAKING.remove(player.getUUID());
+            }
+        }
+    }
+
     /** Al romper el bloque central: abre el 3x3 (salvo agachado) en el plano de la cara que se mira. */
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {

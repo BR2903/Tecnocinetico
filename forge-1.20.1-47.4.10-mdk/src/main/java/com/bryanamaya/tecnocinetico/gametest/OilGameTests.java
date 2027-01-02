@@ -56,18 +56,21 @@ public class OilGameTests {
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void pumpExtractsOil(GameTestHelper helper) {
         BlockPos oil = new BlockPos(2, 1, 2), pump = new BlockPos(1, 4, 1);
+        for (var side : net.minecraft.core.Direction.values()) {
+            helper.setBlock(oil.relative(side), Blocks.STONE);                 // encerrado: el agua de una prueba vecina lo inundaba
+        }
         helper.setBlock(oil, ModFluids.CRUDE_OIL.block.get());
-        helper.setBlock(oil.below(), Blocks.STONE);
         helper.setBlock(pump, ModBlocks.OIL_PUMP.get());
         var p = (OilPumpBlockEntity) helper.getBlockEntity(pump);
         power(p);
         p.getItems().insertItem(0, new ItemStack(Items.BUCKET), false);
-        helper.runAfterDelay(160, () -> {
+        helper.succeedWhen(() -> {                                             // tarda unos 110 ticks; con margen por si el servidor va retrasado
             boolean pumped = helper.getBlockState(oil).is(Blocks.STONE);
             ItemStack out = p.getItems().getStackInSlot(1);
-            helper.assertTrue(pumped, "La bomba no saca el petróleo");
+            helper.assertTrue(pumped, "La bomba no saca el petróleo: en " + helper.absolutePos(pump) + ", petróleo = " + helper.getBlockState(oil)
+                    + ", bomba = " + helper.getBlockState(pump) + ", localizado = " + p.hasDeposit() + ", FE = " + p.getEnergy().getEnergyStored()
+                    + ", depósito = " + p.outputTank().getFluidAmount() + ", quitada = " + p.isRemoved());
             helper.assertTrue(out.is(ModFluids.CRUDE_OIL.bucket.get()), "La bomba no llena el cubo: " + out);
-            helper.succeed();
         });
     }
 

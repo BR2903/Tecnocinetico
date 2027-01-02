@@ -504,11 +504,7 @@ public final class ModNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer p = ctx.get().getSender();
                 if (p != null && p.isAlive()) {
-                    if (msg.which() == 1) {
-                        com.bryanamaya.tecnocinetico.gear.ExoModuleEvents.toggleStealth(p);
-                    } else {
-                        com.bryanamaya.tecnocinetico.gear.ExoModuleEvents.ability(p);
-                    }
+                    com.bryanamaya.tecnocinetico.gear.ExoModuleEvents.ability(p);
                 }
             });
             ctx.get().setPacketHandled(true);

@@ -60,25 +60,25 @@ public final class ExoClassEvents {
     public static void apply(Player p) {
         ItemStack frame = p.isSpectator() ? ItemStack.EMPTY : ExoClass.frame(p);
         ExoClass worn = ExoFrameItem.classOf(frame);
-        int shooter = ExoClass.SHOOTER.tier(p), melee = ExoClass.MELEE.tier(p), engineer = ExoClass.ENGINEER.tier(p);
-        int explorer = ExoClass.EXPLORER.tier(p);
+        int shooter = ExoClass.SHOOTER.tier(p), melee = ExoClass.MELEE.tier(p);
+        boolean pioneer = ExoClass.PIONEER.tier(p) > 0;
 
         set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(frame), AttributeModifier.Operation.ADDITION);
         set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(frame), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", (shooter > 0 ? ExoClass.speed(frame) : 0) + ExoClass.RUN[explorer]
+        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", (shooter > 0 ? ExoClass.speed(frame) : 0) + (pioneer ? ExoClass.run(frame) : 0)
                 + (ExoTree.has(p, ExoTree.Node.LEGS) ? .10 : 0), AttributeModifier.Operation.MULTIPLY_BASE);
-        set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", ExoClass.SWIM[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
+        set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", pioneer ? ExoClass.swim(frame) : 0, AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoMeleeEvents.unstoppable(p) ? 1 : ExoTree.has(p, ExoTree.Node.FOOTING) ? .8 : 0,
                 AttributeModifier.Operation.ADDITION);
         set(p, Attributes.ATTACK_SPEED, ATTACK_SPEED, "Exoesqueleto", (ExoTree.has(p, ExoTree.Node.PISTONS) ? .15 : 0) + (ExoMeleeEvents.fury(p) ? .50 : 0),
                 AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, ForgeMod.ENTITY_REACH.get(), ATTACK_REACH, "Exoesqueleto", ExoTree.has(p, ExoTree.Node.FOOTING) ? .5 : 0, AttributeModifier.Operation.ADDITION);
-        set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", ExoClass.REACH[engineer]
+        set(p, ForgeMod.BLOCK_REACH.get(), REACH, "Exoesqueleto", (pioneer ? ExoClass.reach(frame) : 0)
                 + (TacticalGear.hasModule(p, com.bryanamaya.tecnocinetico.item.ModItems.MAGNETIC_ARM) ? 1.5 : 0), AttributeModifier.Operation.ADDITION);
         if (p.getHealth() > p.getMaxHealth()) {
             p.setHealth(p.getMaxHealth());                                         // se quitó el marco con vida extra
         }
-        if (p.tickCount % 20 == 0 && shooter + melee + engineer + explorer > 0) {
+        if (p.tickCount % 20 == 0 && shooter + melee > 0 || p.tickCount % 20 == 0 && pioneer) {
             ExoClass.use(p, ExoClass.IDLE_FE);                                     // mantener el exoesqueleto en marcha
         }
     }
@@ -101,58 +101,58 @@ public final class ExoClassEvents {
         }
     }
 
-    // ------------------------------------------------------------------ Explorador: caídas, fuego y arco
+    // ------------------------------------------------------------------ Pionero: caídas, fuego y arco
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
         DamageSource src = event.getSource();
-        if (event.getEntity() instanceof Player victim) {                         // Explorador: caídas y fuego
-            int e = ExoClass.EXPLORER.tier(victim);
+        if (event.getEntity() instanceof Player victim) {                         // Pionero: caídas y fuego
+            int e = ExoClass.PIONEER.tier(victim);
             if (e > 0 && src.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
-                event.setAmount(event.getAmount() * (1 - ExoClass.FALL[e]));
+                event.setAmount(event.getAmount() * (1 - ExoClass.fall(ExoClass.frame(victim))));
                 ExoClass.use(victim, ExoClass.USE_FE);
             } else if (e > 0 && src.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
-                event.setAmount(event.getAmount() * (1 - ExoClass.FIRE[e]));
+                event.setAmount(event.getAmount() * (1 - ExoClass.fire(ExoClass.frame(victim))));
                 ExoClass.use(victim, 1);
             }
         }
         if (!(src.getEntity() instanceof Player p) || event.getEntity() == p) {
             return;
         }
-        int t = ExoClass.EXPLORER.tier(p);
+        int t = ExoClass.PIONEER.tier(p);
         if (t > 0 && src.getDirectEntity() instanceof AbstractArrow) {
-            event.setAmount(event.getAmount() * (1 + ExoClass.BOW[t]));
+            event.setAmount(event.getAmount() * (1 + ExoClass.bow(ExoClass.frame(p))));
             ExoClass.use(p, ExoClass.USE_FE);
         }
     }
 
-    /** El arco y la ballesta tensan antes: de cada 10 ticks, el Explorador gana uno por tier (en los dos lados igual). */
+    /** El arco y la ballesta tensan antes: de cada 10 ticks, el Pionero gana uno, o tres con Arquería (en los dos lados igual). */
     @SubscribeEvent
     public static void onUseTick(LivingEntityUseItemEvent.Tick event) {
         if (!(event.getEntity() instanceof Player p) || !(event.getItem().getItem() instanceof BowItem || event.getItem().getItem() instanceof CrossbowItem)) {
             return;
         }
-        int t = ExoClass.EXPLORER.tier(p);
-        if (t > 0 && event.getDuration() > 1 && event.getDuration() % 10 < t) {
+        int t = ExoClass.PIONEER.tier(p);
+        if (t > 0 && event.getDuration() > 1 && event.getDuration() % 10 < (ExoTree.has(p, ExoTree.Node.ARCHERY) ? 3 : 1)) {
             event.setDuration(event.getDuration() - 1);
         }
     }
 
-    /** Explorador: salta más alto (el salto lo calcula el cliente del propio jugador; el servidor lo acepta). */
+    /** Pionero: salta más alto (el salto lo calcula el cliente del propio jugador; el servidor lo acepta). */
     @SubscribeEvent
     public static void onJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof Player p) {
-            int t = ExoClass.EXPLORER.tier(p);
+            int t = ExoClass.PIONEER.tier(p);
             if (t > 0) {
-                p.setDeltaMovement(p.getDeltaMovement().add(0, ExoClass.JUMP[t], 0));
+                p.setDeltaMovement(p.getDeltaMovement().add(0, ExoClass.jump(ExoClass.frame(p)), 0));
             }
         }
     }
 
-    // ------------------------------------------------------------------ Ingeniero: picar más rápido
+    // ------------------------------------------------------------------ Pionero: picar más rápido
 
-    /** ¿El Ingeniero pica este bloque más rápido? Herramienta de picar/talar/cavar adecuada para el bloque. */
-    private static boolean engineerHelps(Player p, BlockState state) {
+    /** ¿El Pionero pica este bloque más rápido? Herramienta de picar/talar/cavar adecuada para el bloque. */
+    private static boolean pioneerHelps(Player p, BlockState state) {
         ItemStack tool = p.getMainHandItem();
         return tool.getItem() instanceof DiggerItem && (tool.isCorrectToolForDrops(state) || tool.getDestroySpeed(state) > 1.0F)
                 && (state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL));
@@ -160,16 +160,16 @@ public final class ExoClassEvents {
 
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        int t = ExoClass.ENGINEER.tier(event.getEntity());
-        if (t > 0 && engineerHelps(event.getEntity(), event.getState())) {
-            event.setNewSpeed(event.getNewSpeed() * (1 + ExoClass.MINING[t]));
+        int t = ExoClass.PIONEER.tier(event.getEntity());
+        if (t > 0 && pioneerHelps(event.getEntity(), event.getState())) {
+            event.setNewSpeed(event.getNewSpeed() * (1 + ExoClass.mining(ExoClass.frame(event.getEntity()))));
         }
     }
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         Player p = event.getPlayer();
-        if (ExoClass.ENGINEER.tier(p) > 0 && engineerHelps(p, event.getState())) {
+        if (ExoClass.PIONEER.tier(p) > 0 && pioneerHelps(p, event.getState())) {
             ExoClass.use(p, ExoClass.USE_FE);
         }
     }

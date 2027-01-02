@@ -121,7 +121,10 @@ public class TecnocineticoJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(List.of(new ItemStack(ModBlocks.EXO_WORKSHOP.get()), new ItemStack(ModItems.EXO_FRAME_MELEE_MK1.get()),
                 new ItemStack(ModItems.HYDRAULIC_FISTS.get()), new ItemStack(ModItems.ARMOR_PLATES.get()), new ItemStack(ModItems.ADRENALINE.get()),
                 new ItemStack(ModItems.CHARGE_RAM.get()), new ItemStack(ModItems.EXO_FRAME_SHOOTER_MK1.get()), new ItemStack(ModItems.FIRE_COMPUTER.get()),
-                new ItemStack(ModItems.SPRINT_RELOAD.get()), new ItemStack(ModItems.AUTO_LOADER.get()), new ItemStack(ModItems.STABILIZER_ARMS.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.exo_workshop"));
+                new ItemStack(ModItems.SPRINT_RELOAD.get()), new ItemStack(ModItems.AUTO_LOADER.get()), new ItemStack(ModItems.STABILIZER_ARMS.get()),
+                new ItemStack(ModItems.EXO_FRAME_EXPLORER_MK1.get()), new ItemStack(ModItems.POWER_SERVOS.get()), new ItemStack(ModItems.MAGNETIC_ARM.get()),
+                new ItemStack(ModItems.CLIMBING_CLAWS.get()), new ItemStack(ModItems.SHOCK_ABSORBERS.get()), new ItemStack(ModItems.FIELD_WELDER.get()),
+                new ItemStack(ModItems.KINETIC_DYNAMO.get()), new ItemStack(ModItems.TERRAIN_SCANNER.get()), new ItemStack(ModItems.STEALTH_FIELD.get())), VanillaTypes.ITEM_STACK, Component.translatable("jei.tecnocinetico.exo_workshop"));
         registration.addIngredientInfo(new ItemStack(ModItems.PATCHED_CANVAS.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.tecnocinetico.patched_canvas_info"));
         registration.addIngredientInfo(List.of(new ItemStack(ModItems.RAW_TITANIUM.get()), new ItemStack(ModItems.TITANIUM_DUST.get()),

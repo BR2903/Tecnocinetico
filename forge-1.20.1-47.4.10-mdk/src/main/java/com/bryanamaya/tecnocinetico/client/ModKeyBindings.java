@@ -35,9 +35,6 @@ public final class ModKeyBindings {
     /** Bioescáner: ver o no el estado de los compañeros. */
     public static final KeyMapping BIO_PARTNERS = new KeyMapping("key.tecnocinetico.bio_partners", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.tecnocinetico");
-    /** Campo de Sigilo (Explorador). */
-    public static final KeyMapping EXO_STEALTH = new KeyMapping("key.tecnocinetico.exo_stealth", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.tecnocinetico");
     /** Habilidad de la armadura puesta (conjunto completo). */
     public static final KeyMapping ARMOR_ABILITY = new KeyMapping("key.tecnocinetico.armor_ability", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.tecnocinetico");
@@ -68,7 +65,6 @@ public final class ModKeyBindings {
             event.register(HACK);
             event.register(OBJECTIVES);
             event.register(EXO_ABILITY);
-            event.register(EXO_STEALTH);
             event.register(BIO_PARTNERS);
             event.register(ARMOR_ABILITY);
         }

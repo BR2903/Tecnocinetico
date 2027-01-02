@@ -86,7 +86,7 @@ MODULES = {
     "exo_stabilizer_arms": "shooter", "exo_fire_computer": "shooter", "exo_auto_loader": "shooter", "exo_sprint_reload": "shooter",
     "exo_armor_plates": "melee", "exo_charge_ram": "melee", "exo_hydraulic_fists": "melee", "exo_adrenaline": "melee",
     "exo_climbing_claws": "explorer", "exo_terrain_scanner": "explorer", "exo_shock_absorbers": "explorer", "exo_stealth_field": "explorer",
-    "exo_magnetic_arm": "engineer", "exo_kinetic_dynamo": "engineer", "exo_field_welder": "engineer",
+    "exo_magnetic_arm": "explorer", "exo_kinetic_dynamo": "explorer", "exo_field_welder": "explorer",
 }
 
 

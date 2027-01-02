@@ -135,12 +135,13 @@ Recetas compartidas (`PressRecipes`): cobre+cristal → Transductor Piezo-Cúpri
 Automática: 20 000 FE, 40 FE/tick (4 000 FE por pieza, 5 s). Tolvas: entrada arriba/lados, salida abajo.
 
 ### Exoesqueleto (tecla J; sustituye a las habilidades desde 2026-12-25)
-- **Sin tiers, con árbol de mejoras (usuario, 2027-01-01):** quiere quitar los Mk I/II/III y que cada clase tenga un árbol comprado en una mesa nueva, el **Taller de Exoesqueletos**. Se hace **clase por clase**; hechos: **Combatiente** y **Tirador**. Las otras dos siguen con Mk I/II/III (lo de abajo) hasta que les toque.
+- **Sin tiers, con árbol de mejoras (usuario, 2027-01-01):** quiere quitar los Mk I/II/III y que cada clase tenga un árbol comprado en una mesa nueva, el **Taller de Exoesqueletos**. Se hace **clase por clase**; hechas las tres: **Combatiente**, **Tirador** y **Pionero**. Ya no hay Mk ni puertos de módulos: lo de abajo sobre tiers y módulos es historia.
   - Árbol del Combatiente (aprobado en imagen): un solo marco (+10 % de daño, +2 armadura) y 12 pasivas que se pueden tener todas. Daño: Fuerza, Puños Hidráulicos, Racha, Perforación. Resistencia: Blindaje, Placas, Vitalidad, Recuperación. Velocidad: Piernas, Pistones, Firmeza, Adrenalina. Columnas pagadas con hierro/cobre, inercita, Nether y End. Batería y bolsillos, aparte.
   - Al completar una fila, **una** activa (V): **Furia**, **Inamovible** o **Meteoro** (sustituye a la Embestida, que es su pieza). Cuesta un Procesador del Núcleo; cambiarla después, 2 servos y 2 placas.
-  - El **arco** pasa del Combatiente al **Explorador**.
+  - El **arco** pasa del Combatiente al Explorador (ahora **Pionero**).
   - **Tirador (usuario, 2027-01-01, "ahora haz la del tirador"):** mismo sistema. Marco: recarga, retroceso y dispersión −10 %. Daño: Calibrado, Computadora de Tiro, Tiro a la Cabeza, Munición Perforante. Recarga: Manos Rápidas, Recarga en Carrera, Recargador Automático, Ahorro. Control: Estabilidad, Brazos Estabilizadores, Arnés, Gatillo Rápido. Activas: **Fuego a Discreción**, **Marcado** o **Salva de Micromisiles**. Las armas de tier 4 y 5 siempre gastan munición. El contenido del árbol lo eligió Claude.
   - El usuario aprueba el sistema y la interfaz; los cambios futuros serán de habilidades o de aspecto.
+  - **Pionero (usuario, 2027-01-01: "quiero que se unifique el explorador y el ingeniero"):** una sola clase con lo de las dos; quedan tres. El nombre y el contenido los eligió Claude. Trabajo: Picado, Servos, Brazo Magnético, Prospección. Movimiento: Zancada, Garras, Aislamiento, Amortiguadores. Supervivencia: Arquería, Soldador, Dinamo, Eficiencia. Activas: **Túnel**, **Escáner de Terreno** o **Campo de Sigilo** (ya no usa la tecla B).
   - El Taller mide **dos bloques y medio** (usuario).
   - **Armas:** hasta el tier 3, todos usan todas; las de **tier 4 y 5 no funcionan sin el exoesqueleto de su clase puesto** (en creativo, sí). Las actuales son todas del Tirador. Las únicas (Garra de la Draga) no piden nada.
   - El usuario ve a los luchadores flojos de armas (no tenían ninguna de tier 3 ni 4): el siguiente paso son sus armas cuerpo a cuerpo, una a una.

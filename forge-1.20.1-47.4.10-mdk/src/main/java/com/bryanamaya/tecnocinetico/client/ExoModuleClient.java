@@ -93,11 +93,6 @@ public final class ExoModuleClient {
                 ModNetwork.CHANNEL.sendToServer(new ModNetwork.ExoAbilityPacket(0));
             }
         }
-        while (ModKeyBindings.EXO_STEALTH.consumeClick()) {
-            if (p != null && mc.screen == null) {
-                ModNetwork.CHANNEL.sendToServer(new ModNetwork.ExoAbilityPacket(1));
-            }
-        }
         if (p == null) {
             return;
         }

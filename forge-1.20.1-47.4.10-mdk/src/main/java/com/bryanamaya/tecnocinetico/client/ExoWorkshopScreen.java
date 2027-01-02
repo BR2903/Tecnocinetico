@@ -63,8 +63,7 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
         g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         ItemStack frame = menu.frame();
         if (!ExoTree.usesTree(frame)) {
-            Component text = Component.translatable(frame.getItem() instanceof ExoFrameItem ? "gui.tecnocinetico.exo_workshop.other_class"
-                    : "gui.tecnocinetico.exo_workshop.no_frame");
+            Component text = Component.translatable("gui.tecnocinetico.exo_workshop.no_frame");
             int y = topPos + 58;
             for (FormattedCharSequence line : font.split(text, 146)) {
                 g.drawString(font, line, leftPos + NODE_X, y, 0xC8CCD2, false);
@@ -116,7 +115,11 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
         if (!ExoTree.usesTree(frame)) {
             return;
         }
-        String[] rows = ExoFrameItem.classOf(frame) == ExoClass.SHOOTER ? new String[]{"damage", "reload", "control"} : new String[]{"damage", "resistance", "speed"};
+        String[] rows = switch (ExoFrameItem.classOf(frame)) {
+            case SHOOTER -> new String[]{"damage", "reload", "control"};
+            case PIONEER -> new String[]{"work", "movement", "survival"};
+            default -> new String[]{"damage", "resistance", "speed"};
+        };
         for (int r = 0; r < ExoTree.ROWS; r++) {
             g.drawString(font, Component.translatable("gui.tecnocinetico.exo_workshop." + rows[r]), NODE_X, ROW_Y + r * STEP_Y - 10, ROW_COLOR[r] & 0xFFFFFF, false);
         }

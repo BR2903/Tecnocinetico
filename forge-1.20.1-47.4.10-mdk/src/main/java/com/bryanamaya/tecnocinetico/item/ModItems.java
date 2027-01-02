@@ -327,15 +327,15 @@ public class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.SENTRY_TURRET, 0x26282E, 0xD6A828, new Item.Properties()));
     // Exoesqueleto: marco (batería común FE, abre bolsillos y puertos) y módulos de mejora
     public static final RegistryObject<Item> EXO_FRAME_MK1 = ITEMS.register("exo_frame_mk1",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, new Item.Properties()));   // Ingeniero (id antiguo)
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties()));   // Ingeniero (id antiguo)
     public static final RegistryObject<Item> EXO_FRAME_SHOOTER_MK1 = ITEMS.register("exo_frame_shooter_mk1",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.SHOOTER, new Item.Properties()));
     public static final RegistryObject<Item> EXO_FRAME_EXPLORER_MK1 = ITEMS.register("exo_frame_explorer_mk1",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties()));
     public static final RegistryObject<Item> EXO_FRAME_MELEE_MK1 = ITEMS.register("exo_frame_melee_mk1",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(1, 20_000, com.bryanamaya.tecnocinetico.gear.ExoClass.MELEE, new Item.Properties()));
     public static final RegistryObject<Item> POWER_SERVOS = ITEMS.register("power_servos",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER,
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER,
                     "tooltip.tecnocinetico.power_servos", new Item.Properties()));
     // Marcos Mk II y Mk III de cada clase
     public static final RegistryObject<Item> EXO_FRAME_SHOOTER_MK2 = ITEMS.register("exo_frame_shooter_mk2",
@@ -347,13 +347,13 @@ public class ModItems {
     public static final RegistryObject<Item> EXO_FRAME_MELEE_MK3 = ITEMS.register("exo_frame_melee_mk3",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(3, 80_000, com.bryanamaya.tecnocinetico.gear.ExoClass.MELEE, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> EXO_FRAME_EXPLORER_MK2 = ITEMS.register("exo_frame_explorer_mk2",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(2, 40_000, com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(2, 40_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> EXO_FRAME_EXPLORER_MK3 = ITEMS.register("exo_frame_explorer_mk3",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(3, 80_000, com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, new Item.Properties().rarity(Rarity.RARE)));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(3, 80_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> EXO_FRAME_ENGINEER_MK2 = ITEMS.register("exo_frame_engineer_mk2",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(2, 40_000, com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(2, 40_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> EXO_FRAME_ENGINEER_MK3 = ITEMS.register("exo_frame_engineer_mk3",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(3, 80_000, com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, new Item.Properties().rarity(Rarity.RARE)));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoFrameItem(3, 80_000, com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, new Item.Properties().rarity(Rarity.RARE)));
     // Módulos de clase (puertos de clase del exoesqueleto)
     public static final RegistryObject<Item> STABILIZER_ARMS = ITEMS.register("exo_stabilizer_arms",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.SHOOTER, "tooltip.tecnocinetico.exo_stabilizer_arms", new Item.Properties()));
@@ -372,19 +372,19 @@ public class ModItems {
     public static final RegistryObject<Item> ADRENALINE = ITEMS.register("exo_adrenaline",
             () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.MELEE, "tooltip.tecnocinetico.exo_adrenaline", new Item.Properties()));
     public static final RegistryObject<Item> CLIMBING_CLAWS = ITEMS.register("exo_climbing_claws",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, "tooltip.tecnocinetico.exo_climbing_claws", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_climbing_claws", new Item.Properties()));
     public static final RegistryObject<Item> TERRAIN_SCANNER = ITEMS.register("exo_terrain_scanner",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, "tooltip.tecnocinetico.exo_terrain_scanner", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_terrain_scanner", new Item.Properties()));
     public static final RegistryObject<Item> SHOCK_ABSORBERS = ITEMS.register("exo_shock_absorbers",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, "tooltip.tecnocinetico.exo_shock_absorbers", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_shock_absorbers", new Item.Properties()));
     public static final RegistryObject<Item> STEALTH_FIELD = ITEMS.register("exo_stealth_field",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.EXPLORER, "tooltip.tecnocinetico.exo_stealth_field", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_stealth_field", new Item.Properties()));
     public static final RegistryObject<Item> MAGNETIC_ARM = ITEMS.register("exo_magnetic_arm",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, "tooltip.tecnocinetico.exo_magnetic_arm", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_magnetic_arm", new Item.Properties()));
     public static final RegistryObject<Item> KINETIC_DYNAMO = ITEMS.register("exo_kinetic_dynamo",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, "tooltip.tecnocinetico.exo_kinetic_dynamo", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_kinetic_dynamo", new Item.Properties()));
     public static final RegistryObject<Item> FIELD_WELDER = ITEMS.register("exo_field_welder",
-            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.ENGINEER, "tooltip.tecnocinetico.exo_field_welder", new Item.Properties()));
+            () -> new com.bryanamaya.tecnocinetico.gear.ExoModuleItem(com.bryanamaya.tecnocinetico.gear.ExoClass.PIONEER, "tooltip.tecnocinetico.exo_field_welder", new Item.Properties()));
     // Gadget de muñeca: ver la vida de los enemigos
     public static final RegistryObject<Item> BIO_SCANNER = ITEMS.register("bio_scanner",
             () -> new com.bryanamaya.tecnocinetico.gear.GadgetItem(com.bryanamaya.tecnocinetico.gear.TacticalGear.WRIST, 2400,
