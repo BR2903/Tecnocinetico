@@ -2,7 +2,7 @@
   "parent": "tecnocinetico:guide/tier2_armor",
   "display": {
     "icon": {
-      "item": "tecnocinetico:exo_frame_shooter_mk2"
+      "item": "tecnocinetico:exo_frame_explorer_mk2"
     },
     "title": {
       "translate": "advancements.tecnocinetico.guide.exo_mk2.title"
@@ -21,25 +21,13 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:exo_frame_shooter_mk2"
-            ]
-          }
-        ]
-      }
-    },
-    "has_1": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
               "tecnocinetico:exo_frame_explorer_mk2"
             ]
           }
         ]
       }
     },
-    "has_2": {
+    "has_1": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -55,8 +43,7 @@
   "requirements": [
     [
       "has_0",
-      "has_1",
-      "has_2"
+      "has_1"
     ]
   ]
 }

@@ -56,11 +56,11 @@ public final class ExoMeleeEvents {
     public static final float BASE_DAMAGE = .10F, STRENGTH = .10F, STREAK_STEP = .05F, FURY_DAMAGE = .40F;
     public static final float PIERCE = .25F, LEECH = .10F, FURY_LEECH = .15F, MAX_HEAL = 4.0F;
     public static final int STREAK_MAX = 5, STREAK_TICKS = 80;
-    public static final int FURY_TICKS = 200, FURY_FE = 600, FURY_COOLDOWN = 1200;
-    public static final int UNSTOPPABLE_TICKS = 160, UNSTOPPABLE_FE = 600, UNSTOPPABLE_COOLDOWN = 1200;
+    public static final int FURY_TICKS = 200, FURY_FE = 600;
+    public static final int UNSTOPPABLE_TICKS = 160, UNSTOPPABLE_FE = 600;
     public static final float UNSTOPPABLE_CUT = .80F, WAVE_BASE = 8.0F, WAVE_SHARE = .5F, WAVE_MAX = 40.0F;
     public static final double WAVE_RADIUS = 5.0;
-    public static final int METEOR_FE = 400, METEOR_COOLDOWN = 400, METEOR_TIMEOUT = 100;
+    public static final int METEOR_FE = 400, METEOR_TIMEOUT = 100;
     public static final double METEOR_RANGE = 20.0, METEOR_RADIUS = 6.0;
     public static final float METEOR_DAMAGE = 30.0F;
 
@@ -74,7 +74,7 @@ public final class ExoMeleeEvents {
     }
 
     private static boolean running(Player p, TacticalGear g, ExoTree.Active a) {
-        return p.level().getGameTime() < g.abilityUntil && ExoTree.active(g.get(TacticalGear.FRAME)) == a && ExoClass.MELEE.tier(p) > 0;
+        return p.level().getGameTime() < g.abilityUntil && g.abilityKind == a && ExoTree.active(g.get(TacticalGear.FRAME)) == a && ExoClass.MELEE.tier(p) > 0;
     }
 
     public static boolean fury(Player p) {
@@ -118,9 +118,16 @@ public final class ExoMeleeEvents {
     /** Perforación: compensa la parte de la armadura que el golpe ignora. Al final, con el daño ya decidido. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPierce(LivingHurtEvent event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer p && event.getEntity() != p && isMelee(event.getSource(), p)
+                && ExoTree.has(p, ExoTree.Node.PIERCE)) {
+            pierce(event);
+        }
+    }
+
+    /** El golpe ignora {@link #PIERCE} de la armadura del objetivo. */
+    static void pierce(LivingHurtEvent event) {
         LivingEntity t = event.getEntity();
-        if (event.getSource().getEntity() instanceof ServerPlayer p && t != p && isMelee(event.getSource(), p) && t.getArmorValue() > 0
-                && !event.getSource().is(DamageTypeTags.BYPASSES_ARMOR) && ExoTree.has(p, ExoTree.Node.PIERCE)) {
+        if (t.getArmorValue() > 0 && !event.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) {
             float tough = (float) t.getAttributeValue(Attributes.ARMOR_TOUGHNESS), d = event.getAmount();
             float full = CombatRules.getDamageAfterAbsorb(d, t.getArmorValue(), tough);
             if (full > 0) {
@@ -196,17 +203,18 @@ public final class ExoMeleeEvents {
             p.displayClientMessage(Component.translatable("message.tecnocinetico.exo_low_battery", fe).withStyle(ChatFormatting.RED), true);
             return false;
         }
+        g.abilityKind = a;
         ServerLevel level = p.serverLevel();
         switch (a) {
             case FURY -> {
                 g.abilityUntil = now + FURY_TICKS;
-                g.abilityReadyAt = g.abilityUntil + FURY_COOLDOWN;
+                g.abilityReadyAt = g.abilityUntil + a.cooldown;
                 level.sendParticles(ParticleTypes.LAVA, p.getX(), p.getY() + 1, p.getZ(), 14, .3, .5, .3, 0);
                 level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, .8F, 1.3F);
             }
             case UNSTOPPABLE -> {
                 g.abilityUntil = now + UNSTOPPABLE_TICKS;
-                g.abilityReadyAt = g.abilityUntil + UNSTOPPABLE_COOLDOWN;
+                g.abilityReadyAt = g.abilityUntil + a.cooldown;
                 g.absorbed = 0;
                 ParticleShapes.ring(level, STEEL_DUST, p.position().add(0, .2, 0), 1.2, 24);
                 level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 1.2F, .5F);
@@ -214,7 +222,7 @@ public final class ExoMeleeEvents {
             }
             default -> {
                 g.meteorTicks = 0;
-                g.abilityReadyAt = now + METEOR_COOLDOWN;
+                g.abilityReadyAt = now + a.cooldown;
                 p.setDeltaMovement(leap);
                 p.hurtMarked = true;                                                // el salto lo mueve el cliente del jugador
                 level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX(), p.getY() + .1, p.getZ(), 12, .4, .05, .4, .03);
@@ -230,9 +238,9 @@ public final class ExoMeleeEvents {
     /** Cada tick, desde {@link ExoModuleEvents}. */
     public static void tick(ServerPlayer p, TacticalGear g) {
         long now = p.level().getGameTime();
-        if (g.abilityUntil > 0) {
-            ExoTree.Active a = ExoTree.active(g.get(TacticalGear.FRAME));
-            boolean powered = ExoClass.MELEE.tier(p) > 0 && p.isAlive();
+        if (g.abilityUntil > 0 && g.abilityKind.exoClass() == ExoClass.MELEE) {
+            ExoTree.Active a = g.abilityKind;
+            boolean powered = ExoTree.active(g.get(TacticalGear.FRAME)) == a && ExoClass.MELEE.tier(p) > 0 && p.isAlive();
             if (!powered || now >= g.abilityUntil) {                                 // sin batería, con EMP o sin marco se corta sin onda
                 g.abilityUntil = 0;
                 if (powered && a == ExoTree.Active.UNSTOPPABLE) {
@@ -365,7 +373,7 @@ public final class ExoMeleeEvents {
     }
 
     /** Solo enemigos: ni jugadores, ni mascotas, ni máquinas controladas, ni animales tranquilos. */
-    private static boolean foe(Player p, LivingEntity t) {
+    static boolean foe(Player p, LivingEntity t) {
         return t != p && t.isAlive() && (t instanceof Enemy || t instanceof PracticeDummyEntity || t instanceof Mob m && m.getTarget() instanceof Player)
                 && !NetworkHack.hacked(t) && !(t instanceof TamableAnimal a && a.isTame()) && !t.hasPassenger(e -> e instanceof Player);
     }

@@ -65,7 +65,7 @@ public final class ExoClassEvents {
 
         set(p, Attributes.ARMOR, ARMOR, "Exoesqueleto", worn == null ? 0 : worn.armor(frame), AttributeModifier.Operation.ADDITION);
         set(p, Attributes.MAX_HEALTH, HEALTH, "Exoesqueleto", worn == null ? 0 : worn.health(frame), AttributeModifier.Operation.ADDITION);
-        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", ExoClass.SPEED[shooter] + ExoClass.RUN[explorer]
+        set(p, Attributes.MOVEMENT_SPEED, SPEED, "Exoesqueleto", (shooter > 0 ? ExoClass.speed(frame) : 0) + ExoClass.RUN[explorer]
                 + (ExoTree.has(p, ExoTree.Node.LEGS) ? .10 : 0), AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, ForgeMod.SWIM_SPEED.get(), SWIM, "Exoesqueleto", ExoClass.SWIM[explorer], AttributeModifier.Operation.MULTIPLY_BASE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, "Exoesqueleto", ExoMeleeEvents.unstoppable(p) ? 1 : ExoTree.has(p, ExoTree.Node.FOOTING) ? .8 : 0,

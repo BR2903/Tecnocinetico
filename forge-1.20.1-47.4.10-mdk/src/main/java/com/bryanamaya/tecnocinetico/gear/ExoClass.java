@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
  * con el tier del marco (Mk I/II/III). Los bonos de rendimiento necesitan batería en el marco y gastan unos pocos FE
  * por uso; la protección (armadura) se mantiene aunque la batería esté vacía. El Pulso EMP apaga los bonos.
  * <ul>
- *   <li>{@link #SHOOTER Tirador}: recarga, retroceso y dispersión menores, las armas pesadas frenan menos, algo más de
- *       velocidad y armadura ligera.</li>
+ *   <li>{@link #SHOOTER Tirador}: recarga, retroceso y dispersión menores, las armas pesadas frenan menos y algo más de
+ *       velocidad. Como el Combatiente, no tiene tiers sino un árbol de mejoras ({@link ExoTree}).</li>
  *   <li>{@link #MELEE Combatiente}: cuerpo a cuerpo. No tiene tiers: un solo marco con un árbol de mejoras ({@link ExoTree}).</li>
  *   <li>{@link #ENGINEER Ingeniero}: pica, tala y cava más rápido, más alcance para construir y los gadgets y módulos
  *       gastan menos batería.</li>
@@ -22,11 +22,6 @@ public enum ExoClass {
     SHOOTER("shooter"), MELEE("melee"), ENGINEER("engineer"), EXPLORER("explorer");
 
     // por tier del marco (índice 0 sin usar)
-    public static final float[] RELOAD = {0, .10F, .20F, .30F};          // recarga más rápida (Tirador)
-    public static final float[] RECOIL = {0, .10F, .20F, .30F};          // menos retroceso (Tirador)
-    public static final float[] SPREAD = {0, .10F, .20F, .30F};          // menos dispersión (Tirador)
-    public static final float[] HEAVY = {0, .25F, .45F, .65F};           // las armas pesadas frenan menos (Tirador)
-    public static final float[] SPEED = {0, .05F, .075F, .10F};          // velocidad (Tirador)
     public static final float[] BOW = {0, .10F, .20F, .30F};             // daño de flechas (Explorador; además tensa antes)
     public static final float[] MINING = {0, .15F, .30F, .45F};          // picar/talar/cavar (Ingeniero)
     public static final float[] REACH = {0, .5F, 1F, 1.5F};             // alcance de bloques (Ingeniero)
@@ -36,6 +31,9 @@ public enum ExoClass {
     public static final float[] JUMP = {0, .06F, .10F, .14F};            // impulso extra al saltar (Explorador; ~+1/2 bloque en Mk III)
     public static final float[] RUN = {0, .10F, .15F, .20F};             // velocidad (Explorador)
     public static final float[] SWIM = {0, .15F, .30F, .45F};            // nado (Explorador)
+
+    /** Armadura de un marco con árbol recién hecho. */
+    private static final int TREE_ARMOR = 2;
 
     /** FE por recarga (Tirador), por golpe o flecha (Combatiente) y por bloque (Ingeniero). */
     public static final int USE_FE = 3;
@@ -52,9 +50,15 @@ public enum ExoClass {
         return id;
     }
 
+    /** ¿Esta clase va por árbol de mejoras ({@link ExoTree}) en lugar de Mk I/II/III y módulos? */
+    public boolean tree() {
+        return this == MELEE || this == SHOOTER;
+    }
+
     /** Armadura extra del marco (no necesita batería). */
     public int armor(ItemStack frame) {
-        return !(frame.getItem() instanceof ExoFrameItem f) ? 0 : this == MELEE ? ExoTree.owns(frame, ExoTree.Node.ARMOR) ? 6 : 2 : f.tier();
+        return !(frame.getItem() instanceof ExoFrameItem f) ? 0 : !tree() ? f.tier()
+                : TREE_ARMOR + (ExoTree.owns(frame, ExoTree.Node.ARMOR) ? 4 : ExoTree.owns(frame, ExoTree.Node.HARNESS) ? 2 : 0);
     }
 
     /** Vida extra (Combatiente con Vitalidad). */
@@ -91,26 +95,55 @@ public enum ExoClass {
         }
     }
 
+    // ------------------------------------------------------------------ Tirador: lo que da su marco según las mejoras
+
+    private static float with(ItemStack frame, float base, ExoTree.Node n, float extra) {
+        return base + (ExoTree.owns(frame, n) ? extra : 0);
+    }
+
+    /** Recarga más rápida. */
+    public static float reload(ItemStack frame) {
+        return with(frame, .10F, ExoTree.Node.QUICK_HANDS, .20F);
+    }
+
+    /** Menos retroceso y menos dispersión. */
+    public static float steady(ItemStack frame) {
+        return with(frame, .10F, ExoTree.Node.STABILITY, .20F);
+    }
+
+    /** Las armas pesadas frenan menos. */
+    public static float heavy(ItemStack frame) {
+        return with(frame, .25F, ExoTree.Node.HARNESS, .40F);
+    }
+
+    /** Velocidad al andar. */
+    public static float speed(ItemStack frame) {
+        return with(frame, .05F, ExoTree.Node.HARNESS, .05F);
+    }
+
     // ------------------------------------------------------------------ multiplicadores para las armas
+
+    private static float less(Player p, java.util.function.Function<ItemStack, Float> bonus) {
+        return SHOOTER.tier(p) > 0 ? 1.0F - bonus.apply(frame(p)) : 1.0F;
+    }
 
     /** Multiplicador de los ticks de recarga (Tirador). */
     public static float reloadFactor(Player p) {
-        return 1.0F - RELOAD[SHOOTER.tier(p)];
+        return less(p, ExoClass::reload);
     }
 
     /** Multiplicador del retroceso (Tirador). Lo usa el cliente. */
     public static float recoilFactor(Player p) {
-        return (1.0F - RECOIL[SHOOTER.tier(p)])
-                * (TacticalGear.hasModule(p, com.bryanamaya.tecnocinetico.item.ModItems.STABILIZER_ARMS) ? 0.7F : 1.0F);   // Brazos Estabilizadores
+        return less(p, ExoClass::steady) * (ExoTree.has(p, ExoTree.Node.STABILIZERS) ? 0.7F : 1.0F);
     }
 
     /** Multiplicador de la dispersión (Tirador). */
     public static float spreadFactor(Player p) {
-        return 1.0F - SPREAD[SHOOTER.tier(p)];
+        return less(p, ExoClass::steady);
     }
 
     /** Multiplicador del freno de las armas pesadas (Tirador). */
     public static float heavyFactor(Player p) {
-        return 1.0F - HEAVY[SHOOTER.tier(p)];
+        return less(p, ExoClass::heavy);
     }
 }

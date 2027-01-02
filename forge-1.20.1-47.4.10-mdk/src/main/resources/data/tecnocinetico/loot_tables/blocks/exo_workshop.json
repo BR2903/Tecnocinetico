@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tecnocinetico:exo_workshop"
+          "name": "tecnocinetico:exo_workshop",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "tecnocinetico:exo_workshop",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

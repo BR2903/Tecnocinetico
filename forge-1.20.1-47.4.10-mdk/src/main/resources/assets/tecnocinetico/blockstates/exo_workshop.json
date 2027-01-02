@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=north": {
+  "facing=north,half=lower": {
    "model": "tecnocinetico:block/exo_workshop"
   },
-  "facing=east": {
+  "facing=north,half=upper": {
+   "model": "tecnocinetico:block/exo_workshop_top"
+  },
+  "facing=east,half=lower": {
    "model": "tecnocinetico:block/exo_workshop",
    "y": 90
   },
-  "facing=south": {
+  "facing=east,half=upper": {
+   "model": "tecnocinetico:block/exo_workshop_top",
+   "y": 90
+  },
+  "facing=south,half=lower": {
    "model": "tecnocinetico:block/exo_workshop",
    "y": 180
   },
-  "facing=west": {
+  "facing=south,half=upper": {
+   "model": "tecnocinetico:block/exo_workshop_top",
+   "y": 180
+  },
+  "facing=west,half=lower": {
    "model": "tecnocinetico:block/exo_workshop",
+   "y": 270
+  },
+  "facing=west,half=upper": {
+   "model": "tecnocinetico:block/exo_workshop_top",
    "y": 270
   }
  }

@@ -1782,3 +1782,11 @@ Revisado punto por punto contra el código actual; arreglado lo que era real:
 - El arco (daño y tensado) pasa al **Explorador**.
 - Las armas de **tier 4 y 5** piden llevar puesto un exoesqueleto de su clase (`WeaponTiers.required`); ahora todas son del Tirador. En creativo no.
 - Generador `tools/exo_workshop_gen.py`; pruebas nuevas en `ExoTreeGameTests`.
+
+## 2027-01-01 — Claude — Árbol del Tirador y Taller de dos bloques y medio
+- `ExoTree` sirve ahora para varias clases (`ExoClass.tree()`): cada `Node` y `Active` sabe su clase, y el marco guarda los mismos 12 bits. Los botones se traducen con `node(frame, botón)` y `activeOf(frame, botón)`.
+- **Tirador** (`gear/ExoShooterEvents`): 12 pasivas y tres activas (Fuego a Discreción, Marcado, Salva de Micromisiles). Los micromisiles no son entidades: se mueven en el tick del jugador y no rompen bloques.
+- Los Mk II y III de Tirador se convierten solos (primera columna; tres primeras), sus módulos pasan a mejoras y se quitan sus recetas. Con esas tres columnas, recarga, retroceso, dispersión, freno y velocidad quedan como en el Mk III.
+- `TacticalGear.abilityKind`: cambiar de marco o de habilidad a medias corta la activa.
+- **Taller**: dos mitades (`half`), la de arriba de 24 píxeles; pide tres huecos libres. Un taller ya colocado de la versión anterior se completa al usarlo.
+- Pruebas nuevas: pasivas y activas del Tirador y bloque de dos mitades.

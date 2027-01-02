@@ -1,6 +1,7 @@
 package com.bryanamaya.tecnocinetico.client;
 
 import com.bryanamaya.tecnocinetico.Tecnocinetico;
+import com.bryanamaya.tecnocinetico.gear.ExoClass;
 import com.bryanamaya.tecnocinetico.gear.ExoFrameItem;
 import com.bryanamaya.tecnocinetico.gear.ExoTree;
 import com.bryanamaya.tecnocinetico.menu.ExoWorkshopMenu;
@@ -83,10 +84,10 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
             g.fill(66, y - 1, NODE_X, y + 1, ROW_COLOR[r]);
             for (int c = 0; c < ExoTree.COLUMNS; c++) {
                 int from = NODE_X + c * STEP_X + B;
-                boolean on = ExoTree.owns(frame, ExoTree.Node.values()[r * ExoTree.COLUMNS + c]);
+                boolean on = ExoTree.owns(frame, ExoTree.node(frame, r * ExoTree.COLUMNS + c));
                 g.fill(from, y - 1, c == ExoTree.COLUMNS - 1 ? 199 : from + STEP_X - B, y + 1, on ? ROW_COLOR[r] : DARK_LINE);
             }
-            g.fill(199, y - 1, ACTIVE_X, y + 1, ExoTree.active(frame).ordinal() == r + 1 ? ACTIVE_COLOR : DARK_LINE);
+            g.fill(199, y - 1, ACTIVE_X, y + 1, ExoTree.active(frame) == ExoTree.activeOf(frame, ExoTree.ACTIVE_BUTTON + r) ? ACTIVE_COLOR : DARK_LINE);
         }
         int over = hovered(mouseX, mouseY);
         for (int i = 0; i < ExoTree.BUTTONS; i++) {
@@ -97,7 +98,7 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
             g.fill(x, y, x + B, y + B, 0xFF101114);
             g.fill(x + 1, y + 1, x + B - 1, y + B - 1, over == i ? 0xFFFFFFFF : edge);
             g.fill(x + 2, y + 2, x + B - 2, y + B - 2, st == ExoTree.State.OWNED ? 0xFF3A3128 : 0xFF24262B);
-            g.blit(ExoAbilityHud.icon(ExoTree.id(i)), x + 3, y + 3, 0, 0, 16, 16, 16, 16);
+            g.blit(ExoAbilityHud.icon(ExoTree.id(frame, i)), x + 3, y + 3, 0, 0, 16, 16, 16, 16);
             if (st == ExoTree.State.LOCKED) {
                 g.fill(x + 2, y + 2, x + B - 2, y + B - 2, 0xA024262B);
             } else if (st == ExoTree.State.AVAILABLE && !pay) {
@@ -115,7 +116,7 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
         if (!ExoTree.usesTree(frame)) {
             return;
         }
-        String[] rows = {"damage", "resistance", "speed"};
+        String[] rows = ExoFrameItem.classOf(frame) == ExoClass.SHOOTER ? new String[]{"damage", "reload", "control"} : new String[]{"damage", "resistance", "speed"};
         for (int r = 0; r < ExoTree.ROWS; r++) {
             g.drawString(font, Component.translatable("gui.tecnocinetico.exo_workshop." + rows[r]), NODE_X, ROW_Y + r * STEP_Y - 10, ROW_COLOR[r] & 0xFFFFFF, false);
         }
@@ -141,8 +142,8 @@ public class ExoWorkshopScreen extends AbstractContainerScreen<ExoWorkshopMenu> 
         ExoTree.State st = ExoTree.state(frame, i);
         List<Component> lines = new ArrayList<>();
         int rgb = color(i) & 0xFFFFFF;
-        lines.add(ExoTree.name(i).copy().withStyle(s -> s.withColor(rgb)));
-        lines.add(ExoTree.effect(i).copy().withStyle(ChatFormatting.GRAY));
+        lines.add(ExoTree.name(frame, i).copy().withStyle(s -> s.withColor(rgb)));
+        lines.add(ExoTree.effect(frame, i).copy().withStyle(ChatFormatting.GRAY));
         if (st == ExoTree.State.OWNED) {
             lines.add(Component.translatable(i == ExoTree.BATTERY_BUTTON || i == ExoTree.POCKETS_BUTTON ? "gui.tecnocinetico.exo_workshop.max"
                     : "gui.tecnocinetico.exo_workshop.owned").withStyle(ChatFormatting.GREEN));

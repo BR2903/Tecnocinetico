@@ -2,7 +2,7 @@
   "parent": "tecnocinetico:guide/elytra",
   "display": {
     "icon": {
-      "item": "tecnocinetico:exo_frame_shooter_mk3"
+      "item": "tecnocinetico:exo_frame_explorer_mk3"
     },
     "title": {
       "translate": "advancements.tecnocinetico.guide.exo_mk3.title"
@@ -21,25 +21,13 @@
         "items": [
           {
             "items": [
-              "tecnocinetico:exo_frame_shooter_mk3"
-            ]
-          }
-        ]
-      }
-    },
-    "has_1": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
               "tecnocinetico:exo_frame_explorer_mk3"
             ]
           }
         ]
       }
     },
-    "has_2": {
+    "has_1": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -55,8 +43,7 @@
   "requirements": [
     [
       "has_0",
-      "has_1",
-      "has_2"
+      "has_1"
     ]
   ]
 }

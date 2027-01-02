@@ -43,7 +43,8 @@ import java.util.List;
  * cada habilidad está en el {@link TacticalGear} del jugador (sin estado estático compartido).
  * <ul>
  *   <li>Tirador: Brazos Estabilizadores (retroceso y apuntado: {@link ExoClass#recoilFactor} y el cliente), Computadora
- *       de Tiro (cliente), Recargador Automático (aquí), Recarga en carrera (cliente: sin él no se corre recargando).</li>
+ *       de Tiro (cliente), Recargador Automático (aquí), Recarga en carrera (cliente: sin él no se corre recargando);
+ *       ya son mejoras de su árbol ({@link ExoTree}); lo demás, en {@link ExoShooterEvents}.</li>
  *   <li>Combatiente: Placas de Blindaje, Puños Hidráulicos y Adrenalina, que ya son mejoras de su árbol ({@link ExoTree});
  *       el resto de sus golpes y su habilidad activa, en {@link ExoMeleeEvents}.</li>
  *   <li>Explorador: Garras de Escalada, Escáner de Terreno (tecla), Amortiguadores, Campo de Sigilo (tecla).</li>
@@ -92,6 +93,7 @@ public final class ExoModuleEvents {
             returnForeignModules(sp, g);
         }
         ExoMeleeEvents.tick(sp, g);
+        ExoShooterEvents.tick(sp, g);
         BioScan.tick(sp);
         if (p.tickCount % 40 == 0 && !p.getAbilities().instabuild) {                     // Bioescáner: gasta su batería
             for (int slot : new int[]{TacticalGear.WRIST, TacticalGear.WRIST_RIGHT}) {
@@ -163,7 +165,7 @@ public final class ExoModuleEvents {
             g.items().setStackInSlot(TacticalGear.FRAME, ExoTree.convert(g.get(TacticalGear.FRAME)));
         }
         ExoClass cls = ExoFrameItem.classOf(g.get(TacticalGear.FRAME));
-        if (cls == ExoClass.MELEE) {                                                 // de antes del árbol: pasan a ser mejoras
+        if (cls != null && cls.tree()) {                                                 // de antes del árbol: pasan a ser mejoras
             for (int port : TacticalGear.CLASS_PORTS) {
                 ItemStack s = g.get(port);
                 if (!s.isEmpty()) {
@@ -293,7 +295,7 @@ public final class ExoModuleEvents {
 
     // ------------------------------------------------------------------ habilidades con tecla
 
-    /** Tecla de habilidad de clase (servidor): la activa del Combatiente o el Escáner de Terreno (Explorador). */
+    /** Tecla de habilidad de clase (servidor): la activa del árbol o el Escáner de Terreno (Explorador). */
     public static void ability(ServerPlayer p) {
         TacticalGear g = TacticalGear.of(p).orElse(null);
         if (g == null || p.isSpectator()) {
@@ -301,7 +303,11 @@ public final class ExoModuleEvents {
         }
         long now = p.level().getGameTime();
         if (ExoTree.usesTree(g.get(TacticalGear.FRAME))) {
-            ExoMeleeEvents.activate(p, g);
+            if (ExoFrameItem.classOf(g.get(TacticalGear.FRAME)) == ExoClass.SHOOTER) {
+                ExoShooterEvents.activate(p, g);
+            } else {
+                ExoMeleeEvents.activate(p, g);
+            }
             return;
         }
         if (g.hasModule(p, ModItems.TERRAIN_SCANNER.get())) {

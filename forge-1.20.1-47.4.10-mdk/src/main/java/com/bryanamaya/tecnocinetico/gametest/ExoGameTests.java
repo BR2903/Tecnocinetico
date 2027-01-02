@@ -122,7 +122,7 @@ public class ExoGameTests {
         var p = h.makeMockPlayer();
         TacticalGear g = TacticalGear.of(p).orElseThrow();
         var items = g.items();
-        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
+        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
         // lo que ven los demás: se avisa al ponerse el marco y al agotarse la batería, no con cada gasto
         ItemStack worn = items.getStackInSlot(TacticalGear.FRAME);
         h.assertTrue(g.takeWornChanged() && !g.takeWornChanged(), "Ponerse un marco debería avisar una sola vez a los demás");
@@ -130,22 +130,22 @@ public class ExoGameTests {
         h.assertTrue(!g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 1, "Gastar batería no debería avisar");
         ExoFrameItem.setEnergy(worn, 0);
         h.assertTrue(g.takeWornChanged() && ExoFrameItem.energy(ExoFrameItem.look(worn)) == 0, "Quedarse sin batería debería avisar");
-        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK1.get()).full());
+        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
         h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.POWER_SERVOS.get()), true).getCount() == 1,
-                "Un módulo de Ingeniero no debería entrar en un marco de Tirador");
-        h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.STABILIZER_ARMS.get()), false).isEmpty(),
-                "Un módulo de Tirador debería entrar en el primer puerto");
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.FIRE_COMPUTER.get()), true).getCount() == 1,
+                "Un módulo de Ingeniero no debería entrar en un marco de Explorador");
+        h.assertTrue(items.insertItem(TacticalGear.ARMS, new ItemStack(ModItems.CLIMBING_CLAWS.get()), false).isEmpty(),
+                "Un módulo de Explorador debería entrar en el primer puerto");
+        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.TERRAIN_SCANNER.get()), true).getCount() == 1,
                 "El segundo puerto debería estar cerrado con el Mk I");
-        h.assertTrue(g.hasModule(p, ModItems.STABILIZER_ARMS.get()) && ExoClass.recoilFactor(p) < 0.9F * 0.75F,
-                "Los Brazos Estabilizadores deberían bajar más el retroceso");
-        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK3.get()).full());
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.STABILIZER_ARMS.get()), true).getCount() == 1,
+        h.assertTrue(g.hasModule(p, ModItems.CLIMBING_CLAWS.get()),
+                "Un módulo en su puerto debería funcionar");
+        items.setStackInSlot(TacticalGear.FRAME, ((ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK3.get()).full());
+        h.assertTrue(items.insertItem(TacticalGear.CLASS_2, new ItemStack(ModItems.CLIMBING_CLAWS.get()), true).getCount() == 1,
                 "No se puede repetir un módulo");
-        h.assertTrue(items.insertItem(TacticalGear.CLASS_3, new ItemStack(ModItems.FIRE_COMPUTER.get()), false).isEmpty(),
+        h.assertTrue(items.insertItem(TacticalGear.CLASS_3, new ItemStack(ModItems.TERRAIN_SCANNER.get()), false).isEmpty(),
                 "El Mk III abre el tercer puerto");
         ExoFrameItem.setEnergy(g.get(TacticalGear.FRAME), 0);
-        h.assertFalse(g.hasModule(p, ModItems.FIRE_COMPUTER.get()), "Sin batería los módulos no funcionan");
+        h.assertFalse(g.hasModule(p, ModItems.TERRAIN_SCANNER.get()), "Sin batería los módulos no funcionan");
         h.assertTrue(g.charge(100) == 100 && g.energy() == 100, "La Dinamo debería poder cargar el marco");
         for (int port : TacticalGear.CLASS_PORTS) {
             items.setStackInSlot(port, ItemStack.EMPTY);

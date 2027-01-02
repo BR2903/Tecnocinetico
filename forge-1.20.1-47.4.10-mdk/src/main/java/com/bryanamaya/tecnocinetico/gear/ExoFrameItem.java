@@ -138,25 +138,18 @@ public class ExoFrameItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        boolean tree = exoClass == ExoClass.MELEE;
+        boolean tree = exoClass.tree();
         tooltip.add((tree ? Component.translatable("tooltip.tecnocinetico.exo_frame_tree") : Component.translatable("tooltip.tecnocinetico.exo_frame", tier))
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_class." + exoClass.id()).withStyle(ChatFormatting.GOLD));
         int t = tier;
         switch (exoClass) {
             case SHOOTER -> {
-                tooltip.add(bonus("shooter_1", pct(ExoClass.RELOAD[t]), pct(ExoClass.RECOIL[t]), pct(ExoClass.SPREAD[t])));
-                tooltip.add(bonus("shooter_2", pct(ExoClass.HEAVY[t]), pct(ExoClass.SPEED[t])));
+                tooltip.add(bonus("shooter_1", pct(ExoClass.reload(stack)), pct(ExoClass.steady(stack)), pct(ExoClass.steady(stack))));
+                tooltip.add(bonus("shooter_2", pct(ExoClass.heavy(stack)), pct(ExoClass.speed(stack))));
             }
             case MELEE -> {
                 tooltip.add(bonus("melee_1", pct(ExoMeleeEvents.BASE_DAMAGE)));
-                tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_count", ExoTree.count(stack), ExoTree.Node.values().length)
-                        .withStyle(ChatFormatting.GREEN));
-                ExoTree.Active a = ExoTree.active(stack);
-                if (a != ExoTree.Active.NONE) {
-                    tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_active", ExoTree.name(ExoTree.ACTIVE_BUTTON + a.ordinal() - 1),
-                            Component.keybind("key.tecnocinetico.exo_ability")).withStyle(ChatFormatting.GOLD));
-                }
             }
             case EXPLORER -> {
                 tooltip.add(bonus("explorer_1", pct(ExoClass.FALL[t]), pct(ExoClass.FIRE[t])));
@@ -166,6 +159,15 @@ public class ExoFrameItem extends Item {
             case ENGINEER -> {
                 tooltip.add(bonus("engineer_1", pct(ExoClass.MINING[t]), ExoClass.REACH[t]));
                 tooltip.add(bonus("engineer_2", pct(ExoClass.SAVING[t])));
+            }
+        }
+        if (tree) {
+            tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_count", ExoTree.count(stack), ExoTree.NODES_PER_CLASS)
+                    .withStyle(ChatFormatting.GREEN));
+            ExoTree.Active a = ExoTree.active(stack);
+            if (a != ExoTree.Active.NONE) {
+                tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_tree_active", Component.translatable("exo_tree.tecnocinetico." + a.id()),
+                        Component.keybind("key.tecnocinetico.exo_ability")).withStyle(ChatFormatting.GOLD));
             }
         }
         tooltip.add(Component.translatable("tooltip.tecnocinetico.exo_armor", exoClass.armor(stack), exoClass.health(stack) / 2)

@@ -255,15 +255,17 @@ public class KineticPistolItem extends Item {
         boolean guided = getGuided(pistol) > 0;                       // traen su circuito: no necesitan módulo
         fire(level, player, InteractionHand.MAIN_HAND, pistol, aiming, guided);
         if (!creative) {
-            if (getGuided(pistol) > 0) {
-                setGuided(pistol, getGuided(pistol) - 1);   // las guiadas van arriba del cargador
+            if (!com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.freeShot(player, item)) {
+                if (getGuided(pistol) > 0) {
+                    setGuided(pistol, getGuided(pistol) - 1);   // las guiadas van arriba del cargador
+                }
+                setAmmo(pistol, getAmmo(pistol) - 1);
             }
-            setAmmo(pistol, getAmmo(pistol) - 1);
             com.bryanamaya.tecnocinetico.item.weapon.WeaponWear.wear(pistol, player);   // nunca se rompe
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.PISTOL_FIRE.get(), SoundSource.PLAYERS, 1.0F, 0.95F + level.random.nextFloat() * 0.1F);
-        player.getCooldowns().addCooldown(item, SHOT_COOLDOWN);
+        player.getCooldowns().addCooldown(item, com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.cooldown(player, SHOT_COOLDOWN));
         player.awardStat(Stats.ITEM_USED.get(item));
     }
 

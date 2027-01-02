@@ -44,6 +44,7 @@ WEAPON_MODULES = """
 """.split()
 
 EXO_CLASSES = ("shooter", "melee", "explorer", "engineer")
+TREE_CLASSES = ("shooter", "melee")                      # estas se mejoran en el Taller, sin Mk II ni Mk III
 EXO_MODULES = [T + "power_servos"] + [T + "exo_" + x for x in """
     stabilizer_arms fire_computer auto_loader sprint_reload armor_plates charge_ram hydraulic_fists
     adrenaline climbing_claws terrain_scanner shock_absorbers stealth_field magnetic_arm kinetic_dynamo
@@ -205,10 +206,10 @@ STAGES = [
          dict(id="exo_workshop", icon=T + "exo_workshop", items=[T + "exo_workshop"], recipe=True,
               es=("A tu medida", "Construye el Taller de Exoesqueletos.",
                   "Mesa de trabajo: 2 pistones + transductor + acoplador + 5 hierro.",
-                  "Ahí se mejora el Marco de Combatiente (las demás clases, más adelante). Hay tres filas: daño, resistencia y velocidad. Cada mejora se paga con materiales y, al completar una fila, eliges una habilidad activa para la tecla V: Furia, Inamovible o Meteoro. Las armas de tier 4 y 5 piden llevar puesto el exoesqueleto de su clase."),
+                  "Necesita tres bloques libres de alto. Ahí se mejoran los marcos de Combatiente y de Tirador (las demás clases, más adelante), con tres filas cada uno. Cada mejora se paga con materiales y, al completar una fila, eliges una habilidad activa para la tecla V: Furia, Inamovible o Meteoro; o Fuego a Discreción, Marcado o Salva de Micromisiles. Las armas de tier 4 y 5 piden llevar puesto el exoesqueleto de su clase."),
               en=("Made to measure", "Build the Exoskeleton Workshop.",
                   "Crafting table: 2 pistons + transducer + coupler + 5 iron.",
-                  "It upgrades the Brawler Frame (the other classes will come later). There are three rows: damage, toughness and speed. Each upgrade is paid with materials and, once a row is complete, you choose one active ability for the V key: Fury, Immovable or Meteor. Tier 4 and 5 weapons require wearing their class's exoskeleton.")),
+                  "It needs three free blocks of height. It upgrades the Brawler and Marksman frames (the other classes will come later), with three rows each. Each upgrade is paid with materials and, once a row is complete, you choose one active ability for the V key: Fury, Immovable or Meteor; or Free Fire, Mark Targets or Micro-Missile Salvo. Tier 4 and 5 weapons require wearing their class's exoskeleton.")),
          dict(id="dash", icon=T + "dash_thruster", items=[T + "dash_thruster", T + "night_vision_visor"], recipe=True,
               es=("Gadgets", "Fabrica un Impulsor de Esquiva o un Visor Nocturno.",
                   "Impulsor: 2 cobre + transductor + 2 hierro + acoplador. Visor: 2 lonas o cueros + cristal + 2 vidrio tintado + transductor.",
@@ -246,10 +247,10 @@ STAGES = [
          dict(id="exo_module", icon=T + "exo_stabilizer_arms", items=EXO_MODULES, recipe=True,
               es=("Piezas a medida", "Fabrica un módulo de exoesqueleto.",
                   "Mesa de trabajo: un transductor y piezas de cada módulo (servos, pistones, cobre...). Mira la clase en su descripción.",
-                  "Van en los puertos de clase del marco (1 en Mk I, 2 en Mk II, 3 en Mk III) y solo funcionan en un marco de su clase. Algunos se activan con V (habilidad) o B (sigilo). Los del Combatiente son piezas para el Taller de Exoesqueletos."),
+                  "Van en los puertos de clase del marco (1 en Mk I, 2 en Mk II, 3 en Mk III) y solo funcionan en un marco de su clase. Algunos se activan con V (habilidad) o B (sigilo). Los del Combatiente y el Tirador son piezas para el Taller de Exoesqueletos."),
               en=("Custom parts", "Craft an exoskeleton module.",
                   "Crafting table: a transducer plus each module's parts (servos, pistons, copper...). Its description names the class.",
-                  "They go in the frame's class ports (1 on Mk I, 2 on Mk II, 3 on Mk III) and only work on a frame of their class. Some are triggered with V (ability) or B (stealth). The Brawler's are parts for the Exoskeleton Workshop.")),
+                  "They go in the frame's class ports (1 on Mk I, 2 on Mk II, 3 on Mk III) and only work on a frame of their class. Some are triggered with V (ability) or B (stealth). The Brawler's and Marksman's are parts for the Exoskeleton Workshop.")),
          dict(id="pistol", icon=T + "kinetic_pistol", items=[T + "kinetic_pistol"], recipe=True,
               es=("Ingeniero armado", "Fabrica la Pistola.",
                   "Mesa de trabajo: 2 Placas de Inercita + Cañón Reforzado + Mecanismo de Disparo + hierro.",
@@ -302,12 +303,12 @@ STAGES = [
               en=("Tier 2 armor", "Craft a piece of Inercita, Tactical, Shock or Combat Mk II armor.",
                   "Crafting table, with plates, ballistic fabric or servos from the Automatic Press.",
                   "Inercita: the toughest, but you run and jump less. Tactical: speed and less recoil. Shock: kinetic jump and blows. Mk II: balance.")),
-         dict(id="exo_mk2", icon=T + "exo_frame_shooter_mk2", items=[T + f"exo_frame_{c}_mk2" for c in EXO_CLASSES if c != "melee"], recipe=True,
+         dict(id="exo_mk2", icon=T + "exo_frame_explorer_mk2", items=[T + f"exo_frame_{c}_mk2" for c in EXO_CLASSES if c not in TREE_CLASSES], recipe=True,
               es=("Exoesqueleto Mk II", "Mejora tu marco a Mk II.",
-                  "Mesa de trabajo: tu Marco Mk I + 2 servos + 2 Placas de Inercita. El Combatiente no: se mejora en el Taller de Exoesqueletos.",
+                  "Mesa de trabajo: tu Marco Mk I + 2 servos + 2 Placas de Inercita. Solo el Explorador y el Ingeniero: los demás se mejoran en el Taller de Exoesqueletos.",
                   "Doble de batería (40 000 FE), mejores bonos, más bolsillos y un segundo puerto de clase."),
               en=("Exoskeleton Mk II", "Upgrade your frame to Mk II.",
-                  "Crafting table: your Mk I Frame + 2 servos + 2 Inercita Plates. Not the Brawler: it is upgraded at the Exoskeleton Workshop.",
+                  "Crafting table: your Mk I Frame + 2 servos + 2 Inercita Plates. Scout and Engineer only: the others are upgraded at the Exoskeleton Workshop.",
                   "Double battery (40,000 FE), better bonuses, more pockets and a second class port.")),
          dict(id="jetpack", icon=T + "jetpack", items=[T + "jetpack"], recipe=True,
               es=("Despegue", "Fabrica el Jetpack Cinético.",
@@ -587,7 +588,7 @@ STAGES = [
               en=("Powered flight", "Craft the Thruster Elytra.",
                   "Crafting table (all 9 slots): Elytra + Jetpack Mk III + Data Core + 4 nullite + 2 couplers.",
                   "Hold jump while gliding to thrust with gasoline. Repair them with nullite.")),
-         dict(id="exo_mk3", icon=T + "exo_frame_shooter_mk3", items=[T + f"exo_frame_{c}_mk3" for c in EXO_CLASSES if c != "melee"], recipe=True,
+         dict(id="exo_mk3", icon=T + "exo_frame_explorer_mk3", items=[T + f"exo_frame_{c}_mk3" for c in EXO_CLASSES if c not in TREE_CLASSES], recipe=True,
               es=("Exoesqueleto Mk III", "Mejora tu marco a Mk III.",
                   "Mesa de trabajo: tu Marco Mk II + 3 nulita + Procesador del Capataz.",
                   "80 000 FE de batería, los mejores bonos de clase y el tercer puerto de clase."),

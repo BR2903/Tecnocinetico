@@ -91,8 +91,13 @@ public class TacticalGear {
     private boolean dirty = true;
     /** Estado de las habilidades de los módulos de clase (no se guarda; cada jugador tiene el suyo). */
     public long scanCooldownUntil, adrenalineReadyAt;
-    /** Habilidad activa del Combatiente ({@link ExoMeleeEvents}): hasta cuándo dura, cuándo se puede repetir, daño guardado y vuelo del Meteoro (-1 = no). */
+    /** Habilidad activa ({@link ExoMeleeEvents}, {@link ExoShooterEvents}): hasta cuándo dura, cuándo se puede repetir, daño guardado y vuelo del Meteoro (-1 = no). */
     public long abilityUntil, abilityReadyAt;
+    /** La habilidad que está en marcha (cambiar de marco o de habilidad a medias la corta). */
+    public ExoTree.Active abilityKind = ExoTree.Active.NONE;
+    /** Tirador ({@link ExoShooterEvents}): enemigos del Marcado y misiles de la Salva en el aire o por salir. */
+    public final java.util.Set<java.util.UUID> marked = new java.util.HashSet<>();
+    public final List<ExoShooterEvents.Missile> missiles = new ArrayList<>();
     public float absorbed;
     public int meteorTicks = -1;
     /** Racha: golpes seguidos, cuándo caduca y el tick del último. */
@@ -163,8 +168,9 @@ public class TacticalGear {
         if (slot < FACE) {
             return slot - FOOD_START < foodPockets(pockets(h));
         }
-        if (isClassPort(slot) && ExoFrameItem.classOf(h.getStackInSlot(FRAME)) == ExoClass.MELEE) {
-            return false;                                                            // el Combatiente no usa módulos: tiene su árbol
+        ExoClass cls = ExoFrameItem.classOf(h.getStackInSlot(FRAME));
+        if (isClassPort(slot) && cls != null && cls.tree()) {
+            return false;                                                            // Combatiente y Tirador no usan módulos: tienen su árbol
         }
         if (slot == CLASS_2) {
             return tier >= 2;
@@ -349,7 +355,7 @@ public class TacticalGear {
         if (!(module instanceof ExoModuleItem m) || m.exoClass().tier(p) <= 0) {
             return false;
         }
-        if (m.exoClass() == ExoClass.MELEE) {                                        // sus módulos ahora son mejoras del árbol
+        if (m.exoClass().tree()) {                                        // sus módulos ahora son mejoras del árbol
             ExoTree.Node n = ExoTree.nodeOf(module);
             return n != null && ExoTree.owns(get(FRAME), n);
         }

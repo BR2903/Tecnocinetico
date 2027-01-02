@@ -37,13 +37,17 @@ public class ExoTreeGameTests {
         return ExoTree.ACTIVE_BUTTON + a.ordinal() - 1;
     }
 
-    private static ItemStack frame() {
-        return ((ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK1.get()).full();
+    private static ItemStack frame(boolean shooter) {
+        return ((ExoFrameItem) (shooter ? ModItems.EXO_FRAME_SHOOTER_MK1 : ModItems.EXO_FRAME_MELEE_MK1).get()).full();
     }
 
     private static TacticalGear wear(ServerPlayer p, ExoTree.Node... nodes) {
+        return wear(p, false, nodes);
+    }
+
+    private static TacticalGear wear(ServerPlayer p, boolean shooter, ExoTree.Node... nodes) {
         TacticalGear g = TacticalGear.of(p).orElseThrow();
-        ItemStack f = frame();
+        ItemStack f = frame(shooter);
         for (ExoTree.Node n : nodes) {
             ExoTree.grant(f, n);
         }
@@ -271,6 +275,173 @@ public class ExoTreeGameTests {
                 "Hasta el tier 3 no se pide exoesqueleto");
         p.getInventory().clearContent();
         p.discard();
+        h.succeed();
+    }
+
+    private static ItemStack gun(ServerPlayer p, net.minecraft.world.item.Item item, int ammo) {
+        ItemStack gun = new ItemStack(item);
+        gun.getOrCreateTag().putInt("Ammo", ammo);
+        p.getInventory().selected = 0;
+        p.getInventory().setItem(0, gun);
+        p.getCooldowns().removeCooldown(item);
+        return gun;
+    }
+
+    private static float shot(ServerPlayer p, LivingEntity t, float dmg) {
+        t.invulnerableTime = 0;
+        float before = t.getHealth();
+        t.hurt(com.bryanamaya.tecnocinetico.item.weapon.WeaponDamage.bullet(p.level(), p), dmg);
+        return before - t.getHealth();
+    }
+
+    private static void look(ServerPlayer p, Vec3 at) {
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+    }
+
+    @GameTest(template = "empty", batch = "arbol_6")
+    public static void shooterPassivesWork(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        floor(level, c);
+        var p = DredgerGameTests.player(h, c, "arbol6", 0, -1.1, -8);
+        Mob near = target(level, p.position().add(0, 0, 4), 0), far = target(level, p.position().add(3, 0, 16), 20);
+        look(p, near.position().add(0, .8, 0));
+        float bare = shot(p, far, 20);
+        wear(p, true);
+        h.assertTrue(near(shot(p, near, 10), 10) && ExoClassEventsSpeed(p), "El marco solo no suma daño");
+        wear(p, true, ExoTree.Node.CALIBER);
+        h.assertTrue(near(shot(p, near, 10), 11) && near(hit(p, near, 10), 10), "Calibrado: +10 % a disparos, no a golpes");
+        wear(p, true, ExoTree.Node.FIRE_COMPUTER);
+        h.assertTrue(near(shot(p, near, 10), 10) && shot(p, far, 20) > bare * 1.08F, "La Computadora solo suma de lejos");
+        wear(p, true, ExoTree.Node.HEADSHOT);
+        float body = shot(p, near, 10);
+        look(p, near.getEyePosition());
+        float head = shot(p, near, 10);
+        h.assertTrue(near(body, 10) && near(head, 13), "Tiro a la Cabeza: " + body + " / " + head);
+        wear(p, true, ExoTree.Node.ARMOR_PIERCING);
+        h.assertTrue(shot(p, far, 20) > bare * 1.15F, "Munición Perforante debería notarse");
+        // recarga, retroceso y freno: con todo, como el Mk III de antes
+        var x = com.bryanamaya.tecnocinetico.gear.ExoClass.SHOOTER;
+        wear(p, true, ExoTree.Node.QUICK_HANDS, ExoTree.Node.STABILITY, ExoTree.Node.HARNESS);
+        h.assertTrue(x.tier(p) == 1 && near(com.bryanamaya.tecnocinetico.gear.ExoClass.reloadFactor(p), .7) && near(com.bryanamaya.tecnocinetico.gear.ExoClass.recoilFactor(p), .7)
+                && near(com.bryanamaya.tecnocinetico.gear.ExoClass.spreadFactor(p), .7) && near(com.bryanamaya.tecnocinetico.gear.ExoClass.heavyFactor(p), .35)
+                && near(p.getAttributeValue(Attributes.ARMOR), 4), "Manos Rápidas, Estabilidad y Arnés");
+        // ahorro y gatillo con disparos de verdad
+        wear(p, true, ExoTree.Node.SAVER);
+        ItemStack gun = gun(p, ModItems.SEMI_RIFLE.get(), 1000);
+        LongGunItem item = (LongGunItem) gun.getItem();
+        for (int i = 0; i < 400; i++) {
+            p.getCooldowns().removeCooldown(item);
+            gun.setDamageValue(0);
+            item.tryFire(p, true);
+        }
+        int spent = 1000 - LongGunItem.getAmmo(gun);
+        h.assertTrue(spent > 270 && spent < 370, "El Ahorro debería gastar unas 320 de 400 balas: " + spent);
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.cooldown(p, 20) == 20, "Sin Gatillo Rápido no cambia la cadencia");
+        wear(p, true, ExoTree.Node.TRIGGER);
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.cooldown(p, 20) == 17, "Gatillo Rápido: 15 % antes");
+        // conversión del Mk III y de sus módulos
+        ItemStack old = ExoTree.convert(new ItemStack(ModItems.EXO_FRAME_SHOOTER_MK3.get()));
+        h.assertTrue(old.is(ModItems.EXO_FRAME_SHOOTER_MK1.get()) && ExoTree.count(old) == 9 && ExoTree.owns(old, ExoTree.Node.HARNESS)
+                && !ExoTree.owns(old, ExoTree.Node.STREAK) && !ExoTree.owns(old, ExoTree.Node.TRIGGER), "El Mk III de Tirador se convierte en su árbol");
+        h.assertTrue(ExoTree.nodeOf(ModItems.AUTO_LOADER.get()) == ExoTree.Node.AUTO_LOADER, "Sus módulos son mejoras");
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c, near, far);
+        h.succeed();
+    }
+
+    private static boolean ExoClassEventsSpeed(ServerPlayer p) {
+        return near(com.bryanamaya.tecnocinetico.gear.ExoClass.speed(TacticalGear.of(p).orElseThrow().get(TacticalGear.FRAME)), .05);
+    }
+
+    @GameTest(template = "empty", batch = "arbol_7")
+    public static void shooterActivesWork(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false);
+        floor(level, c);
+        var p = DredgerGameTests.player(h, c, "arbol7", 0, -1.1, -8);
+        var friend = DredgerGameTests.player(h, c, "arbol7b", 1, -1.1, 4);
+        TacticalGear g = wear(p, true);
+        setActive(g, 3);
+        look(p, p.getEyePosition().add(0, 0, 5));
+        int fe = g.energy();
+        h.assertTrue(!com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.activate(p, g) && fe - g.energy() <= 2 && g.abilityReadyAt == 0, "Sin enemigos la Salva no se gasta");
+        // Salva: un blanco delante, otro detrás de una pared de piedra y un compañero al lado
+        Mob a = target(level, p.position().add(0, 0, 12), 0), b = target(level, p.position().add(-4, 0, 9), 0), behind = target(level, p.position().add(0, 0, -5), 0);
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.activate(p, g) && g.missiles.size() == 8, "La Salva debería salir");
+        int n = 0;
+        while (!g.missiles.isEmpty() && n++ < 120) {
+            com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.tick(p, g);
+        }
+        float total = 2000 - a.getHealth() - b.getHealth();
+        h.assertTrue(near(total, 8 * 14) && behind.getHealth() == 1000 && friend.getHealth() == friend.getMaxHealth(),
+                "Los 8 micromisiles deberían dar: " + total + " en " + n + " ticks");
+        // Marcado: solo los marcados reciben más
+        g = wear(p, true);
+        setActive(g, 2);
+        look(p, a.position().add(0, .8, 0));
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.activate(p, g) && behind.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)
+                && !friend.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "Marca a los enemigos de alrededor, no al compañero");
+        Mob late = target(level, p.position().add(4, 0, 2), 0);
+        h.assertTrue(near(shot(p, a, 10), 14) && near(shot(p, late, 10), 10), "+40 % solo a los marcados");
+        ItemStack worn = g.get(TacticalGear.FRAME);
+        g.items().setStackInSlot(TacticalGear.FRAME, frame(true));
+        com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.tick(p, g);
+        h.assertTrue(g.abilityUntil == 0 && g.marked.isEmpty() && near(shot(p, a, 10), 10), "Cambiar de marco corta la habilidad");
+        // Fuego a Discreción
+        g = wear(p, true);
+        setActive(g, 1);
+        h.assertTrue(com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.activate(p, g) && !com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.activate(p, g), "Fuego a Discreción se activa una vez");
+        ItemStack gun = gun(p, ModItems.SEMI_RIFLE.get(), 5);
+        for (int i = 0; i < 10; i++) {
+            p.getCooldowns().removeCooldown(gun.getItem());
+            ((LongGunItem) gun.getItem()).tryFire(p, true);
+        }
+        ItemStack heavy = gun(p, ModItems.ANTIMATTER_RIFLE.get(), 1);
+        ((LongGunItem) heavy.getItem()).tryFire(p, true);
+        h.assertTrue(LongGunItem.getAmmo(gun) == 5 && LongGunItem.getAmmo(heavy) == 0 && near(shot(p, late, 10), 12)
+                && com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.cooldown(p, 20) == 14, "No gasta balas salvo en las de tier 4, +20 % y más cadencia");
+        p.getInventory().clearContent();
+        p.discard();
+        friend.discard();
+        DredgerGameTests.clear(h, c, a, b, behind, late);
+        h.succeed();
+    }
+
+    private static void setActive(TacticalGear g, int n) {
+        g.get(TacticalGear.FRAME).getOrCreateTag().putInt("TreeActive", n);
+    }
+
+    @GameTest(template = "empty", batch = "arbol_8")
+    public static void workshopIsTwoBlocks(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = DredgerGameTests.tank(h, false), at = c.above();
+        var block = com.bryanamaya.tecnocinetico.block.ModBlocks.EXO_WORKSHOP.get();
+        var p = DredgerGameTests.player(h, c, "arbol8", 0, 0, -3);
+        level.setBlock(c, Blocks.STONE.defaultBlockState(), 3);
+        ItemStack stack = new ItemStack(block);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        var ctx = new net.minecraft.world.item.context.BlockPlaceContext(p, net.minecraft.world.InteractionHand.MAIN_HAND, stack,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(c).add(0, .5, 0), net.minecraft.core.Direction.UP, c, false));
+        level.setBlock(at.above(2), Blocks.STONE.defaultBlockState(), 3);
+        h.assertTrue(!((net.minecraft.world.item.BlockItem) stack.getItem()).place(ctx).consumesAction(), "Con un techo a dos bloques no cabe");
+        level.setBlock(at.above(2), Blocks.AIR.defaultBlockState(), 3);
+        h.assertTrue(((net.minecraft.world.item.BlockItem) stack.getItem()).place(ctx).consumesAction() && level.getBlockState(at).is(block)
+                && level.getBlockState(at.above()).is(block), "Se colocan las dos mitades");
+        h.assertTrue(level.getBlockState(at.above()).getShape(level, at.above()).max(net.minecraft.core.Direction.Axis.Y) == 1.5, "Mide dos bloques y medio");
+        level.destroyBlock(at.above(), true);
+        int drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(3)).stream()
+                .filter(e -> e.getItem().is(block.asItem())).mapToInt(e -> e.getItem().getCount()).sum();
+        h.assertTrue(level.getBlockState(at).isAir() && drops == 1, "Al romper una mitad cae la otra y suelta un solo taller: " + drops);
+        // un taller de la versión anterior (sin mitad de arriba) se completa al usarlo
+        level.setBlock(at, block.defaultBlockState(), 2);
+        level.getBlockState(at).use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.NORTH, at, false));
+        h.assertTrue(level.getBlockState(at.above()).is(block), "El taller antiguo debería completarse");
+        p.getInventory().clearContent();
+        p.discard();
+        DredgerGameTests.clear(h, c);
         h.succeed();
     }
 }

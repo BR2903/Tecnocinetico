@@ -80,7 +80,7 @@ public final class ExoAbilityHud {
         if (mc.player.getMainArm() == HumanoidArm.LEFT) {
             x += 28;
         }
-        boolean powered = ExoClass.MELEE.tier(mc.player) > 0;
+        boolean powered = a.exoClass().tier(mc.player) > 0;
         g.fill(x - 1, y - 1, x + 17, y + 17, active > 0 ? 0xFFFF9A3C : ready > 0 || !powered ? 0xFF3A3A44 : 0xFFA8743A);
         g.fill(x, y, x + 16, y + 16, 0xFF1C1813);
         g.blit(icon(a.id()), x, y, 0, 0, 16, 16, 16, 16);
@@ -88,8 +88,7 @@ public final class ExoAbilityHud {
         if (active > 0) {
             text = Integer.toString((active + 19) / 20);
         } else if (ready > 0) {
-            int total = a == ExoTree.Active.METEOR ? ExoMeleeEvents.METEOR_COOLDOWN : ExoMeleeEvents.FURY_COOLDOWN;
-            int f = Math.min(16, (int) Math.ceil(16.0 * ready / total));
+            int f = Math.min(16, (int) Math.ceil(16.0 * ready / a.cooldown));
             g.fill(x, y + 16 - f, x + 16, y + 16, 0xB0101014);
             text = Integer.toString((ready + 19) / 20);
         } else {

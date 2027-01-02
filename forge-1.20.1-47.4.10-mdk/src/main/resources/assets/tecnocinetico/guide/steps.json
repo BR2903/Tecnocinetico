@@ -375,10 +375,9 @@
         },
         {
           "id": "exo_mk2",
-          "icon": "tecnocinetico:exo_frame_shooter_mk2",
+          "icon": "tecnocinetico:exo_frame_explorer_mk2",
           "recipe": true,
           "jei": [
-            "tecnocinetico:exo_frame_shooter_mk2",
             "tecnocinetico:exo_frame_explorer_mk2",
             "tecnocinetico:exo_frame_engineer_mk2"
           ]
@@ -697,10 +696,9 @@
         },
         {
           "id": "exo_mk3",
-          "icon": "tecnocinetico:exo_frame_shooter_mk3",
+          "icon": "tecnocinetico:exo_frame_explorer_mk3",
           "recipe": true,
           "jei": [
-            "tecnocinetico:exo_frame_shooter_mk3",
             "tecnocinetico:exo_frame_explorer_mk3",
             "tecnocinetico:exo_frame_engineer_mk3"
           ]

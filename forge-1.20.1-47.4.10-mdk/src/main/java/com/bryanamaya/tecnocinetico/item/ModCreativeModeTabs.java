@@ -48,8 +48,6 @@ public class ModCreativeModeTabs {
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_MELEE_MK1.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_MK1.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK1.get()).full());
-                        out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK2.get()).full());
-                        out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_SHOOTER_MK3.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK2.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_EXPLORER_MK3.get()).full());
                         out.accept(((com.bryanamaya.tecnocinetico.gear.ExoFrameItem) ModItems.EXO_FRAME_ENGINEER_MK2.get()).full());

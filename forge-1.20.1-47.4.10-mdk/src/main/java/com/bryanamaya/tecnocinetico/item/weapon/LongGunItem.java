@@ -361,7 +361,9 @@ public class LongGunItem extends Item {
         }
         shoot(level, player, gun, aiming, charge);
         if (!creative) {
-            setAmmo(gun, getAmmo(gun) - 1);
+            if (!com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.freeShot(player, this)) {
+                setAmmo(gun, getAmmo(gun) - 1);
+            }
             WeaponWear.wear(gun, player);                                      // nunca se rompe (perdería módulos y balas)
         }
         SoundEvent fire = fireSound();
@@ -373,7 +375,7 @@ public class LongGunItem extends Item {
                     pitch * (quiet ? 1.35F : 1.0F) + level.random.nextFloat() * 0.06F);
         }
         if (action != Action.AUTO) {
-            player.getCooldowns().addCooldown(this, cooldown(gun));
+            player.getCooldowns().addCooldown(this, com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.cooldown(player, cooldown(gun)));
         }
         if (action == Action.BOLT || action == Action.PUMP) {
             // Primero dispara; el mecanismo se acciona después, sin insertar munición.
@@ -453,7 +455,7 @@ public class LongGunItem extends Item {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         float spread = spread(gun, aiming) * (has(gun, WeaponModule.BIPOD) && player.isCrouching() ? 0.35F : 1.0F)
-                * com.bryanamaya.tecnocinetico.gear.ExoClass.spreadFactor(player);
+                * com.bryanamaya.tecnocinetico.gear.ExoClass.spreadFactor(player) * com.bryanamaya.tecnocinetico.gear.ExoShooterEvents.spread(player, action == Action.AUTO);
         for (int i = 0; i < stats.pellets(); i++) {
             Vec3 dir = spread(look, spread, player.getRandom());
             firePellet(level, player, gun, eye, dir, aiming, i == 0);
